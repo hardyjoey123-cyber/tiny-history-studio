@@ -50,7 +50,7 @@ jobs:
       - name: Tools (ffmpeg, the claude command)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libfontconfig1 > /dev/null   # libEGL: the drawing library (skia) needs it
           npm install -g @anthropic-ai/claude-code > /dev/null
           pip install -q -r requirements-cloud.txt
 
@@ -77,7 +77,7 @@ jobs:
           import os
           for k in ("CLAUDE_CODE_OAUTH_TOKEN", "BUFFER_API_KEY", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"):
               v = os.environ.get(k, "")
-              print(f"{k}: {len(v)} characters" + ("  <-- looks wrong (too short)" if len(v) < 5 else ""))
+              print(f"::notice title=key check::{k} has {len(v)} characters" + (" - LOOKS WRONG (too short)" if len(v) < 5 else ""))
           EOF
 
       - name: Test render (the Wright brothers pilot; nothing is posted)
