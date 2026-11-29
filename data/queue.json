@@ -181,6 +181,20 @@
    "pid": null,
    "finished": "2026-11-29T12:03:32",
    "output": "Ep 013 - The Great Emu War"
+  },
+  {
+   "number": 14,
+   "day_key": "2026-11-29#3",
+   "status": "failed",
+   "created": "2026-11-29T16:03:13",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "the script still had problems after a correction: too many narration lines (15); keep to 14 or fewer so it fits in 60 seconds",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false
