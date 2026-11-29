@@ -60,7 +60,7 @@ category_id = "27"        # YouTube category: Education
 # Who makes and posts the episodes (added 2026-11-28).
 #   "pc"     = this computer (the studio started by Windows)
 #   "github" = GitHub Actions (.github/workflows/studio.yml) makes and posts; this PC only follows (python -m toon sync)
-producer = "pc"
+producer = "github"
 booked_ahead = 6          # the cloud keeps this many episodes booked in Buffer (today and the next days)
 max_new_per_shift = 2     # at most this many new episodes in one shift (each takes about 20-30 minutes of GitHub time)
 
