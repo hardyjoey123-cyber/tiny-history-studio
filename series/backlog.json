@@ -1,0 +1,325 @@
+[
+ {
+  "id": "titanic",
+  "event": "The sinking of the Titanic",
+  "date": "15 April 1912",
+  "place": "North Atlantic",
+  "angle": "the ship had lifeboats for only about half the people on board",
+  "anniversary": "04-15"
+ },
+ {
+  "id": "pyramids",
+  "event": "Building the Great Pyramid of Giza",
+  "date": "around 2560 BC",
+  "place": "Giza, Egypt",
+  "angle": "paid workers, not slaves; tallest human-made structure for about 3,800 years"
+ },
+ {
+  "id": "king-tut",
+  "event": "Howard Carter opens Tutankhamun's tomb",
+  "date": "November 1922",
+  "place": "Valley of the Kings, Egypt",
+  "angle": "'Can you see anything?' 'Yes, wonderful things'",
+  "anniversary": "11-26"
+ },
+ {
+  "id": "moon-landing",
+  "event": "Apollo 11 lands on the Moon",
+  "date": "20 July 1969",
+  "place": "Sea of Tranquillity",
+  "angle": "the computer alarms and the last seconds of fuel",
+  "anniversary": "07-20"
+ },
+ {
+  "id": "great-emu-war",
+  "event": "The Great Emu War",
+  "date": "1932",
+  "place": "Western Australia",
+  "angle": "soldiers with machine guns versus emus; the emus won",
+  "anniversary": "11-02"
+ },
+ {
+  "id": "caesar",
+  "event": "Julius Caesar crosses the Rubicon",
+  "date": "49 BC",
+  "place": "Northern Italy",
+  "angle": "a small river that started a civil war; 'the die is cast'",
+  "anniversary": "03-15"
+ },
+ {
+  "id": "dancing-plague",
+  "event": "The dancing plague of 1518",
+  "date": "July 1518",
+  "place": "Strasbourg",
+  "angle": "people danced for days; the city hired musicians to help"
+ },
+ {
+  "id": "great-molasses",
+  "event": "The Great Molasses Flood",
+  "date": "15 January 1919",
+  "place": "Boston",
+  "angle": "a wave of syrup through the streets",
+  "anniversary": "01-15"
+ },
+ {
+  "id": "napoleon-waterloo",
+  "event": "The Battle of Waterloo",
+  "date": "18 June 1815",
+  "place": "near Brussels",
+  "angle": "rain the night before may have changed the outcome",
+  "anniversary": "06-18"
+ },
+ {
+  "id": "terracotta",
+  "event": "The discovery of the Terracotta Army",
+  "date": "1974",
+  "place": "Xi'an, China",
+  "angle": "farmers digging a well found thousands of clay soldiers",
+  "anniversary": "03-29"
+ },
+ {
+  "id": "vikings-america",
+  "event": "Vikings reach North America",
+  "date": "around AD 1000",
+  "place": "L'Anse aux Meadows, Newfoundland",
+  "angle": "Leif Erikson, about 500 years before Columbus"
+ },
+ {
+  "id": "columbus",
+  "event": "Columbus reaches the Caribbean",
+  "date": "12 October 1492",
+  "place": "The Bahamas",
+  "angle": "he believed to the end he had reached Asia",
+  "anniversary": "10-12"
+ },
+ {
+  "id": "berlin-wall",
+  "event": "The fall of the Berlin Wall",
+  "date": "9 November 1989",
+  "place": "Berlin",
+  "angle": "a fumbled answer at a press conference opened the border",
+  "anniversary": "11-09"
+ },
+ {
+  "id": "everest",
+  "event": "The first ascent of Everest",
+  "date": "29 May 1953",
+  "place": "Nepal",
+  "angle": "Tenzing Norgay and Edmund Hillary, 15 minutes at the top",
+  "anniversary": "05-29"
+ },
+ {
+  "id": "aztec-tenochtitlan",
+  "event": "The city of Tenochtitlan",
+  "date": "founded 1325",
+  "place": "Valley of Mexico",
+  "angle": "a city built on a lake, bigger than most of Europe's",
+  "anniversary": "11-08"
+ },
+ {
+  "id": "rome-founding",
+  "event": "The legend of Romulus and Remus",
+  "date": "traditionally 753 BC",
+  "place": "Rome",
+  "angle": "told clearly as a legend: twins, a she-wolf and a quarrel over a hill",
+  "anniversary": "04-21"
+ },
+ {
+  "id": "shackleton",
+  "event": "Shackleton's Endurance expedition",
+  "date": "1914-1917",
+  "place": "Antarctica",
+  "angle": "the ship was crushed; every man survived",
+  "anniversary": "11-21"
+ },
+ {
+  "id": "mansa-musa",
+  "event": "Mansa Musa's pilgrimage to Mecca",
+  "date": "1324",
+  "place": "Mali to Cairo to Mecca",
+  "angle": "he gave away so much gold in Cairo that its value fell"
+ },
+ {
+  "id": "tulip-mania",
+  "event": "Tulip mania",
+  "date": "1636-1637",
+  "place": "Dutch Republic",
+  "angle": "a single tulip bulb priced like a house, then the crash",
+  "anniversary": "02-03"
+ },
+ {
+  "id": "vasa",
+  "event": "The ship Vasa sinks on its first voyage",
+  "date": "10 August 1628",
+  "place": "Stockholm",
+  "angle": "it sailed about 1,300 metres and sank",
+  "anniversary": "08-10"
+ },
+ {
+  "id": "pompeii",
+  "event": "The eruption of Vesuvius and Pompeii",
+  "date": "AD 79",
+  "place": "Pompeii, Roman Italy",
+  "angle": "Pliny the Younger watched from across the bay and wrote it all down"
+ },
+ {
+  "id": "tea-party",
+  "event": "The Boston Tea Party",
+  "date": "16 December 1773",
+  "place": "Boston",
+  "angle": "about 340 chests of tea dumped in the harbour"
+ },
+ {
+  "id": "magellan",
+  "event": "The first voyage around the world",
+  "date": "1519-1522",
+  "place": "Seville to the Philippines and back",
+  "angle": "five ships left, one came back; Magellan himself died on the way"
+ },
+ {
+  "id": "great-wall",
+  "event": "How the Great Wall of China was really built",
+  "date": "7th century BC - 17th century AD",
+  "place": "Northern China",
+  "angle": "not one wall but many, built over two thousand years"
+ },
+ {
+  "id": "printing-press",
+  "event": "Gutenberg's printing press",
+  "date": "around 1450",
+  "place": "Mainz",
+  "angle": "the Gutenberg Bible and how books stopped being rare",
+  "anniversary": "02-23"
+ },
+ {
+  "id": "rosetta",
+  "event": "The Rosetta Stone and cracking hieroglyphs",
+  "date": "found 1799, decoded 1822",
+  "place": "Rashid (Rosetta), Egypt",
+  "angle": "the same decree written three ways",
+  "anniversary": "07-15"
+ },
+ {
+  "id": "penicillin",
+  "event": "Fleming discovers penicillin",
+  "date": "1928",
+  "place": "St Mary's Hospital, London",
+  "angle": "mould on a dish left out over the holidays",
+  "anniversary": "09-28"
+ },
+ {
+  "id": "magna-carta",
+  "event": "King John seals the Magna Carta",
+  "date": "15 June 1215",
+  "place": "Runnymede, England",
+  "angle": "a peace deal that failed within months but became famous for centuries",
+  "anniversary": "06-15"
+ },
+ {
+  "id": "galileo",
+  "event": "Galileo turns his telescope to Jupiter",
+  "date": "January 1610",
+  "place": "Padua",
+  "angle": "four moons that did not orbit Earth",
+  "anniversary": "06-22"
+ },
+ {
+  "id": "edison-bulb",
+  "event": "The first practical light bulb",
+  "date": "1879",
+  "place": "Menlo Park, New Jersey",
+  "angle": "thousands of tested filaments; carbonised bamboo",
+  "anniversary": "10-22"
+ },
+ {
+  "id": "telephone",
+  "event": "Bell's first telephone call",
+  "date": "10 March 1876",
+  "place": "Boston",
+  "angle": "'Mr. Watson, come here, I want to see you'",
+  "anniversary": "03-10"
+ },
+ {
+  "id": "suez",
+  "event": "The opening of the Suez Canal",
+  "date": "17 November 1869",
+  "place": "Egypt",
+  "angle": "Europe to Asia without going around Africa",
+  "anniversary": "11-17"
+ },
+ {
+  "id": "gold-rush",
+  "event": "The California Gold Rush",
+  "date": "1848-1855",
+  "place": "Sutter's Mill, California",
+  "angle": "the man who found the gold ended up broke",
+  "anniversary": "01-24"
+ },
+ {
+  "id": "lighthouse-alexandria",
+  "event": "The Lighthouse of Alexandria",
+  "date": "built around 280 BC",
+  "place": "Alexandria, Egypt",
+  "angle": "one of the Seven Wonders, toppled by earthquakes"
+ },
+ {
+  "id": "bastille",
+  "event": "The storming of the Bastille",
+  "date": "14 July 1789",
+  "place": "Paris",
+  "angle": "only seven prisoners were inside",
+  "anniversary": "07-14"
+ },
+ {
+  "id": "first-olympics",
+  "event": "The first modern Olympic Games",
+  "date": "April 1896",
+  "place": "Athens",
+  "angle": "the marathon won by Spyridon Louis, a water carrier",
+  "anniversary": "04-06"
+ },
+ {
+  "id": "great-stink",
+  "event": "The Great Stink of London",
+  "date": "summer 1858",
+  "place": "London",
+  "angle": "the smell was so bad Parliament finally built sewers"
+ },
+ {
+  "id": "first-photo",
+  "event": "The first photograph",
+  "date": "around 1826-1827",
+  "place": "Saint-Loup-de-Varennes, France",
+  "angle": "the exposure took hours, maybe days"
+ },
+ {
+  "id": "meiji",
+  "event": "Japan's Meiji Restoration",
+  "date": "1868",
+  "place": "Japan",
+  "angle": "from samurai to steam trains in a few decades"
+ },
+ {
+  "id": "zheng-he",
+  "event": "Zheng He's treasure fleet",
+  "date": "1405-1433",
+  "place": "China to East Africa",
+  "angle": "huge fleets long before Europe's famous voyages"
+ },
+ {
+  "id": "first-vaccine",
+  "event": "Edward Jenner's smallpox vaccine",
+  "date": "1796",
+  "place": "Berkeley, England",
+  "angle": "a milkmaid's cowpox and a brave boy",
+  "anniversary": "05-14"
+ },
+ {
+  "id": "wright-flight",
+  "event": "The Wright brothers' first powered flight",
+  "date": "17 December 1903",
+  "place": "Kitty Hawk, North Carolina",
+  "angle": "12 seconds, 120 feet; 66 years later people walked on the Moon",
+  "anniversary": "12-17"
+ }
+]

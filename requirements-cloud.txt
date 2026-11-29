@@ -1,0 +1,7 @@
+faster-whisper==1.2.1
+kokoro-onnx==0.6.1
+numpy==2.5.4
+onnxruntime==1.31.1
+pillow==13.0.0
+skia-python==144.1
+soundfile==0.14.0

@@ -1,0 +1,71 @@
+# Cartoon Studio settings. Change a value, then stop and start the studio.
+
+[video]
+width = 1080
+height = 1920
+fps = 30
+min_seconds = 20          # the story sets the length (was 28 until 2026-11-28); shorter than this is stretched
+max_seconds = 60          # an episode longer than this is tightened
+
+[schedule]
+episodes_per_day = 2      # normal days: two new episodes (was 1; 2 posts a day since 2026-11-28, Joey asked)
+earliest_hour = 9         # the day's episode starts after this hour (24h clock)
+stock_target = 6          # keep this many finished episodes waiting to be posted (3 days x 2 posts; was 3)
+max_per_day_when_low = 3  # while the stock is below target, make up to this many a day (catches up after days off; was 2)
+
+[writer]
+# Who writes new episodes.
+# With [codex] enabled below, Codex overrides this engine and frame review after the studio restarts.
+#   "codex_cli"    = Codex on your ChatGPT plan (subscription allowance; no API key)
+#   "claude_cli"   = one call to the `claude` command on your Claude plan (no API key, no extra bill)
+#   "reserve_only" = only use the ready-made scripts in series/reserve/
+engine = "claude_cli"
+model = "sonnet"
+codex_model = ""          # blank: use Codex's default model; the Claude model above is kept for switching back
+timeout_seconds = 900     # was 600; on 2026-11-26 a script took longer than that
+max_calls_per_day = 30    # shared hard cap on AI calls per day (writing + fact-check + frame review)
+
+[codex]
+enabled = true           # Codex writes, fact-checks and reviews frames after restarting Cartoon Studio
+
+[review]
+# Who looks at the preview frames. "claude_cli", "codex_cli" or "off" (technical checks always run).
+vision = "claude_cli"
+max_repair_rounds = 2     # how many times an episode may be repaired and re-rendered
+
+[limits]
+min_free_disk_gb = 5      # no rendering below this much free space
+render_workers = 3        # how many shots are drawn at the same time (the computer has 8 cores)
+max_attempts = 3          # tries per episode before it is marked failed
+low_priority = true       # run below normal priority so the computer stays usable
+keep_work_days = 14       # working frames/previews older than this are deleted (finished videos are kept)
+
+[paid_services]
+# Nothing paid is used. If one is ever added it must stay under this limit.
+enabled = false
+monthly_limit_usd = 0
+
+[publish]
+# Posts finished episodes to the Tiny History YouTube channel through Buffer (set up 2026-11-24).
+enabled = true
+youtube_channel_id = "6b0639cc8541f09ecb951000"   # Buffer's id for "Tiny History Cartoons"
+hours = [11, 17]          # post at 11 AM and 5 PM (2 a day since 2026-11-28, a 2-week test; was hour = 17)
+first_episode = 5         # episodes 1-4 were posted by hand on 2026-11-24
+days_ahead = 3            # book today + the next 2 days (6 slots) in Buffer, so posts go out even when this PC is off
+env_file = "../clipper/.env"   # Buffer + Cloudinary keys are shared with the clipper
+privacy = "public"
+category_id = "27"        # YouTube category: Education
+
+[cloud]
+# Who makes and posts the episodes (added 2026-11-28).
+#   "pc"     = this computer (the studio started by Windows)
+#   "github" = GitHub Actions (.github/workflows/studio.yml) makes and posts; this PC only follows (python -m toon sync)
+producer = "pc"
+booked_ahead = 6          # the cloud keeps this many episodes booked in Buffer (today and the next days)
+max_new_per_shift = 2     # at most this many new episodes in one shift (each takes about 20-30 minutes of GitHub time)
+
+[server]
+port = 8830
+
+[tts]
+models_dir = "../videos/tts-models"   # Kokoro voice model (already on this computer)

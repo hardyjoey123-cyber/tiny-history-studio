@@ -1,0 +1,21 @@
+# big or private working files stay on this computer; GitHub keeps finished episodes as releases
+.venv/
+.tools/
+__pycache__/
+*.pyc
+episodes/
+output/
+archive/
+upload/
+pilots/*/
+.models/
+data/*.log
+data/*.log.*
+data/llm/
+data/tmp/
+data/studio.json
+data/*.tmp
+data/backlog-before-*.json
+data/pilot-before-*.json
+data/spend.json
+*.zip

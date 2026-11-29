@@ -1,0 +1,1363 @@
+"""Turns a script into a timeline, and a timeline into what every character is doing at any moment.
+
+compile_timeline(script, audio)  ->  timeline dict (saved as timeline.json)
+pose_at(tl, shot, who, t)        ->  the pose a rig needs to draw that character at time t
+camera_at(tl, shot, t)           ->  (centre x, centre y, zoom) of the camera
+
+Everything is a pure function of time, so any frame can be drawn on its own (previews, review
+frames, re-rendering one shot) and always comes out the same.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+import re
+
+from .draw import bounce_out, clamp, ease_back, ease_in, ease_in_out, ease_out, lerp, wobble
+from . import hscenes, people
+from .rigs import CAST, EXPRESSIONS, GESTURES, VISEMES
+from .scenes import FLOOR_Y, STAGE_X0, STAGE_X1, WORLD_H, WORLD_W, stage_x
+
+NARRATOR = "narrator"          # the only voice: characters act, the narrator tells the story
+SCREEN_SCENES = ("map", "title")
+
+W, H = 1080, 1920
+RENDER_VERSION = 12     # bump when drawing code changes, so cached shots are drawn again
+DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
+# ---------------------------------------------------------------- words the script may use
+MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit"}
+ONESHOTS = {"jump": 0.6, "hop": 0.36, "shake": 0.7, "nod": 0.6, "shake_head": 0.7, "double_take": 0.7, "flinch": 0.5,
+            "slump": 0.7, "spin": 0.6, "bounce": 0.9, "faint": 1.8, "lean_in": 0.9, "ring": 1.0, "turn": 0.3}
+ACTIONS = MOVES | set(ONESHOTS)
+EMOTES = {"!", "?", "...", "note", "heart", "anger", "sparkle", "zzz"}
+LOOKS = {"camera", "up", "down", "left", "right", "away", "hand"}
+ITEMS = {"ticket", "coin", "key", "button", "envelope", "yarn"}
+HAND_DO = {"lower", "raise", "release", "grab"}
+CAM_EASE = {"cut": 0.0, "snap": 0.3, "smooth": 0.9, "slow": 2.2}
+MOODS = {"bouncy", "sneaky", "tense", "sad", "epic", "mystery", "stop"}
+SFX = {"ding", "boing", "pop", "whoosh", "thud", "ring", "tick", "sparkle", "slide_up", "slide_down", "sting", "rimshot",
+       "crickets", "wah_wah", "heartbeat", "zip", "steps", "scratch", "gasp_hit", "drumroll", "tada",
+       "boom", "crackle", "bell_toll", "waves", "wind", "thunder", "splash", "cheer", "quill", "hoofs", "creak",
+       "engine", "click", "crunch", "hammer", "coin", "dig"}
+EASES = {"linear": lambda u: clamp(u), "in": ease_in, "out": ease_out, "in_out": ease_in_out, "back": ease_back, "bounce": bounce_out}
+PROP_BOX = {"wright_flyer": (430, 440), "rail": (640, 40), "box_camera": (90, 330), "chest": (110, 150), "ship": (420, 700),
+            "boat": (200, 200), "plane": (250, 260), "rocket": (140, 760), "cannon": (160, 160), "wagon": (220, 260), "barrel": (60, 120),
+            "shed": (300, 420)}
+ITEM_DO = ("drop", "place", "remove", "give", "toss")
+SAFE = (70, 230, 950, 1520)             # captions must stay inside this box (clear of app buttons and text)
+CAPTION_Y = 1460                        # caption baseline
+FEET_Y = 1430                           # where feet sit on screen in a normal shot (low and big, like the reference)
+
+
+# ================================================================ checking a script
+def validate(script: dict) -> list[str]:
+    """Every problem that would stop a script from being animated. Empty list = good."""
+    errs: list[str] = []
+    if not isinstance(script, dict):
+        return ["the script is not a JSON object"]
+    for k in ("title", "premise", "shots"):
+        if not script.get(k):
+            errs.append(f"missing '{k}'")
+    hook = script.get("hook")
+    if hook is not None and (not isinstance(hook, str) or len(hook.strip()) > 32):
+        errs.append("'hook' must be 2-5 words of big on-screen text, at most 32 characters")
+    shots = script.get("shots") or []
+    if not isinstance(shots, list) or not shots:
+        return errs + ["'shots' must be a list with at least one shot"]
+    if script.get("music", "bouncy") not in MOODS:
+        errs.append(f"music must be one of {sorted(MOODS)}")
+    cast = script.get("cast") or {}
+    if not isinstance(cast, dict):
+        return errs + ["'cast' must be an object of people"]
+    if NARRATOR in cast:
+        errs.append("'narrator' is the voice, not a person in the cast")
+    for pid, p in cast.items():
+        errs += people.validate_person(pid, p)
+    if len(cast) > 8:
+        errs.append("keep the cast to 8 people or fewer")
+    people.set_cast({k: v for k, v in cast.items() if isinstance(v, dict)})
+    onstage: set[str] = set()
+    loc = None
+    screen = False
+    lines = 0
+    props_here: dict[str, str] = {}
+    for si, shot in enumerate(shots):
+        tag = f"shot {si + 1}"
+        if not isinstance(shot, dict):
+            errs.append(f"{tag}: not an object")
+            continue
+        if si == 0 and not shot.get("scene"):
+            errs.append(f"{tag}: the first shot needs a 'scene'")
+        if si == 0 and isinstance(shot.get("scene"), dict) and shot["scene"].get("type") == "title" and not script.get("allow_title_open"):
+            errs.append(f"{tag}: do not open on a date card; open on the action and put the date and place in a 'label' over it")
+        if shot.get("scene"):
+            se = hscenes.validate_scene(shot["scene"], tag)
+            errs += se
+            if not se:
+                key = hscenes.scene_key(shot["scene"])
+                if key != loc:
+                    onstage, loc = set(), key
+                    props_here = {p["id"]: p["kind"] for p in shot["scene"].get("props") or [] if isinstance(p, dict) and p.get("id")}
+                screen = shot["scene"].get("type") in SCREEN_SCENES
+        onstage = onstage | {"@" + i for i in props_here}
+        if shot.get("label") is not None and not (isinstance(shot["label"], dict) and shot["label"].get("text")):
+            errs.append(f"{tag}: label must be {{\"text\": ..., \"sub\": ...}}")
+        if screen and (shot.get("place") or any(b.get("type") in ("action", "hand", "item") for b in shot.get("beats") or [] if isinstance(b, dict))):
+            errs.append(f"{tag}: map and title scenes have no characters (use narration, pauses, sfx, music, effects only)")
+        for p in shot.get("place") or []:
+            if p.get("who") not in CAST:
+                errs.append(f"{tag}: place: unknown character {p.get('who')!r}")
+            elif not isinstance(p.get("x"), (int, float)) or not -0.1 <= p["x"] <= 1.1:
+                errs.append(f"{tag}: place {p['who']}: x must be a number from 0 to 1")
+            else:
+                onstage.add(p["who"])
+            errs += _check_acting(p, f"{tag}: place", onstage | {p.get("who")})
+        errs += _check_cam(shot.get("cam"), tag, onstage, required=True)
+        beats = shot.get("beats")
+        if not isinstance(beats, list) or not beats:
+            errs.append(f"{tag}: needs a list of beats")
+            continue
+        for bi, b in enumerate(beats):
+            bt = f"{tag} beat {bi + 1}"
+            if not isinstance(b, dict):
+                errs.append(f"{bt}: not an object")
+                continue
+            typ = b.get("type")
+            errs += _check_cam(b.get("cam"), bt, onstage | ({b["who"]} if b.get("who") in CAST else set()), required=False)
+            if typ == "line":
+                lines += 1
+                if b.get("who", NARRATOR) != NARRATOR:
+                    errs.append(f"{bt}: only the narrator speaks (characters act silently); set who to \"narrator\"")
+                txt = b.get("text")
+                if not isinstance(txt, str) or not txt.strip():
+                    errs.append(f"{bt}: a line needs 'text'")
+                elif len(txt) > 160:
+                    errs.append(f"{bt}: narration line is too long ({len(txt)} characters, keep under 160)")
+                if any(b.get(k) for k in ("expr", "gesture", "do", "emote")):
+                    errs.append(f"{bt}: the narrator has no body; put acting in 'react' (with who) instead")
+                for r in b.get("react") or []:
+                    if r.get("who") not in onstage:
+                        errs.append(f"{bt}: react: {r.get('who')!r} is not on stage")
+                    errs += _check_acting(r, bt + " react", onstage)
+            elif typ == "action":
+                who, do = b.get("who"), b.get("do")
+                if who not in CAST:
+                    errs.append(f"{bt}: unknown character {who!r}")
+                    continue
+                if do not in ACTIONS:
+                    errs.append(f"{bt}: 'do' must be one of {sorted(ACTIONS)}")
+                if do == "enter":
+                    if b.get("from", "left") not in ("left", "right", "top"):
+                        errs.append(f"{bt}: enter 'from' must be left, right or top")
+                    if not isinstance(b.get("to"), (int, float)):
+                        errs.append(f"{bt}: enter needs 'to' (x from 0 to 1)")
+                    onstage.add(who)
+                elif who not in onstage:
+                    errs.append(f"{bt}: {who} acts but is not on stage")
+                if do in ("walk_to", "run_to", "hop_to", "slide_to") and not isinstance(b.get("to"), (int, float)):
+                    errs.append(f"{bt}: {do} needs 'to' (x from 0 to 1)")
+                if do == "exit":
+                    if b.get("to", "left") not in ("left", "right"):
+                        errs.append(f"{bt}: exit 'to' must be left or right")
+                    onstage.discard(who)
+                errs += _check_acting(b, bt, onstage | {who})
+            elif typ == "pause":
+                if not isinstance(b.get("dur"), (int, float)) or not 0 < b["dur"] <= 4:
+                    errs.append(f"{bt}: pause needs 'dur' between 0 and 4 seconds")
+                for r in b.get("react") or []:
+                    if r.get("who") not in onstage:
+                        errs.append(f"{bt}: react: {r.get('who')!r} is not on stage")
+                    errs += _check_acting(r, bt + " react", onstage)
+            elif typ == "sfx":
+                if b.get("name") not in SFX:
+                    errs.append(f"{bt}: sfx name must be one of {sorted(SFX)}")
+            elif typ == "hand":
+                if b.get("do") not in HAND_DO:
+                    errs.append(f"{bt}: hand 'do' must be one of {sorted(HAND_DO)}")
+                if b.get("carry") and b["carry"] not in CAST:
+                    errs.append(f"{bt}: hand carries unknown character {b['carry']!r}")
+                if b.get("do") == "grab" and b.get("who") not in onstage:
+                    errs.append(f"{bt}: hand grab needs 'who' (a character on stage)")
+                if b.get("do") == "lower" and b.get("carry"):
+                    onstage.add(b["carry"])
+            elif typ == "item":
+                if b.get("kind", "ticket") not in ITEMS:
+                    errs.append(f"{bt}: item kind must be one of {sorted(ITEMS)}")
+                if b.get("do") not in ITEM_DO:
+                    errs.append(f"{bt}: item 'do' must be one of {ITEM_DO}")
+                if not b.get("id"):
+                    errs.append(f"{bt}: item needs an 'id'")
+                if b.get("do") in ("give", "toss") and b.get("who") not in onstage:
+                    errs.append(f"{bt}: item {b.get('do')} needs 'who' (a character on stage)")
+            elif typ == "prop":
+                if b.get("id") not in props_here:
+                    errs.append(f"{bt}: prop beat needs 'id' of a prop in this scene that has an id ({sorted(props_here) or 'none'})")
+                to = b.get("to") or {}
+                if not isinstance(to, dict) or any(k not in ("x", "air", "rot") for k in to):
+                    errs.append(f"{bt}: prop 'to' takes x (0-1), air (pixels above the ground) and rot (degrees)")
+                elif "x" in to and not isinstance(to["x"], (int, float)):
+                    errs.append(f"{bt}: prop to.x must be a number from 0 to 1")
+                if not to and not b.get("set"):
+                    errs.append(f"{bt}: a prop beat needs 'to' (a move) or 'set' (a change such as lit)")
+                if b.get("ease", "in_out") not in EASES:
+                    errs.append(f"{bt}: prop ease must be one of {sorted(EASES)}")
+                if b.get("sfx") and b["sfx"] not in SFX:
+                    errs.append(f"{bt}: sfx must be one of {sorted(SFX)}")
+            elif typ == "photo":
+                if screen:
+                    errs.append(f"{bt}: a photo freezes a scene with people, not a map or date card")
+            elif typ == "compare":
+                for side in ("a", "b"):
+                    v = b.get(side) or {}
+                    if not (isinstance(v, dict) and v.get("label") and isinstance(v.get("value"), (int, float)) and v["value"] > 0):
+                        errs.append(f"{bt}: compare needs '{side}': {{\"label\": ..., \"value\": number}}")
+            elif typ == "shake":
+                pass
+            elif typ == "effect":
+                if b.get("kind") not in hscenes.EFFECTS:
+                    errs.append(f"{bt}: effect kind must be one of {hscenes.EFFECTS}")
+            elif typ == "music":
+                if b.get("mood") not in MOODS:
+                    errs.append(f"{bt}: music mood must be one of {sorted(MOODS)}")
+            else:
+                errs.append(f"{bt}: unknown beat type {typ!r}")
+    if lines < 5:
+        errs.append("an episode needs at least 5 narration lines")
+    if lines > 14:
+        errs.append(f"too many narration lines ({lines}); keep to 14 or fewer so it fits in 60 seconds")
+    words = sum(len(str(b.get("text", "")).split()) for sh in shots if isinstance(sh, dict) for b in sh.get("beats") or []
+                if isinstance(b, dict) and b.get("type") == "line")
+    if words > 165:
+        errs.append(f"narration is {words} words; keep it under 150 so the episode stays under 60 seconds")
+    return errs
+
+
+def _check_acting(b: dict, tag: str, onstage: set) -> list[str]:
+    errs = []
+    if b.get("expr") and b["expr"] not in EXPRESSIONS:
+        errs.append(f"{tag}: expr must be one of {sorted(EXPRESSIONS)}")
+    if b.get("gesture") and b["gesture"] not in GESTURES:
+        errs.append(f"{tag}: gesture must be one of {sorted(GESTURES)}")
+    if b.get("look") and b["look"] not in LOOKS and b["look"] not in CAST and b["look"] not in onstage:
+        errs.append(f"{tag}: look must be a character, a prop ('@id') or one of {sorted(LOOKS)}")
+    if b.get("emote") and b["emote"] not in EMOTES:
+        errs.append(f"{tag}: emote must be one of {sorted(EMOTES)}")
+    if b.get("type") in ("line", None) and b.get("do") and b["do"] not in ONESHOTS:
+        errs.append(f"{tag}: 'do' here must be one of {sorted(ONESHOTS)}")
+    if b.get("sfx") and b["sfx"] not in SFX:
+        errs.append(f"{tag}: sfx must be one of {sorted(SFX)}")
+    if b.get("hold") and b["hold"] not in people.PROPS:
+        errs.append(f"{tag}: hold must be one of {people.PROPS}")
+    if b.get("music") and b.get("type") != "music" and b["music"] not in MOODS:
+        errs.append(f"{tag}: music must be one of {sorted(MOODS)}")
+    return errs
+
+
+def _check_cam(cam, tag: str, onstage: set, required: bool) -> list[str]:
+    if cam is None:
+        return [f"{tag}: every shot needs a 'cam'"] if required else []
+    if not isinstance(cam, dict):
+        return [f"{tag}: cam must be an object"]
+    errs = []
+    on = cam.get("on", "all")
+    if on != "all":
+        if not isinstance(on, list) or not on:
+            errs.append(f"{tag}: cam 'on' must be \"all\" or a list of characters")
+        else:
+            for w in on:
+                if w != "hand" and w not in CAST and w not in onstage:
+                    errs.append(f"{tag}: cam on unknown character or prop {w!r} (props are '@id')")
+    z = cam.get("zoom")
+    if z is not None and (not isinstance(z, (int, float)) or not 0.68 <= z <= 2.4):
+        errs.append(f"{tag}: cam zoom must be between 0.68 and 2.4")
+    if cam.get("ease", "smooth") not in CAM_EASE:
+        errs.append(f"{tag}: cam ease must be one of {sorted(CAM_EASE)}")
+    if cam.get("move", "none") not in ("none", "push", "pull"):
+        errs.append(f"{tag}: cam move must be none, push or pull")
+    return errs
+
+
+# ================================================================ script -> timeline
+def estimate_audio(script: dict) -> list[dict]:
+    """Stand-in voice timings from the length of each line (used for tests and dry runs only)."""
+    out = []
+    for shot in script["shots"]:
+        for b in shot["beats"]:
+            if b.get("type") == "line":
+                d = max(0.7, len(b["text"]) * 0.062)
+                n = int(d * 60)
+                out.append({"dur": d, "wav": "", "env": [0.6 + 0.4 * math.sin(i * 0.9) for i in range(n)],
+                            "visemes": [[i * 0.12, "AEOCM"[i % 5]] for i in range(int(d / 0.12))]})
+    return out
+
+
+_NUM = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
+        "10": "ten", "11": "eleven", "12": "twelve", "20": "twenty", "100": "hundred", "1000": "thousand"}
+
+
+def _norm_word(w: str) -> str:
+    w = re.sub(r"[^a-z0-9]", "", w.lower())
+    return _NUM.get(w, w)
+
+
+def _word_times(words: list[str], t0: float, t1: float, voiced: list | None) -> list[tuple[float, float]]:
+    """When each caption word is spoken. With `voiced` (word timings heard in the recorded line, relative to its start)
+    matching words take the heard times and the rest are spread between them; without it, times follow word length."""
+    wt = [len(w) + (4 if w[-1] in ",.!?…" else 1) for w in words]
+    total = float(sum(wt))
+    est, acc = [], 0.0
+    for k in wt:
+        a = t0 + (t1 - t0) * acc / total
+        acc += k
+        est.append((a, t0 + (t1 - t0) * acc / total))
+    if not voiced:
+        return est
+    import difflib
+    heard = [_norm_word(v[2]) for v in voiced]
+    mine = [_norm_word(w) for w in words]
+    anchor: dict[int, tuple[float, float]] = {}
+    where: dict[int, int] = {}
+    for blk in difflib.SequenceMatcher(None, mine, heard, autojunk=False).get_matching_blocks():
+        for i in range(blk.size):
+            v = voiced[blk.b + i]
+            anchor[blk.a + i] = (t0 + float(v[0]), t0 + float(v[1]))
+            where[blk.a + i] = blk.b + i
+    if len(anchor) < max(1, len(words) // 3):
+        return est
+    out = list(est)
+    idx = sorted(anchor)
+    for i in range(len(words)):
+        if i in anchor:
+            out[i] = anchor[i]
+            continue
+        lo = max((j for j in idx if j < i), default=None)
+        hi = min((j for j in idx if j > i), default=None)
+        b = anchor[hi][0] if hi is not None else t1
+        nxt = where[lo] + 1 if lo is not None else 0                  # the unmatched words start with the next heard word
+        a = t0 + float(voiced[nxt][0]) if nxt < len(voiced) and t0 + float(voiced[nxt][0]) < b else (anchor[lo][1] if lo is not None else t0)
+        span = [k for k in range(len(words)) if (lo is None or k > lo) and (hi is None or k < hi)]
+        w_all = sum(wt[k] for k in span) or 1
+        before = sum(wt[k] for k in span if k < i)
+        out[i] = (a + (b - a) * before / w_all, a + (b - a) * (before + wt[i]) / w_all)
+    return out
+
+
+def caption_chunks(caption: str, t0: float, t1: float, voiced: list | None = None) -> list[dict]:
+    """Short, complete phrases: break after punctuation first, at most 4 words / 20 letters, no lonely last word."""
+    words = caption.split()
+    if not words:
+        return []
+    times = _word_times(words, t0, t1, voiced)
+    chunks, cur, n = [], [], 0
+    for w, tm in zip(words, times):
+        if cur and (n + len(w) + 1 > 20 or len(cur) >= 4 or cur[-1][0][-1] in ".!?…,;:—"):
+            chunks.append(cur)
+            cur, n = [], 0
+        cur.append((w, tm))
+        n += len(w) + 1
+    if cur:
+        if len(cur) == 1 and chunks and chunks[-1][-1][0][-1] not in ".!?…" and \
+                sum(len(w) + 1 for w, _ in chunks[-1]) + len(cur[0][0]) <= 24:
+            chunks[-1] += cur                                    # 'the sand.' never sits alone on screen
+        else:
+            chunks.append(cur)
+    out = [{"t0": c[0][1][0], "t1": c[-1][1][1], "text": " ".join(w for w, _ in c),
+            "words": [[round(a, 3), round(b, 3), w] for w, (a, b) in c]} for c in chunks]
+    for a, b in zip(out, out[1:]):                               # no blank flicker between phrases of one line
+        a["t1"] = max(a["t1"], b["t0"] - 0.12)
+    for ch in out:
+        ch["t0"], ch["t1"] = round(ch["t0"], 3), round(ch["t1"], 3)
+    return out
+
+
+def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) -> dict:
+    """Lay every beat on the clock. `audio` holds the measured length of every spoken line, in order."""
+    tune = tune or {}
+    gap_k, pause_k = tune.get("gap", 1.0), tune.get("pause", 1.0)
+    people.set_cast(script.get("cast") or {})
+    t = 0.12
+    lines, sfx, music, shots = [], [], [], []
+    state: dict[str, dict] = {}
+    loc = None
+    li = 0
+    music.append([0.0, script.get("music", "bouncy")])
+    last_speaker = None
+
+    def st(who):
+        return state.setdefault(who, {"x": 800.0, "facing": 1, "expr": "neutral", "gesture": "rest", "look": "camera", "visible": False})
+
+    def settle(who, x):
+        """Where `who` can stand near x without covering anyone who is already standing still.
+        Picks the nearest free spot; never jumps through a neighbour to the other side."""
+        lo, hi = STAGE_X0 - 60, STAGE_X1 + 60
+        others = [(so["x"], min_gap(who, o)) for o, so in state.items() if o != who and so["visible"]]
+        x = max(lo, min(hi, x))
+        if all(abs(x - ox) >= g for ox, g in others):
+            return x
+        cands = [lo, hi] + [ox + s * g for ox, g in others for s in (-1, 1)]
+        free = [c for c in cands if lo <= c <= hi and all(abs(c - ox) >= g - 0.5 for ox, g in others)]
+        if free:
+            return min(free, key=lambda c: abs(c - x))
+        # no gap is big enough: take the spot that crowds people least
+        grid = [lo + (hi - lo) * i / 80 for i in range(81)]
+        return max(grid, key=lambda c: (min(abs(c - ox) / g for ox, g in others), -abs(c - x)))
+
+    def layout(placed: list):
+        """Lay out everyone placed at the start of a shot together (plus anyone already standing there):
+        keep their left-to-right order, keep them apart, and fit them on the stage."""
+        lo, hi = STAGE_X0 - 60, STAGE_X1 + 60
+        names = [p["who"] for p in placed]
+        want = {p["who"]: stage_x(p["x"]) for p in placed}
+        for o, so in state.items():
+            if o not in want and so["visible"]:
+                want[o] = so["x"]
+        order = sorted(want, key=lambda w: (want[w], names.index(w) if w in names else -1))
+        xs = [max(lo, min(hi, want[w])) for w in order]
+        gaps = [min_gap(a, b) for a, b in zip(order, order[1:])]
+        for i in range(1, len(xs)):
+            xs[i] = max(xs[i], xs[i - 1] + gaps[i - 1])
+        if xs and xs[-1] > hi:
+            xs[-1] = hi
+            for i in range(len(xs) - 2, -1, -1):
+                xs[i] = min(xs[i], xs[i + 1] - gaps[i])
+        if xs and xs[0] < lo:                                              # not enough room: share it out evenly
+            k = (hi - lo) / max(1.0, sum(gaps))
+            xs = [lo + k * sum(gaps[:i]) for i in range(len(xs))]
+        return dict(zip(order, xs))
+
+    scene = None
+    pstate: dict[str, dict] = {}                                      # props that move (they have an 'id' in the scene)
+    for si, shot in enumerate(script["shots"]):
+        if shot.get("scene"):
+            scene = shot["scene"]
+        if hscenes.scene_key(scene) != loc:
+            for s_ in state.values():
+                s_["visible"] = False
+            loc = hscenes.scene_key(scene)
+            pstate = {}
+            indoor = scene.get("type") == "indoor"
+            for p in scene.get("props") or []:
+                if p.get("id"):
+                    px, _, _, _ = hscenes.prop_pos(p, indoor)
+                    pstate[p["id"]] = {"x": px, "air": float(p.get("air", 0)), "rot": float(p.get("rot", 0)), "set": {}}
+        spots = layout(shot.get("place") or [])
+        for w, xw in spots.items():
+            st(w)["x"] = xw
+        for p in shot.get("place") or []:
+            s_ = st(p["who"])
+            s_["visible"] = True
+            if p.get("facing"):
+                s_["facing"] = 1 if p["facing"] == "right" else -1
+            for k in ("expr", "gesture", "look"):
+                if p.get(k):
+                    s_[k] = p[k]
+        t0 = t
+        sid = shot.get("id") or f"s{si + 1}"
+        fix = (tune.get("shots") or {}).get(sid, {})                   # repairs from the review step
+        sh = {"id": sid, "index": si, "t0": t0, "location": loc, "scene": scene, "screen": scene.get("type") in SCREEN_SCENES,
+              "label": shot.get("label"), "effects": [],
+              "chars": {w: {"init": dict(s_), "keys": []} for w, s_ in state.items()},
+              "cam": [], "hand": [], "items": [], "shakes": [], "bell": None, "overlays": [], "photo": None,
+              "transition": shot.get("transition", "cut"),
+              "props": {i: {"init": json.loads(json.dumps(s_)), "keys": []} for i, s_ in pstate.items()},
+              "move": fix.get("move") or (shot.get("cam") or {}).get("move", "none")}
+        punch = [0]
+        if shot.get("music"):
+            music.append([t0, shot["music"]])
+
+        def key(who, tk, **kw):
+            if who not in sh["chars"]:                               # not known at the start of the shot = not on screen yet
+                sh["chars"][who] = {"init": {**st(who), "visible": False}, "keys": []}
+            sh["chars"][who]["keys"].append({"t": round(tk, 3), **kw})
+
+        def cam_key(cam, tk, first=False):
+            on = cam.get("on", "all")
+            sh["cam"].append({"t": round(tk, 3), "on": on, "zoom": cam.get("zoom"), "zk": float(fix.get("zoom_k", 1.0)),
+                              "ease": 0.0 if first else CAM_EASE[cam.get("ease", "smooth")]})
+
+        def acting(b, who, tk, speaker=None):
+            s_ = st(who)
+            if b.get("expr") and b["expr"] != s_["expr"]:
+                key(who, tk, k="expr", v=b["expr"])
+                s_["expr"] = b["expr"]
+                if who == "tock" and b["expr"] == "scared":           # running gag: his alarm goes off when he panics
+                    key(who, tk, k="do", v="ring", dur=0.9)
+                    sfx.append([tk, "ring", 0.55])
+            if b.get("gesture") and b["gesture"] != s_["gesture"]:
+                key(who, tk, k="gesture", v=b["gesture"])
+                s_["gesture"] = b["gesture"]
+            look = b.get("look")
+            if look and look != s_["look"]:
+                key(who, tk, k="look", v=look)
+                s_["look"] = look
+            if look in ("left", "right"):
+                f = 1 if look == "right" else -1
+                if f != s_["facing"]:
+                    key(who, tk, k="facing", v=f)
+                    s_["facing"] = f
+            elif look in CAST and look in state and state[look]["visible"]:
+                f = 1 if state[look]["x"] >= s_["x"] else -1
+                if f != s_["facing"]:
+                    key(who, tk, k="facing", v=f)
+                    s_["facing"] = f
+            elif isinstance(look, str) and look.startswith("@") and look[1:] in pstate:
+                f = 1 if pstate[look[1:]]["x"] >= s_["x"] else -1
+                if f != s_["facing"] and not b.get("keep_facing"):
+                    key(who, tk, k="facing", v=f)
+                    s_["facing"] = f
+            if b.get("hold") is not None:
+                key(who, tk, k="hold", v=b["hold"])
+            if b.get("emote"):
+                key(who, tk, k="emote", v=b["emote"], dur=1.1)
+                sfx.append([tk, "pop", 0.5])
+            if b.get("do") in ONESHOTS and b.get("type") != "action":
+                key(who, tk, k="do", v=b["do"], dur=float(b.get("dur_do") or ONESHOTS[b["do"]]))
+                _do_sfx(b["do"], tk, sfx, sh)
+            if b.get("sfx"):
+                sfx.append([tk, b["sfx"], 0.8])
+
+        cam_key(shot.get("cam") or {}, t0, first=True)
+        for p in shot.get("place") or []:                              # something in the hand from the start of the shot
+            if p.get("hold") is not None:
+                key(p["who"], t0, k="hold", v=p["hold"])
+        for b in shot["beats"]:
+            typ = b.get("type")
+            if b.get("cam"):
+                lead = min(0.45, CAM_EASE[b["cam"].get("ease", "smooth")] * 0.5) if typ == "line" else 0.0
+                cam_key(b["cam"], max(sh["cam"][-1]["t"] + 0.05, t0, t - lead))   # the camera lands as the line starts
+            if b.get("music") and typ != "music":
+                music.append([round(t, 3), b["music"]])
+            if typ == "line" and fix.get("punch") and not b.get("cam") and not sh["screen"]:
+                punch[0] += 1                                          # repair for a static shot: cut in on every other line
+                vis = sorted(w for w, s_ in state.items() if s_["visible"])
+                if vis:
+                    target = vis[(punch[0] // 2) % len(vis)]
+                    cam_key({"on": [target], "zoom": 1.4, "ease": "snap"} if punch[0] % 2 else {"on": "all", "ease": "snap"}, t)
+            if typ == "line" and b.get("who", NARRATOR) == NARRATOR:
+                a = audio[li]
+                dur = float(a["dur"])
+                for r in b.get("react") or []:                         # characters act while the narrator talks
+                    acting(r, r["who"], t + float(r.get("at", 0.0)) * dur)
+                if b.get("sfx"):
+                    sfx.append([t, b["sfx"], 0.8])
+                cap = b.get("caption") or b["text"]
+                lines.append({"i": li, "who": NARRATOR, "text": b["text"], "caption": cap, "t0": round(t, 3), "t1": round(t + dur, 3),
+                              "wav": a.get("wav", ""), "env": a.get("env", []), "visemes": [], "shot": si,
+                              "cap_y": b.get("cap_y", CAPTION_Y), "chunks": caption_chunks(cap, t, t + dur, a.get("words"))})
+                li += 1
+                t += dur + float(b.get("gap", 0.3)) * gap_k
+            elif typ == "effect":
+                ex = 100 + float(b.get("x", 0.5)) * (WORLD_W - 200)
+                sh["effects"].append([round(t, 3), b["kind"], ex])
+                s_fx = {"explosion": [("boom", 1.0)], "fireworks": [("pop", 0.6), ("sparkle", 0.6)], "flash": [("whoosh", 0.5)],
+                        "lightning": [("thunder", 1.0)], "splash": [("splash", 0.8)], "smoke_puff": [("whoosh", 0.4)],
+                        "sparkle": [("sparkle", 0.6)], "dust": [("thud", 0.5)], "gust": [("wind", 0.8)], "ash": [],
+                        "sand": []}.get(b["kind"], [])
+                if b.get("silent"):
+                    s_fx = []
+                for name, g in s_fx:
+                    sfx.append([t, name, g])
+                if b["kind"] in ("explosion", "lightning"):
+                    sh["shakes"].append([round(t, 3), 1.0])
+                if b.get("wait"):
+                    t += float(b.get("dur", 0.6))
+            elif typ == "line":
+                a = audio[li]
+                who = b["who"]
+                dur = float(a["dur"])
+                look = b.get("look")
+                if not look:                                         # talk to whoever spoke last, or the nearest other character
+                    others = [w for w, s_ in state.items() if s_["visible"] and w != who]
+                    if last_speaker in others:
+                        look = last_speaker
+                    elif others:
+                        look = min(others, key=lambda w: abs(state[w]["x"] - st(who)["x"]))
+                    else:
+                        look = "camera"
+                acting({**b, "look": look}, who, t, speaker=who)
+                reacted = set()
+                for r in b.get("react") or []:
+                    acting(r, r["who"], t + float(r.get("at", 0.3)) * dur)
+                    reacted.add(r["who"])
+                rnd = random.Random(li * 7 + 1)
+                for w, s_ in state.items():                           # everyone else turns to listen
+                    if s_["visible"] and w != who and w not in reacted and s_["look"] != who:
+                        acting({"look": who}, w, t + rnd.uniform(0.05, 0.3))
+                cap = b.get("caption") or b["text"]
+                lines.append({"i": li, "who": who, "text": b["text"], "caption": cap, "t0": round(t, 3), "t1": round(t + dur, 3),
+                              "wav": a.get("wav", ""), "env": a.get("env", []), "visemes": a.get("visemes", []), "shot": si,
+                              "cap_y": b.get("cap_y", CAPTION_Y), "chunks": caption_chunks(cap, t, t + dur)})
+                li += 1
+                last_speaker = who
+                t += dur + float(b.get("gap", 0.2)) * gap_k
+            elif typ == "action":
+                who, do = b["who"], b["do"]
+                s_ = st(who)
+                if do in MOVES:
+                    if do == "enter":
+                        frm = b.get("from", "left")
+                        x1 = settle(who, stage_x(b["to"]))
+                        if frm == "top":
+                            mode, x0, dur = "fall", x1, float(b.get("dur") or 0.75)
+                        else:
+                            x0 = -260.0 if frm == "left" else WORLD_W + 260.0
+                            mode = "hop" if CAST[who].hip is None else "walk"
+                            dur = float(b.get("dur") or max(0.9, abs(x1 - x0) / 620))
+                        s_["visible"] = True
+                        key(who, t, k="vis", v=True)
+                    elif do == "exit":
+                        x0 = s_["x"]
+                        x1 = -280.0 if b.get("to", "left") == "left" else WORLD_W + 280.0
+                        mode = "hop" if CAST[who].hip is None else "run"
+                        dur = float(b.get("dur") or max(0.8, abs(x1 - x0) / 760))
+                    else:
+                        s_["visible"] = False
+                        x0, x1 = s_["x"], settle(who, stage_x(b["to"]))
+                        s_["visible"] = True
+                        mode = {"walk_to": "walk", "run_to": "run", "hop_to": "hop", "slide_to": "slide"}[do]
+                        if CAST[who].hip is None and mode in ("walk", "run"):
+                            mode = "hop"
+                        speed = {"walk": 430, "run": 820, "hop": 470, "slide": 900}[mode]
+                        dur = float(b.get("dur") or max(0.45, abs(x1 - x0) / speed))
+                    if mode != "fall" and abs(x1 - x0) > 4:
+                        f = 1 if x1 > x0 else -1
+                        if f != s_["facing"]:
+                            key(who, t, k="facing", v=f)
+                            s_["facing"] = f
+                    key(who, t, k="move", mode=mode, x0=round(x0, 1), x1=round(x1, 1), dur=round(dur, 3))
+                    s_["x"] = x1
+                    if mode == "fall":
+                        sfx.append([t, "slide_down", 0.5])
+                        sfx.append([t + dur * 0.62, "thud", 0.9])
+                        sh["shakes"].append([round(t + dur * 0.62, 3), 0.8])
+                    elif mode == "hop":
+                        n = max(1, round(abs(x1 - x0) / 190))
+                        for k_ in range(n):
+                            sfx.append([t + dur * (k_ + 0.9) / n, "boing", 0.32])
+                    elif mode in ("walk", "run"):
+                        sfx.append([t, "steps", 0.5, round(dur, 2)])
+                    elif mode == "slide":
+                        sfx.append([t, "zip", 0.6])
+                    if do == "exit":
+                        key(who, t + dur, k="vis", v=False)
+                        s_["visible"] = False
+                else:
+                    dur = float(b.get("dur") or ONESHOTS[do])
+                    key(who, t, k="do", v=do, dur=dur)
+                    _do_sfx(do, t, sfx, sh)
+                    if do == "turn":
+                        s_["facing"] = -s_["facing"]
+                        key(who, t, k="facing", v=s_["facing"])
+                acting({k: v for k, v in b.items() if k not in ("do",)}, who, t)
+                if b.get("wait", True):
+                    t += dur + 0.05
+            elif typ == "pause":
+                for r in b.get("react") or []:
+                    acting(r, r["who"], t + float(r.get("at", 0.0)) * b["dur"])
+                t += float(b["dur"]) * pause_k
+            elif typ == "sfx":
+                sfx.append([t, b["name"], float(b.get("gain", 0.9))] + ([float(b["dur"])] if b.get("dur") else []))
+            elif typ == "hand":
+                do = b["do"]
+                dur = float(b.get("dur") or {"lower": 1.3, "raise": 0.9, "release": 0.1, "grab": 0.4}[do])
+                hk = {"t": round(t, 3), "do": do, "dur": dur}
+                if do == "lower":
+                    hk["x"] = settle(b["carry"], stage_x(b.get("x", 0.5))) if b.get("carry") else stage_x(b.get("x", 0.5))
+                    hk["carry"] = b.get("carry")
+                    hk["low"] = bool(b.get("low")) and not b.get("carry")      # reach right down to the floor (to take a prop)
+                    if b.get("carry"):
+                        key(b["carry"], t, k="vis", v=True)
+                        key(b["carry"], t, k="carry", v=True)
+                        st(b["carry"]).update(x=hk["x"], visible=True)
+                    sfx.append([t, "whoosh", 0.55])
+                elif do == "release":
+                    held = next((h.get("carry") for h in reversed(sh["hand"]) if h["do"] in ("lower", "grab") and h.get("carry")), None)
+                    hk["who"] = held
+                    if held:
+                        key(held, t, k="carry", v=False)
+                        sfx.append([t + 0.3, "thud", 0.9])
+                        sh["shakes"].append([round(t + 0.3, 3), 0.7])
+                elif do == "grab":
+                    hk["carry"] = b["who"]
+                    hk["x"] = st(b["who"])["x"]
+                    key(b["who"], t + dur, k="carry", v=True)
+                    sfx.append([t, "whoosh", 0.55])
+                elif do == "raise":
+                    held = next((h.get("carry") for h in reversed(sh["hand"]) if h["do"] == "grab"), None)
+                    released = any(h["do"] == "release" for h in sh["hand"])
+                    if held and not released:
+                        key(held, t + dur, k="vis", v=False)
+                        st(held)["visible"] = False
+                    sfx.append([t, "whoosh", 0.4])
+                sh["hand"].append(hk)
+                if b.get("wait", True) and do != "release":
+                    t += dur
+            elif typ == "item":
+                ik = {"t": round(t, 3), "id": b["id"], "kind": b.get("kind", "ticket"), "do": b["do"]}
+                if "x" in b:
+                    ik["x"] = stage_x(b["x"])
+                if b.get("who"):
+                    ik["who"] = b["who"]
+                sh["items"].append(ik)
+                if b["do"] == "drop":
+                    sfx.append([t, "slide_down", 0.4])
+                    sfx.append([t + 0.55, "tick", 0.8])
+                    t += 0.6
+                elif b["do"] in ("place", "give"):
+                    sfx.append([t, "pop", 0.6])
+                elif b["do"] == "toss":                                  # flipped up from the hand, caught again
+                    ik["dur"] = float(b.get("dur", 1.1))
+                    ik["height"] = float(b.get("height", 520))
+                    sfx.append([t, "coin", 0.9])
+                    sfx.append([t + ik["dur"] - 0.05, "tick", 0.7])
+                    if b.get("wait", False):
+                        t += ik["dur"]
+            elif typ == "prop":                                          # a prop moves, turns, rises or changes (lit, broken...)
+                pid = b["id"]
+                ps = pstate[pid]
+                dur = float(b.get("dur", 0.0 if not b.get("to") else 1.0))
+                tk = round(t + float(b.get("delay", 0.0)), 3)
+                if b.get("to"):                                          # a move waits for the previous move of this prop to finish
+                    tk = max(tk, round(ps.get("busy", 0.0), 3))
+                    ps["busy"] = tk + dur
+                pk = {"t": tk, "dur": max(dur, 0.001), "ease": b.get("ease", "in_out"),
+                      "ease_air": b.get("ease_air"), "ease_rot": b.get("ease_rot")}
+                to = b.get("to") or {}
+                if "x" in to:
+                    pk["x0"], pk["x1"] = ps["x"], 100 + float(to["x"]) * (WORLD_W - 200)
+                    ps["x"] = pk["x1"]
+                if "air" in to:
+                    pk["a0"], pk["a1"] = ps["air"], float(to["air"])
+                    ps["air"] = pk["a1"]
+                if "rot" in to:
+                    pk["r0"], pk["r1"] = ps["rot"], float(to["rot"])
+                    ps["rot"] = pk["r1"]
+                if b.get("set"):
+                    pk["set"] = dict(b["set"])
+                    ps["set"].update(b["set"])
+                sh["props"][pid]["keys"].append(pk)
+                if b.get("sfx"):
+                    sfx.append([tk, b["sfx"], float(b.get("gain", 0.8))] + ([float(b["sfx_dur"])] if b.get("sfx_dur") else []))
+                if b.get("land"):                                        # touches down at the end: dust and a bump
+                    sh["effects"].append([round(tk + dur, 3), "dust", ps["x"]])
+                    sh["shakes"].append([round(tk + dur, 3), float(b.get("land", 0.6))])
+                    sfx.append([tk + dur, "thud", 0.7])
+                if b.get("wait", True):
+                    t = max(t, tk + dur)
+            elif typ == "photo":                                         # click: the picture freezes into an old photograph
+                sh["photo"] = {"t": round(t, 3), "dur": float(b.get("dur", 2.2)), "caption": b.get("caption", "")}
+                sfx.append([t, "click", 1.0])
+                t += float(b.get("dur", 2.2)) if b.get("wait", False) else 0.0
+            elif typ == "compare":                                       # two bars: a number next to something familiar
+                sh["overlays"].append({"kind": "compare", "t": round(t, 3), "dur": float(b.get("dur", 3.5)),
+                                       "a": b["a"], "b": b["b"], "unit": b.get("unit", "")})
+                sfx.append([t, "whoosh", 0.4])
+            elif typ == "shake":
+                sh["shakes"].append([round(t, 3), float(b.get("amount", 1.0))])
+            elif typ == "bell":
+                sh["bell"] = round(t, 3)
+                sfx.append([t, "ding", 1.0])
+                t += 0.25
+            elif typ == "music":
+                music.append([round(t, 3), b["mood"]])
+        t += float(shot.get("hold", 0.15)) + float(fix.get("hold", 0.0))
+        sh["t1"] = round(t, 3)
+        shots.append(sh)
+        if not sh["screen"]:                                           # background sound for the place (fire, sea, wind)
+            kinds = {p.get("kind") for p in scene.get("props") or []}
+            amb = "crackle" if kinds & {"fire", "campfire"} else ("waves" if scene.get("far") == "sea" or scene.get("ground") == "deck" else
+                                                                  ("wind" if scene.get("weather") in ("rain", "snow") or scene.get("sky") == "storm" else None))
+            if amb:
+                sfx.append([round(t0, 3), amb, 0.3, round(t - t0 + 0.4, 2)])
+
+    # no closing card: a short hold on the final action with a small logo over it
+    end_t0 = t + 0.1
+    end_text = script.get("end_text") or "FOLLOW FOR MORE"
+    total = end_t0 + float(script.get("end_hold", 1.4))
+    shots[-1]["t1"] = round(total, 3)
+    if script.get("cliffhanger"):
+        sfx.append([end_t0 - 0.05, "sting", 0.95])
+    tl = {"fps": 30, "duration": round(total, 3), "day": script.get("day", 0), "number": script.get("number", 0),
+          "title": script.get("title", ""), "hook": (script.get("hook") or "").strip()[:32], "shots": shots, "lines": lines, "cast": script.get("cast") or {},
+          "date": script.get("date", ""), "place": script.get("place", ""),
+          "sfx": [[round(s[0], 3)] + list(s[1:]) for s in sorted(sfx, key=lambda s: s[0])],
+          "music": music, "end": {"t0": round(end_t0, 3), "text": end_text}, "tune": tune}
+    for sh in shots:
+        sh["hash"] = shot_hash(tl, sh)
+    return tl
+
+
+def _do_sfx(do: str, t: float, sfx: list, sh: dict) -> None:
+    if do == "jump":
+        sfx.append([t + 0.1, "boing", 0.55])
+    elif do == "hop":
+        sfx.append([t, "boing", 0.35])
+    elif do == "ring":
+        sfx.append([t, "ring", 0.6])
+    elif do == "faint":
+        sfx.append([t + 0.1, "slide_down", 0.5])
+        sfx.append([t + 0.55, "thud", 0.8])
+        sh["shakes"].append([round(t + 0.55, 3), 0.5])
+    elif do == "spin":
+        sfx.append([t, "whoosh", 0.5])
+    elif do == "double_take":
+        sfx.append([t + 0.25, "zip", 0.4])
+
+
+def min_gap(a: str, b: str) -> float:
+    return CAST[a].reach_w * CAST[a].scale + CAST[b].reach_w * CAST[b].scale + 28
+
+
+def shot_hash(tl: dict, sh: dict) -> str:
+    """Changes only when something visible in this shot changes, so untouched shots are not drawn again."""
+    lines = [{k: v for k, v in ln.items() if k != "wav"} for ln in tl["lines"] if ln["t1"] > sh["t0"] and ln["t0"] < sh["t1"]]
+    blob = json.dumps([{k: v for k, v in sh.items() if k != "hash"}, lines, tl["day"], tl["end"], tl["title"], tl.get("hook", ""), tl["number"],
+                       tl.get("cast"), RENDER_VERSION], sort_keys=True)
+    return hashlib.sha1(blob.encode()).hexdigest()[:12]
+
+
+def shot_at(tl: dict, t: float) -> dict:
+    for sh in tl["shots"]:
+        if t < sh["t1"]:
+            return sh
+    return tl["shots"][-1]
+
+
+# ================================================================ timeline -> pose
+def _blinks(who: str, number: int) -> list[float]:
+    rnd = random.Random(f"{who}{number}")
+    out, t = [], rnd.uniform(0.8, 2.5)
+    while t < 90:
+        out.append(t)
+        t += rnd.uniform(1.8, 4.6)
+        if rnd.random() < 0.18:
+            out.append(t + 0.24)                                       # a double blink now and then
+    return out
+
+
+_blink_cache: dict = {}
+
+
+def _line_for(tl: dict, who: str, t: float):
+    for ln in tl["lines"]:
+        if ln["who"] == who and ln["t0"] <= t < ln["t1"] + 0.06:
+            return ln
+    return None
+
+
+def _look_vec(tl, sh, who, target, facing, x, t):
+    """(look x, look y, turn) in the character's own space (x positive = the way they face)."""
+    if target == "camera":
+        return 0.0, 0.0, 0.12
+    if target == "up":
+        return 0.15, -0.9, 0.3
+    if target == "down":
+        return 0.15, 0.85, 0.3
+    if target in ("left", "right"):
+        return 0.8, 0.0, 0.7
+    if target == "away":
+        return -0.85, 0.15, 0.2
+    if target == "hand":
+        hs = hand_at(tl, sh, t)
+        if hs:
+            return clamp((hs["x"] - x) * facing / 300, -0.9, 0.9), -0.85, 0.35
+        return 0.1, -0.9, 0.3
+    if isinstance(target, str) and target.startswith("@"):            # eyes follow a moving prop (a plane, a ship...)
+        ps = prop_at(sh, target[1:], t)
+        if ps is None:
+            return 0.0, 0.0, 0.12
+        kind = next((p.get("kind") for p in (sh["scene"].get("props") or []) if p.get("id") == target[1:]), "")
+        hgt = PROP_BOX.get(kind, (150, 300))[1] * 0.5 + ps["air"]
+        dx_ = (ps["x"] - x) * facing
+        side = 1.0 if dx_ >= 0 else -1.0
+        up = clamp(-(hgt - 330) / max(260.0, abs(dx_)), -0.95, 0.6)
+        return 0.75 * side, up, 0.55
+    other = sh["chars"].get(target)
+    if other is None:
+        return 0.0, 0.0, 0.12
+    ox = _x_only(other, t)
+    my, oy = CAST[who], CAST[target]
+    dy = ((-oy.face[1] * oy.scale) - (-my.face[1] * my.scale)) / 420.0     # positive = the other face is higher
+    side = 1.0 if (ox - x) * facing >= 0 else -1.0
+    return 0.8 * side, clamp(-dy, -0.7, 0.7), 0.62
+
+
+def _x_only(ch: dict, t: float) -> float:
+    x = ch["init"]["x"]
+    for k in ch["keys"]:
+        if k.get("k") == "move" and k["t"] <= t:
+            u = clamp((t - k["t"]) / k["dur"])
+            x = lerp(k["x0"], k["x1"], ease_in_out(u) if k["mode"] != "fall" else 1.0)
+    return x
+
+
+def pose_at(tl: dict, sh: dict, who: str, t: float) -> dict | None:
+    """Everything the rig needs to draw `who` at time t, or None when they are not on stage."""
+    ch = sh["chars"].get(who)
+    if ch is None:
+        return None
+    rig = CAST[who]
+    init = ch["init"]
+    x = init["x"]
+    vis = init["visible"]
+    expr_a = expr_b = init["expr"]
+    t_expr = -9.0
+    ga = gb = init["gesture"]
+    t_g = -9.0
+    look_a = look_b = init["look"]
+    t_look = -9.0
+    f_a = f_b = init["facing"]
+    t_f = -9.0
+    lift = squash = lean = face_dx = face_dy = dx = 0.0
+    walk = walk_amt = 0.0
+    spin = 1.0
+    scale_pop = 1.0
+    special = {}
+    emote = None
+    carried = False
+    t_drop = None
+    hold = None
+    for k in ch["keys"]:
+        tk = k["t"]
+        if tk > t:
+            break
+        kind = k["k"]
+        if kind == "vis":
+            vis = k["v"]
+        elif kind == "hold":
+            hold = k["v"]
+        elif kind == "expr":
+            expr_a, expr_b, t_expr = expr_b, k["v"], tk
+        elif kind == "gesture":
+            ga, gb, t_g = gb, k["v"], tk
+        elif kind == "look":
+            look_a, look_b, t_look = look_b, k["v"], tk
+        elif kind == "facing":
+            f_a, f_b, t_f = f_b, k["v"], tk
+        elif kind == "emote":
+            if t - tk < k["dur"]:
+                emote = (k["v"], (t - tk) / k["dur"])
+        elif kind == "carry":
+            carried = k["v"]
+            if not carried:
+                t_drop = tk
+        elif kind == "move":
+            u = clamp((t - tk) / k["dur"])
+            mode = k["mode"]
+            dist = k["x1"] - k["x0"]
+            if mode == "fall":
+                x = k["x1"]
+                fall_u = clamp(u / 0.62)
+                if fall_u < 1:
+                    lift = 1900 * (1 - fall_u * fall_u)
+                    squash -= 0.1
+                else:
+                    v = (u - 0.62) / 0.38
+                    squash += 0.3 * (1 - v) * math.cos(v * 9)
+                    lift = max(0.0, math.sin(v * math.pi * 2)) * 30 * (1 - v)
+            elif mode == "hop":
+                n = max(1, round(abs(dist) / 190))
+                h = u * n
+                i, fr = min(n - 1, int(h)), h - min(n - 1, int(h))
+                if u >= 1:
+                    x = k["x1"]
+                else:
+                    x = k["x0"] + dist * (i + ease_in_out(clamp(fr / 0.8))) / n
+                    air = clamp(fr / 0.8)
+                    lift = 4 * 70 * air * (1 - air)
+                    squash += -0.07 * math.sin(air * math.pi) if fr < 0.8 else 0.16 * math.sin((fr - 0.8) / 0.2 * math.pi)
+                    lean += (8 if dist > 0 else -8) * math.sin(air * math.pi) * f_b * (1 if dist * f_b > 0 else -1)
+            elif mode == "slide":
+                x = lerp(k["x0"], k["x1"], ease_out(u))
+                if u < 1:
+                    lean -= 12 * (1 - u)
+            else:
+                x = lerp(k["x0"], k["x1"], ease_in_out(u))
+                if u < 1:
+                    amt = min(1.0, u * 6, (1 - u) * 6)
+                    walk = abs(x - k["x0"]) / (30 if mode == "walk" else 42)
+                    walk_amt = amt
+                    lift += abs(math.sin(walk)) * 9 * amt
+                    lean += (9 if mode == "run" else 3) * amt
+        elif kind == "do":
+            u = (t - tk) / k["dur"]
+            if 0 <= u < 1:
+                v = k["v"]
+                if v in ("jump", "hop"):
+                    hgt = 150 if v == "jump" else 46
+                    if u < 0.22:
+                        squash += 0.2 * math.sin(u / 0.22 * math.pi * 0.5)
+                    elif u < 0.8:
+                        a = (u - 0.22) / 0.58
+                        lift += 4 * hgt * a * (1 - a)
+                        squash -= 0.1 * math.sin(a * math.pi)
+                    else:
+                        squash += 0.2 * math.sin((u - 0.8) / 0.2 * math.pi)
+                elif v == "bounce":
+                    lift += abs(math.sin(u * math.pi * 3)) * 48
+                    squash += 0.08 * math.cos(u * math.pi * 6)
+                elif v == "shake":
+                    dx += math.sin(t * 80) * 7 * math.sin(u * math.pi)
+                elif v == "nod":
+                    face_dy += math.sin(u * math.pi * 4) * 13 * (1 - u * 0.4)
+                    lean += math.sin(u * math.pi * 4) * 2.5
+                elif v == "shake_head":
+                    face_dx += math.sin(u * math.pi * 5) * 20 * (1 - u * 0.3)
+                elif v == "double_take":
+                    face_dx += (-26 * ease_out(u / 0.3) if u < 0.3 else -26 * (1 - ease_back((u - 0.3) / 0.25)))
+                    if 0.3 < u < 0.6:
+                        squash -= 0.06
+                elif v == "flinch":
+                    a = math.sin(clamp(u / 0.25) * math.pi / 2) * (1 - ease_in_out(clamp((u - 0.4) / 0.6)))
+                    lean -= 13 * a
+                    squash += 0.1 * a
+                    dx -= 22 * a * f_b
+                elif v == "slump":
+                    a = ease_out(u / 0.4) * (1 - ease_in(clamp((u - 0.75) / 0.25)))
+                    squash += 0.13 * a
+                    face_dy += 10 * a
+                elif v == "spin":
+                    spin = math.cos(u * math.pi * 4)
+                    lift += math.sin(u * math.pi) * 30
+                elif v == "faint":
+                    a = bounce_out(clamp(u / 0.35)) if u < 0.82 else 1 - ease_in_out((u - 0.82) / 0.18)
+                    lean -= 86 * a
+                elif v == "lean_in":
+                    a = ease_back(clamp(u / 0.25)) * (1 - ease_in_out(clamp((u - 0.75) / 0.25)))
+                    lean += 6 * a
+                    dx += 12 * a * f_b
+                elif v == "ring":
+                    special["ring"] = math.sin(u * math.pi) ** 0.4
+                    dx += math.sin(t * 95) * 5
+                elif v == "turn":
+                    pass
+    if not vis:
+        return None
+    # ---- held by the hand, or just dropped by it
+    y_off = 0.0
+    hs = hand_at(tl, sh, t)
+    if carried and hs:
+        x = hs["x"]
+        y_off = hs["tip"] + rig.height * rig.scale - 70 - FLOOR_Y
+        lean += math.sin(t * 5.2) * 7
+        special["carried"] = True
+    elif t_drop is not None:
+        hs0 = hand_at(tl, sh, t_drop)
+        if hs0:
+            h0 = FLOOR_Y - (hs0["tip"] + rig.height * rig.scale - 70)
+            fall = t - t_drop
+            tf = math.sqrt(max(0.01, 2 * h0 / 5200.0))
+            if fall < tf:
+                y_off = -(h0 - 0.5 * 5200 * fall * fall)
+                squash -= 0.08
+            elif fall < tf + 0.5:
+                v = (fall - tf) / 0.5
+                squash += 0.32 * (1 - v) * math.cos(v * 9)
+                y_off = -max(0.0, math.sin(v * math.pi * 2)) * 34 * (1 - v)
+    # ---- blend expression, gesture, look, facing
+    e_a, e_b = EXPRESSIONS[expr_a], EXPRESSIONS[expr_b]
+    fe = ease_back(clamp((t - t_expr) / 0.24), 2.2)
+    expr = {k: lerp(e_a[k], e_b[k], fe) for k in e_b}
+    expr["open"] = max(0.0, expr["open"])
+    gmix = ease_back(clamp((t - t_g) / 0.32), 1.6)
+    uf = clamp((t - t_f) / 0.24)
+    flip = lerp(f_a, f_b, ease_in_out(uf))
+    if uf < 1:
+        lift += math.sin(uf * math.pi) * 16
+    facing = f_b if uf >= 0.5 else f_a
+    la = _look_vec(tl, sh, who, look_a, facing, x, t)
+    lb = _look_vec(tl, sh, who, look_b, facing, x, t)
+    fl = ease_out(clamp((t - t_look) / 0.18))
+    lx, ly, turn = (lerp(la[i], lb[i], fl) for i in range(3))
+    # ---- always-on life: breathing, sway, blinking
+    seed = (sum(map(ord, who)) % 17) * 0.7
+    squash += 0.012 * math.sin(t * 2.0 + seed)
+    lean += 0.8 * math.sin(t * 1.1 + seed * 2)
+    key_ = (who, tl.get("number", 0))
+    if key_ not in _blink_cache:
+        _blink_cache[key_] = _blinks(*key_)
+    blink = 0.0
+    for b in _blink_cache[key_]:
+        if b <= t < b + 0.14:
+            blink = math.sin((t - b) / 0.14 * math.pi)
+            break
+        if b > t:
+            break
+    if 0 <= t - t_expr < 0.1 and t_expr > sh["t0"]:
+        blink = max(blink, 0.9)
+    # ---- talking
+    talk, env = None, 0.0
+    ln = _line_for(tl, who, t)
+    if ln is not None and t < ln["t1"]:
+        rel = t - ln["t0"]
+        e = ln.get("env") or []
+        if e:
+            fi = rel * 60
+            i = int(fi)
+            env = lerp(e[min(i, len(e) - 1)], e[min(i + 1, len(e) - 1)], fi - i)
+        vis_ = ln.get("visemes") or []
+        cur, prev, tv = "rest", "rest", 0.0
+        for vt, name in vis_:
+            if vt > rel:
+                break
+            prev, cur, tv = cur, name, vt
+        a, b = VISEMES.get(prev, VISEMES["rest"]), VISEMES.get(cur, VISEMES["rest"])
+        fv = clamp((rel - tv) / 0.055)
+        talk = tuple(lerp(a[i], b[i], fv) for i in range(4))
+        if env < 0.06:
+            talk = (talk[0] * env / 0.06, talk[1], talk[2], talk[3])
+        squash -= env * 0.03
+        face_dy -= env * 5
+        lean += math.sin(t * 6.3 + seed) * env * 1.6
+    if gb == "thumbs_up":
+        special["thumb"] = gmix
+    if expr_b in ("angry", "suspicious", "scared"):
+        special["twitch"] = 1.0
+    if 0 <= t - t_expr < 0.3 and expr_b in ("surprised", "scared", "excited") and t_expr > sh["t0"]:
+        squash -= 0.1 * math.sin((t - t_expr) / 0.3 * math.pi)            # a little stretch on a big reaction
+    # ---- arms stop short of whoever is standing next to us (no hands in other people's faces)
+    reach = [1e9, 1e9]                                                    # [behind, in front], in the rig's own units
+    for o, och in sh["chars"].items():
+        if o == who or not _vis(och, t):
+            continue
+        d = (_x_only(och, t) - x) * facing
+        room = (abs(d) - CAST[o].half_w * CAST[o].scale - 14) / (rig.scale * scale_pop)
+        i = 1 if d >= 0 else 0
+        reach[i] = min(reach[i], max(room, rig.half_w * 0.85))
+    return {"who": who, "x": x + dx, "y": FLOOR_Y + y_off, "lift": lift, "flip": flip * spin, "facing": facing, "turn": turn,
+            "expr": expr, "look": (lx, ly), "blink": blink, "talk": talk, "env": env, "ga": ga, "gb": gb, "gmix": gmix, "t": t,
+            "squash": squash, "lean": lean, "face_dx": face_dx, "face_dy": face_dy,
+            "walk": walk, "walk_amt": walk_amt, "special": special, "emote": emote, "scale": rig.scale * scale_pop,
+            "speaking": talk is not None, "reach": reach, "hold": hold}
+
+
+def _vis(ch: dict, t: float) -> bool:
+    v = ch["init"]["visible"]
+    for k in ch["keys"]:
+        if k["t"] > t:
+            break
+        if k["k"] == "vis":
+            v = k["v"]
+    return v
+
+
+# ================================================================ the hand, items, camera
+def hand_at(tl: dict, sh: dict, t: float) -> dict | None:
+    """Where the human's hand is: x, tip (world y of the fingertips), and what it holds."""
+    keys = sh.get("hand") or []
+    if not keys or t < keys[0]["t"]:
+        return None
+    hidden = -1300.0
+    x, tip, target, carry, grip = keys[0].get("x", 800.0), hidden, hidden, None, 0.0
+    for k in keys:
+        if k["t"] > t:
+            break
+        u = clamp((t - k["t"]) / max(0.01, k["dur"]))
+        if k["do"] == "lower":
+            x = k.get("x", x)
+            carry = k.get("carry")
+            target = FLOOR_Y - 40 if k.get("low") else FLOOR_Y - 330 - (CAST[carry].height * CAST[carry].scale if carry else 470)
+            tip = lerp(hidden, target, ease_out(u))
+            grip = 1.0 if carry else 0.0
+        elif k["do"] == "grab":
+            who = k["carry"]
+            x = lerp(x, k["x"], ease_in_out(u)) if tip > hidden + 10 else k["x"]
+            new_t = FLOOR_Y - CAST[who].height * CAST[who].scale + 70
+            tip = lerp(tip if tip > hidden + 10 else hidden, new_t, ease_in_out(u)) if u < 1 else new_t
+            target = new_t
+            carry = who if u >= 1 else None
+            grip = u
+        elif k["do"] == "release":
+            carry, grip = None, 0.0
+        elif k["do"] == "raise":
+            tip = lerp(target, hidden, ease_in(u))
+            if u >= 1:
+                return None
+    return {"x": x, "tip": tip, "carry": carry, "grip": grip}
+
+
+def items_at(sh: dict, t: float) -> list[dict]:
+    out: dict[str, dict] = {}
+    for k in sh.get("items") or []:
+        if k["t"] > t:
+            break
+        it = out.setdefault(k["id"], {"id": k["id"], "kind": k["kind"], "x": k.get("x", 800.0), "y": FLOOR_Y, "who": None, "pop": 1.0})
+        u = t - k["t"]
+        if k["do"] == "drop":
+            it["x"], it["who"] = k.get("x", it["x"]), None
+            it["y"] = FLOOR_Y - 1500 * (1 - bounce_out(clamp(u / 0.9)))
+            it["rot"] = (1 - clamp(u / 0.9)) * 340
+        elif k["do"] == "place":
+            it["x"], it["who"] = k.get("x", it["x"]), None
+            it["pop"] = ease_back(clamp(u / 0.25))
+        elif k["do"] == "give":
+            it["who"] = k.get("who")
+            it["pop"] = ease_back(clamp(u / 0.25))
+        elif k["do"] == "remove":
+            it["pop"] = 1 - ease_in(clamp(u / 0.2))
+            if u > 0.2:
+                out.pop(k["id"], None)
+        elif k["do"] == "toss":
+            it["who"] = k.get("who")
+            it["toss"] = u / k["dur"] if u < k["dur"] else None
+            it["height"] = k.get("height", 520)
+    return list(out.values())
+
+
+def prop_at(sh: dict, pid: str, t: float) -> dict | None:
+    """Where a moving prop is at time t: x (world), air (above its ground), rot (degrees) and its switches (lit...)."""
+    pr = (sh.get("props") or {}).get(pid)
+    if pr is None:
+        return None
+    s = dict(pr["init"])
+    flags = dict(s.get("set") or {})
+    for k in pr["keys"]:
+        if k["t"] > t:
+            break
+        u = clamp((t - k["t"]) / k["dur"])
+        e = EASES.get(k.get("ease") or "in_out", ease_in_out)
+        if "x1" in k:
+            s["x"] = lerp(k["x0"], k["x1"], e(u))
+        if "a1" in k:
+            s["air"] = lerp(k["a0"], k["a1"], EASES.get(k.get("ease_air") or k.get("ease") or "in_out", ease_in_out)(u))
+        if "r1" in k:
+            s["rot"] = lerp(k["r0"], k["r1"], EASES.get(k.get("ease_rot") or k.get("ease") or "in_out", ease_in_out)(u))
+        if k.get("set"):
+            flags.update(k["set"])
+    s["set"] = flags
+    return s
+
+
+def _cam_target(tl, sh, key, t, poses):
+    on = key["on"]
+    names = [w for w in (list(poses) if on == "all" else on) if w in poses]
+    use_hand = on != "all" and "hand" in on
+    hs = hand_at(tl, sh, t) if use_hand else None
+    boxes = []                                                            # props the camera is on ('@id')
+    if on != "all":
+        indoor = sh["scene"].get("type") == "indoor"
+        for w in on:
+            if isinstance(w, str) and w.startswith("@"):
+                ps = prop_at(sh, w[1:], t)
+                spec = next((p for p in sh["scene"].get("props") or [] if p.get("id") == w[1:]), None)
+                if ps is None or spec is None:
+                    continue
+                _, gy, s, _ = hscenes.prop_pos(spec, indoor)
+                hw, ht = PROP_BOX.get(spec["kind"], (150, 300))
+                k = float(key.get("frame_k", 1.0))
+                boxes.append((ps["x"] - hw * s * k, ps["x"] + hw * s * k, FLOOR_Y - (gy - ps["air"] - ht * s)))
+    if not names and not hs and not boxes:
+        names = list(poses)
+    if not names and not hs and not boxes:
+        return WORLD_W / 2, FLOOR_Y - 400, 0.8
+    if names:
+        left = min(poses[w]["x"] - CAST[w].half_w * poses[w]["scale"] for w in names)
+        right = max(poses[w]["x"] + CAST[w].half_w * poses[w]["scale"] for w in names)
+        tall = max(CAST[w].height * poses[w]["scale"] for w in names)
+    elif boxes:
+        left, right, tall = boxes[0][0], boxes[0][1], boxes[0][2]
+    else:
+        left, right, tall = hs["x"] - 200, hs["x"] + 200, 400.0
+    for b0, b1, bt in boxes:
+        left, right, tall = min(left, b0), max(right, b1), max(tall, bt)
+    if hs:
+        left, right = min(left, hs["x"] - 220), max(right, hs["x"] + 220)
+        tall = max(tall, min(1500.0, FLOOR_Y - hs["tip"] + 320))
+    fit = clamp(W * 0.88 / (right - left + 110), 0.68, 2.0)
+    zoom = key.get("zoom") or fit
+    if key.get("zoom") and len(names) > 1:
+        zoom = min(zoom, fit * 1.05)                                      # a two-shot always shows both characters
+    zoom *= key.get("zk", 1.0)
+    if not key.get("zoom"):
+        zoom /= 1 + max(DRIFT.get(sh.get("move"), DRIFT["none"]), 0)       # leave room for the slow push-in
+    if hs:
+        zoom = min(zoom, 1500 / (tall + 200))
+    cx = (left + right) / 2
+    if on != "all":
+        d = DRIFT.get(sh.get("move"), DRIFT["none"])
+        cx, zoom = _clean_framing(zoom, names, poses, left, right, (1 + min(d, 0), 1 + max(d, 0)))
+    if tall * zoom <= FEET_Y - 420:
+        cy = FLOOR_Y - (FEET_Y - H / 2) / zoom                            # feet just above the captions
+    else:
+        cy = (FLOOR_Y - tall) + (H / 2 - 400) / zoom                      # too big to fit: keep the head in frame
+    return cx, cy, zoom
+
+
+def _clean_framing(zoom, names, poses, left, right, drift=(1.0, 1.0)):
+    """Pick a camera position (and if needed a slightly different zoom) where every character who is not the
+    subject is either clearly in the shot or clearly out of it, never sliced by the frame edge, for the whole
+    slow push or pull of the shot (`drift` = the smallest and largest zoom factor it reaches).
+    Tries the requested zoom first, then the nearest zooms around it."""
+    ideal = (left + right) / 2
+    others = []
+    for w, p in poses.items():
+        if w in names:
+            continue
+        hw = CAST[w].half_w * p["scale"] + 40                              # include a bit of arm
+        others.append((p["x"] - hw, p["x"] + hw))
+    for f in (1.0, 0.94, 1.07, 0.88, 1.14, 0.82, 1.22, 0.76, 1.32):
+        z = clamp(zoom * f, 0.68, 2.4)
+        hs = [W / 2 / (z * drift[0]), W / 2 / (z * (drift[0] + drift[1]) / 2), W / 2 / (z * drift[1])]
+        h_narrow, h_wide = min(hs), max(hs)
+        lo = max(right + 24 - h_narrow, h_wide)                            # the subject stays in, the camera stays in the room
+        hi = min(left - 24 + h_narrow, WORLD_W - h_wide)
+        if lo > hi:
+            continue
+        bad = []
+        for a, b in others:
+            w_ = b - a
+            for h in hs:
+                bad.append((a + 0.05 * w_ - h, b - 0.03 * w_ - h))         # right frame edge would cut through them
+                bad.append((a + 0.03 * w_ + h, b - 0.05 * w_ + h))         # left frame edge would cut through them
+        cands = [clamp(ideal, lo, hi), lo, hi] + [e + s for a, b in bad for e, s in ((a, -0.5), (b, 0.5))]
+        good = [c for c in cands if lo <= c <= hi and not any(a < c < b for a, b in bad)]
+        if good:
+            return min(good, key=lambda c: abs(c - ideal)), z
+    return clamp(ideal, W / 2 / zoom, WORLD_W - W / 2 / zoom), zoom
+
+
+def camera_at(tl: dict, sh: dict, t: float, poses: dict) -> tuple[float, float, float]:
+    keys = sh["cam"]
+    cur = keys[0]
+    prev = None
+    for k in keys:
+        if k["t"] <= t:
+            prev, cur = (cur if k is not keys[0] else None), k
+    cx, cy, z = _cam_target(tl, sh, cur, t, poses)
+    if prev is not None and cur["ease"] > 0:
+        u = ease_in_out(clamp((t - cur["t"]) / cur["ease"]))
+        if u < 1:
+            px, py, pz = _cam_target(tl, sh, prev, t, poses)
+            cx, cy, z = lerp(px, cx, u), lerp(py, cy, u), lerp(pz, z, u)
+    us = clamp((t - sh["t0"]) / max(0.1, sh["t1"] - sh["t0"]))
+    drift = DRIFT.get(sh.get("move"), DRIFT["none"])
+    z *= 1 + drift * us if drift > 0 else 1 + drift * (1 - us)            # every shot breathes: a slow push in or pull out
+    cx += wobble(t * 0.6, 1.0) * 7
+    cy += wobble(t * 0.5, 4.0) * 5
+    for ts, amp in sh.get("shakes") or []:
+        d = t - ts
+        if 0 <= d < 0.6:
+            k = amp * 26 * math.exp(-d * 7)
+            cx += math.sin(d * 75) * k
+            cy += math.cos(d * 63) * k
+    z = clamp(z, 0.68, 2.6)
+    cx = clamp(cx, W / 2 / z, WORLD_W - W / 2 / z) if W / z <= WORLD_W else WORLD_W / 2
+    cy = clamp(cy, H / 2 / z, WORLD_H - H / 2 / z) if H / z <= WORLD_H else WORLD_H / 2
+    return cx, cy, z
+
+
+def poses_at(tl: dict, sh: dict, t: float) -> dict:
+    people.set_cast(tl.get("cast") or {})
+    out = {}
+    for who in sh["chars"]:
+        p = pose_at(tl, sh, who, t)
+        if p is not None:
+            out[who] = p
+    return out
+
+
+def to_screen(cam, wx: float, wy: float) -> tuple[float, float]:
+    cx, cy, z = cam
+    return W / 2 + (wx - cx) * z, H / 2 + (wy - cy) * z

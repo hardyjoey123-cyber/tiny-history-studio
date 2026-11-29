@@ -1,0 +1,661 @@
+{
+ "number": 1,
+ "title": "The Great Fire of London",
+ "event": "The Great Fire of London",
+ "date": "2-6 September 1666",
+ "place": "London, England",
+ "premise": "A fire in a bakery on Pudding Lane spreads across London for four days, destroying about 13,200 houses and old St Paul's Cathedral, while the Lord Mayor shrugs it off and Samuel Pepys buries his cheese.",
+ "logline": "One bakery fire, four days, 13,000 houses... and a man who saved his cheese.",
+ "summary": "The Great Fire of London (2-6 September 1666): it began in Thomas Farriner's bakery on Pudding Lane, the Lord Mayor dismissed it, an east wind spread it, Samuel Pepys buried his Parmesan and wine, firebreaks were blown up with gunpowder, about 13,200 houses and old St Paul's were destroyed, Wren built the new St Paul's and the 202-foot Monument stands 202 feet from the bakery site.",
+ "facts": [
+  "The fire began just after midnight on Sunday 2 September 1666 in Thomas Farriner's bakery on Pudding Lane.",
+  "The Lord Mayor, Sir Thomas Bloodworth, was called out, dismissed the fire as minor and went back to bed.",
+  "A strong east wind spread the fire through closely packed timber houses.",
+  "Samuel Pepys recorded burying his Parmesan cheese and wine in his garden on 4 September 1666.",
+  "Houses were demolished, including with gunpowder, to make firebreaks.",
+  "The fire burned until about 6 September and destroyed about 13,200 houses, 87 parish churches and old St Paul's Cathedral.",
+  "Christopher Wren designed the new St Paul's Cathedral, which still stands.",
+  "The Monument to the Great Fire is 202 feet (61 m) tall and stands 202 feet from the site of the bakery."
+ ],
+ "music": "mystery",
+ "hashtags": [
+  "#greatfireoflondon",
+  "#london",
+  "#1666"
+ ],
+ "cast": {
+  "farriner": {
+   "name": "Thomas Farriner, baker",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "brown",
+   "hat": "nightcap",
+   "outfit": "nightgown",
+   "color": "cream",
+   "accent": "red",
+   "prop": "candle"
+  },
+  "mayor": {
+   "name": "Sir Thomas Bloodworth, Lord Mayor",
+   "skin": "fair",
+   "hair": "wig",
+   "hair_color": "grey",
+   "beard": "mustache",
+   "hat": "nightcap",
+   "outfit": "robe",
+   "color": "red",
+   "accent": "gold",
+   "prop": "candle"
+  },
+  "pepys": {
+   "name": "Samuel Pepys",
+   "skin": "light",
+   "hair": "wig",
+   "hair_color": "brown",
+   "outfit": "coat",
+   "color": "navy",
+   "accent": "gold",
+   "prop": "cheese"
+  },
+  "citizen": {
+   "name": "a Londoner with a bucket",
+   "skin": "tan",
+   "hair": "bun",
+   "hair_color": "black",
+   "hat": "bonnet",
+   "outfit": "dress",
+   "color": "brown",
+   "accent": "cream",
+   "prop": "bucket"
+  },
+  "soldier": {
+   "name": "a soldier making a firebreak",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "red",
+   "hat": "wide",
+   "outfit": "uniform",
+   "color": "red",
+   "accent": "gold",
+   "beard": "stubble"
+  },
+  "wren": {
+   "name": "Christopher Wren, architect",
+   "skin": "fair",
+   "hair": "wig",
+   "hair_color": "white",
+   "outfit": "coat",
+   "color": "black",
+   "accent": "white",
+   "prop": "scroll"
+  }
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "scene": {
+    "type": "title",
+    "text": "1666",
+    "sub": "LONDON, ENGLAND"
+   },
+   "cam": {
+    "on": "all"
+   },
+   "beats": [
+    {
+     "type": "sfx",
+     "name": "bell_toll",
+     "gain": 0.7
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "September 1666. One small bakery fire is about to burn down London."
+    }
+   ]
+  },
+  {
+   "id": "bakery",
+   "scene": {
+    "type": "indoor",
+    "style": "bakery",
+    "floor": "stone",
+    "props": [
+     {
+      "kind": "oven",
+      "x": 0.72
+     },
+     {
+      "kind": "table",
+      "x": 0.2
+     },
+     {
+      "kind": "barrel",
+      "x": 0.02
+     }
+    ]
+   },
+   "label": {
+    "text": "Pudding Lane",
+    "sub": "Sunday, just after midnight"
+   },
+   "place": [
+    {
+     "who": "farriner",
+     "x": 0.35,
+     "facing": "right",
+     "expr": "sleepy",
+     "look": "camera"
+    }
+   ],
+   "cam": {
+    "on": [
+     "farriner"
+    ],
+    "zoom": 1.9,
+    "move": "push"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Just after midnight, Thomas Farriner's bakery on Pudding Lane catches fire.",
+     "react": [
+      {
+       "who": "farriner",
+       "look": "right",
+       "expr": "neutral",
+       "at": 0.25
+      },
+      {
+       "who": "farriner",
+       "expr": "scared",
+       "gesture": "flail",
+       "do": "jump",
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "type": "effect",
+     "kind": "smoke_puff",
+     "x": 0.72
+    },
+    {
+     "type": "pause",
+     "dur": 0.2
+    },
+    {
+     "type": "pause",
+     "dur": 0.3,
+     "react": [
+      {
+       "who": "farriner",
+       "do": "shake",
+       "expr": "scared"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mayor",
+   "scene": {
+    "type": "outdoor",
+    "sky": "night",
+    "far": "city_old",
+    "ground": "cobbles",
+    "glow": "fire",
+    "props": [
+     {
+      "kind": "house_old",
+      "x": 0.08,
+      "lit": true
+     },
+     {
+      "kind": "fire",
+      "x": 0.08,
+      "size": 0.7
+     },
+     {
+      "kind": "house_old",
+      "x": 0.92
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "mayor",
+     "x": 0.62,
+     "facing": "left",
+     "expr": "sleepy",
+     "gesture": "hips"
+    }
+   ],
+   "cam": {
+    "on": [
+     "mayor"
+    ],
+    "zoom": 1.85
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The Lord Mayor takes one look, calls it nothing, and goes back to bed.",
+     "react": [
+      {
+       "who": "mayor",
+       "look": "left",
+       "expr": "suspicious",
+       "at": 0.1
+      },
+      {
+       "who": "mayor",
+       "expr": "deadpan",
+       "gesture": "shrug",
+       "at": 0.45
+      },
+      {
+       "who": "mayor",
+       "expr": "sleepy",
+       "gesture": "rest",
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "type": "action",
+     "who": "mayor",
+     "do": "exit",
+     "to": "right"
+    }
+   ]
+  },
+  {
+   "id": "spread",
+   "scene": {
+    "type": "outdoor",
+    "sky": "night",
+    "far": "city_old",
+    "ground": "cobbles",
+    "glow": "fire",
+    "weather": "embers",
+    "props": [
+     {
+      "kind": "house_old",
+      "x": 0.05
+     },
+     {
+      "kind": "fire",
+      "x": 0.05
+     },
+     {
+      "kind": "house_old",
+      "x": 0.5
+     },
+     {
+      "kind": "fire",
+      "x": 0.5,
+      "size": 1.2
+     },
+     {
+      "kind": "house_old",
+      "x": 0.95
+     },
+     {
+      "kind": "fire",
+      "x": 0.95,
+      "size": 0.8
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "citizen",
+     "x": 0.15,
+     "facing": "right",
+     "expr": "scared",
+     "gesture": "rest"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.15,
+    "move": "push"
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "action",
+     "who": "citizen",
+     "do": "run_to",
+     "to": 0.85,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "But a strong east wind pushes the flames from one wooden house to the next.",
+     "react": [
+      {
+       "who": "citizen",
+       "expr": "scared",
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "type": "shake",
+     "amount": 0.5
+    }
+   ]
+  },
+  {
+   "id": "pepys",
+   "scene": {
+    "type": "outdoor",
+    "sky": "night",
+    "far": "city_old",
+    "ground": "dirt",
+    "glow": "fire",
+    "props": [
+     {
+      "kind": "tree",
+      "x": 0.12
+     },
+     {
+      "kind": "fence",
+      "x": 0.88
+     }
+    ]
+   },
+   "label": {
+    "text": "Samuel Pepys",
+    "sub": "Navy official and diary writer"
+   },
+   "place": [
+    {
+     "who": "pepys",
+     "x": 0.5,
+     "facing": "right",
+     "expr": "worried",
+     "look": "camera"
+    }
+   ],
+   "cam": {
+    "on": [
+     "pepys"
+    ],
+    "zoom": 1.95,
+    "move": "push"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Samuel Pepys is so worried, he buries his wine and his parmesan cheese in the garden.",
+     "react": [
+      {
+       "who": "pepys",
+       "look": "down",
+       "at": 0.3
+      },
+      {
+       "who": "pepys",
+       "expr": "determined",
+       "gesture": "present",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "effect",
+     "kind": "dust",
+     "x": 0.6
+    },
+    {
+     "type": "pause",
+     "dur": 0.3,
+     "react": [
+      {
+       "who": "pepys",
+       "expr": "smug",
+       "look": "camera",
+       "do": "nod"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "firebreak",
+   "scene": {
+    "type": "outdoor",
+    "sky": "dawn",
+    "far": "city_old",
+    "ground": "cobbles",
+    "weather": "smoke",
+    "props": [
+     {
+      "kind": "gunpowder",
+      "x": 0.52
+     },
+     {
+      "kind": "gunpowder",
+      "x": 0.6
+     },
+     {
+      "kind": "house_old",
+      "x": 0.88
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "soldier",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "determined",
+     "gesture": "point"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.3
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "To stop it, houses are blown up with gunpowder, making gaps the fire can't cross.",
+     "react": [
+      {
+       "who": "soldier",
+       "gesture": "cover_eyes",
+       "expr": "scared",
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "type": "effect",
+     "kind": "explosion",
+     "x": 0.88,
+     "wait": true,
+     "dur": 0.9
+    },
+    {
+     "type": "pause",
+     "dur": 0.2,
+     "react": [
+      {
+       "who": "soldier",
+       "expr": "surprised",
+       "gesture": "rest"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruins",
+   "scene": {
+    "type": "outdoor",
+    "sky": "storm",
+    "far": "none",
+    "ground": "dirt",
+    "weather": "smoke",
+    "props": [
+     {
+      "kind": "ruins",
+      "x": 0.25
+     },
+     {
+      "kind": "ruins",
+      "x": 0.75,
+      "flip": true
+     },
+     {
+      "kind": "ruins",
+      "x": 0.5,
+      "depth": "far",
+      "scale": 1.6
+     }
+    ]
+   },
+   "label": {
+    "text": "6 September 1666",
+    "sub": "Four days later"
+   },
+   "place": [
+    {
+     "who": "citizen",
+     "x": 0.5,
+     "facing": "right",
+     "expr": "sad",
+     "gesture": "droop",
+     "look": "down"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.25,
+    "move": "pull"
+   },
+   "music": "sad",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "After four days, about thirteen thousand houses and old Saint Paul's Cathedral are gone.",
+     "caption": "After four days, about 13,000 houses and old St Paul's Cathedral are gone.",
+     "react": [
+      {
+       "who": "citizen",
+       "expr": "heartbroken",
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wren",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "cobbles",
+    "props": [
+     {
+      "kind": "cathedral",
+      "x": 0.62,
+      "depth": "far",
+      "scale": 1.3
+     }
+    ]
+   },
+   "label": {
+    "text": "Christopher Wren",
+    "sub": "Architect"
+   },
+   "place": [
+    {
+     "who": "wren",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "happy",
+     "gesture": "rest"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.2
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Christopher Wren designs a new Saint Paul's. It still stands today.",
+     "caption": "Christopher Wren designs a new St Paul's. It still stands today.",
+     "react": [
+      {
+       "who": "wren",
+       "gesture": "present",
+       "look": "right",
+       "expr": "excited",
+       "at": 0.3
+      },
+      {
+       "who": "wren",
+       "look": "camera",
+       "expr": "smug",
+       "at": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monument",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_modern",
+    "ground": "cobbles",
+    "props": [
+     {
+      "kind": "column",
+      "x": 0.5,
+      "scale": 1.9,
+      "color": "cream"
+     }
+    ]
+   },
+   "label": {
+    "text": "The Monument",
+    "sub": "London, today"
+   },
+   "cam": {
+    "on": "all",
+    "move": "pull"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "And the Monument to the fire stands two hundred and two feet tall... two hundred and two feet from that bakery.",
+     "caption": "And the Monument to the fire stands 202 feet tall... 202 feet from that bakery."
+    },
+    {
+     "type": "pause",
+     "dur": 0.4
+    }
+   ]
+  }
+ ],
+ "allow_title_open": true
+}

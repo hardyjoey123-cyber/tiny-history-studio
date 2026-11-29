@@ -1,0 +1,1389 @@
+"""Period scenes for history episodes, built from a short description in the script:
+
+  {"type": "outdoor", "sky": "night", "far": "city_old", "ground": "cobbles", "weather": "smoke", "glow": "fire",
+   "props": [{"kind": "house_old", "x": 0.2}, {"kind": "fire", "x": 0.25}, {"kind": "cathedral", "x": 0.8, "depth": "far"}]}
+
+Types: outdoor (also sea and space through sky/far/ground), indoor, map, title.
+World size and floor line match scenes.py so the camera code works unchanged. map and title scenes are drawn
+straight onto the screen (no camera, no characters).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+
+import skia
+
+from .draw import INK, WHITE, clamp, ease_back, ease_in_out, ease_out, fill, font, line, linear, mix, oval, poly, radial, rrect, shade, shape, stroke, text
+from .people import COLORS
+from .scenes import FLOOR_Y, WORLD_H, WORLD_W
+
+HORIZON = 1460
+INDOOR_DEPTH = 230         # how far the back wall is behind the people standing in a room
+SKIES = {"day": [(110, 180, 236), (206, 232, 246)], "dawn": [(120, 140, 200), (250, 196, 160)], "dusk": [(70, 70, 140), (246, 150, 100)],
+         "night": [(16, 20, 54), (44, 52, 100)], "storm": [(70, 76, 92), (140, 146, 156)], "space": [(4, 6, 18), (14, 16, 40)]}
+FARS = ["none", "hills", "mountains", "city_old", "city_modern", "desert", "sea", "forest", "earth"]
+GROUNDS = {"grass": (110, 160, 80), "sand": (226, 196, 140), "snow": (236, 240, 248), "dirt": (150, 112, 74), "cobbles": (150, 146, 140),
+           "deck": (160, 112, 70), "moon": (170, 170, 176), "ice": (200, 226, 240), "mud": (110, 86, 60)}
+WEATHERS = ["none", "rain", "snow", "fog", "smoke", "embers"]
+STYLES = {"palace": (150, 60, 70), "hall": (120, 104, 90), "room": (190, 160, 120), "workshop": (140, 110, 80), "church": (170, 166, 150),
+          "cabin": (130, 90, 60), "office": (176, 180, 170), "lab": (200, 210, 214), "bakery": (196, 150, 104), "cell": (110, 110, 116)}
+FLOORS = {"wood": (150, 104, 64), "stone": (130, 128, 124), "tile": (200, 190, 170), "carpet": (150, 50, 60)}
+PROPS = ["castle", "house_old", "house", "cottage", "tent", "pyramid", "temple", "tree", "pine", "palm", "factory", "wall", "tower",
+         "cannon", "wagon", "statue", "rocket", "plane", "train", "lighthouse", "windmill", "bridge", "oven", "bed", "table", "throne",
+         "desk", "bookshelf", "barrel", "column", "window", "banner", "ruins", "cathedral", "church", "ship", "crowd", "campfire",
+         "fire", "flag", "well", "fence", "gunpowder", "door", "lamp", "printing_press", "boat", "moon_lander", "telescope_big", "stall", "bicycle",
+         "wright_flyer", "rail", "box_camera", "shed", "chest", "dune"]
+ANIMATED = {"ship", "boat", "windmill", "fire", "campfire", "crowd", "flag", "factory", "lighthouse", "oven", "rocket", "lamp"}
+BIG = {"castle", "pyramid", "temple", "factory", "tower", "lighthouse", "windmill", "cathedral", "church", "ship", "bridge", "ruins", "dune"}
+EFFECTS = ["explosion", "fireworks", "flash", "smoke_puff", "splash", "sparkle", "dust", "lightning", "gust", "ash", "sand"]
+PROP_H = {"wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
+          "cannon": 160, "wagon": 260, "barrel": 120, "shed": 420}
+PIVOT = {"wright_flyer": 0.45, "rail": 0.0}            # where a turning prop turns (share of its height above the ground)
+
+
+def validate_scene(spec, tag: str) -> list[str]:
+    if not isinstance(spec, dict):
+        return [f"{tag}: scene must be an object"]
+    t = spec.get("type")
+    errs = []
+    if t not in ("outdoor", "indoor", "map", "title"):
+        return [f"{tag}: scene type must be outdoor, indoor, map or title"]
+    if t == "outdoor":
+        if spec.get("sky", "day") not in SKIES:
+            errs.append(f"{tag}: sky must be one of {sorted(SKIES)}")
+        if spec.get("far", "hills") not in FARS:
+            errs.append(f"{tag}: far must be one of {FARS}")
+        if spec.get("ground", "grass") not in GROUNDS:
+            errs.append(f"{tag}: ground must be one of {sorted(GROUNDS)}")
+    if t == "indoor":
+        if spec.get("style", "room") not in STYLES:
+            errs.append(f"{tag}: style must be one of {sorted(STYLES)}")
+        if spec.get("floor", "wood") not in FLOORS:
+            errs.append(f"{tag}: floor must be one of {sorted(FLOORS)}")
+    if t in ("outdoor", "indoor"):
+        if spec.get("weather", "none") not in WEATHERS:
+            errs.append(f"{tag}: weather must be one of {WEATHERS}")
+        for p in spec.get("props") or []:
+            if not isinstance(p, dict) or p.get("kind") not in PROPS:
+                errs.append(f"{tag}: prop kind must be one of {PROPS}")
+            elif not isinstance(p.get("x", 0.5), (int, float)):
+                errs.append(f"{tag}: prop x must be a number 0-1")
+            elif p.get("color") and p["color"] not in COLORS:
+                errs.append(f"{tag}: prop color must be one of {sorted(COLORS)}")
+    if t == "map":
+        pts = spec.get("points") or []
+        if not pts:
+            errs.append(f"{tag}: a map needs 'points' [{{name, x, y}}]")
+        names = {p.get("name") for p in pts if isinstance(p, dict)}
+        for r in spec.get("route") or []:
+            if r not in names:
+                errs.append(f"{tag}: route stop {r!r} is not one of the points")
+    if t == "title" and not spec.get("text"):
+        errs.append(f"{tag}: a title scene needs 'text' (e.g. the year)")
+    return errs
+
+
+def scene_key(spec: dict) -> str:
+    return hashlib.sha1(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:10]
+
+
+def colr(p: dict, default):
+    return COLORS.get(p.get("color"), default) if p.get("color") else default
+
+
+def _rnd(spec, salt=0):
+    return random.Random(scene_key(spec) + str(salt))
+
+
+# ================================================================ backgrounds
+def _sky(c, spec):
+    sky = spec.get("sky", "day")
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, HORIZON + 40), linear((0, 300), (0, HORIZON), SKIES.get(sky, SKIES["day"])))
+    r = _rnd(spec, 1)
+    if sky in ("night", "space"):
+        for _ in range(140 if sky == "space" else 70):
+            c.drawCircle(r.uniform(0, WORLD_W), r.uniform(0, HORIZON - 200), r.uniform(1.5, 4.5), fill(WHITE, r.uniform(120, 240)))
+        if sky == "night" and spec.get("far") != "earth":
+            c.drawCircle(1180, 620, 120, fill((250, 244, 214, 40)))
+            c.drawCircle(1180, 620, 64, fill((250, 244, 214)))
+    elif sky in ("day", "dawn"):
+        c.drawCircle(1150, 640, 260, radial((1150, 640), 260, [(255, 246, 200, 140), (255, 246, 200, 0)]))
+        c.drawCircle(1150, 640, 74, fill((255, 240, 170)))
+    elif sky == "dusk":
+        c.drawCircle(400, HORIZON - 40, 300, radial((400, HORIZON - 40), 300, [(255, 210, 140, 160), (255, 210, 140, 0)]))
+        c.drawCircle(400, HORIZON - 40, 140, fill((255, 200, 130)))
+    if sky in ("day", "dawn", "dusk"):                                   # soft rays of light
+        sx, sy = (1150, 640) if sky != "dusk" else (400, HORIZON - 40)
+        for i in range(6):
+            a = math.radians(70 + i * 14 + r.uniform(-4, 4))
+            w = math.radians(r.uniform(2.5, 5))
+            c.drawPath(poly([(sx, sy), (sx + math.cos(a - w) * 2600, sy + math.sin(a - w) * 2600), (sx + math.cos(a + w) * 2600, sy + math.sin(a + w) * 2600)]),
+                       fill((255, 244, 210), 26))
+    if sky in ("day", "dawn", "dusk", "storm"):
+        for i in range(5):
+            _cloud(c, r.uniform(80, 1520), r.uniform(300, 860), r.uniform(0.7, 1.3), sky, r)   # high in the sky, clear of buildings
+    if spec.get("glow") == "fire":
+        c.drawRect(skia.Rect.MakeLTRB(0, 600, WORLD_W, HORIZON + 40),
+                   linear((0, 600), (0, HORIZON), [(255, 120, 40, 0), (255, 110, 40, 170)]))
+
+
+CLOUD = {"day": ((252, 252, 255), (206, 218, 238), (255, 255, 255)), "dawn": ((250, 214, 210), (196, 170, 200), (255, 240, 200)),
+         "dusk": ((240, 150, 140), (170, 100, 120), (255, 226, 150)), "storm": ((120, 124, 136), (80, 84, 96), (160, 164, 176))}
+
+
+def _cloud(c, cx, cy, s, sky, r):
+    """A puffy cartoon cloud: rounded lumps on a flat-ish base, shaded underneath, with curved highlight strokes."""
+    base, under, hi = CLOUD.get(sky, CLOUD["day"])
+    lumps = [(-150, 10, 70), (-80, -30, 90), (10, -50, 110), (110, -20, 85), (180, 15, 60)]
+    p = skia.Path()
+    for dx, dy, rr in lumps:
+        p.addOval(skia.Rect.MakeLTRB(cx + (dx - rr) * s, cy + (dy - rr) * s, cx + (dx + rr) * s, cy + (dy + rr) * s))
+    p.addRoundRect(skia.Rect.MakeLTRB(cx - 210 * s, cy - 10 * s, cx + 240 * s, cy + 60 * s), 40 * s, 40 * s)
+    c.save()
+    c.clipPath(p, True)
+    c.drawPaint(fill(under))
+    c.save()
+    c.translate(-14 * s, -26 * s)
+    c.drawPath(p, fill(base))
+    c.restore()
+    for dx, dy, rr in lumps[1:4]:                                       # crescent highlights on the top lumps
+        a = skia.Path()
+        a.addArc(skia.Rect.MakeLTRB(cx + (dx - rr * 0.7) * s, cy + (dy - rr * 0.7) * s, cx + (dx + rr * 0.7) * s, cy + (dy + rr * 0.7) * s), 200, 80)
+        c.drawPath(a, stroke(hi, 9 * s, 230))
+    c.restore()
+    for k in range(3):                                                  # loose highlight dashes floating beside it
+        x, y = cx + r.uniform(-220, 220) * s, cy + r.uniform(60, 110) * s
+        d = skia.Path()
+        d.moveTo(x - 50 * s, y)
+        d.quadTo(x, y - 12 * s, x + 50 * s, y)
+        c.drawPath(d, stroke(hi if sky != "storm" else under, 8 * s, 170))
+
+
+def _far(c, spec):
+    far = spec.get("far", "hills")
+    sky = spec.get("sky", "day")
+    night = sky in ("night", "space", "storm")
+    r = _rnd(spec, 2)
+    base = SKIES.get(sky, SKIES["day"])[1]
+    tint = lambda k, f=0.35: mix(k, base, f)
+    if far == "hills":
+        for i, (y, k) in enumerate(((HORIZON - 120, (120, 170, 110)), (HORIZON - 40, (100, 150, 90)))):
+            p = skia.Path()
+            p.moveTo(0, HORIZON + 40)
+            for x in range(0, WORLD_W + 100, 100):
+                p.lineTo(x, y + math.sin(x / 210 + i * 2) * 60)
+            p.lineTo(WORLD_W, HORIZON + 40)
+            p.close()
+            c.drawPath(p, fill(tint(shade(k, 0.6 if night else 1.0), 0.45 - i * 0.2)))
+    elif far == "mountains":
+        x = -100
+        while x < WORLD_W:
+            w, h = r.uniform(300, 500), r.uniform(380, 640)
+            k = tint((100, 110, 140) if not night else (40, 46, 70), 0.3)
+            c.drawPath(poly([(x, HORIZON + 40), (x + w / 2, HORIZON - h), (x + w, HORIZON + 40)]), fill(k))
+            c.drawPath(poly([(x + w / 2 - w * 0.12, HORIZON - h + h * 0.24), (x + w / 2, HORIZON - h), (x + w / 2 + w * 0.12, HORIZON - h + h * 0.24)]),
+                       fill((240, 244, 250)))
+            x += w * 0.7
+    elif far in ("city_old", "city_modern"):
+        x = 0
+        while x < WORLD_W:
+            if far == "city_old":
+                w, h = r.uniform(90, 150), r.uniform(160, 320)
+                k = tint((110, 96, 90) if not night else (36, 34, 50), 0.25)
+                c.drawRect(skia.Rect.MakeLTRB(x, HORIZON - h, x + w, HORIZON + 40), fill(k))
+                c.drawPath(poly([(x - 10, HORIZON - h), (x + w / 2, HORIZON - h - 70), (x + w + 10, HORIZON - h)]), fill(shade(k, 0.8)))
+                if r.random() < 0.25:
+                    c.drawRect(skia.Rect.MakeLTRB(x + w * 0.4, HORIZON - h - 150, x + w * 0.6, HORIZON - h), fill(k))
+                    c.drawPath(poly([(x + w * 0.36, HORIZON - h - 150), (x + w / 2, HORIZON - h - 240), (x + w * 0.64, HORIZON - h - 150)]), fill(shade(k, 0.8)))
+            else:
+                w, h = r.uniform(90, 170), r.uniform(260, 620)
+                k = tint((90, 110, 140) if not night else (30, 36, 70), 0.25)
+                c.drawRect(skia.Rect.MakeLTRB(x, HORIZON - h, x + w, HORIZON + 40), fill(k))
+            for wy in range(int(HORIZON - h + 30), int(HORIZON), 44):
+                for wx in range(int(x + 14), int(x + w - 18), 30):
+                    if r.random() < (0.5 if night else 0.25):
+                        c.drawRect(skia.Rect.MakeXYWH(wx, wy, 14, 20), fill((255, 214, 120) if night else (220, 230, 240), 220 if night else 140))
+            x += w + r.uniform(4, 20)
+    elif far == "desert":
+        for i, y in enumerate((HORIZON - 70, HORIZON - 10)):
+            p = skia.Path()
+            p.moveTo(0, HORIZON + 40)
+            for x in range(0, WORLD_W + 100, 80):
+                p.lineTo(x, y + math.sin(x / 160 + i * 3) * 40)
+            p.lineTo(WORLD_W, HORIZON + 40)
+            p.close()
+            c.drawPath(p, fill(tint((226, 186, 120), 0.4 - i * 0.2)))
+    elif far == "sea":
+        k = (40, 90, 150) if not night else (16, 30, 60)
+        c.drawRect(skia.Rect.MakeLTRB(0, HORIZON - 160, WORLD_W, HORIZON + 40), linear((0, HORIZON - 160), (0, HORIZON), [shade(k, 1.2), k]))
+        for i in range(12):
+            y = HORIZON - 140 + i * 14
+            line(c, r.uniform(0, 1400), y, r.uniform(0, 1600), y, (220, 236, 250), 3, 70)
+    elif far == "forest":                                                # layered leafy canopy, darker at the back
+        for row, (y0, k0) in enumerate(((HORIZON - 330, (70, 104, 70)), (HORIZON - 200, (90, 128, 76)), (HORIZON - 80, (110, 146, 80)))):
+            k = tint(shade(k0, 0.5) if night else k0, 0.35 - row * 0.12)
+            for i in range(14):
+                x = i * 125 + r.uniform(-30, 30) + row * 40
+                line(c, x, y0 + 60, x, HORIZON + 40, shade(k, 0.6), 22)
+                for dx, dy, rr in ((-50, 0, 70), (40, -20, 80), (0, -70, 70), (60, 30, 55)):
+                    c.drawCircle(x + dx, y0 + dy, rr, fill(k))
+                    c.drawCircle(x + dx - 12, y0 + dy - 14, rr * 0.6, fill(shade(k, 1.12), 160))
+    elif far == "earth":
+        c.drawCircle(1100, 760, 210, fill((60, 120, 210)))
+        for dx, dy, rr in ((-60, -40, 70), (40, 50, 60), (90, -90, 40)):
+            c.drawCircle(1100 + dx, 760 + dy, rr, fill((90, 160, 90)))
+        c.drawCircle(1100, 760, 210, stroke((200, 230, 255), 10, 160))
+
+
+def _ground(c, spec):
+    g = spec.get("ground", "grass")
+    k = GROUNDS.get(g, GROUNDS["grass"])
+    if spec.get("sky") in ("night", "storm"):
+        k = shade(k, 0.6)
+    c.drawRect(skia.Rect.MakeLTRB(0, HORIZON, WORLD_W, WORLD_H), linear((0, HORIZON), (0, WORLD_H), [shade(k, 0.9), shade(k, 1.15)]))
+    r = _rnd(spec, 3)
+    if g == "cobbles":                                                  # hand-drawn stones, bigger towards the camera
+        y = HORIZON + 6
+        row = 0
+        while y < WORLD_H:
+            depth = (y - HORIZON) / (WORLD_H - HORIZON)
+            h = 10 + 70 * depth
+            x = -r.uniform(0, 60)
+            while x < WORLD_W:
+                w = h * r.uniform(1.3, 2.0)
+                kk = shade(k, r.uniform(0.86, 1.1))
+                c.drawRoundRect(skia.Rect.MakeXYWH(x + 3, y + 2, w - 6, h - 4), h * 0.35, h * 0.35, fill(kk))
+                c.drawRoundRect(skia.Rect.MakeXYWH(x + 3, y + 2, w - 6, h - 4), h * 0.35, h * 0.35, stroke(shade(k, 0.62), 1.5 + 3 * depth, 200))
+                c.drawLine(x + w * 0.25, y + h * 0.3, x + w * 0.6, y + h * 0.25, stroke(shade(k, 1.25), 1 + 3 * depth, 150))
+                x += w
+            y += h
+            row += 1
+    elif g == "deck":
+        for i in range(-10, 26):
+            line(c, 800 + (i * 90 - 800) * 0.3, HORIZON, i * 90 + (i * 90 - 800) * 0.8, WORLD_H, shade(k, 0.7), 5, 200)
+        c.drawRect(skia.Rect.MakeLTRB(0, HORIZON - 60, WORLD_W, HORIZON), fill(shade(k, 0.8)))
+        for x in range(0, WORLD_W, 80):
+            line(c, x, HORIZON - 60, x, HORIZON, shade(k, 0.6), 8)
+        line(c, 0, HORIZON - 60, WORLD_W, HORIZON - 60, shade(k, 0.55), 10)
+    elif g == "moon":
+        for _ in range(26):
+            x, y, rr = r.uniform(0, WORLD_W), r.uniform(HORIZON + 30, WORLD_H), r.uniform(20, 70)
+            c.drawOval(skia.Rect.MakeXYWH(x, y, rr * 2, rr * 0.7), fill(shade(k, 0.82)))
+    elif g in ("grass", "dirt", "sand", "snow", "mud"):
+        for _ in range(60):
+            x, y = r.uniform(0, WORLD_W), r.uniform(HORIZON + 20, WORLD_H)
+            c.drawOval(skia.Rect.MakeXYWH(x, y, r.uniform(20, 60), r.uniform(5, 12)), fill(shade(k, 0.88), 160))
+        if g == "grass":                                                 # painted grass strokes, light and dark
+            for _ in range(700):
+                y = r.uniform(HORIZON + 10, WORLD_H)
+                depth = (y - HORIZON) / (WORLD_H - HORIZON)
+                x = r.uniform(0, WORLD_W)
+                h = 10 + 40 * depth
+                kk = shade(k, r.choice([0.75, 0.85, 1.15, 1.25]))
+                line(c, x, y, x + r.uniform(-8, 8) * depth, y - h, kk, 2 + 4 * depth, 200)
+    line(c, 0, HORIZON, WORLD_W, HORIZON, shade(k, 0.7), 4, 160)
+
+
+def _indoor(c, spec):
+    style = spec.get("style", "room")
+    k = COLORS.get(spec.get("wall"), STYLES.get(style, STYLES["room"])) if spec.get("wall") else STYLES.get(style, STYLES["room"])
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, FLOOR_Y), linear((0, 0), (0, FLOOR_Y), [shade(k, 0.7), k]))
+    if style in ("palace", "church", "hall"):
+        for x in range(100, WORLD_W, 300):
+            shape(c, rrect(x, 300, x + 70, FLOOR_Y, 6), shade(k, 1.25), outline=shade(k, 0.6), w=5)
+            shape(c, rrect(x - 20, 280, x + 90, 320, 6), shade(k, 1.3), outline=shade(k, 0.6), w=5)
+    elif style in ("cabin", "bakery", "workshop"):
+        for y in range(120, FLOOR_Y, 110):
+            line(c, 0, y, WORLD_W, y, shade(k, 0.75), 6)
+        for x in (200, 900, 1400):
+            line(c, x, 0, x, FLOOR_Y, shade(k, 0.6), 18)
+    elif style in ("office", "lab", "room"):
+        c.drawRect(skia.Rect.MakeLTRB(0, FLOOR_Y - INDOOR_DEPTH - 320, WORLD_W, FLOOR_Y - INDOOR_DEPTH), fill(shade(k, 0.85)))
+        line(c, 0, FLOOR_Y - INDOOR_DEPTH - 320, WORLD_W, FLOOR_Y - INDOOR_DEPTH - 320, shade(k, 0.6), 8)
+    elif style == "cell":
+        for y in range(100, FLOOR_Y, 90):
+            for x in range(0 if (y // 90) % 2 else -60, WORLD_W, 120):
+                c.drawRect(skia.Rect.MakeXYWH(x, y, 116, 86), stroke(shade(k, 0.7), 4))
+    fk = FLOORS.get(spec.get("floor", "wood"), FLOORS["wood"])
+    seam = FLOOR_Y - INDOOR_DEPTH
+    c.drawRect(skia.Rect.MakeLTRB(0, seam, WORLD_W, WORLD_H), linear((0, seam), (0, WORLD_H), [shade(fk, 0.8), shade(fk, 1.15)]))
+    for i in range(-10, 26):
+        line(c, 800 + (i * 100 - 800) * 0.35, seam, i * 100 + (i * 100 - 800) * 0.75, WORLD_H, shade(fk, 0.8), 4, 150)
+    line(c, 0, seam, WORLD_W, seam, shade(fk, 0.55), 8)
+    c.drawRect(skia.Rect.MakeLTRB(0, seam, WORLD_W, seam + 60), linear((0, seam), (0, seam + 60), [(0, 0, 0, 70), (0, 0, 0, 0)]))
+
+
+# buildings and trees standing next to people are drawn bigger than their basic drawing, so people look human-sized
+NEAR_SCALE = {"house_old": 1.8, "house": 1.8, "cottage": 1.7, "tent": 1.4, "tree": 1.7, "pine": 1.7, "palm": 1.5, "wall": 1.4,
+              "statue": 1.4, "well": 1.2, "church": 1.6, "tower": 1.5, "door": 1.3, "window": 1.0, "column": 1.2, "stall": 1.3,
+              "wright_flyer": 1.25, "shed": 1.5}
+
+
+def prop_pos(p: dict, indoor: bool) -> tuple[float, float, float, float]:
+    """(x, ground y, scale, fade) for a prop."""
+    kind = p["kind"]
+    far = p.get("depth", "far" if (kind in BIG and not indoor) else "near") == "far"
+    x = 100 + float(p.get("x", 0.5)) * (WORLD_W - 200)
+    s = float(p.get("scale", 1.0)) * (1.0 if (far or indoor) else NEAR_SCALE.get(kind, 1.0))
+    if indoor:
+        return x, FLOOR_Y - INDOOR_DEPTH + 10, s, 0.0                      # against the wall, behind the people
+    if far:
+        if kind in ("ship", "boat"):
+            return x, HORIZON - 50, s * 0.62, 0.2                            # afloat on the distant water
+        return x, HORIZON + 30, s * 0.62, 0.28
+    return x, FLOOR_Y - 70, s, 0.0
+
+
+def back(c, spec):
+    t = spec.get("type")
+    if t == "indoor":
+        _indoor(c, spec)
+        _props(c, spec, None)
+        return
+    _sky(c, spec)
+    blur = skia.Paint(ImageFilter=skia.ImageFilters.Blur(5.0, 5.0))      # distant things are softly out of focus
+    c.saveLayer(None, blur)
+    _far(c, spec)
+    _props(c, spec, None, which="far")
+    c.restore()
+    _ground(c, spec)
+    _props(c, spec, None, which="near")
+
+
+def live(c, t, spec, ctx):
+    _props(c, spec, t, ctx=ctx)
+    for e in ctx.get("effects") or []:
+        _effect(c, t, e)
+
+
+def _props(c, spec, t, which: str = "all", ctx: dict | None = None):
+    indoor = spec.get("type") == "indoor"
+    sky = SKIES.get(spec.get("sky", "day"), SKIES["day"])[1]
+    items = sorted(spec.get("props") or [], key=lambda p: (bool(p.get("id")), prop_pos(p, indoor)[1]))   # moving props in front
+    moving = (ctx or {}).get("props") or {}
+    for p in items:
+        animated = p["kind"] in ANIMATED or (p["kind"] == "rocket" and p.get("lit")) or bool(p.get("fly")) or bool(p.get("id"))
+        if (t is None) == animated:
+            continue
+        x, y, s, fade = prop_pos(p, indoor)
+        y -= float(p.get("air", 0))
+        rot = 0.0
+        st = moving.get(p.get("id")) if p.get("id") else None
+        if st is not None:                                                  # keyframed by the script (prop beats)
+            x = st["x"]
+            y = prop_pos(p, indoor)[1] - st["air"]
+            rot = st["rot"]
+            if st.get("set"):
+                p = {**p, **st["set"]}
+            if st["air"] > 20 and p.get("bob", True):                       # flying things never hang perfectly still
+                y -= math.sin((t or 0.0) * 3.1) * 7
+                rot += math.sin((t or 0.0) * 2.3) * 1.2
+        if p.get("fly") and t is not None:                                  # a plane crossing the sky during the shot
+            x += float(p["fly"]) * (t - (ctx or {}).get("t0", 0.0))
+            y -= math.sin((t - (ctx or {}).get("t0", 0.0)) * 2.0) * 10
+        if (which == "far" and fade == 0) or (which == "near" and fade > 0):
+            continue
+        if fade > 0:
+            c.saveLayer(None, None)                                         # distant things get a little sky-coloured haze
+        c.save()
+        c.translate(x, y)
+        if rot:
+            ph = PIVOT.get(p["kind"], 0.5) * PROP_H.get(p["kind"], 300) * s
+            c.translate(0, -ph)
+            c.rotate(rot * (-1 if p.get("flip") else 1))
+            c.translate(0, ph)
+        c.scale(s * (-1 if p.get("flip") else 1), s)
+        PROP_DRAW[p["kind"]](c, p, t or 0.0)
+        c.restore()
+        if fade > 0:
+            haze = fill(sky, 255 * fade * 0.6)
+            haze.setBlendMode(skia.BlendMode.kSrcATop)
+            c.drawPaint(haze)
+            c.restore()
+
+
+# ================================================================ props (drawn at the origin, standing on y = 0)
+def _house_old(c, p, t):
+    k = colr(p, (236, 222, 196))
+    shape(c, rrect(-150, -300, 150, 0, 4), k, w=6)
+    for x in (-150, -50, 50, 150):
+        line(c, x, -300, x, 0, (90, 60, 40), 12)
+    line(c, -150, -160, 150, -160, (90, 60, 40), 12)
+    line(c, -150, -300, -50, -160, (90, 60, 40), 8)
+    line(c, 50, -160, 150, -300, (90, 60, 40), 8)
+    shape(c, poly([(-180, -296), (0, -470), (180, -296)]), (120, 70, 50), w=6)
+    shape(c, rrect(-30, -110, 30, 0, 6), (100, 64, 40), w=5)
+    shape(c, rrect(-120, -260, -70, -200, 3), (250, 220, 140) if p.get("lit") else (90, 110, 130), w=5)
+
+
+def _house(c, p, t):
+    k = colr(p, (220, 200, 170))
+    shape(c, rrect(-130, -240, 130, 0, 4), k, w=6)
+    shape(c, poly([(-160, -236), (0, -380), (160, -236)]), (170, 80, 60), w=6)
+    shape(c, rrect(-26, -110, 26, 0, 4), (110, 74, 44), w=5)
+    for x in (-90, 60):
+        shape(c, rrect(x, -190, x + 40, -140, 3), (250, 220, 140) if p.get("lit") else (120, 150, 180), w=4)
+
+
+def _cottage(c, p, t):
+    shape(c, rrect(-120, -180, 120, 0, 10), colr(p, (230, 220, 200)), w=6)
+    shape(c, poly([(-150, -170), (0, -320), (150, -170)]), (200, 170, 90), w=6)
+    shape(c, rrect(-24, -100, 24, 0, 12), (110, 74, 44), w=5)
+
+
+def _castle(c, p, t):
+    k = colr(p, (170, 166, 160))
+    shape(c, rrect(-300, -420, 300, 0, 2), k, w=8)
+    for x in (-300, 180):
+        shape(c, rrect(x, -620, x + 120, 0, 2), shade(k, 0.95), w=8)
+        for i in range(3):
+            shape(c, rrect(x + i * 44 - 4, -660, x + i * 44 + 30, -620, 2), shade(k, 0.95), w=6)
+        shape(c, rrect(x + 44, -540, x + 76, -480, 14), INK, outline=None)
+    for i in range(7):
+        shape(c, rrect(-180 + i * 52, -460, -150 + i * 52, -420, 2), k, w=6)
+    d = skia.Path()
+    d.moveTo(-70, 0)
+    d.lineTo(-70, -150)
+    d.cubicTo(-70, -230, 70, -230, 70, -150)
+    d.lineTo(70, 0)
+    d.close()
+    shape(c, d, (70, 50, 40), w=6)
+
+
+def _tower(c, p, t):
+    k = colr(p, (170, 160, 150))
+    shape(c, rrect(-80, -560, 80, 0, 4), k, w=7)
+    shape(c, poly([(-100, -556), (0, -720), (100, -556)]), (120, 70, 60), w=7)
+    shape(c, rrect(-18, -460, 18, -400, 9), INK, outline=None)
+
+
+def _tent(c, p, t):
+    k = colr(p, (230, 220, 190))
+    shape(c, poly([(-170, 0), (0, -260), (170, 0)]), k, w=7)
+    shape(c, poly([(-40, 0), (0, -120), (40, 0)]), shade(k, 0.6), w=5)
+    line(c, 0, -260, 0, -320, INK, 6)
+
+
+def _pyramid(c, p, t):
+    shape(c, poly([(-420, 0), (0, -520), (420, 0)]), colr(p, (226, 190, 120)), w=8)
+    c.drawPath(poly([(0, -520), (420, 0), (60, 0)]), fill((190, 150, 90), 120))
+    for i in range(1, 9):
+        y = -520 + i * 58
+        line(c, -420 * i / 9 + 6, y, 420 * i / 9 - 6, y, (170, 140, 90), 3, 160)
+
+
+def _temple(c, p, t):
+    k = colr(p, (236, 230, 214))
+    shape(c, rrect(-320, -40, 320, 0, 2), k, w=6)
+    for x in range(-280, 300, 80):
+        shape(c, rrect(x - 18, -380, x + 18, -40, 4), k, w=5)
+    shape(c, rrect(-320, -420, 320, -380, 2), k, w=6)
+    shape(c, poly([(-340, -420), (0, -540), (340, -420)]), k, w=6)
+
+
+def _column(c, p, t):
+    k = colr(p, (236, 230, 214))
+    shape(c, rrect(-40, -520, 40, 0, 4), k, w=6)
+    shape(c, rrect(-60, -560, 60, -520, 4), k, w=6)
+    shape(c, rrect(-60, -30, 60, 0, 4), k, w=6)
+
+
+def _tree(c, p, t):
+    shape(c, rrect(-24, -200, 24, 0, 8), (120, 84, 54), w=6)
+    k = colr(p, (80, 150, 80))
+    for dx, dy, r in ((-70, -260, 90), (70, -260, 90), (0, -340, 110)):
+        shape(c, oval(dx, dy, r, r), k, w=6)
+
+
+def _pine(c, p, t):
+    shape(c, rrect(-18, -80, 18, 0, 6), (120, 84, 54), w=5)
+    k = colr(p, (50, 120, 80))
+    for i, (w, y) in enumerate(((130, -60), (100, -180), (70, -290))):
+        shape(c, poly([(-w, y), (0, y - 170), (w, y)]), k, w=6)
+
+
+def _palm(c, p, t):
+    tr = skia.Path()
+    tr.moveTo(-14, 0)
+    tr.cubicTo(-10, -150, 30, -260, 40, -360)
+    c.drawPath(tr, stroke(INK, 34))
+    c.drawPath(tr, stroke((150, 110, 70), 24))
+    for ang in (-160, -120, -60, -20, 20):
+        a = math.radians(ang)
+        lf = skia.Path()
+        lf.moveTo(40, -360)
+        lf.quadTo(40 + math.cos(a) * 100, -360 + math.sin(a) * 100 - 40, 40 + math.cos(a) * 190, -360 + math.sin(a) * 190 + 30)
+        c.drawPath(lf, stroke(INK, 26))
+        c.drawPath(lf, stroke(colr(p, (70, 150, 80)), 18))
+
+
+def _factory(c, p, t):
+    k = colr(p, (150, 90, 70))
+    shape(c, rrect(-300, -260, 300, 0, 2), k, w=7)
+    for i in range(4):
+        shape(c, poly([(-300 + i * 150, -260), (-300 + i * 150, -340), (-150 + i * 150, -260)]), shade(k, 0.9), w=6)
+    for x in (-220, 180):
+        shape(c, rrect(x, -560, x + 50, -260, 2), shade(k, 0.8), w=6)
+        for i in range(5):                                   # smoke
+            u = ((t * 0.25 + i / 5) % 1.0)
+            c.drawCircle(x + 25 + u * 120 + math.sin(t + i) * 10, -580 - u * 400, 30 + u * 60, fill((120, 120, 130), 200 * (1 - u)))
+    for x in range(-260, 260, 90):
+        shape(c, rrect(x, -180, x + 50, -110, 3), (250, 210, 120), w=4)
+
+
+def _wall(c, p, t):
+    k = colr(p, (160, 150, 140))
+    shape(c, rrect(-360, -260, 360, 0, 2), k, w=7)
+    for row in range(5):
+        y = -260 + row * 52
+        line(c, -360, y, 360, y, shade(k, 0.75), 4)
+        for x in range(-360 + (40 if row % 2 else 0), 360, 80):
+            line(c, x, y, x, y + 52, shade(k, 0.75), 4)
+
+
+def _cannon(c, p, t):
+    shape(c, rrect(-40, -150, 200, -90, 30), (60, 60, 70), w=6)
+    for dx in (-10, 110):
+        shape(c, oval(dx, -60, 60, 60), (120, 84, 54), w=6)
+        c.drawCircle(dx, -60, 12, fill(INK))
+
+
+def _wagon(c, p, t):
+    shape(c, rrect(-180, -200, 180, -90, 6), colr(p, (150, 104, 64)), w=6)
+    c.drawPath(poly([(-180, -200), (-150, -330), (150, -330), (180, -200)]), fill((236, 226, 200)))
+    c.drawPath(poly([(-180, -200), (-150, -330), (150, -330), (180, -200)], close=False), stroke(INK, 6))
+    for dx in (-110, 110):
+        shape(c, oval(dx, -60, 62, 62), (130, 90, 56), w=6)
+        for a in range(0, 180, 45):
+            r_ = math.radians(a)
+            line(c, dx - math.cos(r_) * 56, -60 - math.sin(r_) * 56, dx + math.cos(r_) * 56, -60 + math.sin(r_) * 56, INK, 4)
+
+
+def _cart(c, p, t):
+    _wagon(c, p, t)
+
+
+def _statue(c, p, t):
+    k = colr(p, (180, 190, 190))
+    shape(c, rrect(-90, -160, 90, 0, 4), (200, 196, 186), w=6)
+    shape(c, rrect(-40, -420, 40, -160, 20), k, w=6)
+    shape(c, oval(0, -460, 44, 44), k, w=6)
+    line(c, 40, -380, 110, -500, INK, 18)
+    line(c, 40, -380, 110, -500, k, 10)
+
+
+def _rocket(c, p, t):
+    shape(c, rrect(-60, -620, 60, -80, 30), colr(p, (236, 236, 240)), w=7)
+    shape(c, poly([(-60, -600), (0, -760), (60, -600)]), (210, 60, 60), w=7)
+    for s in (-1, 1):
+        shape(c, poly([(s * 60, -260), (s * 140, -80), (s * 60, -120)]), (210, 60, 60), w=6)
+    shape(c, oval(0, -460, 26, 26), (120, 180, 230), w=6)
+    if p.get("lit"):
+        k = 1 + 0.2 * math.sin(t * 30)
+        c.drawPath(poly([(-40, -80), (0, 160 * k), (40, -80)]), fill((255, 180, 60)))
+        for i in range(8):
+            u = (t * 0.8 + i / 8) % 1
+            c.drawCircle(math.sin(i * 2.3) * u * 300, 60 + u * 80, 60 + u * 100, fill((230, 230, 230), 220 * (1 - u)))
+
+
+def _plane(c, p, t):
+    k = colr(p, (220, 200, 140))
+    shape(c, rrect(-200, -170, 160, -120, 25), k, w=6)
+    for y in (-210, -110):
+        shape(c, rrect(-60, y - 14, 60, y + 4, 6), shade(k, 0.9), w=5)
+    line(c, -40, -206, -40, -110, INK, 5)
+    line(c, 40, -206, 40, -110, INK, 5)
+    shape(c, poly([(-200, -170), (-250, -230), (-200, -130)]), shade(k, 0.9), w=5)
+    shape(c, oval(170, -145, 8, 50), (120, 90, 60), w=4)
+    for dx in (-30, 30):
+        shape(c, oval(dx, -40, 30, 30), INK, outline=None)
+        line(c, dx, -110, dx, -60, INK, 5)
+
+
+def _train(c, p, t):
+    k = colr(p, (60, 60, 70))
+    shape(c, rrect(-260, -260, 120, -60, 10), k, w=7)
+    shape(c, rrect(120, -360, 260, -60, 8), shade(k, 1.3), w=7)
+    shape(c, rrect(-200, -380, -150, -260, 4), k, w=6)
+    shape(c, poly([(-280, -60), (-330, 0), (-260, -40)]), (190, 60, 50), w=5)
+    for dx in (-200, -90, 20, 190):
+        shape(c, oval(dx, -50, 48, 48), (190, 60, 50), w=6)
+
+
+def _lighthouse(c, p, t):
+    shape(c, poly([(-90, 0), (-56, -600), (56, -600), (90, 0)]), (240, 240, 240), w=7)
+    for y in (-150, -350):
+        c.drawPath(poly([(-84, y), (-74, y - 80), (74, y - 80), (84, y)]), fill((210, 60, 60)))
+    shape(c, rrect(-60, -700, 60, -600, 10), (255, 230, 140), w=7)
+    shape(c, poly([(-70, -700), (0, -780), (70, -700)]), (210, 60, 60), w=6)
+    a = t * 1.4
+    beam = poly([(0, -650), (math.cos(a) * 900, -650 + math.sin(a) * 120 - 60), (math.cos(a) * 900, -650 + math.sin(a) * 120 + 60)])
+    c.drawPath(beam, fill((255, 240, 180), 60))
+
+
+def _windmill(c, p, t):
+    shape(c, poly([(-90, 0), (-60, -420), (60, -420), (90, 0)]), colr(p, (230, 220, 200)), w=7)
+    shape(c, poly([(-80, -416), (0, -500), (80, -416)]), (150, 90, 60), w=6)
+    c.save()
+    c.translate(0, -430)
+    c.rotate(t * 40)
+    for i in range(4):
+        c.save()
+        c.rotate(i * 90)
+        shape(c, rrect(-18, -330, 18, -20, 4), (236, 226, 200), w=5)
+        c.restore()
+    c.restore()
+    c.drawCircle(0, -430, 16, fill(INK))
+
+
+def _bridge(c, p, t):
+    k = colr(p, (160, 150, 140))
+    d = skia.Path()
+    d.moveTo(-460, -220)
+    d.lineTo(460, -220)
+    d.lineTo(460, 0)
+    for i in range(3, -1, -1):
+        x = -460 + i * 230
+        d.lineTo(x + 200, 0)
+        d.cubicTo(x + 200, -150, x + 30, -150, x + 30, 0)
+    d.lineTo(-460, 0)
+    d.close()
+    shape(c, d, k, w=7)
+
+
+def _oven(c, p, t):
+    shape(c, rrect(-170, -300, 170, 0, 30), colr(p, (170, 120, 90)), w=7)
+    m = skia.Path()
+    m.moveTo(-90, -60)
+    m.lineTo(-90, -150)
+    m.cubicTo(-90, -230, 90, -230, 90, -150)
+    m.lineTo(90, -60)
+    m.close()
+    k = 0.85 + 0.15 * math.sin(t * 9) + 0.08 * math.sin(t * 23)
+    shape(c, m, (255, int(150 * k), 50), w=6)
+    c.drawCircle(0, -120, 260, radial((0, -120), 260, [(255, 160, 60, int(110 * k)), (255, 160, 60, 0)]))
+    shape(c, rrect(-60, -400, 60, -300, 4), (130, 90, 70), w=6)
+
+
+def _bed(c, p, t):
+    shape(c, rrect(-220, -150, 220, -60, 10), colr(p, (190, 60, 70)), w=6)
+    shape(c, rrect(-240, -260, -200, 0, 6), (120, 84, 54), w=6)
+    shape(c, rrect(200, -190, 240, 0, 6), (120, 84, 54), w=6)
+    shape(c, rrect(-200, -190, -100, -140, 20), WHITE, w=5)
+
+
+def _table(c, p, t):
+    shape(c, rrect(-200, -190, 200, -160, 6), colr(p, (150, 104, 64)), w=6)
+    for x in (-170, 150):
+        shape(c, rrect(x, -160, x + 20, 0, 4), (120, 84, 54), w=5)
+
+
+def _desk(c, p, t):
+    _table(c, p, t)
+    shape(c, rrect(-150, -250, -40, -190, 4), (246, 238, 214), w=4)
+    shape(c, rrect(40, -230, 80, -190, 4), (60, 60, 70), w=4)
+
+
+def _throne(c, p, t):
+    k = colr(p, (200, 50, 60))
+    shape(c, rrect(-110, -500, 110, -150, 20), (220, 180, 70), w=7)
+    shape(c, rrect(-80, -460, 80, -170, 14), k, w=6)
+    shape(c, rrect(-130, -200, 130, -130, 10), (220, 180, 70), w=7)
+    for x in (-120, 100):
+        shape(c, rrect(x, -130, x + 20, 0, 4), (220, 180, 70), w=5)
+
+
+def _bookshelf(c, p, t):
+    shape(c, rrect(-160, -520, 160, 0, 4), (120, 84, 54), w=7)
+    r = random.Random(5)
+    for row in range(4):
+        y = -500 + row * 125
+        line(c, -150, y + 110, 150, y + 110, INK, 6)
+        x = -140
+        while x < 130:
+            w = r.uniform(18, 32)
+            k = r.choice([(180, 60, 60), (60, 100, 170), (70, 140, 80), (200, 160, 60), (120, 70, 140)])
+            c.drawRect(skia.Rect.MakeLTRB(x, y + 110 - r.uniform(70, 100), x + w, y + 110), fill(k))
+            x += w + 3
+
+
+def _barrel(c, p, t):
+    shape(c, rrect(-60, -160, 60, 0, 30), colr(p, (150, 104, 64)), w=6)
+    for y in (-130, -30):
+        line(c, -60, y, 60, y, INK, 5)
+
+
+def _gunpowder(c, p, t):
+    _barrel(c, p, t)
+    text(c, "XXX", 0, -70, font("lilita", 40), INK)
+
+
+def _window(c, p, t):
+    shape(c, rrect(-130, -760, 130, -420, 10), (40, 50, 80) if p.get("night") else (170, 210, 236), w=8)
+    line(c, 0, -760, 0, -420, (120, 84, 54), 10)
+    line(c, -130, -590, 130, -590, (120, 84, 54), 10)
+
+
+def _banner(c, p, t):
+    k = colr(p, (180, 40, 50))
+    shape(c, poly([(-80, -900), (80, -900), (80, -520), (0, -580), (-80, -520)]), k, w=6)
+    shape(c, oval(0, -760, 34, 34), (230, 190, 70), w=5)
+
+
+def _ruins(c, p, t):
+    k = colr(p, (150, 140, 130))
+    shape(c, poly([(-300, 0), (-300, -260), (-240, -300), (-200, -180), (-120, -240), (-120, 0)]), k, w=7)
+    shape(c, poly([(60, 0), (60, -380), (120, -330), (150, -400), (220, -300), (220, 0)]), shade(k, 0.9), w=7)
+    for x, s in ((-60, 40), (20, 30), (260, 34)):
+        shape(c, rrect(x - s, -s, x + s, 0, 6), shade(k, 0.8), w=5)
+
+
+def _cathedral(c, p, t):
+    k = colr(p, (230, 224, 210))
+    shape(c, rrect(-340, -300, 340, 0, 2), k, w=7)
+    shape(c, rrect(-150, -460, 150, -300, 2), k, w=7)
+    d = skia.Path()
+    d.moveTo(-150, -460)
+    d.cubicTo(-150, -700, 150, -700, 150, -460)
+    d.close()
+    shape(c, d, shade(k, 0.92), w=7)
+    shape(c, rrect(-14, -740, 14, -640, 4), (220, 180, 70), w=5)
+    for x in (-340, 260):
+        shape(c, rrect(x, -520, x + 80, -300, 2), k, w=6)
+    for x in range(-280, 300, 70):
+        shape(c, rrect(x, -240, x + 30, -120, 14), shade(k, 0.6), outline=None)
+
+
+def _church(c, p, t):
+    k = colr(p, (220, 214, 200))
+    shape(c, rrect(-200, -300, 200, 0, 2), k, w=7)
+    shape(c, poly([(-220, -296), (0, -440), (220, -296)]), (120, 80, 70), w=7)
+    shape(c, rrect(120, -520, 220, 0, 2), k, w=7)
+    shape(c, poly([(110, -516), (170, -760), (230, -516)]), (120, 80, 70), w=7)
+    line(c, 170, -760, 170, -820, INK, 6)
+    line(c, 150, -800, 190, -800, INK, 6)
+
+
+def _ship(c, p, t):
+    bob = math.sin(t * 1.6) * 10
+    c.save()
+    c.translate(0, bob)
+    c.rotate(math.sin(t * 1.3) * 2)
+    k = colr(p, (130, 84, 50))
+    h = skia.Path()
+    h.moveTo(-380, -140)
+    h.lineTo(380, -140)
+    h.cubicTo(340, 0, 260, 20, 0, 20)
+    h.cubicTo(-260, 20, -340, 0, -380, -140)
+    h.close()
+    shape(c, h, k, w=8)
+    line(c, -360, -110, 360, -110, shade(k, 1.4), 8)
+    for x, hgt in ((-150, 520), (120, 600)):
+        line(c, x, -140, x, -140 - hgt, (110, 74, 44), 14)
+        for i, w in enumerate((150, 120)):
+            y = -140 - hgt + 60 + i * 200
+            s = skia.Path()
+            s.moveTo(x - w, y)
+            s.cubicTo(x - w + 20, y + 80, x + w - 20, y + 80, x + w, y)
+            s.lineTo(x + w - 10, y + 170)
+            s.cubicTo(x + 40, y + 200, x - 40, y + 200, x - w + 10, y + 170)
+            s.close()
+            shape(c, s, (246, 238, 214), w=6)
+    fl = skia.Path()
+    fl.moveTo(120, -740)
+    for i in range(6):
+        fl.lineTo(120 + i * 14, -740 + math.sin(t * 6 + i) * 5)
+    for i in range(5, -1, -1):
+        fl.lineTo(120 + i * 14, -700 + math.sin(t * 6 + i) * 5)
+    fl.close()
+    shape(c, fl, colr({"color": p.get("flag")}, (200, 50, 50)), w=4)
+    c.restore()
+    for i in range(6):                                                     # water around the hull
+        x = -460 + i * 180 + (t * 60) % 180
+        c.drawPath(oval(x, 20, 90, 14), fill((60, 120, 180)))
+
+
+def _boat(c, p, t):
+    c.save()
+    c.translate(0, math.sin(t * 2) * 8)
+    h = skia.Path()
+    h.moveTo(-160, -70)
+    h.lineTo(160, -70)
+    h.cubicTo(140, 0, 80, 10, 0, 10)
+    h.cubicTo(-80, 10, -140, 0, -160, -70)
+    shape(c, h, colr(p, (150, 104, 64)), w=6)
+    c.restore()
+
+
+def _crowd(c, p, t):
+    r = random.Random(int(p.get("x", 0.5) * 1000))
+    for i in range(int(p.get("count", 9))):
+        x = -340 + i * 85 + r.uniform(-20, 20)
+        k = r.choice([(70, 60, 80), (90, 70, 60), (60, 80, 100), (100, 60, 60)])
+        b = abs(math.sin(t * (2 + r.random()) + i)) * (18 if p.get("cheer") else 6)
+        c.drawPath(rrect(x - 34, -200 - b, x + 34, 0, 26), fill(k))
+        c.drawCircle(x, -238 - b, 34, fill(k))
+
+
+def _campfire(c, p, t):
+    for a in (-30, 30):
+        c.save()
+        c.rotate(a)
+        shape(c, rrect(-80, -16, 80, 16, 8), (110, 74, 44), w=5)
+        c.restore()
+    _flames(c, 0, -10, 70, t)
+
+
+def _fire(c, p, t):
+    s = float(p.get("size", 1.0))
+    for i, dx in enumerate((-120, 0, 120)):
+        _flames(c, dx * s, 0, 150 * s * (0.8 + 0.2 * (i == 1)), t + i)
+    c.drawCircle(0, -150 * s, 520 * s, radial((0, -150 * s), 520 * s, [(255, 150, 60, 120), (255, 120, 40, 50), (255, 120, 40, 0)], [0, 0.5, 1]))
+    for i in range(10):                                                     # embers and smoke
+        u = (t * 0.5 + i / 10) % 1
+        c.drawCircle(math.sin(i * 1.7 + t) * 160 * s, -200 * s - u * 600 * s, 6, fill((255, 200, 90), 255 * (1 - u)))
+        c.drawCircle(math.sin(i * 2.9) * 120 * s + u * 100, -350 * s - u * 700 * s, (50 + u * 120) * s, fill((80, 70, 70), 120 * (1 - u)))
+
+
+def _flames(c, x, y, size, t):
+    for layer, (k, f) in enumerate((((240, 90, 40), 1.0), ((255, 160, 50), 0.7), ((255, 230, 120), 0.4))):
+        fl = skia.Path()
+        w = size * 0.6 * f
+        h = size * 1.6 * f * (1 + 0.12 * math.sin(t * 11 + layer) + 0.08 * math.sin(t * 23))
+        sway = math.sin(t * 5 + layer) * size * 0.1
+        fl.moveTo(x - w, y)
+        fl.cubicTo(x - w * 1.1, y - h * 0.5, x - w * 0.3 + sway, y - h * 0.7, x + sway, y - h)
+        fl.cubicTo(x + w * 0.3 + sway, y - h * 0.7, x + w * 1.1, y - h * 0.5, x + w, y)
+        fl.close()
+        c.drawPath(fl, fill(k))
+
+
+def _flag(c, p, t):
+    line(c, 0, 0, 0, -520, (110, 110, 120), 10)
+    fl = skia.Path()
+    fl.moveTo(0, -520)
+    for i in range(11):
+        fl.lineTo(i * 22, -520 + math.sin(t * 5 + i * 0.6) * 12 * i / 10)
+    for i in range(10, -1, -1):
+        fl.lineTo(i * 22, -380 + math.sin(t * 5 + i * 0.6) * 12 * i / 10)
+    fl.close()
+    shape(c, fl, colr(p, (200, 50, 50)), w=6)
+
+
+def _well(c, p, t):
+    shape(c, rrect(-100, -130, 100, 0, 10), (160, 150, 140), w=6)
+    for x in (-90, 70):
+        shape(c, rrect(x, -300, x + 20, -130, 4), (120, 84, 54), w=5)
+    shape(c, poly([(-130, -290), (0, -380), (130, -290)]), (150, 90, 60), w=6)
+
+
+def _fence(c, p, t):
+    for x in range(-300, 320, 75):
+        shape(c, rrect(x - 12, -150, x + 12, 0, 4), colr(p, (170, 130, 90)), w=5)
+    for y in (-120, -50):
+        shape(c, rrect(-320, y - 10, 320, y + 10, 4), colr(p, (170, 130, 90)), w=5)
+
+
+def _door(c, p, t):
+    shape(c, rrect(-100, -400, 100, 0, 10), colr(p, (120, 84, 54)), w=7)
+    c.drawCircle(60, -200, 12, fill((220, 180, 70)))
+
+
+def _lamp(c, p, t):
+    line(c, 0, 0, 0, -500, INK, 12)
+    k = 0.9 + 0.1 * math.sin(t * 7)
+    c.drawCircle(0, -540, 200, radial((0, -540), 200, [(255, 220, 130, int(120 * k)), (255, 220, 130, 0)]))
+    shape(c, rrect(-34, -580, 34, -500, 8), (255, 220, 130), w=6)
+
+
+def _printing_press(c, p, t):
+    shape(c, rrect(-160, -200, 160, -160, 4), (120, 84, 54), w=6)
+    for x in (-150, 130):
+        shape(c, rrect(x, -520, x + 20, 0, 4), (120, 84, 54), w=6)
+    shape(c, rrect(-160, -540, 160, -500, 4), (120, 84, 54), w=6)
+    line(c, 0, -500, 0, -300, INK, 14)
+    shape(c, rrect(-100, -310, 100, -270, 4), (90, 90, 100), w=5)
+    line(c, 0, -440, 140, -400, INK, 10)
+
+
+def _moon_lander(c, p, t):
+    shape(c, poly([(-120, -160), (120, -160), (90, -320), (-90, -320)]), (220, 190, 80), w=6)
+    shape(c, rrect(-80, -420, 80, -320, 20), (200, 200, 210), w=6)
+    for s in (-1, 1):
+        line(c, s * 100, -170, s * 190, 0, INK, 10)
+        shape(c, oval(s * 190, 0, 30, 10), (200, 200, 210), w=4)
+
+
+def _telescope_big(c, p, t):
+    line(c, -60, 0, 0, -200, INK, 10)
+    line(c, 60, 0, 0, -200, INK, 10)
+    c.save()
+    c.translate(0, -220)
+    c.rotate(-35)
+    shape(c, rrect(-60, -34, 260, 34, 14), (180, 140, 70), w=6)
+    c.restore()
+
+
+def _stall(c, p, t):
+    shape(c, rrect(-200, -160, 200, 0, 4), (150, 104, 64), w=6)
+    for x in (-190, 170):
+        line(c, x + 10, -160, x + 10, -380, INK, 10)
+    k = colr(p, (200, 60, 60))
+    for i in range(5):
+        shape(c, rrect(-220 + i * 88, -420, -132 + i * 88, -360, 4), k if i % 2 == 0 else WHITE, w=4)
+
+
+def _bicycle(c, p, t):
+    k = colr(p, (60, 60, 70))
+    for dx in (-110, 110):
+        c.drawCircle(dx, -90, 86, stroke(INK, 9))
+        for a in range(0, 180, 30):
+            r_ = math.radians(a)
+            line(c, dx - math.cos(r_) * 80, -90 - math.sin(r_) * 80, dx + math.cos(r_) * 80, -90 + math.sin(r_) * 80, (120, 120, 130), 2)
+    for a, b in (((-110, -90), (0, -90)), ((0, -90), (-30, -200)), ((-30, -200), (90, -200)), ((90, -200), (110, -90)), ((0, -90), (90, -200)), ((-110, -90), (-30, -200))):
+        line(c, a[0], a[1], b[0], b[1], INK, 12)
+        line(c, a[0], a[1], b[0], b[1], k, 7)
+    shape(c, rrect(-60, -226, 0, -206, 8), (110, 74, 44), w=4)
+    line(c, 90, -200, 80, -250, INK, 7)
+    line(c, 60, -250, 110, -250, INK, 8)
+
+
+MUSLIN, SPRUCE = (238, 228, 200), (196, 156, 104)
+
+
+def _wright_flyer(c, p, t):
+    """The 1903 Wright Flyer from the side, nose to the right: two stacked wings, the elevator out in front,
+    twin rudders behind, two pusher propellers, skids underneath and the pilot lying flat on the lower wing.
+    Switches: lit (propellers spinning), pilot (cast id, drawn lying down), dolly (on its launch trolley), broken."""
+    broken = bool(p.get("broken"))
+    lit = bool(p.get("lit"))
+    wire = (90, 80, 70)
+    # skids and the outriggers that carry the elevator
+    sk = skia.Path()
+    sk.moveTo(-190, -12)
+    sk.lineTo(250, -12)
+    sk.quadTo(320, -14, 345, -150)
+    c.drawPath(sk, stroke(INK, 15))
+    c.drawPath(sk, stroke(SPRUCE, 8))
+    if p.get("dolly"):
+        shape(c, rrect(-40, -6, 90, 14, 6), (150, 110, 70), w=5)
+        for wx in (-10, 60):
+            shape(c, oval(wx, 18, 15, 15), (120, 120, 130), w=4)
+    for a, b in (((150, -70), (330, -190)), ((150, -420), (330, -262)), ((150, -70), (330, -262)), ((150, -420), (330, -190))):
+        line(c, a[0], a[1], b[0], b[1], wire, 3)
+    # elevator (two small surfaces); it droops when broken
+    for k, ey in enumerate((-190, -262)):
+        c.save()
+        c.translate(372, ey)
+        c.rotate(24 if broken and k == 0 else (-4 + 2 * math.sin(t * 2.0) if lit else -2))
+        shape(c, rrect(-48, -9, 52, 9, 8), MUSLIN, w=5)
+        c.restore()
+    # booms to the twin rudders at the back
+    for a, b in (((-200, -70), (-345, -130)), ((-200, -420), (-345, -340)), ((-200, -70), (-345, -340)), ((-200, -420), (-345, -130))):
+        line(c, a[0], a[1], b[0], b[1], wire, 3)
+    for dx in (-12, 12):
+        shape(c, rrect(-388 + dx, -350, -352 + dx, -120, 10), shade(MUSLIN, 0.93 if dx < 0 else 1.0), w=5)
+    # propellers behind the wings (pusher)
+    for k, (px, py) in enumerate(((-232, -250), (-246, -238))):
+        if lit:
+            c.drawOval(skia.Rect.MakeLTRB(px - 16, py - 132, px + 16, py + 132), fill((200, 190, 170), 70 + 30 * k))
+            for j in range(3):
+                ang = t * 40 + j * 2.1 + k
+                line(c, px - 10, py + math.sin(ang) * 128, px + 10, py + math.sin(ang) * 128, INK, 4, 150)
+        else:
+            L = 126 * (0.35 + 0.65 * abs(math.cos(0.9 + k)))
+            shape(c, rrect(px - 9, py - L, px + 9, py + L, 9), SPRUCE, w=5)
+    # struts between the wings
+    for sx in (-180, -90, 0, 90, 140):
+        line(c, sx, -78, sx, -412, INK, 12)
+        line(c, sx, -78, sx, -412, SPRUCE, 6)
+    for a, b in ((-180, -90), (-90, 0), (0, 90)):
+        line(c, a, -78, b, -412, wire, 2)
+        line(c, b, -78, a, -412, wire, 2)
+    # the two wings, seen a little from below so they read as broad fabric planes, with their ribs
+    for wy in (-70, -420):
+        w = skia.Path()
+        w.moveTo(-210, wy - 4)
+        w.quadTo(-30, wy - 34, 162, wy - 12)
+        w.lineTo(150, wy + 22)
+        w.quadTo(-30, wy + 4, -200, wy + 30)
+        w.close()
+        shape(c, w, MUSLIN, w=7)
+        c.save()
+        c.clipPath(w, True)
+        c.drawRect(skia.Rect.MakeLTRB(-220, wy + 8, 170, wy + 40), fill(shade(MUSLIN, 0.86)))
+        for rx in range(-185, 160, 34):
+            line(c, rx, wy - 40, rx - 6, wy + 40, shade(MUSLIN, 0.75), 3)
+        c.restore()
+    if broken:                                                          # a snapped strut and a torn wing edge
+        line(c, 90, -78, 70, -250, INK, 9)
+        line(c, 90, -412, 110, -280, INK, 9)
+    # engine on the lower wing
+    shape(c, rrect(-70, -140, 10, -74, 8), (120, 124, 132), w=5)
+    for k in range(3):
+        line(c, -60 + k * 22, -140, -60 + k * 22, -160, INK, 6)
+    if lit:
+        c.drawCircle(-30, -170 - (t * 60) % 40, 10 + (t * 60) % 40 * 0.3, fill((150, 150, 150), 120))
+    # the pilot, lying flat with his hips in the cradle
+    who = p.get("pilot")
+    if who:
+        from .rigs import CAST
+        r = CAST.get(who)
+        coat = getattr(r, "color", (110, 110, 120))
+        skin = getattr(r, "skin_rgb", (247, 240, 230))
+        shape(c, rrect(-28, -92, 22, -76, 8), shade(coat, 0.6), w=5)                         # legs
+        shape(c, oval(50, -98, 64, 24), coat, w=6)                                          # body
+        line(c, 90, -104, 150, -86, INK, 12)                                                # arm to the elevator lever
+        line(c, 90, -104, 150, -86, shade(coat, 0.95), 6)
+        line(c, 150, -86, 150, -140, INK, 5)
+        shape(c, oval(140, -124, 30, 30), skin, w=5)                                        # head, looking ahead
+        c.drawOval(skia.Rect.MakeLTRB(150, -134, 157, -120), fill(INK))
+        if getattr(r, "hat", "none") == "cap":
+            shape(c, poly([(112, -136), (128, -158), (160, -152), (178, -140), (110, -136)]), (120, 124, 130), w=5)
+        elif getattr(r, "hair", "") not in ("bald", "none"):
+            c.drawPath(poly([(112, -132), (126, -154), (158, -152), (166, -142), (112, -132)]), fill(getattr(r, "hair_rgb", INK)))
+        if getattr(r, "beard", "none") == "mustache":
+            line(c, 152, -110, 168, -112, getattr(r, "hair_rgb", INK), 7)
+
+
+def _rail(c, p, t):
+    """The Wrights' 60-foot wooden launching rail, lying on the sand."""
+    shape(c, rrect(-700, -20, 700, 0, 4), (170, 124, 80), w=5)
+    line(c, -700, -18, 700, -18, (150, 154, 164), 5)
+    for x in range(-640, 700, 160):
+        line(c, x, -20, x, 0, shade((170, 124, 80), 0.7), 3)
+
+
+def _box_camera(c, p, t):
+    """A big wooden plate camera on a tripod (the kind used in 1903)."""
+    for dx in (-90, 0, 90):
+        line(c, 0, -250, dx, 0, INK, 11)
+        line(c, 0, -250, dx, 0, (150, 110, 70), 5)
+    shape(c, rrect(-70, -340, 40, -244, 6), (140, 96, 60), w=6)
+    shape(c, poly([(40, -326), (96, -312), (96, -272), (40, -258)]), (60, 56, 60), w=5)        # bellows
+    shape(c, rrect(92, -312, 120, -272, 4), (200, 170, 90), w=5)                               # brass lens
+    c.drawCircle(120, -292, 9, fill((40, 50, 70)))
+    if p.get("cloth", True):
+        shape(c, poly([(-70, -330), (-110, -300), (-104, -200), (-70, -244)]), (40, 36, 44), w=5)
+
+
+def _shed(c, p, t):
+    k = colr(p, (176, 140, 98))
+    shape(c, rrect(-300, -330, 300, 0, 4), k, w=7)
+    for x in range(-260, 300, 70):
+        line(c, x, -326, x, -4, shade(k, 0.82), 4)
+    shape(c, poly([(-330, -320), (0, -430), (330, -320)]), shade(k, 0.7), w=7)
+    shape(c, rrect(-60, -210, 60, 0, 4), shade(k, 0.6), w=6)
+
+
+def _chest(c, p, t):
+    """A wooden chest (tea chest, treasure chest). open: 0 shut .. 1 lid right back."""
+    k = colr(p, (170, 120, 70))
+    shape(c, rrect(-110, -120, 110, 0, 6), k, w=6)
+    line(c, -110, -60, 110, -60, shade(k, 0.7), 5)
+    o = float(p.get("open", 0))
+    c.save()
+    c.translate(-110, -120)
+    c.rotate(-110 * o)
+    shape(c, rrect(0, -34, 220, 0, 6), shade(k, 1.1), w=6)
+    c.restore()
+    if o > 0.3 and p.get("contents", "tea") == "tea":
+        c.drawOval(skia.Rect.MakeLTRB(-96, -136, 96, -104), fill((90, 70, 40)))
+
+
+def _dune(c, p, t):
+    """A big sand hill (Kill Devil Hill)."""
+    k = colr(p, (232, 204, 150))
+    d = skia.Path()
+    d.moveTo(-900, 0)
+    d.cubicTo(-500, -40, -260, -520, 60, -540)
+    d.cubicTo(380, -520, 560, -120, 900, 0)
+    d.close()
+    shape(c, d, k, w=7)
+    line(c, -200, -360, 200, -380, shade(k, 0.88), 6)
+
+
+PROP_DRAW = {"wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_camera, "shed": _shed, "chest": _chest, "dune": _dune,
+             "bicycle": _bicycle, "castle": _castle, "house_old": _house_old, "house": _house, "cottage": _cottage, "tent": _tent, "pyramid": _pyramid,
+             "temple": _temple, "tree": _tree, "pine": _pine, "palm": _palm, "factory": _factory, "wall": _wall, "tower": _tower,
+             "cannon": _cannon, "wagon": _wagon, "statue": _statue, "rocket": _rocket, "plane": _plane, "train": _train,
+             "lighthouse": _lighthouse, "windmill": _windmill, "bridge": _bridge, "oven": _oven, "bed": _bed, "table": _table,
+             "throne": _throne, "desk": _desk, "bookshelf": _bookshelf, "barrel": _barrel, "column": _column, "window": _window,
+             "banner": _banner, "ruins": _ruins, "cathedral": _cathedral, "church": _church, "ship": _ship, "crowd": _crowd,
+             "campfire": _campfire, "fire": _fire, "flag": _flag, "well": _well, "fence": _fence, "gunpowder": _gunpowder,
+             "door": _door, "lamp": _lamp, "printing_press": _printing_press, "boat": _boat, "moon_lander": _moon_lander,
+             "telescope_big": _telescope_big, "stall": _stall}
+
+
+# ================================================================ effects that happen at a moment
+def _effect(c, t, e):
+    t0, kind, x = e[0], e[1], e[2]
+    u = t - t0
+    if kind in ("gust", "ash", "sand"):
+        _weather_burst(c, u, kind, x)
+        return
+    if u < 0 or u > 2.2:
+        return
+    y = FLOOR_Y - 300
+    if kind == "explosion":
+        k = ease_out(clamp(u / 0.4))
+        a = 255 * (1 - clamp((u - 0.3) / 1.2))
+        c.drawCircle(x, y, 60 + 360 * k, fill((255, 200, 80), a * 0.7))
+        c.drawCircle(x, y, 40 + 240 * k, fill((255, 120, 40), a))
+        for i in range(10):
+            ang = i * 0.63
+            c.drawCircle(x + math.cos(ang) * 500 * k, y + math.sin(ang) * 400 * k - 200 * u * u, 18, fill((90, 70, 60), a))
+        for i in range(6):
+            c.drawCircle(x + math.sin(i * 2) * 200, y - 200 - u * 300, 100 + u * 140, fill((110, 100, 100), 180 * clamp(1 - u / 2.2)))
+    elif kind == "fireworks":
+        for j, (dx, dy, k) in enumerate(((-300, -900, (255, 90, 90)), (250, -1100, (120, 200, 255)), (0, -700, (255, 230, 100)))):
+            v = u - j * 0.35
+            if 0 < v < 1.4:
+                r = 260 * ease_out(clamp(v / 0.6))
+                for i in range(14):
+                    ang = i * math.tau / 14
+                    c.drawCircle(x + dx + math.cos(ang) * r, FLOOR_Y + dy + math.sin(ang) * r + v * v * 60, 10, fill(k, 255 * (1 - v / 1.4)))
+    elif kind == "smoke_puff" or kind == "dust":
+        k = (120, 110, 110) if kind == "smoke_puff" else (200, 180, 140)
+        for i in range(7):
+            c.drawCircle(x + math.sin(i * 1.9) * 160 * (0.4 + u), FLOOR_Y - 60 - u * 120 - i * 20, 70 + u * 90,
+                         fill(k, 200 * clamp(1 - u / 2.0)))
+    elif kind == "splash":
+        for i in range(12):
+            ang = math.radians(200 + i * 12)
+            c.drawCircle(x + math.cos(ang) * 300 * u, FLOOR_Y - 50 + math.sin(ang) * 400 * u + 500 * u * u, 16, fill((140, 200, 250), 255 * clamp(1 - u)))
+    elif kind == "sparkle":
+        for i in range(10):
+            ang = i * 0.63
+            r = 160 + 160 * u
+            c.drawCircle(x + math.cos(ang) * r, y + math.sin(ang) * r, 10 * (1 - u / 2.2), fill((255, 240, 150)))
+
+
+def _weather_burst(c, u, kind, x):
+    """gust: a hard blast of wind with blown sand (2 s). ash: grey flakes falling (4 s). sand: a spray kicked up at x."""
+    if kind == "gust":
+        if not 0 <= u < 2.0:
+            return
+        a = 255 * min(1.0, u / 0.15, (2.0 - u) / 0.4)
+        r = random.Random(7)
+        for i in range(26):
+            y = r.uniform(FLOOR_Y - 1100, FLOOR_Y + 60)
+            x0 = (r.uniform(-400, WORLD_W) + u * 2600) % (WORLD_W + 800) - 400
+            ln = r.uniform(160, 380)
+            line(c, x0, y, x0 + ln, y - ln * 0.05, WHITE, r.uniform(4, 8), a * 0.55)
+        for i in range(60):
+            y = FLOOR_Y - r.uniform(0, 260) * min(1.0, u * 2)
+            x0 = (r.uniform(-200, WORLD_W) + u * 1500 * r.uniform(0.6, 1.2)) % (WORLD_W + 400) - 200
+            c.drawCircle(x0, y, r.uniform(4, 9), fill((214, 186, 130), a * 0.8))
+    elif kind == "ash":
+        if not 0 <= u < 4.0:
+            return
+        a = 255 * min(1.0, u / 0.5, (4.0 - u) / 0.6)
+        r = random.Random(11)
+        for i in range(90):
+            x0, y0 = r.uniform(0, WORLD_W), r.uniform(-400, WORLD_H)
+            y = (y0 + u * 260) % WORLD_H
+            c.drawCircle(x0 + math.sin(u * 2 + i) * 30, y, r.uniform(4, 10), fill((120, 116, 118), a * 0.85))
+    elif kind == "sand":
+        if not 0 <= u < 1.2:
+            return
+        r = random.Random(5)
+        for i in range(30):
+            ang = math.radians(r.uniform(200, 340))
+            sp = r.uniform(300, 700)
+            px = x + math.cos(ang) * sp * u
+            py = FLOOR_Y - 60 + math.sin(ang) * sp * u + 900 * u * u
+            c.drawCircle(px, py, r.uniform(5, 10), fill((214, 186, 130), 255 * (1 - u / 1.2)))
+
+
+def screen_effect(c, t, effects, W, H):
+    """Effects that cover the whole picture (flash, lightning)."""
+    for t0, kind, x in effects or []:
+        u = t - t0
+        if kind in ("flash", "lightning") and 0 <= u < 0.6:
+            c.drawRect(skia.Rect.MakeWH(W, H), fill(WHITE, 230 * (1 - u / 0.6) if kind == "flash" else 200 * (u < 0.08 or 0.16 < u < 0.22)))
+
+
+# ================================================================ the near layer, over the characters
+def front(c, t, spec):
+    if spec.get("type") == "indoor":
+        c.drawRect(skia.Rect.MakeLTRB(-200, 0, 120, WORLD_H), fill(shade(STYLES.get(spec.get("style", "room"), (120, 100, 90)), 0.35), 230))
+    else:
+        g = spec.get("ground", "grass")
+        r = _rnd(spec, 9)
+        k = shade(GROUNDS.get(g, (110, 160, 80)), 0.55)
+        for i in range(5):
+            x = r.uniform(-100, WORLD_W + 100)
+            if g in ("grass",):
+                for j in range(6):
+                    line(c, x + j * 14, WORLD_H, x + j * 14 + math.sin(t + j) * 10 - 20, WORLD_H - r.uniform(160, 260), k, 14, 235)
+            elif g not in ("deck",):
+                c.drawCircle(x, WORLD_H - 20, r.uniform(80, 140), fill(k, 235))
+    w = spec.get("weather", "none")
+    rr = _rnd(spec, 10)
+    if w == "rain":
+        for i in range(90):
+            x0, y0 = rr.uniform(0, WORLD_W), rr.uniform(0, WORLD_H)
+            y = (y0 + t * 1600) % WORLD_H
+            line(c, x0 - y * 0.1, y, x0 - y * 0.1 - 16, y + 70, (200, 220, 240), 4, 160)
+    elif w == "snow":
+        for i in range(70):
+            x0, y0 = rr.uniform(0, WORLD_W), rr.uniform(0, WORLD_H)
+            y = (y0 + t * 140) % WORLD_H
+            c.drawCircle(x0 + math.sin(t + i) * 30, y, rr.uniform(5, 11), fill(WHITE, 220))
+    elif w in ("fog", "smoke"):
+        k = (220, 224, 230) if w == "fog" else (90, 80, 80)
+        for i in range(6):
+            x = (rr.uniform(0, WORLD_W) + t * 40 * (1 + i % 2)) % (WORLD_W + 800) - 400
+            c.drawOval(skia.Rect.MakeXYWH(x, rr.uniform(800, 2200), 900, 260), fill(k, 70))
+    elif w == "embers":
+        for i in range(40):
+            x0, y0 = rr.uniform(0, WORLD_W), rr.uniform(0, WORLD_H)
+            y = (y0 - t * 200) % WORLD_H
+            c.drawCircle(x0 + math.sin(t * 2 + i) * 40, y, 5, fill((255, 190, 80), 230))
+
+
+_imgs: dict = {}
+BACK_SCALE = 1.25          # backgrounds are painted once per scene at this resolution, then moved by the camera
+
+
+def back_image(spec: dict) -> skia.Image:
+    key = scene_key(spec)
+    if key not in _imgs:
+        surf = skia.Surface(int(WORLD_W * BACK_SCALE), int(WORLD_H * BACK_SCALE))
+        c = surf.getCanvas()
+        c.scale(BACK_SCALE, BACK_SCALE)
+        back(c, spec)
+        _imgs[key] = surf.makeImageSnapshot()
+        while len(_imgs) > 4:
+            _imgs.pop(next(iter(_imgs)))
+    return _imgs[key]
+
+
+def draw_back(c, spec):
+    c.drawImageRect(back_image(spec), skia.Rect.MakeWH(WORLD_W, WORLD_H), skia.SamplingOptions(skia.FilterMode.kLinear))
+
+
+_post: dict = {}
+
+
+def post(c, t, W, H):
+    """Finishing touches over the whole picture: a soft vignette and a little film grain that changes every frame.
+    Built once as three ready-made overlays, then simply laid on top."""
+    key = (W, H)
+    if key not in _post:
+        import numpy as np
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        d = np.sqrt(((xx - W / 2) / (H * 0.75)) ** 2 + ((yy - H * 0.45) / (H * 0.75)) ** 2)
+        vig = np.clip((d - 0.62) / 0.38, 0, 1) * 90                      # alpha of the dark edge
+        imgs = []
+        for seed in range(3):
+            n = np.random.default_rng(seed).integers(0, 255, (H, W)).astype(np.float32)
+            g_a = 14.0
+            a = vig + g_a * (1 - vig / 255)                               # combined alpha
+            rgb_pm = (n * g_a / 255) * (1 - vig / 255)                    # grain colour, premultiplied; vignette is black-brown
+            out = np.zeros((H, W, 4), dtype=np.uint8)
+            out[..., 0] = np.clip(rgb_pm + vig * 20 / 255, 0, 255)
+            out[..., 1] = np.clip(rgb_pm + vig * 10 / 255, 0, 255)
+            out[..., 2] = np.clip(rgb_pm, 0, 255)
+            out[..., 3] = np.clip(a, 0, 255)
+            imgs.append(skia.Image.fromarray(out, colorType=skia.kRGBA_8888_ColorType))
+        _post[key] = imgs
+    c.drawImage(_post[key][int(t * 30) % 3], 0, 0)
+
+
+# ================================================================ screen-space scenes: map and title
+def draw_map(c, t, spec, t0, t1, W, H):
+    paper = (238, 222, 186)
+    c.drawRect(skia.Rect.MakeWH(W, H), fill(shade(paper, 0.8)))
+    shape(c, rrect(50, 190, W - 50, 1320, 18), paper, outline=(120, 90, 60), w=8)
+    r = random.Random(spec.get("title", "map"))
+    c.save()
+    c.clipRect(skia.Rect.MakeLTRB(56, 196, W - 56, 1314))
+    for _ in range(3):                                                  # a few schematic land shapes, clearly not to scale
+        cx, cy = r.uniform(150, 930), r.uniform(350, 1150)
+        p = skia.Path()
+        n = 14
+        for i in range(n + 1):
+            a = i / n * math.tau
+            rad = r.uniform(170, 300)
+            x, y = cx + math.cos(a) * rad * 1.2, cy + math.sin(a) * rad
+            p.moveTo(x, y) if i == 0 else p.lineTo(x, y)
+        p.close()
+        c.drawPath(p, fill((200, 214, 160), 140))
+    for y in range(230, 1320, 70):
+        line(c, 56, y, W - 56, y, (200, 180, 140), 2, 120)
+    c.restore()
+    u_all = clamp((t - t0) / max(0.5, (t1 - t0) * 0.75))
+    pts = {p["name"]: (120 + p["x"] * (W - 240), 300 + p["y"] * 900) for p in spec.get("points") or []}
+    route = [pts[n] for n in spec.get("route") or [] if n in pts]
+    if len(route) > 1:
+        segs = list(zip(route, route[1:]))
+        total = sum(math.dist(a, b) for a, b in segs)
+        done = total * ease_in_out(u_all)
+        acc = 0.0
+        head = route[0]
+        for a, b in segs:
+            d = math.dist(a, b)
+            f = clamp((done - acc) / d) if d else 1
+            if f > 0:
+                e = (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)
+                pe = skia.Paint(Color=skia.Color(190, 50, 40), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=10,
+                                StrokeCap=skia.Paint.kRound_Cap, PathEffect=skia.DashPathEffect.Make([26, 18], 0))
+                c.drawLine(a[0], a[1], e[0], e[1], pe)
+                head = e
+            acc += d
+        shape(c, oval(head[0], head[1], 22, 22), (190, 50, 40), w=6)
+    for i, (name, (x, y)) in enumerate(pts.items()):
+        k = ease_back(clamp((t - t0 - 0.15 * i) / 0.3))
+        if k <= 0:
+            continue
+        c.drawCircle(x, y, 16 * k, fill(INK))
+        c.drawCircle(x, y, 8 * k, fill((250, 230, 160)))
+        f = font("lilita", 44)
+        lw = f.measureText(name)
+        lx = min(max(x, 90 + lw / 2), W - 90 - lw / 2)
+        text(c, name, lx, y - 32, f, INK, (250, 240, 214), 10)
+    if spec.get("title"):
+        f = font("lilita", 72)
+        tw = f.measureText(spec["title"])
+        if tw > W - 220:
+            f = font("lilita", 72 * (W - 220) / tw)
+        text(c, spec["title"], W / 2, 290, f, (120, 60, 40))
+    cx, cy = W - 170, 1180                                                 # compass rose
+    for a in range(4):
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(a * 90)
+        shape(c, poly([(0, -80), (16, 0), (-16, 0)]), (190, 50, 40) if a == 0 else (120, 90, 60), w=4)
+        c.restore()
+    text(c, "N", cx, cy - 92, font("lilita", 34), INK)
+
+
+def draw_title(c, t, spec, t0, t1, W, H):
+    c.drawRect(skia.Rect.MakeWH(W, H), linear((0, 0), (0, H), [(44, 30, 26), (100, 60, 40)]))
+    for i in range(14):
+        a = math.radians(i * 360 / 14 + (t - t0) * 6)
+        c.drawPath(poly([(W / 2, 760), (W / 2 + math.cos(a) * 1400, 760 + math.sin(a) * 1400),
+                         (W / 2 + math.cos(a + 0.12) * 1400, 760 + math.sin(a + 0.12) * 1400)]), fill((255, 220, 160), 18))
+    u = ease_back(clamp((t - t0) / 0.45), 2.2)
+    f = font("lilita", 300)
+    txt = str(spec.get("text", ""))
+    tw = f.measureText(txt)
+    if tw > W - 120:
+        f = font("lilita", 300 * (W - 120) / tw)
+    c.save()
+    c.translate(W / 2, 820)
+    c.scale(0.6 + 0.4 * u, 0.6 + 0.4 * u)
+    text(c, txt, 0, 0, f, (255, 226, 140), INK, 22)
+    c.restore()
+    if spec.get("sub"):
+        a = 255 * clamp((t - t0 - 0.35) / 0.3)
+        f2 = font("lilita", 64)
+        sw = f2.measureText(spec["sub"])
+        if sw > W - 140:
+            f2 = font("lilita", 64 * (W - 140) / sw)
+        text(c, spec["sub"], W / 2, 960, f2, WHITE, INK, 12, a=a)

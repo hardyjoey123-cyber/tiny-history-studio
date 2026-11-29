@@ -1,0 +1,119 @@
+"""Cartoon Studio command line:  python -m toon <command>
+
+  run [--boot]        start the studio (status page + daily worker). --boot: started by Windows, no browser
+  stop | pause | resume
+  status              print what the studio is doing
+  open                open the status page
+  make <n> [script]   make episode n now, in this window (script: a JSON file; otherwise the writer makes one)
+  pilot <script> <name>  a test episode kept apart in output/Pilots (never posted)
+  cloud               one studio shift on GitHub Actions
+  sync                (this PC, when the cloud makes the episodes) fetch the cloud's memory and new episodes
+  sheets              redraw the character and location sheets
+  connect-codex       connect the local Codex CLI to your ChatGPT plan
+  codex-status        check ChatGPT sign-in without making a model call
+  restart             stop the running studio, wait for it, and start the updated version
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+
+def say(*a):
+    if sys.stdout:
+        print(*a, flush=True)
+
+
+def main(argv: list[str]) -> int:
+    from . import paths
+    cmd = argv[0] if argv else "run"
+    if cmd == "connect-codex":
+        from . import codex_cli
+        return codex_cli.connect()
+    if cmd == "codex-status":
+        from . import codex_cli
+        status = codex_cli.login_status()
+        say(status["message"])
+        return 0 if status["ready"] else 1
+    if cmd == "restart":
+        import subprocess
+        import time
+        from . import worker
+        old = paths.read_json(paths.DATA / "studio.json", {}) or {}
+        say(worker.remote("stop"))
+        deadline = time.monotonic() + 140
+        while old.get("pid") and worker.pid_alive(old["pid"]):
+            if time.monotonic() >= deadline:
+                say("The studio is still stopping. Wait for its current step, then try again.")
+                return 1
+            time.sleep(1)
+        pythonw = Path(sys.executable).with_name("pythonw.exe")
+        subprocess.Popen([str(pythonw if pythonw.exists() else sys.executable), "-m", "toon", "run"],
+                         cwd=paths.ROOT, creationflags=paths.NO_WINDOW)
+        say("Cartoon Studio restarted with the updated settings.")
+        return 0
+    if cmd == "run":
+        from . import worker
+        return worker.run(boot="--boot" in argv)
+    if cmd in ("stop", "pause", "resume"):
+        from . import worker
+        say(worker.remote(cmd))
+        return 0
+    if cmd == "status":
+        from . import worker
+        say(json.dumps(worker.status(), indent=1)[:4000])
+        return 0
+    if cmd == "open":
+        import webbrowser
+        webbrowser.open(f"http://127.0.0.1:{paths.config()['server']['port']}")
+        return 0
+    if cmd == "sheets":
+        from . import sheets
+        sheets.all_sheets()
+        say("sheets drawn in", paths.SERIES)
+        return 0
+    if cmd == "cloud":                       # one shift on GitHub Actions (see toon/cloud.py and .github/workflows/studio.yml)
+        from . import cloud
+        return cloud.run()
+    if cmd == "sync":                        # this PC follows the cloud: fetch its memory and download new episodes
+        from . import follow
+        say(follow.sync())
+        return 0
+    if cmd == "pilot":                       # pilot <script.json> <name>: a test episode, kept apart and never posted
+        from . import budget, pipeline
+        s = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
+        name = argv[2]
+        work = paths.ROOT / "pilots" / name
+        work.mkdir(parents=True, exist_ok=True)
+        s.setdefault("_writer", "given script")
+        paths.write_json(work / "script.json", s)
+        ep = pipeline.Episode(int(s.get("number", 0)), progress=lambda st, pct, msg="": say(f"[{st} {pct:5.1f}%] {msg}"),
+                              budget=budget.take, workdir=work, outdir=paths.OUTPUT / "Pilots" / name)
+        out = ep.run()
+        say("FINISHED:", out)
+        return 0
+    if cmd == "make":
+        from . import budget, pipeline
+        n = int(argv[1])
+        d = paths.ep_dir(n)
+        d.mkdir(parents=True, exist_ok=True)
+        if len(argv) > 2:
+            s = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
+            s["number"] = n
+            s.setdefault("_writer", "given script")
+            paths.write_json(d / "script.json", s)
+        elif not (d / "script.json").exists():
+            from . import writer
+            writer.write_episode(n, budget.take)
+        ep = pipeline.Episode(n, progress=lambda st, pct, msg="": say(f"[{st} {pct:5.1f}%] {msg}"), budget=budget.take)
+        out = ep.run()
+        say("FINISHED:", out)
+        return 0
+    say(__doc__)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

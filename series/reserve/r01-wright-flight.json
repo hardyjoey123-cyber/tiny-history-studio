@@ -1,0 +1,454 @@
+{
+ "title": "Twelve Seconds",
+ "event": "The Wright brothers' first powered flight",
+ "date": "17 December 1903",
+ "place": "Kitty Hawk, North Carolina",
+ "idea": "wright-flight",
+ "premise": "Two bicycle makers from Ohio take their homemade flyer to the sand dunes of North Carolina. After a failed first try, Orville flies for twelve seconds: the first powered, controlled, sustained flight.",
+ "logline": "The first airplane flight was shorter than a jumbo jet's wings.",
+ "summary": "The Wright brothers, bicycle makers from Dayton, Ohio, tested their flyer at Kill Devil Hills near Kitty Hawk. Wilbur won a coin toss and tried first on 14 December but stalled. On 17 December Orville flew 12 seconds and 120 feet while Wilbur ran alongside and John T. Daniels took the famous photo. Sixty-six years later, people walked on the Moon.",
+ "facts": [
+  "Wilbur and Orville Wright ran a bicycle shop in Dayton, Ohio.",
+  "They tested their flyer at Kill Devil Hills near Kitty Hawk, North Carolina, chosen for steady wind and soft sand.",
+  "Wilbur won a coin toss and made the first attempt on 14 December 1903; the flyer stalled and came down after a few seconds.",
+  "On 17 December 1903 Orville made the first flight: about 12 seconds and 120 feet (37 m).",
+  "The famous photograph of that flight was taken by John T. Daniels of the local lifesaving station.",
+  "A Boeing 747's wingspan (about 195-224 feet) is longer than that first flight.",
+  "Apollo 11 landed on the Moon in 1969, 66 years later."
+ ],
+ "music": "bouncy",
+ "hashtags": [
+  "#wrightbrothers",
+  "#aviation",
+  "#1903"
+ ],
+ "cast": {
+  "wilbur": {
+   "name": "Wilbur Wright",
+   "skin": "light",
+   "hair": "bald",
+   "hair_color": "brown",
+   "hat": "cap",
+   "outfit": "suit",
+   "color": "grey",
+   "accent": "black"
+  },
+  "orville": {
+   "name": "Orville Wright",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "mustache",
+   "hat": "none",
+   "outfit": "suit",
+   "color": "brown",
+   "accent": "black"
+  },
+  "daniels": {
+   "name": "John T. Daniels, photographer",
+   "skin": "tan",
+   "hair": "short",
+   "hair_color": "black",
+   "hat": "wide",
+   "outfit": "coat",
+   "color": "navy",
+   "accent": "gold"
+  },
+  "astronaut": {
+   "name": "an Apollo astronaut",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "brown",
+   "hat": "space",
+   "outfit": "spacesuit",
+   "color": "white",
+   "accent": "red",
+   "prop": "flag"
+  }
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "scene": {
+    "type": "title",
+    "text": "1903",
+    "sub": "KITTY HAWK, NORTH CAROLINA"
+   },
+   "cam": {
+    "on": "all"
+   },
+   "beats": [
+    {
+     "type": "sfx",
+     "name": "wind",
+     "dur": 3.0,
+     "gain": 0.6
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "December 1903. Two bicycle makers are about to do something nobody has ever done."
+    }
+   ]
+  },
+  {
+   "id": "shop",
+   "scene": {
+    "type": "indoor",
+    "style": "workshop",
+    "floor": "wood",
+    "props": [
+     {
+      "kind": "bicycle",
+      "x": 0.12
+     },
+     {
+      "kind": "table",
+      "x": 0.85
+     }
+    ]
+   },
+   "label": {
+    "text": "Dayton, Ohio",
+    "sub": "The Wright Cycle Company"
+   },
+   "place": [
+    {
+     "who": "wilbur",
+     "x": 0.4,
+     "facing": "right",
+     "expr": "thinking",
+     "gesture": "think"
+    },
+    {
+     "who": "orville",
+     "x": 0.72,
+     "facing": "left",
+     "expr": "happy"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.5,
+    "move": "push"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Wilbur and Orville Wright fix bicycles in Dayton, Ohio... and dream about flying.",
+     "react": [
+      {
+       "who": "wilbur",
+       "look": "up",
+       "expr": "hopeful",
+       "gesture": "point_up",
+       "at": 0.55
+      },
+      {
+       "who": "orville",
+       "look": "up",
+       "expr": "excited",
+       "emote": "sparkle",
+       "at": 0.65
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dunes",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "props": [
+     {
+      "kind": "plane",
+      "x": 0.5,
+      "scale": 1.3
+     },
+     {
+      "kind": "tent",
+      "x": 0.95,
+      "depth": "far"
+     }
+    ]
+   },
+   "label": {
+    "text": "Kill Devil Hills",
+    "sub": "near Kitty Hawk"
+   },
+   "place": [
+    {
+     "who": "wilbur",
+     "x": 0.15,
+     "facing": "right",
+     "expr": "determined"
+    },
+    {
+     "who": "orville",
+     "x": 0.85,
+     "facing": "left",
+     "expr": "determined"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.05
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "They haul their homemade flyer to the windy sand dunes of North Carolina.",
+     "react": [
+      {
+       "who": "wilbur",
+       "gesture": "present",
+       "look": "camera",
+       "at": 0.5
+      },
+      {
+       "who": "orville",
+       "do": "nod",
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coin",
+   "cam": {
+    "on": [
+     "wilbur"
+    ],
+    "zoom": 1.9
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Wilbur wins a coin toss to go first... and stalls straight into the sand.",
+     "react": [
+      {
+       "who": "wilbur",
+       "expr": "excited",
+       "gesture": "cheer",
+       "do": "jump",
+       "at": 0.1
+      },
+      {
+       "who": "wilbur",
+       "expr": "embarrassed",
+       "gesture": "facepalm",
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "type": "effect",
+     "kind": "dust",
+     "x": 0.5
+    },
+    {
+     "type": "sfx",
+     "name": "thud"
+    },
+    {
+     "type": "pause",
+     "dur": 0.4
+    }
+   ]
+  },
+  {
+   "id": "orville-turn",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "props": [
+     {
+      "kind": "plane",
+      "x": 0.35,
+      "scale": 1.3,
+      "fly": 120,
+      "air": 60
+     }
+    ]
+   },
+   "label": {
+    "text": "17 December 1903",
+    "sub": "10:35 a.m."
+   },
+   "place": [
+    {
+     "who": "wilbur",
+     "x": 0.12,
+     "facing": "right",
+     "expr": "hopeful"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.0,
+    "move": "pull"
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "action",
+     "who": "wilbur",
+     "do": "run_to",
+     "to": 0.7,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Three days later it's Orville's turn. The engine roars... and the flyer lifts off.",
+     "react": [
+      {
+       "who": "wilbur",
+       "expr": "excited",
+       "gesture": "cheer",
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "twelve-seconds",
+   "cam": {
+    "on": "all",
+    "zoom": 1.1,
+    "move": "push"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "It flies for twelve seconds and one hundred and twenty feet. Shorter than a jumbo jet's wings.",
+     "caption": "It flies for 12 seconds and 120 feet. Shorter than a jumbo jet's wings.",
+     "react": [
+      {
+       "who": "wilbur",
+       "expr": "laugh",
+       "do": "bounce",
+       "at": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "photo",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "props": [
+     {
+      "kind": "telescope_big",
+      "x": 0.75
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "daniels",
+     "x": 0.42,
+     "facing": "right",
+     "expr": "surprised"
+    }
+   ],
+   "cam": {
+    "on": [
+     "daniels"
+    ],
+    "zoom": 1.9
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "A local man, John Daniels, squeezes the camera bulb and takes the famous photo.",
+     "react": [
+      {
+       "who": "daniels",
+       "expr": "excited",
+       "gesture": "thumbs_up",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "effect",
+     "kind": "flash"
+    },
+    {
+     "type": "pause",
+     "dur": 0.3
+    }
+   ]
+  },
+  {
+   "id": "moon",
+   "scene": {
+    "type": "outdoor",
+    "sky": "space",
+    "far": "earth",
+    "ground": "moon",
+    "props": [
+     {
+      "kind": "moon_lander",
+      "x": 0.8
+     }
+    ]
+   },
+   "label": {
+    "text": "1969",
+    "sub": "The Moon"
+   },
+   "place": [
+    {
+     "who": "astronaut",
+     "x": 0.35,
+     "facing": "right",
+     "expr": "happy",
+     "gesture": "wave"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.3,
+    "move": "pull"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Just sixty-six years later, people were walking on the Moon.",
+     "caption": "Just 66 years later, people were walking on the Moon.",
+     "react": [
+      {
+       "who": "astronaut",
+       "do": "hop",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.5
+    }
+   ]
+  }
+ ],
+ "allow_title_open": true
+}

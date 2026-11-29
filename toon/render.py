@@ -1,0 +1,580 @@
+"""Draws frames and renders shots to video. Every frame is drawn from the timeline alone."""
+from __future__ import annotations
+
+import json
+import math
+import os
+from pathlib import Path
+
+import numpy as np
+import skia
+
+from . import paths
+from .draw import INK, WHITE, clamp, ease_back, ease_in_out, ease_out, fill, font, line, linear, oval, poly, rrect, shade, shape, stroke, text, wobble
+from . import hscenes
+from .rigs import CAST, SPEAKER_COLORS
+from .scenes import FLOOR_Y
+from .stage import H, SAFE, W, camera_at, hand_at, items_at, poses_at, prop_at, shot_at, to_screen
+
+SKIN = (244, 196, 160)
+SLEEVE = (96, 112, 178)
+SERIES_TITLE = "TINY HISTORY"
+SPEAKER_COLORS.setdefault("narrator", (255, 210, 90))
+
+
+# ================================================================ pieces
+def draw_hand(c, hs):
+    """The giant human hand that comes down from the top of the frame (world coordinates)."""
+    x, tip = hs["x"], hs["tip"]
+    shape(c, rrect(x - 170, tip - 2200, x + 170, tip - 420, 40), SLEEVE, w=9)
+    for k in range(-2, 3):
+        line(c, x + k * 60, tip - 1500, x + k * 60, tip - 450, shade(SLEEVE, 0.85), 6)
+    shape(c, rrect(x - 186, tip - 470, x + 186, tip - 380, 30), shade(SLEEVE, 0.8), w=9)
+    palm = skia.Path()
+    palm.moveTo(x - 150, tip - 400)
+    palm.cubicTo(x - 175, tip - 250, x - 120, tip - 120, x - 40, tip - 90)
+    palm.lineTo(x + 70, tip - 90)
+    palm.cubicTo(x + 150, tip - 130, x + 170, tip - 260, x + 150, tip - 400)
+    palm.close()
+    shape(c, palm, SKIN, w=9)
+    g = hs.get("grip", 0.0)
+    for i, dx in enumerate((-120, -66)):                        # two curled fingers at the back
+        shape(c, rrect(x + dx - 28, tip - 200, x + dx + 28, tip - 96 + i * 10, 28), shade(SKIN, 0.94), w=8)
+    c.save()                                                    # index finger points down to the pinch
+    c.translate(x - 4, tip - 210)
+    c.rotate(12 - g * 6)
+    shape(c, rrect(-30, -10, 30, 214, 30), SKIN, w=8)
+    shape(c, rrect(-16, 176, 16, 202, 10), shade(SKIN, 1.3), outline=None)
+    c.restore()
+    c.save()                                                    # thumb comes in from the other side
+    c.translate(x + 120, tip - 250)
+    c.rotate(38 + g * 6)
+    shape(c, rrect(-32, -10, 32, 210, 32), shade(SKIN, 1.04), w=8)
+    c.restore()
+
+
+def draw_item(c, kind, x, y, scale=1.0, rot=0.0, flip=1.0):
+    c.save()
+    c.translate(x, y)
+    c.rotate(rot)
+    c.scale(scale, scale)
+    if flip != 1.0:                                                       # a spinning coin seen edge-on
+        c.translate(0, -36)
+        c.scale(1, flip)
+        c.translate(0, 36)
+    if kind == "ticket":
+        shape(c, rrect(-80, -60, 80, 0, 8), (255, 214, 190), w=6)
+        line(c, -50, -40, 50, -40, shade((255, 214, 190), 0.7), 5)
+        text(c, "13", 0, -10, font("lilita", 34), (200, 60, 60))
+    elif kind == "coin":
+        shape(c, oval(0, -36, 36, 36), (240, 196, 70), w=6)
+        shape(c, oval(0, -36, 22, 22), (250, 214, 100), outline=shade((240, 196, 70), 0.7), w=4)
+    elif kind == "key":
+        shape(c, oval(-44, -40, 30, 30), (226, 190, 80), w=6)
+        c.drawCircle(-44, -40, 11, fill((60, 50, 40)))
+        shape(c, rrect(-18, -50, 70, -30, 6), (226, 190, 80), w=6)
+        shape(c, rrect(44, -34, 58, -10, 3), (226, 190, 80), w=5)
+    elif kind == "button":
+        shape(c, oval(0, -34, 34, 34), (232, 92, 70), w=6)
+        for dx, dy in ((-10, -10), (10, -10), (-10, 10), (10, 10)):
+            c.drawCircle(dx, -34 + dy, 5, fill(INK))
+    elif kind == "envelope":
+        shape(c, rrect(-90, -110, 90, 0, 8), (246, 238, 214), w=6)
+        c.drawPath(poly([(-90, -110), (0, -50), (90, -110)], close=False), stroke(INK, 6))
+        shape(c, oval(0, -52, 16, 16), (210, 60, 60), w=4)
+    elif kind == "yarn":
+        shape(c, oval(0, -60, 60, 60), (232, 120, 160), w=6)
+        for k in range(4):
+            a = skia.Path()
+            a.moveTo(-50, -90 + k * 22)
+            a.quadTo(0, -60 + k * 22 - 30, 50, -90 + k * 22)
+            c.drawPath(a, stroke(shade((232, 120, 160), 0.75), 5))
+    c.restore()
+
+
+def draw_emote(c, kind, x, y, u, z):
+    """A little symbol that pops over a character's head (screen coordinates)."""
+    a = 255 * min(1.0, (1 - u) * 5)
+    s = z * ease_back(clamp(u * 5))
+    y -= ease_out(u) * 30 * z
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    if kind == "!":
+        text(c, "!", 0, 0, font("lilita", 150), (255, 220, 60), INK, 14, a=a)
+    elif kind == "?":
+        text(c, "?", 0, 0, font("lilita", 150), (120, 200, 255), INK, 14, a=a)
+    elif kind == "...":
+        for k in (-1, 0, 1):
+            if u * 4 > k + 1:
+                c.drawCircle(k * 34, -30, 13, fill(INK, a))
+    elif kind == "heart":
+        h = skia.Path()
+        h.moveTo(0, -10)
+        h.cubicTo(-70, -60, -40, -120, 0, -86)
+        h.cubicTo(40, -120, 70, -60, 0, -10)
+        shape(c, h, (240, 80, 110), w=8, a=a)
+    elif kind == "anger":
+        for r in range(4):
+            c.save()
+            c.rotate(r * 90 + 45)
+            c.drawPath(poly([(10, -10), (44, -18), (18, -44)], close=False), stroke((230, 60, 60), 12, a))
+            c.restore()
+    elif kind == "note":
+        c.drawCircle(-14, -20, 18, fill(INK, a))
+        line(c, 2, -20, 2, -100, INK, 8, a)
+        line(c, 2, -100, 34, -82, INK, 8, a)
+    elif kind == "sparkle":
+        for k, (dx, dy, r) in enumerate(((-40, -40, 26), (30, -80, 18), (40, -10, 14))):
+            st = skia.Path()
+            st.moveTo(dx, dy - r)
+            st.quadTo(dx, dy, dx + r, dy)
+            st.quadTo(dx, dy, dx, dy + r)
+            st.quadTo(dx, dy, dx - r, dy)
+            st.quadTo(dx, dy, dx, dy - r)
+            shape(c, st, (255, 236, 120), w=4, a=a)
+    elif kind == "zzz":
+        for k in range(3):
+            text(c, "z", k * 30, -k * 40, font("lilita", 50 + k * 14), WHITE, INK, 8, a=a)
+    c.restore()
+
+
+def draw_logo(c, x, y, s=1.0, a=255.0):
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    c.rotate(-3)
+    f = font("lilita", 128)
+    w = f.measureText(SERIES_TITLE)
+    paper, roll = (244, 228, 188), (214, 188, 140)
+    shape(c, rrect(-w / 2 - 50, -132, w / 2 + 50, 30, 10), paper, outline=(110, 70, 40), w=10, a=a)   # an unrolled scroll
+    for s_ in (-1, 1):
+        shape(c, rrect(s_ * (w / 2 + 50) - 26, -150, s_ * (w / 2 + 50) + 26, 48, 26), roll, outline=(110, 70, 40), w=9, a=a)
+    text(c, SERIES_TITLE, 0, -6, f, (150, 54, 36), (90, 50, 30), 6, a=a)
+    c.restore()
+
+
+HOOK_COLOR = (255, 222, 70)
+
+
+def hook_lines(hook: str, maxw: float = 900) -> tuple[list[str], skia.Font]:
+    """The hook words on one line if they fit big, else two balanced lines."""
+    s = hook.upper().strip()
+    f = font("lilita", 132)
+    words = s.split()
+    if f.measureText(s) <= maxw or len(words) < 2:
+        lines = [s]
+    else:
+        best = min(range(1, len(words)), key=lambda i: abs(f.measureText(" ".join(words[:i])) - f.measureText(" ".join(words[i:]))))
+        lines = [" ".join(words[:best]), " ".join(words[best:])]
+    widest = max(f.measureText(x) for x in lines)
+    if widest > maxw:
+        f = font("lilita", 132 * maxw / widest)
+    return lines, f
+
+
+def draw_hook(c, hook: str, t: float, end: float) -> None:
+    """Big yellow words at the top for the first seconds: the reason to keep watching."""
+    a = 255 * (1 - clamp((t - (end - 0.3)) / 0.3))
+    if a <= 0:
+        return
+    draw_logo(c, W / 2 - 40, 215, 0.36, a)
+    lines, f = hook_lines(hook)
+    s = ease_back(clamp(t / 0.3), 2.6)
+    y0 = 420
+    c.save()
+    c.translate(W / 2 - 40, y0)
+    c.scale(s, s)
+    c.rotate(-2 + 1.0 * wobble(t * 2, 3))
+    c.translate(-(W / 2 - 40), -y0)
+    step = f.getSize() * 1.02
+    for i, ln in enumerate(lines):
+        text(c, ln, W / 2 - 40, y0 + i * step, f, HOOK_COLOR, INK, 22, a=a)
+    c.restore()
+
+
+def caption_layout(chunk_text: str, size: float = 92) -> tuple[skia.Font, float]:
+    f = font("lilita", size)
+    w = f.measureText(chunk_text)
+    maxw = SAFE[2] - SAFE[0] - 56
+    if w > maxw:
+        f = font("lilita", size * maxw / w)
+        w = maxw
+    return f, w
+
+
+def caption_box(ln: dict, chunk: dict) -> tuple[float, float, float, float]:
+    f, w = caption_layout(chunk["text"])
+    cx = (SAFE[0] + SAFE[2]) / 2
+    y = ln["cap_y"]
+    return cx - w / 2 - 24, y - f.getSize() - 12, cx + w / 2 + 24, y + 30
+
+
+def draw_caption(c, tl, t):
+    for ln in tl["lines"]:
+        if ln["t0"] - 0.02 <= t < ln["t1"] + 0.12:
+            break
+    else:
+        return None
+    chunk = None
+    for ch in ln["chunks"]:
+        if t < ch["t1"] + 0.12:
+            chunk = ch
+            break
+    if chunk is None:
+        chunk = ln["chunks"][-1]
+    col_ = SPEAKER_COLORS.get(ln["who"], (255, 220, 80))
+    f, w = caption_layout(chunk["text"])
+    cx = (SAFE[0] + SAFE[2]) / 2
+    y = ln["cap_y"]
+    pop = ease_back(clamp((t - chunk["t0"]) / 0.12), 2.5)
+    c.save()
+    c.translate(cx, y - f.getSize() * 0.35)
+    c.scale(0.86 + 0.14 * pop, 0.86 + 0.14 * pop)
+    c.translate(-cx, -(y - f.getSize() * 0.35))
+    x = cx - w / 2                                                        # the spoken word lights up in the speaker's colour
+    space = f.measureText(" ")
+    for a, b, word in chunk["words"]:
+        ww = f.measureText(word)
+        on = a <= t + 0.03
+        rgb = col_ if (a <= t + 0.03 < b + 0.15) else (WHITE if on else (226, 220, 236))
+        text(c, word, x, y, f, rgb, INK, 15, align="left", a=255 if on else 215)
+        x += ww + space
+    c.restore()
+    return caption_box(ln, chunk)
+
+
+# ================================================================ a whole frame
+SEPIA = [0.393, 0.769, 0.189, 0, 0, 0.349, 0.686, 0.168, 0, 0, 0.272, 0.534, 0.131, 0, 0, 0, 0, 0, 1, 0]
+IDENT = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]
+
+
+def draw_frame(c: skia.Canvas, tl: dict, t: float, info: dict | None = None, overlays: bool = True) -> None:
+    sh = shot_at(tl, t)
+    ph = sh.get("photo")
+    if ph and t >= ph["t"]:
+        _draw_photo(c, tl, sh, t, ph, info, overlays)
+        return
+    _draw_world(c, tl, sh, t, info, overlays)
+
+
+def _draw_photo(c, tl, sh, t, ph, info, overlays):
+    """The shutter clicks: the picture freezes, turns into an old sepia print and settles into a white border."""
+    u = t - ph["t"]
+    k = ease_out(clamp(u / 0.55))
+    c.clear(skia.Color(34, 28, 26))
+    c.save()
+    c.translate(W / 2, H / 2 - 40 * k)
+    c.scale(1 - 0.16 * k, 1 - 0.16 * k)
+    c.rotate(-2.5 * k)
+    c.translate(-W / 2, -H / 2)
+    c.drawRect(skia.Rect.MakeLTRB(-40, -40, W + 40, H + 170 * k), fill((246, 240, 226)))
+    a = clamp(u / 0.45)
+    m = [IDENT[i] * (1 - a) + SEPIA[i] * a for i in range(20)]
+    c.saveLayer(None, skia.Paint(ColorFilter=skia.ColorFilters.Matrix(m)))
+    c.clipRect(skia.Rect.MakeWH(W, H))
+    _draw_world(c, tl, sh, ph["t"], None, False)
+    c.restore()
+    if ph.get("caption"):
+        text(c, ph["caption"], W / 2, H + 115, font("lilita", 64), (90, 70, 50), a=255 * clamp((u - 0.4) / 0.4))
+    c.restore()
+    if u < 0.3:
+        c.drawRect(skia.Rect.MakeWH(W, H), fill(WHITE, 255 * (1 - u / 0.3)))
+    if overlays:
+        box = draw_caption(c, tl, t) if t < tl.get("end", {}).get("t0", 9e9) else None
+        if t >= tl.get("end", {}).get("t0", 9e9):
+            draw_end_brand(c, tl, t)
+        if info is not None:
+            info.update(cam=None, poses={}, shot=sh["index"], caption=box)
+
+
+def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None = None, overlays: bool = True) -> None:
+    spec = sh["scene"]
+    c.clear(skia.Color(20, 20, 30))
+    if sh.get("screen"):                                                  # map or title card: drawn straight on the screen
+        u = clamp((t - sh["t0"]) / max(0.5, sh["t1"] - sh["t0"]))
+        c.save()
+        c.translate(W / 2, H / 2)
+        c.scale(1 + 0.05 * u, 1 + 0.05 * u)                                # slow push-in so it never sits still
+        c.translate(-W / 2, -H / 2)
+        (hscenes.draw_map if spec["type"] == "map" else hscenes.draw_title)(c, t, spec, sh["t0"], sh["t1"], W, H)
+        c.restore()
+        hscenes.screen_effect(c, t, sh.get("effects"), W, H)
+        hscenes.post(c, t, W, H)
+        _overlays(c, tl, sh, t, info, overlays, None, {})
+        return
+    ctx = {"effects": sh.get("effects") or [], "t0": sh["t0"], "props": {i: prop_at(sh, i, t) for i in sh.get("props") or {}}}
+    poses = poses_at(tl, sh, t)
+    cam = camera_at(tl, sh, t, poses)
+    cx, cy, z = cam
+    c.save()
+    c.translate(W / 2, H / 2)
+    c.scale(z, z)
+    c.translate(-cx, -cy)
+    hscenes.draw_back(c, spec)
+    hscenes.live(c, t, spec, ctx)
+    for p in poses.values():                                              # contact shadows
+        k = 1 / (1 + p["lift"] / 160)
+        sw = CAST[p["who"]].half_w * 1.9 * p["scale"] * k
+        if p["y"] >= FLOOR_Y - 5:
+            c.drawOval(skia.Rect.MakeXYWH(p["x"] - sw, FLOOR_Y - 18, sw * 2, 40), fill(INK, 70 * k))
+    its = items_at(sh, t)
+    for it in its:
+        if not it.get("who"):
+            draw_item(c, it["kind"], it["x"], it["y"], it["pop"] * 1.5, it.get("rot", 0))
+    order = sorted(poses.values(), key=lambda p: (p["speaking"], p["x"]))   # the speaker is drawn last (in front)
+    for p in order:
+        c.save()
+        c.translate(p["x"], p["y"] - p["lift"])
+        fl = p["flip"]
+        c.scale(p["scale"] * (1 if fl >= 0 else -1) * max(abs(fl), 0.4), p["scale"])   # turns snap through the middle
+        CAST[p["who"]].draw(c, p)
+        c.restore()
+    for it in its:
+        if it.get("who") in poses:
+            p = poses[it["who"]]
+            rig = CAST[it["who"]]
+            ix = p["x"] + p["facing"] * rig.shoulder[0] * 1.3 * p["scale"]
+            iy = p["y"] - p["lift"] - 150 * p["scale"]
+            flip = 1.0
+            if it.get("toss") is not None:                                  # flipping up and coming back down
+                u = it["toss"]
+                iy -= 4 * it.get("height", 520) * u * (1 - u)
+                ix += p["facing"] * 30 * math.sin(u * math.pi)
+                flip = max(0.08, abs(math.cos(u * math.pi * 7)))
+            draw_item(c, it["kind"], ix, iy, it["pop"] * 1.3, flip=flip)
+    hs = hand_at(tl, sh, t)
+    if hs:
+        draw_hand(c, hs)
+    c.restore()
+    # close-up layer moves a little faster than the room (parallax)
+    zf = z * 1.18
+    c.save()
+    c.translate(W / 2, H / 2)
+    c.scale(zf, zf)
+    c.translate(-(cx - (cx - 800) * 0.15), -cy)
+    hscenes.front(c, t, spec)
+    c.restore()
+    hscenes.screen_effect(c, t, sh.get("effects"), W, H)
+    hscenes.post(c, t, W, H)
+    for p in poses.values():
+        if p.get("emote"):
+            rig = CAST[p["who"]]
+            ex, ey = to_screen(cam, p["x"], p["y"] - p["lift"] - rig.height * p["scale"] - 50)
+            draw_emote(c, p["emote"][0], ex + 60 * z * p["facing"], ey, p["emote"][1], z)
+    _overlays(c, tl, sh, t, info, overlays, cam, poses)
+
+
+def draw_label(c, label: dict, u: float):
+    """'PUDDING LANE, LONDON / 2 SEPTEMBER 1666' card near the top, for the first seconds of a shot."""
+    a = 255 * min(clamp(u / 0.25), clamp((2.6 - u) / 0.4))
+    if a <= 0:
+        return
+    f = font("lilita", 58)
+    tw = f.measureText(label["text"].upper())
+    if tw > 820:
+        f = font("lilita", 58 * 820 / tw)
+        tw = 820
+    sub = (label.get("sub") or "").upper()
+    sf = font("lilita", 36)
+    sw = sf.measureText(sub) if sub else 0
+    w = max(tw, sw) + 70
+    x0 = W / 2 - 40 - w / 2
+    s = ease_back(clamp(u / 0.3))
+    c.save()
+    c.translate(W / 2 - 40, 470)
+    c.scale(s, s)
+    c.translate(-(W / 2 - 40), -470)
+    shape(c, rrect(x0, 400, x0 + w, 512 if sub else 470, 16), (246, 236, 206), w=7, a=a)
+    text(c, label["text"].upper(), W / 2 - 40, 457, f, (120, 50, 36), a=a)
+    if sub:
+        text(c, sub, W / 2 - 40, 498, sf, INK, a=a)
+    c.restore()
+
+
+def _overlays(c, tl, sh, t, info, overlays, cam, poses):
+    if info is not None:
+        info.update(cam=cam, poses=poses, shot=sh["index"], caption=None)
+    if not overlays:
+        return
+    # opening badge (or the big hook words), place label, captions, end card
+    badge_end = min(2.6, tl["shots"][0]["t1"]) if len(tl["shots"]) > 1 else 2.6   # gone before the second shot
+    first_screen = tl["shots"][0].get("screen")
+    if tl.get("hook") and not first_screen and t < max(badge_end, 2.2):
+        draw_hook(c, tl["hook"], t, max(badge_end, 2.2))
+    elif t < badge_end and not (sh["index"] == 0 and sh["scene"].get("type") == "title"):
+        a = 255 * (1 - clamp((t - (badge_end - 0.4)) / 0.4))
+        s = ease_back(clamp(t / 0.35))
+        draw_logo(c, W / 2 - 40, 300, 0.55 * s, a)
+        sub = f"EPISODE {tl.get('number', 1)}  ·  {tl.get('title', '').upper()}"
+        sf = font("lilita", 38)
+        if sf.measureText(sub) > 820:
+            sf = font("lilita", 38 * 820 / sf.measureText(sub))
+        text(c, sub, W / 2 - 40, 362, sf, WHITE, INK, 9, a=a * clamp((t - 0.2) / 0.3))
+    elif sh["index"] == 0 and sh["scene"].get("type") == "title":
+        draw_logo(c, W / 2 - 40, 330, 0.55 * ease_back(clamp(t / 0.35)), 255 * (1 - clamp((t - sh["t1"] + 0.4) / 0.4)))
+    if sh.get("label") and not sh.get("screen"):
+        lt = sh["t0"]
+        if sh["index"] == 0 and tl.get("hook") and not first_screen:      # date and place come in as the hook words leave
+            lt = max(badge_end, 2.2) - 0.2
+        if t >= lt:
+            draw_label(c, sh["label"], t - lt)
+    for ov in sh.get("overlays") or []:
+        if ov["kind"] == "compare" and ov["t"] <= t < ov["t"] + ov["dur"]:
+            draw_compare(c, ov, t - ov["t"])
+    end = tl.get("end", {})
+    box = None
+    if t < end.get("t0", 9e9):
+        box = draw_caption(c, tl, t)
+    elif tl.get("legacy_end_card"):
+        _old_end_card(c, tl, t, end)
+    else:
+        draw_end_brand(c, tl, t)
+    # cuts are hard by default; a shot may ask for a dip to black or a white flash
+    tr = sh.get("transition", "cut")
+    if sh["index"] > 0 and tr == "fade":
+        fade = 1 - clamp((t - sh["t0"]) / 0.22)
+        if fade > 0:
+            c.drawRect(skia.Rect.MakeWH(W, H), fill((10, 10, 20), 255 * fade))
+    elif sh["index"] > 0 and tr == "flash":
+        f_ = 1 - clamp((t - sh["t0"]) / 0.18)
+        if f_ > 0:
+            c.drawRect(skia.Rect.MakeWH(W, H), fill(WHITE, 235 * f_))
+    if info is not None:
+        info.update(caption=box)
+
+
+def draw_end_brand(c, tl, t):
+    """The ending: no card. The final action keeps playing with a small logo and one line over the top."""
+    end = tl["end"]
+    u = clamp((t - end["t0"]) / 0.35)
+    if u <= 0:
+        return
+    k = ease_back(u)
+    draw_logo(c, W / 2 - 40, 250, 0.5 * k, 255 * u)
+    f = font("lilita", 54)
+    s_ = end.get("text", "FOLLOW FOR MORE")
+    w = f.measureText(s_) + 60
+    c.save()
+    c.translate(W / 2 - 40, 340)
+    c.scale(k, k)
+    shape(c, rrect(-w / 2, -50, w / 2, 18, 30), (255, 222, 70), w=7, a=255 * u)
+    text(c, s_, 0, 0, f, INK, a=255 * u)
+    c.restore()
+
+
+def draw_compare(c, ov, u):
+    """Two bars that grow side by side: the story's number next to something everyone knows."""
+    a = 255 * min(1.0, u / 0.25, (ov["dur"] - u) / 0.35)
+    if a <= 0:
+        return
+    x0, y0, x1 = 110, 330, 930
+    vmax = max(ov["a"]["value"], ov["b"]["value"])
+    shape(c, rrect(x0 - 30, y0 - 70, x1 + 30, y0 + 300, 30), (40, 34, 44), outline=None, a=a * 0.82)
+    for i, side in enumerate(("a", "b")):
+        v = ov[side]
+        y = y0 + i * 150
+        grow = ease_out(clamp((u - 0.15 - i * 0.45) / 0.7))
+        wbar = (x1 - x0) * v["value"] / vmax * grow
+        col_ = HOOK_COLOR if i == 0 else (236, 236, 240)
+        text(c, v["label"].upper(), x0, y, font("lilita", 48), WHITE, align="left", a=a)
+        if wbar > 4:
+            shape(c, rrect(x0, y + 22, x0 + wbar, y + 86, 14), col_, w=6, a=a)
+        num = f"{round(v['value'] * grow):,} {ov.get('unit', '')}".strip()
+        text(c, num, min(x1 - 10, x0 + wbar + 16) if wbar < x1 - x0 - 230 else x0 + wbar - 16, y + 72,
+             font("lilita", 46), INK if wbar >= x1 - x0 - 230 else WHITE, align="left" if wbar < x1 - x0 - 230 else "right", a=a)
+
+
+def _old_end_card(c, tl, t, end):
+    u = clamp((t - end["t0"]) / 0.35)
+    c.drawRect(skia.Rect.MakeWH(W, H), fill((40, 26, 20), 200 * u))
+    k = ease_back(u)
+    c.save()
+    c.translate(W / 2 - 40, 960)
+    c.scale(k, k)
+    shape(c, rrect(-420, -330, 420, 260, 30), (244, 228, 188), outline=(110, 70, 40), w=10, a=255 * u)
+    c.restore()
+    draw_logo(c, W / 2 - 40, 790, 0.9 * k, 255 * u)
+    f = font("lilita", 84)
+    tw = f.measureText(end["text"])
+    if tw > 760:
+        f = font("lilita", 84 * 760 / tw)
+    text(c, end["text"], W / 2 - 40, 1010, f, (150, 54, 36), a=255 * clamp((t - end["t0"] - 0.25) / 0.3))
+
+
+def render_frame(tl: dict, t: float, scale: float = 1.0, info: dict | None = None, overlays: bool = True) -> np.ndarray:
+    w, h = int(round(W * scale)), int(round(H * scale))
+    a = np.zeros((h, w, 4), dtype=np.uint8)
+    surf = skia.Surface(a, colorType=skia.kBGRA_8888_ColorType)
+    c = surf.getCanvas()
+    c.scale(scale, scale)
+    draw_frame(c, tl, t, info, overlays)
+    return a
+
+
+def save_png(a: np.ndarray, path: Path, size: tuple | None = None, quality: int = 90) -> None:
+    from PIL import Image
+    img = Image.fromarray(a[..., [2, 1, 0]])
+    if size:
+        img = img.resize(size, Image.LANCZOS)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if str(path).lower().endswith(".jpg"):
+        img.save(path, quality=quality)
+    else:
+        img.save(path)
+
+
+# ================================================================ shots -> video
+def frame_ranges(tl: dict, fps: int) -> list[tuple[int, int]]:
+    total = int(round(tl["duration"] * fps))
+    starts = [0] + [int(round(sh["t0"] * fps)) for sh in tl["shots"][1:]]
+    ends = starts[1:] + [total]
+    return list(zip(starts, ends))
+
+
+def render_shot(tl_path: str, index: int, out_path: str, scale: float, fps: int, step: int = 1) -> dict:
+    """Draws one shot and encodes it (no sound). Runs in its own process."""
+    if os.environ.get("TOON_LOW_PRIORITY") == "1":
+        _lower_priority()
+    tl = json.loads(Path(tl_path).read_text(encoding="utf-8"))
+    f0, f1 = frame_ranges(tl, fps)[index]
+    w, h = int(round(W * scale)), int(round(H * scale))
+    out = Path(out_path)
+    tmp = out.with_suffix(".part.mp4")
+    cmd = [paths.ffmpeg(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{w}x{h}", "-r", str(fps // step),
+           "-i", "-", "-c:v", "libx264", "-preset", "medium" if scale >= 1 else "veryfast", "-crf", "18" if scale >= 1 else "26",
+           "-pix_fmt", "yuv420p", "-threads", "2", str(tmp)]
+    import subprocess
+    p = subprocess.Popen([str(x) for x in cmd], stdin=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=paths.NO_WINDOW)
+    n = 0
+    stats = {"frames": 0, "std_min": 999.0, "diff_max": 0.0}
+    prev = None
+    try:
+        for fi in range(f0, f1, step):
+            a = render_frame(tl, fi / fps, scale)
+            p.stdin.write(a.tobytes())
+            n += 1
+            if n % 5 == 1 and (fi - f0) * step >= 9:            # skip the fade-in frames at the start of a shot
+                g = a[::8, ::8, :3].astype(np.float32)
+                stats["std_min"] = min(stats["std_min"], float(g.std()))
+                if prev is not None:
+                    stats["diff_max"] = max(stats["diff_max"], float(np.abs(g - prev).mean()))
+                prev = g
+        p.stdin.close()
+        err = p.stderr.read().decode(errors="replace")
+        if p.wait() != 0:
+            raise RuntimeError("ffmpeg could not encode the shot: " + err[-300:])
+    except BaseException:
+        p.kill()
+        raise
+    os.replace(tmp, out)
+    stats["frames"] = n
+    return stats
+
+
+def _lower_priority() -> None:
+    try:
+        import ctypes
+        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)  # below normal
+    except Exception:
+        pass

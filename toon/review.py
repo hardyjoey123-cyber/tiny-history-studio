@@ -1,0 +1,410 @@
+"""The review-and-repair loop: technical checks, frame sampling, a look at the frames, and repairs."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+from . import paths
+from .render import caption_box, caption_layout, render_frame, save_png
+from .rigs import CAST
+from .stage import H, SAFE, W, camera_at, hand_at, items_at, poses_at, shot_at, to_screen
+
+FRAME_MARGIN = 0.15            # a character the camera is on may lose at most this much of its width off the edge
+
+
+# ================================================================ technical checks (no drawing needed)
+def geometry(tl: dict, t: float) -> dict:
+    sh = shot_at(tl, t)
+    poses = poses_at(tl, sh, t)
+    cam = camera_at(tl, sh, t, poses)
+    z = cam[2]
+    chars = {}
+    for w, p in poses.items():
+        rig = CAST[w]
+        s = p["scale"]
+        fx, fy = to_screen(cam, p["x"], p["y"] - p["lift"])
+        hw = rig.half_w * s * z
+        top = fy - rig.height * s * z
+        face = to_screen(cam, p["x"] + rig.face[0] * s * p["facing"], p["y"] - p["lift"] + rig.face[1] * s)
+        chars[w] = {"box": (fx - hw, top, fx + hw, fy), "face": face, "face_r": (rig.eye_gap + rig.eye_r) * s * z,
+                    "speaking": p["speaking"], "carried": bool(p["special"].get("carried"))}
+    return {"shot": sh, "cam": cam, "chars": chars}
+
+
+
+def _ui_font() -> str:
+    """Segoe UI Bold on Windows; the bundled Lilita One elsewhere (GitHub's Linux machines)."""
+    import os
+    w = r"C:\Windows\Fonts\segoeuib.ttf"
+    return w if os.path.exists(w) else str(paths.ROOT / "assets" / "fonts" / "LilitaOne-Regular.ttf")
+
+
+def tech_checks(tl: dict, cfg: dict) -> list[dict]:
+    """Every problem found by measuring the timeline. Each issue names the shot and a suggested repair."""
+    issues: list[dict] = []
+    fps = tl["fps"]
+    dur = tl["duration"]
+    v = cfg["video"]
+    if dur < v["min_seconds"]:
+        issues.append({"kind": "duration", "shot": None, "detail": f"episode is {dur:.1f}s, shorter than {v['min_seconds']}s", "fix": "longer"})
+    if dur > v["max_seconds"]:
+        issues.append({"kind": "duration", "shot": None, "detail": f"episode is {dur:.1f}s, longer than {v['max_seconds']}s", "fix": "shorter"})
+    seen = set()
+
+    def add(kind, sh, detail, fix, t):
+        k = (kind, sh["id"])
+        if k in seen:
+            return
+        seen.add(k)
+        issues.append({"kind": kind, "shot": sh["id"], "t": round(t, 2), "detail": detail, "fix": fix})
+
+    t = 0.05
+    while t < tl["end"]["t0"]:
+        g = geometry(tl, t)
+        sh = g["shot"]
+        on_keys = [k for k in sh["cam"] if k["t"] <= t] or sh["cam"][:1]
+        on = on_keys[-1]["on"]
+        in_transit = on_keys[-1]["t"] <= t < on_keys[-1]["t"] + on_keys[-1]["ease"]
+        for w, c in ({} if in_transit else g["chars"]).items():
+            x0, y0, x1, y1 = c["box"]
+            width = x1 - x0
+            inside = max(0.0, min(x1, W) - max(x0, 0))
+            focus = on == "all" or w in on
+            moving = _moving(sh, w, t)
+            if focus and not moving and not c["carried"] and width > 0 and inside / width < 1 - FRAME_MARGIN:
+                add("out_of_frame", sh, f"{w} is partly outside the frame at {t:.1f}s", "zoom_out", t)
+            elif not focus and not moving and width > 0 and 0.2 < inside / width < 0.8:
+                add("edge_slice", sh, f"{w} is cut in half by the frame edge at {t:.1f}s", "zoom_in", t)
+            fx, fy = c["face"]
+            started = next((ln["t0"] for ln in tl["lines"] if ln["who"] == w and ln["t0"] <= t < ln["t1"]), t)
+            if c["speaking"] and focus and t - started > 0.3 and not (0 <= fx <= W and 0 <= fy <= H):
+                add("speaker_hidden", sh, f"{w} is talking but their face is off screen at {t:.1f}s", "zoom_out", t)
+        for ln in tl["lines"]:
+            if ln["t0"] <= t < ln["t1"]:
+                for ch in ln["chunks"]:
+                    if ch["t0"] <= t < ch["t1"] + 0.12:
+                        bx0, by0, bx1, by1 = caption_box(ln, ch)
+                        if bx0 < SAFE[0] - 2 or bx1 > SAFE[2] + 2 or by0 < SAFE[1] or by1 > SAFE[3]:
+                            add("caption_bounds", sh, f"caption '{ch['text']}' leaves the safe area", "none", t)
+                        f, _ = caption_layout(ch["text"])
+                        if f.getSize() < 46:
+                            add("caption_small", sh, f"caption '{ch['text']}' is too long to print large", "none", t)
+                        sp = g["chars"].get(ln["who"])
+                        if sp:
+                            fx, fy = sp["face"]
+                            r = sp["face_r"] * 0.8
+                            if bx0 - r < fx < bx1 + r and by0 - r * 0.6 < fy < by1 + r * 0.3:
+                                add("caption_on_face", sh, f"caption covers {ln['who']}'s face at {t:.1f}s", "zoom_out", t)
+                        break
+        t += 0.2
+    # nobody standing on top of anybody else
+    for sh in tl["shots"]:
+        mid = (sh["t0"] + sh["t1"]) / 2
+        ps = poses_at(tl, sh, mid)
+        ws = sorted(ps, key=lambda w: ps[w]["x"])
+        for a, b in zip(ws, ws[1:]):
+            from .stage import min_gap
+            if ps[b]["x"] - ps[a]["x"] < 0.8 * min_gap(a, b) and not (_moving(sh, a, mid) or _moving(sh, b, mid)):
+                add("crowding", sh, f"{a} and {b} stand on top of each other", "none", mid)
+    # captions on screen long enough to read
+    for ln in tl["lines"]:
+        for ch in ln["chunks"]:
+            if ch["t1"] - ch["t0"] < 0.22 and len(ch["text"]) > 6:
+                sh = shot_at(tl, ch["t0"])
+                add("caption_fast", sh, f"caption '{ch['text']}' is on screen for only {ch['t1'] - ch['t0']:.2f}s", "slower", ch["t0"])
+    # shots that sit still too long: no camera change and nobody changing pose or moving for 4.5 s
+    for sh in tl["shots"]:
+        if sh.get("screen"):                                             # date cards and maps animate on their own
+            continue
+        ev = [sh["t0"], sh["t1"]] + [k["t"] for k in sh["cam"]]
+        for ch in sh["chars"].values():
+            ev += [k["t"] for k in ch["keys"] if k["k"] in ("expr", "gesture", "move", "do", "facing")]
+        ev += [k["t"] for k in sh.get("hand") or []]
+        ev = sorted(e for e in ev if sh["t0"] <= e <= sh["t1"])
+        gaps = [b - a for a, b in zip(ev, ev[1:])]
+        for pr in (sh.get("props") or {}).values():
+            ev += [k["t"] for k in pr["keys"]]
+        if sh.get("photo"):
+            ev.append(sh["photo"]["t"])
+        ev = sorted(e for e in ev if sh["t0"] <= e <= sh["t1"])
+        gaps = [b - a for a, b in zip(ev, ev[1:])]
+        if gaps and max(gaps) > 4.5 and sh.get("move", "none") == "none":
+            # reported, not 'fixed' with zooms: camera moves are no substitute for acting (Joey, 2026-11-28)
+            add("static", sh, f"nobody acts for {max(gaps):.1f}s: give the characters something to do", "none", sh["t0"])
+    # speech and timing
+    for a, b in zip(tl["lines"], tl["lines"][1:]):
+        if b["t0"] < a["t1"] - 0.01:
+            issues.append({"kind": "timing", "shot": None, "detail": f"lines {a['i'] + 1} and {b['i'] + 1} overlap", "fix": "none"})
+    for ln in tl["lines"]:
+        if not ln.get("env") or max(ln["env"]) < 0.2:
+            issues.append({"kind": "silent_line", "shot": None, "line": ln["i"], "detail": f"line {ln['i'] + 1} ({ln['who']}) has no sound",
+                           "fix": "revoice"})
+    # props: anything held must be held by someone on stage
+    for sh in tl["shots"]:
+        for k in sh.get("items") or []:
+            if k.get("who"):
+                if not poses_at(tl, sh, min(k["t"] + 0.05, sh["t1"] - 0.01)).get(k["who"]):
+                    add("prop", sh, f"the {k['kind']} is given to {k['who']}, who is not on screen", "none", k["t"])
+    return issues
+
+
+def _moving(sh, who, t):
+    for k in sh["chars"].get(who, {}).get("keys", []):
+        if k["k"] == "move" and k["t"] - 0.1 <= t <= k["t"] + k["dur"] + 0.15:
+            return True
+        if k["k"] == "do" and k["v"] in ("faint", "spin", "flinch", "jump") and k["t"] <= t <= k["t"] + k["dur"]:
+            return True
+    return False
+
+
+# ================================================================ choosing and drawing review frames
+def review_times(tl: dict) -> list[tuple[float, str]]:
+    out = []
+    for sh in tl["shots"]:
+        a, b = sh["t0"], min(sh["t1"], tl["end"]["t0"] - 0.05)
+        if b - a < 0.3:
+            continue
+        sid = sh["id"]
+        out.append((a + 0.32, f"{sid} opening"))
+        keys = []
+        for w, ch in sh["chars"].items():
+            keys += [(k["t"], f"{sid} {w} {k['v']}") for k in ch["keys"] if k["k"] in ("expr", "gesture") and a + 0.5 < k["t"] < b - 0.5]
+        for k in sh["cam"][1:]:
+            keys.append((k["t"] + max(0.15, k["ease"]), f"{sid} camera change"))
+        keys.sort()
+        step = max(1, len(keys) // 3)
+        for tk, label in keys[::step][:3]:
+            out.append((tk + 0.3, label))
+        best = None
+        for ln in tl["lines"]:
+            if a <= ln["t0"] < b:
+                for ch in ln["chunks"]:
+                    if best is None or len(ch["text"]) > len(best[1]):
+                        best = ((ch["t0"] + ch["t1"]) / 2, ch["text"])
+        if best:
+            out.append((best[0], f"{sid} longest caption"))
+        out.append((b - 0.12, f"{sid} ending"))
+    out.append((tl["end"]["t0"] + 1.0, "end card"))
+    out.sort()
+    dedup = []
+    for t, lab in out:
+        if not dedup or t - dedup[-1][0] > 0.25:
+            dedup.append((t, lab))
+    return dedup
+
+
+def review_frames(tl: dict, out_dir: Path) -> list[dict]:
+    if out_dir.exists():
+        shutil.rmtree(out_dir, ignore_errors=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    frames = []
+    import numpy as np
+    for i, (t, label) in enumerate(review_times(tl)):
+        a = render_frame(tl, t, 0.5)
+        g = a[::6, ::6, :3].astype(np.float32)
+        name = f"f{i:02d}.jpg"
+        save_png(a, out_dir / name, quality=88)
+        frames.append({"file": name, "t": round(t, 2), "label": label, "std": round(float(g.std()), 1)})
+    sheets = contact_sheets(out_dir, frames)
+    (out_dir / "frames.json").write_text(json.dumps({"frames": frames, "sheets": sheets}, indent=1), encoding="utf-8")
+    return frames
+
+
+def contact_sheets(out_dir: Path, frames: list[dict], per: int = 12) -> list[str]:
+    from PIL import Image, ImageDraw, ImageFont
+    try:
+        fnt = ImageFont.truetype(_ui_font(), 22)
+    except OSError:
+        fnt = ImageFont.load_default()
+    names = []
+    for s in range(0, len(frames), per):
+        group = frames[s:s + per]
+        cw, chh = 270, 480
+        sheet = Image.new("RGB", (cw * 4, (chh + 34) * ((len(group) + 3) // 4)), (30, 30, 40))
+        d = ImageDraw.Draw(sheet)
+        for i, f in enumerate(group):
+            im = Image.open(out_dir / f["file"]).resize((cw, chh))
+            x, y = (i % 4) * cw, (i // 4) * (chh + 34)
+            sheet.paste(im, (x, y + 34))
+            d.text((x + 6, y + 5), f"#{s + i + 1} {f['t']:.1f}s {f['label']}"[:28], fill=(255, 230, 120), font=fnt)
+        name = f"sheet{s // per + 1}.jpg"
+        sheet.save(out_dir / name, quality=86)
+        names.append(name)
+    return names
+
+
+# ================================================================ looking at the frames (claude command, optional)
+VISION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "looked_at_images": {"type": "boolean"},
+        "score": {"type": "integer", "minimum": 1, "maximum": 10},
+        "summary": {"type": "string"},
+        "issues": {"type": "array", "items": {"type": "object", "properties": {
+            "frame": {"type": "integer"}, "shot": {"type": "string"},
+            "kind": {"type": "string", "enum": ["out_of_frame", "caption_overlap", "inconsistent_character", "prop_wrong", "unreadable_text",
+                                                 "blank", "composition", "static", "timing", "other"]},
+            "detail": {"type": "string"},
+            "fix": {"type": "string", "enum": ["zoom_out", "zoom_in", "hold_longer", "punch", "none"]}},
+            "required": ["frame", "shot", "kind", "detail", "fix"]}}},
+    "required": ["looked_at_images", "score", "summary", "issues"],
+}
+VISION_PROMPT = """You are the animation supervisor for TINY HISTORY, a 2D history cartoon. Use the Read tool to open EVERY image listed below, then judge them.
+- reference.png: the style sheet (pale egg-shaped faces with small dark eyes and thick brows, chunky outlined bodies in period costume,
+  painterly backgrounds with stylised clouds, Lilita One captions).
+- sheet*.jpg: frames from a new episode, each labelled '#number time shot-id what'. Shot ids are the text before the first space.
+Check: people cut off by the frame edge (entering or leaving is fine), captions overlapping each other, a face or the key action,
+people or scenes that break the style, props or costumes in the wrong place or obviously wrong for the period, text you cannot read,
+blank or broken frames, poor composition (the important person or object too small to understand on a phone, lost in empty
+ground or sky), shots where nobody is doing anything, the opening (does the first frame already show action?), and the
+ending (is the final action readable?).
+Normal film grammar is fine: in a close-up a neighbour may be partly visible at the edge (report it only if their FACE is sliced),
+people may overlap in depth (report it only if a face is covered). Map cards have no people on purpose. Intentional devices:
+a sepia freeze-frame with a white border is a photograph; a dark panel with two bars is a comparison graphic; big yellow words
+at the top in the first seconds are the hook; a small logo and 'FOLLOW FOR MORE' over the last moment are the ending.
+For "shot" give exactly one of these shot ids: __SHOTS__.
+Only report real problems you can see. If everything is fine, return an empty issue list. Set looked_at_images to true only if you opened the images.
+Answer with the JSON object only."""
+
+
+def vision_review(review_dir: Path, sheets: list[str], cfg: dict, budget, shot_ids: list[str] = ()) -> dict:
+    """Ask the selected subscription CLI to look at the contact sheets."""
+    engine = cfg["review"].get("vision", "off")
+    if engine not in ("claude_cli", "codex_cli"):
+        return {"done": False, "reason": "visual review is switched off in config.toml"}
+    exe = claude_exe() if engine == "claude_cli" else None
+    if engine == "claude_cli" and not exe:
+        return {"done": False, "reason": "the claude command was not found"}
+    if not budget():
+        return {"done": False, "reason": "the daily limit of AI calls was reached"}
+    ref = paths.SERIES / "reference" / "reference.png"
+    if ref.exists():
+        shutil.copy(ref, review_dir / "reference.png")
+    files = (["reference.png"] if ref.exists() else []) + sheets
+    if not sheets:
+        return {"done": False, "reason": "no review images were supplied"}
+    prompt = VISION_PROMPT.replace("__SHOTS__", ", ".join(shot_ids) or "the first word of the label") + \
+        "\n\nImages (in the current folder): " + ", ".join(files)
+    if engine == "codex_cli":
+        from . import codex_cli
+        prompt = prompt.replace("Use the Read tool to open EVERY image listed below, then judge them.",
+                                "Inspect EVERY attached image, then judge them.")
+        prompt = prompt.replace("Images (in the current folder):", "Attached images in order:")
+        try:
+            out = codex_cli.call("You are the visual reviewer for Cartoon Studio.", prompt, cfg,
+                                 images=[review_dir / f for f in files], schema=VISION_SCHEMA)
+        except RuntimeError as e:
+            return {"done": False, "reason": str(e)}
+        if not out.get("looked_at_images"):
+            return {"done": False, "reason": "the reviewer did not inspect the images", "raw": out}
+        return {"done": True, **out, "provider": "Codex"}
+    cmd = [exe, "-p", "--output-format", "json", "--model", cfg["writer"].get("model", "sonnet"), "--safe-mode", "--strict-mcp-config",
+           "--no-session-persistence", "--tools", "Read", "--allowedTools", "Read", "--json-schema", json.dumps(VISION_SCHEMA)]
+    try:
+        out = _claude(cmd, prompt, review_dir, cfg)
+    except RuntimeError as e:
+        return {"done": False, "reason": str(e)}
+    if not out.get("looked_at_images"):
+        return {"done": False, "reason": "the reviewer did not open the images", "raw": out}
+    return {"done": True, **out}
+
+
+def claude_exe() -> str | None:
+    p = os.environ.get("TOON_CLAUDE") or shutil.which("claude") or str(Path.home() / ".local" / "bin" / "claude.exe")
+    return p if p and Path(p).exists() else None
+
+
+def _claude(cmd: list, prompt: str, cwd: Path, cfg: dict) -> dict:
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_BASE_URL", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+    try:
+        p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=str(cwd), env=env, encoding="utf-8", errors="replace",
+                           timeout=int(cfg["writer"].get("timeout_seconds", 600)), creationflags=paths.NO_WINDOW)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("the claude command took too long")
+    except OSError as e:
+        raise RuntimeError(f"the claude command could not start: {e}")
+    try:
+        res = json.loads(p.stdout)
+    except ValueError:
+        raise RuntimeError("no answer from the claude command (offline or signed out?): " + (p.stderr or p.stdout)[-200:])
+    if res.get("is_error"):
+        raise RuntimeError("claude: " + str(res.get("result"))[:200])
+    ans = res.get("structured_output")
+    if ans is None:
+        m = re.search(r"\{.*\}", str(res.get("result")), re.S)
+        if not m:
+            raise RuntimeError("the claude command answered, but not with JSON")
+        ans = json.loads(m.group(0))
+    return ans
+
+
+# ================================================================ repairs
+def match_shot(name, shot_ids: list[str]):
+    """The reviewer may write 'the-hand camera change'; find the real shot id inside it."""
+    if not name:
+        return None
+    name = str(name).strip().lower()
+    for sid in sorted(shot_ids, key=len, reverse=True):
+        if name == sid.lower() or name.startswith(sid.lower() + " ") or name.startswith(sid.lower()):
+            return sid
+    return None
+
+
+def plan_repairs(issues: list[dict], tune: dict, shot_ids: list[str] | None = None) -> tuple[dict, list[str], bool]:
+    """Turn issues into changes to the tune settings. Returns (new tune, what was changed, voices must be redone).
+    Each shot gets at most one camera change per round; 'show more' beats 'move closer' when both are asked for."""
+    tune = json.loads(json.dumps(tune or {}))
+    shots = tune.setdefault("shots", {})
+    done, revoice = [], False
+    if shot_ids is not None:
+        for it in issues:
+            it["shot"] = match_shot(it.get("shot"), shot_ids)
+    wants: dict = {}
+    for it in issues:
+        if it.get("shot") and it.get("fix") in ("zoom_out", "zoom_in"):
+            wants.setdefault(it["shot"], set()).add(it["fix"])
+    picked = {sid: ("zoom_out" if "zoom_out" in w else "zoom_in") for sid, w in wants.items()}
+    used = set()
+    for it in issues:
+        fix, sid = it.get("fix"), it.get("shot")
+        if fix in ("zoom_out", "zoom_in"):
+            if not sid or picked.get(sid) != fix or (sid, "zoom") in used:
+                continue
+            used.add((sid, "zoom"))
+        s = shots.setdefault(sid, {}) if sid else None
+        if fix == "zoom_out" and s is not None and s.get("zoom_k", 1.0) > 0.86:
+            s["zoom_k"] = round(s.get("zoom_k", 1.0) * 0.88, 3)
+            done.append(f"{sid}: camera pulled back ({it['kind']})")
+        elif fix == "zoom_in" and s is not None and s.get("zoom_k", 1.0) < 1.25:
+            s["zoom_k"] = round(s.get("zoom_k", 1.0) * 1.1, 3)
+            done.append(f"{sid}: camera moved closer ({it['kind']})")
+        elif fix == "hold_longer" and s is not None and s.get("hold", 0) < 0.8:
+            s["hold"] = round(s.get("hold", 0) + 0.4, 2)
+            done.append(f"{sid}: held a little longer")
+        elif fix == "punch" and s is not None and not s.get("punch"):
+            s["punch"] = True
+            s["move"] = "push"
+            done.append(f"{sid}: added cut-ins and a slow push to a static shot")
+        elif fix == "shorter" and tune.get("speed", 1.0) < 1.15:
+            tune["speed"] = round(tune.get("speed", 1.0) * 1.07, 3)
+            tune["gap"] = round(tune.get("gap", 1.0) * 0.6, 3)
+            tune["pause"] = round(tune.get("pause", 1.0) * 0.7, 3)
+            revoice = True
+            done.append("episode too long: faster voices, shorter pauses")
+        elif fix == "longer" and tune.get("gap", 1.0) < 2.5:
+            tune["gap"] = round(tune.get("gap", 1.0) * 1.6 + 0.3, 3)
+            tune["pause"] = round(tune.get("pause", 1.0) * 1.5, 3)
+            done.append("episode too short: longer pauses")
+        elif fix == "slower" and tune.get("speed", 1.0) > 0.9:
+            tune["speed"] = round(tune.get("speed", 1.0) * 0.95, 3)
+            revoice = True
+            done.append("captions too fast: voices a little slower")
+        elif fix == "revoice":
+            tune.setdefault("revoice", []).append(it.get("line"))
+            revoice = True
+            done.append(f"line {it.get('line', 0) + 1}: voice made again")
+    return tune, done, revoice

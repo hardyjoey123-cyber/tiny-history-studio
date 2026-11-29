@@ -1,0 +1,1216 @@
+{
+ "number": 5,
+ "title": "The Coin Toss Before the First Flight",
+ "yt_title": "Wilbur Won the Coin Toss. Then He Crashed.",
+ "title_options": [
+  "The Coin Toss Before the First Flight",
+  "The First Airplane Flew Four Times. Then the Wind Won.",
+  "Wilbur Won the Coin Toss. Then He Crashed."
+ ],
+ "event": "The Wright brothers' first powered flights",
+ "date": "14 and 17 December 1903",
+ "place": "Kill Devil Hills, near Kitty Hawk, North Carolina",
+ "era": "modern",
+ "question": "Two brothers built a flying machine. Who gets to fly it first, and will it work?",
+ "hooks": [
+  "Two brothers flipped a coin to decide who would fly first. The winner crashed.",
+  "The first airplane flight was shorter than a jumbo jet's wings.",
+  "The first airplane flew four times. Then the wind destroyed it.",
+  "The most famous photo in aviation was taken by a man who had never used a camera.",
+  "The first airplane pilot flew lying on his stomach."
+ ],
+ "hook_line": "Two brothers flipped a coin to decide who would fly first. (The winner, Wilbur, dives into the sand seconds later.)",
+ "hook_reason": "It starts with an action we can show in the first second (a coin in the air), sets up a problem and a question (who flies?), pays off within five seconds with a crash, and the ending can call back to it. Every part is documented. Hook 2 is kept as the mid-story payoff, hook 3 as the ending, hook 4 as the photo moment.",
+ "hook": "A COIN FLIP FOR HISTORY",
+ "premise": "Wilbur wins a coin toss for the first try and stalls into the sand. Three days later Orville flies for twelve seconds; the same day the wind wrecks the plane for good.",
+ "logline": "Wilbur won the coin toss for the first flight. Then he crashed.",
+ "summary": "Pilot of the new style. Dec 14 1903: Wilbur wins the toss, climbs too steeply, stalls into the sand. Dec 17: Orville flies 12 s / 120 ft while Wilbur runs at the wingtip and John T. Daniels takes the photo. Three more flights, the last almost a minute; a gust flips and wrecks the Flyer, which never flies again. Callback: Wilbur won the toss, Orville got the first flight.",
+ "facts": [
+  "On 14 December 1903 the Wright brothers tossed a coin to decide who would make the first attempt; Wilbur won.",
+  "Wilbur climbed too steeply, the Flyer stalled and dove into the sand after about three and a half seconds, with minor damage.",
+  "After repairs, Orville made the first successful flight on 17 December 1903 at 10:35 a.m.",
+  "The pilot lay prone on the lower wing, hips in a cradle that worked the controls.",
+  "The Flyer took off from a 60-foot wooden launching rail on a wheeled trolley.",
+  "Wilbur ran alongside at the wingtip during the takeoff.",
+  "John T. Daniels of the Kill Devil Hills Life-Saving Station took the photograph by squeezing the rubber bulb of a camera Orville had set up; he had never used a camera before.",
+  "The first flight lasted 12 seconds and covered about 120 feet.",
+  "A Boeing 747's wings span about 195 feet (747-100) to 224 feet (747-8), more than 120 feet.",
+  "The brothers made four flights that day; the last, by Wilbur, lasted 59 seconds and covered 852 feet.",
+  "Soon after, a strong gust of wind overturned the Flyer and damaged it badly; it never flew again."
+ ],
+ "sources": [
+  {
+   "claim": "Coin toss on 14 Dec; Wilbur won; stalled after about 3.5 seconds; minor damage",
+   "source": "National Park Service, Wright Brothers National Memorial: '1903 - The First Flight'",
+   "url": "https://www.nps.gov/wrbr/learn/historyculture/thefirstflight.htm"
+  },
+  {
+   "claim": "Pilot prone on the lower wing in a hip cradle; 60-foot launching rail and trolley",
+   "source": "National Park Service, 'The First Flight' / 'Getting Off the Ground'",
+   "url": "https://www.nps.gov/articles/firstflight.htm"
+  },
+  {
+   "claim": "10:35 a.m., 120 feet in 12 seconds; Orville piloting, Wilbur alongside; Orville preset the camera and Daniels squeezed the rubber bulb",
+   "source": "Library of Congress, photograph record 'First flight, 120 feet in 12 seconds, 10:35 a.m.'",
+   "url": "https://www.loc.gov/item/00652085/"
+  },
+  {
+   "claim": "Daniels, a Life-Saving Station surfman, had never used a camera before",
+   "source": "National Park Service, '12 seconds that changed the world'",
+   "url": "https://www.nps.gov/places/12-12-seconds-that-changed-the-world.htm"
+  },
+  {
+   "claim": "Fourth flight 852 feet in 59 seconds; Flyer wrecked by gusts minutes later and never flew again",
+   "source": "National Park Service, 'Fourth flight landing' and 'Four powered flights'",
+   "url": "https://www.nps.gov/places/000/fourth-flight-landing.htm"
+  },
+  {
+   "claim": "Daniels was caught and thrown about as the Flyer overturned",
+   "source": "National Geographic, 'First Flight: How Wright Brothers Changed the World' (based on Orville Wright's diary)",
+   "url": "https://www.nationalgeographic.com/science/article/air-travel-wright-brothers-history"
+  },
+  {
+   "claim": "Boeing 747 wingspan (195 ft 8 in for the 747-100; 211 ft 5 in for the 747-400)",
+   "source": "Boeing 747 specifications as reported by Aerocorner and Skybrary (secondary sources)",
+   "url": "https://www.skybrary.aero/index.php/B744"
+  }
+ ],
+ "reconstructed": [
+  "Faces, gestures, clothing details and exact positions are cartoon reconstructions; the brothers wore suits and caps but the colours are simplified.",
+  "Who held the coin and how it was flipped is not recorded; Orville flipping it is a staging choice.",
+  "The repair scene (Orville with a hammer) stands in for three days of repairs; the exact repairs are not shown in sources.",
+  "The flights are shortened on screen (the 12-second flight plays in about 4 seconds); the distance comparison gives the real numbers.",
+  "The gust scene is simplified: sources say the Flyer was blown over and Daniels was caught in it; how it tumbled is drawn for clarity.",
+  "Kill Devil Hill is shown behind the rail in every launch scene; on 17 December the rail was on level ground near the hill."
+ ],
+ "music": "bouncy",
+ "hashtags": [
+  "#wrightbrothers",
+  "#aviation",
+  "#1903"
+ ],
+ "cast": {
+  "wilbur": {
+   "name": "Wilbur Wright",
+   "skin": "light",
+   "hair": "bald",
+   "hair_color": "brown",
+   "hat": "cap",
+   "outfit": "suit",
+   "color": "grey",
+   "accent": "black"
+  },
+  "orville": {
+   "name": "Orville Wright",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "mustache",
+   "hat": "none",
+   "outfit": "suit",
+   "color": "brown",
+   "accent": "black"
+  },
+  "daniels": {
+   "name": "John T. Daniels, Life-Saving Station surfman",
+   "skin": "tan",
+   "hair": "short",
+   "hair_color": "black",
+   "hat": "cap",
+   "outfit": "coat",
+   "color": "navy",
+   "accent": "gold"
+  }
+ },
+ "shots": [
+  {
+   "id": "toss",
+   "does": "Close two-shot of the brothers beside the Flyer. Orville flips a coin; both watch it spin up and come down; Wilbur wins and jumps.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 1,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.75,
+      "depth": "far"
+     },
+     {
+      "kind": "rail",
+      "x": 0.5
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "flyer",
+      "x": 0.5,
+      "dolly": true
+     }
+    ]
+   },
+   "label": {
+    "text": "Kill Devil Hills, N.C.",
+    "sub": "14 December 1903"
+   },
+   "place": [
+    {
+     "who": "orville",
+     "x": 0.22,
+     "facing": "right",
+     "expr": "determined"
+    },
+    {
+     "who": "wilbur",
+     "x": 0.74,
+     "facing": "left",
+     "expr": "hopeful"
+    }
+   ],
+   "cam": {
+    "on": [
+     "orville",
+     "wilbur"
+    ],
+    "zoom": 1.45
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "item",
+     "id": "coin",
+     "kind": "coin",
+     "do": "give",
+     "who": "orville"
+    },
+    {
+     "type": "item",
+     "id": "coin",
+     "kind": "coin",
+     "do": "toss",
+     "who": "orville",
+     "dur": 1.5,
+     "height": 400
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Two brothers flipped a coin to decide who would fly first.",
+     "react": [
+      {
+       "who": "orville",
+       "gesture": "toss",
+       "look": "up",
+       "at": 0.0
+      },
+      {
+       "who": "wilbur",
+       "look": "up",
+       "expr": "worried",
+       "gesture": "plead",
+       "at": 0.08
+      },
+      {
+       "who": "orville",
+       "look": "wilbur",
+       "gesture": "present",
+       "at": 0.62
+      },
+      {
+       "who": "wilbur",
+       "look": "down",
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Wilbur won.",
+     "speed": 0.92,
+     "react": [
+      {
+       "who": "wilbur",
+       "expr": "excited",
+       "gesture": "cheer",
+       "do": "jump",
+       "look": "camera",
+       "at": 0.0
+      },
+      {
+       "who": "orville",
+       "expr": "deadpan",
+       "gesture": "hips",
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "type": "item",
+     "id": "coin",
+     "do": "remove"
+    }
+   ]
+  },
+  {
+   "id": "stall",
+   "does": "Wide, the camera following the Flyer. Wilbur lies on the wing; it runs down the rail, climbs far too steeply, stalls and noses into the sand. Orville runs after it, then covers his eyes.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 2,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.75,
+      "depth": "far"
+     },
+     {
+      "kind": "rail",
+      "x": 0.5
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "flyer",
+      "x": 0.33,
+      "dolly": true,
+      "pilot": "wilbur",
+      "lit": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "orville",
+     "x": 0.0,
+     "facing": "right",
+     "expr": "worried",
+     "gesture": "hold_out"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@flyer"
+    ],
+    "zoom": 1.1
+   },
+   "beats": [
+    {
+     "type": "sfx",
+     "name": "engine",
+     "dur": 3.8,
+     "gain": 0.45
+    },
+    {
+     "type": "prop",
+     "id": "flyer",
+     "to": {
+      "x": 0.5
+     },
+     "dur": 1.1,
+     "ease": "in",
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "orville",
+     "do": "run_to",
+     "to": 0.32,
+     "dur": 1.1,
+     "wait": false
+    },
+    {
+     "type": "prop",
+     "id": "flyer",
+     "delay": 1.05,
+     "to": {
+      "x": 0.6,
+      "air": 230,
+      "rot": -22
+     },
+     "dur": 0.85,
+     "ease": "out",
+     "set": {
+      "dolly": false
+     },
+     "wait": false
+    },
+    {
+     "type": "prop",
+     "id": "flyer",
+     "delay": 1.95,
+     "to": {
+      "x": 0.68,
+      "air": 0,
+      "rot": 26
+     },
+     "dur": 0.6,
+     "ease": "in",
+     "land": 1.2,
+     "sfx": "crunch",
+     "set": {
+      "lit": false
+     },
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "He pulled the nose up too far. The plane stalled... and dove into the sand.",
+     "react": [
+      {
+       "who": "orville",
+       "look": "@flyer",
+       "expr": "worried",
+       "at": 0.1
+      },
+      {
+       "who": "orville",
+       "expr": "scared",
+       "gesture": "grab_high",
+       "at": 0.45
+      },
+      {
+       "who": "orville",
+       "gesture": "cover_eyes",
+       "do": "flinch",
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "type": "music",
+     "mood": "stop"
+    },
+    {
+     "type": "pause",
+     "dur": 0.5
+    }
+   ]
+  },
+  {
+   "id": "repairs",
+   "does": "Medium shot, three days later. Orville hammers a repair on the Flyer while Wilbur steadies the wing; Orville turns, ready.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 3,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.2,
+      "depth": "far"
+     },
+     {
+      "kind": "shed",
+      "x": 0.86,
+      "depth": "far"
+     },
+     {
+      "kind": "rail",
+      "x": 0.5
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "flyer",
+      "x": 0.48,
+      "dolly": true
+     }
+    ]
+   },
+   "label": {
+    "text": "Three days later",
+    "sub": "17 December 1903, 10:35 a.m."
+   },
+   "place": [
+    {
+     "who": "orville",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "determined",
+     "gesture": "hammer",
+     "hold": "hammer"
+    },
+    {
+     "who": "wilbur",
+     "x": 0.78,
+     "facing": "left",
+     "expr": "neutral",
+     "gesture": "hold_out"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.15
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "sfx",
+     "name": "hammer",
+     "dur": 1.7
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Three days and some repairs later, it was Orville's turn.",
+     "react": [
+      {
+       "who": "wilbur",
+       "look": "@flyer",
+       "at": 0.0
+      },
+      {
+       "who": "orville",
+       "gesture": "rest",
+       "hold": "none",
+       "look": "camera",
+       "at": 0.62
+      },
+      {
+       "who": "wilbur",
+       "gesture": "present",
+       "look": "orville",
+       "at": 0.66
+      },
+      {
+       "who": "orville",
+       "do": "nod",
+       "at": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "takeoff",
+   "does": "Orville lies flat on the wing as the engine runs. The Flyer rolls down the rail; Wilbur runs beside it holding the wingtip, lets go, and it lifts off. The camera tracks the Flyer.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 4,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.2,
+      "depth": "far"
+     },
+     {
+      "kind": "rail",
+      "x": 0.5
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "flyer",
+      "x": 0.3,
+      "dolly": true,
+      "pilot": "orville",
+      "lit": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "wilbur",
+     "x": -0.08,
+     "facing": "right",
+     "expr": "determined",
+     "gesture": "hold_out",
+     "look": "@flyer"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@flyer"
+    ],
+    "zoom": 1.25
+   },
+   "beats": [
+    {
+     "type": "sfx",
+     "name": "engine",
+     "dur": 6.0,
+     "gain": 0.45
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Orville lay flat on his stomach, on the bottom wing.",
+     "cam": {
+      "on": [
+       "@flyer"
+      ],
+      "zoom": 1.25
+     }
+    },
+    {
+     "type": "prop",
+     "id": "flyer",
+     "to": {
+      "x": 0.56
+     },
+     "dur": 1.9,
+     "ease": "in",
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "wilbur",
+     "do": "run_to",
+     "to": 0.25,
+     "dur": 1.9,
+     "wait": false
+    },
+    {
+     "type": "prop",
+     "id": "flyer",
+     "delay": 1.85,
+     "to": {
+      "x": 0.66,
+      "air": 240,
+      "rot": -7
+     },
+     "dur": 1.4,
+     "ease": "out",
+     "set": {
+      "dolly": false
+     },
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Wilbur ran alongside, holding the wing steady... then let go.",
+     "cam": {
+      "on": [
+       "@flyer",
+       "wilbur"
+      ],
+      "ease": "smooth"
+     },
+     "react": [
+      {
+       "who": "wilbur",
+       "gesture": "hold_out",
+       "expr": "determined",
+       "at": 0.0
+      },
+      {
+       "who": "wilbur",
+       "gesture": "cheer",
+       "expr": "excited",
+       "look": "@flyer",
+       "at": 0.82
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "click",
+   "does": "Close-up: John Daniels beside the box camera on its tripod, squeezing the rubber bulb, eyes on the Flyer.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 5,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.8,
+      "depth": "far"
+     },
+     {
+      "kind": "box_camera",
+      "x": 0.47,
+      "id": "cam1"
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "far",
+      "x": 0.12,
+      "air": 560,
+      "scale": 0.45,
+      "pilot": "orville",
+      "lit": true,
+      "depth": "near"
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "daniels",
+     "x": 0.32,
+     "facing": "right",
+     "expr": "surprised",
+     "hold": "bulb",
+     "gesture": "rest",
+     "look": "right"
+    }
+   ],
+   "cam": {
+    "on": [
+     "daniels",
+     "@cam1"
+    ],
+    "zoom": 1.85
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "far",
+     "to": {
+      "x": 0.62,
+      "air": 600
+     },
+     "dur": 4.5,
+     "ease": "linear",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "John Daniels, from the lifesaving station nearby, squeezed the camera's rubber bulb.",
+     "react": [
+      {
+       "who": "daniels",
+       "look": "right",
+       "do": "lean_in",
+       "expr": "worried",
+       "at": 0.15
+      },
+      {
+       "who": "daniels",
+       "gesture": "squeeze",
+       "expr": "determined",
+       "at": 0.72
+      },
+      {
+       "who": "daniels",
+       "expr": "excited",
+       "do": "jump",
+       "at": 0.92
+      }
+     ]
+    },
+    {
+     "type": "sfx",
+     "name": "click"
+    }
+   ]
+  },
+  {
+   "id": "photo",
+   "does": "Back to the takeoff, just off the rail with Wilbur at the wingtip; the frame freezes into the famous sepia photograph.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 6,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.2,
+      "depth": "far"
+     },
+     {
+      "kind": "rail",
+      "x": 0.45
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "flyer",
+      "x": 0.55,
+      "air": 60,
+      "rot": -4,
+      "pilot": "orville",
+      "lit": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "wilbur",
+     "x": 0.98,
+     "facing": "left",
+     "expr": "excited",
+     "gesture": "shrug",
+     "look": "@flyer"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@flyer",
+     "wilbur"
+    ],
+    "zoom": 0.9
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "flyer",
+     "to": {
+      "x": 0.57,
+      "air": 70
+     },
+     "dur": 0.4,
+     "wait": true
+    },
+    {
+     "type": "photo",
+     "caption": "Dec. 17, 1903 - 10:35 a.m."
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "He had never used a camera before.",
+     "speed": 0.95
+    },
+    {
+     "type": "pause",
+     "dur": 0.3
+    }
+   ]
+  },
+  {
+   "id": "flight",
+   "does": "The camera flies along with the Flyer low over the sand, then it settles down and skids to a stop. Bars compare 120 feet with a jumbo jet's wings.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 7,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.5,
+      "depth": "far"
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "flyer",
+      "x": 0.12,
+      "air": 150,
+      "rot": -3,
+      "pilot": "orville",
+      "lit": true
+     }
+    ]
+   },
+   "cam": {
+    "on": [
+     "@flyer"
+    ],
+    "zoom": 1.15
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "flyer",
+     "to": {
+      "x": 0.72,
+      "air": 240,
+      "rot": 2
+     },
+     "dur": 2.9,
+     "ease": "linear",
+     "ease_air": "in_out",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Twelve seconds. A hundred and twenty feet.",
+     "caption": "12 seconds. 120 feet."
+    },
+    {
+     "type": "prop",
+     "id": "flyer",
+     "to": {
+      "x": 0.86,
+      "air": 0,
+      "rot": 0
+     },
+     "dur": 0.9,
+     "ease": "out",
+     "land": 0.6,
+     "set": {
+      "lit": false
+     },
+     "wait": true
+    },
+    {
+     "type": "compare",
+     "a": {
+      "label": "First flight",
+      "value": 120
+     },
+     "b": {
+      "label": "A jumbo jet's wings",
+      "value": 195
+     },
+     "unit": "ft",
+     "dur": 3.6
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "That's shorter than a jumbo jet's wings."
+    },
+    {
+     "type": "pause",
+     "dur": 0.4
+    }
+   ]
+  },
+  {
+   "id": "more",
+   "does": "Wide: Orville and Daniels cheer and follow the Flyer with their eyes as Wilbur flies it high overhead on the longest flight.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 8,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.6,
+      "depth": "far"
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "flyer",
+      "x": -0.2,
+      "air": 650,
+      "scale": 0.65,
+      "pilot": "wilbur",
+      "lit": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "orville",
+     "x": 0.3,
+     "facing": "left",
+     "expr": "excited",
+     "look": "@flyer"
+    },
+    {
+     "who": "daniels",
+     "x": 0.72,
+     "facing": "left",
+     "expr": "surprised",
+     "look": "@flyer"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 0.95
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "flyer",
+     "to": {
+      "x": 1.2,
+      "air": 600
+     },
+     "dur": 5.0,
+     "ease": "linear",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "They flew three more times. The last flight lasted almost a minute.",
+     "react": [
+      {
+       "who": "orville",
+       "look": "@flyer",
+       "gesture": "cheer",
+       "at": 0.1
+      },
+      {
+       "who": "daniels",
+       "look": "@flyer",
+       "gesture": "point_up",
+       "expr": "excited",
+       "at": 0.25
+      },
+      {
+       "who": "orville",
+       "do": "jump",
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gust",
+   "does": "The Flyer sits on the sand. A hard gust lifts it, flips it over and smashes it down; the brothers and Daniels grab at it, and Daniels is knocked back.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 9,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.6,
+      "depth": "far"
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "flyer",
+      "x": 0.5
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "wilbur",
+     "x": 0.12,
+     "facing": "right",
+     "expr": "happy"
+    },
+    {
+     "who": "daniels",
+     "x": 0.5,
+     "facing": "left",
+     "expr": "happy"
+    },
+    {
+     "who": "orville",
+     "x": 0.88,
+     "facing": "left",
+     "expr": "happy"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 0.95
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "effect",
+     "kind": "gust",
+     "x": 0.5
+    },
+    {
+     "type": "prop",
+     "id": "flyer",
+     "to": {
+      "x": 0.56,
+      "air": 300,
+      "rot": -95
+     },
+     "dur": 0.8,
+     "ease": "out",
+     "sfx": "creak",
+     "wait": false
+    },
+    {
+     "type": "prop",
+     "id": "flyer",
+     "delay": 0.8,
+     "to": {
+      "x": 0.62,
+      "air": 70,
+      "rot": -180
+     },
+     "dur": 0.55,
+     "ease": "in",
+     "land": 1.3,
+     "sfx": "crunch",
+     "set": {
+      "broken": true
+     },
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Then a strong wind flipped the plane over and wrecked it.",
+     "react": [
+      {
+       "who": "wilbur",
+       "expr": "scared",
+       "gesture": "grab_high",
+       "look": "@flyer",
+       "at": 0.05
+      },
+      {
+       "who": "orville",
+       "expr": "scared",
+       "gesture": "grab_high",
+       "look": "@flyer",
+       "at": 0.05
+      },
+      {
+       "who": "daniels",
+       "expr": "scared",
+       "gesture": "grab_high",
+       "at": 0.05
+      },
+      {
+       "who": "daniels",
+       "do": "faint",
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "type": "music",
+     "mood": "sad"
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The first airplane never flew again.",
+     "speed": 0.9,
+     "gap": 0.6,
+     "cam": {
+      "on": [
+       "@flyer"
+      ],
+      "zoom": 1.0,
+      "ease": "slow"
+     },
+     "react": [
+      {
+       "who": "wilbur",
+       "expr": "sad",
+       "gesture": "droop",
+       "at": 0.1
+      },
+      {
+       "who": "orville",
+       "expr": "sad",
+       "gesture": "droop",
+       "at": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "callback",
+   "does": "Close two-shot of the brothers by the wreck. Wilbur flips the coin again, shrugs; Orville grins. The logo comes in over the last moment.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 10,
+    "props": [
+     {
+      "kind": "dune",
+      "x": 0.6,
+      "depth": "far"
+     },
+     {
+      "kind": "wright_flyer",
+      "id": "flyer",
+      "x": 0.75,
+      "air": 70,
+      "rot": -180,
+      "broken": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "wilbur",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "deadpan"
+    },
+    {
+     "who": "orville",
+     "x": 0.7,
+     "facing": "left",
+     "expr": "smug"
+    }
+   ],
+   "cam": {
+    "on": [
+     "wilbur",
+     "orville"
+    ],
+    "zoom": 1.5
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "item",
+     "id": "coin2",
+     "kind": "coin",
+     "do": "give",
+     "who": "wilbur"
+    },
+    {
+     "type": "item",
+     "id": "coin2",
+     "kind": "coin",
+     "do": "toss",
+     "who": "wilbur",
+     "dur": 1.2,
+     "height": 520
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Wilbur won the coin toss. Orville got the first flight.",
+     "react": [
+      {
+       "who": "wilbur",
+       "gesture": "toss",
+       "look": "up",
+       "at": 0.0
+      },
+      {
+       "who": "wilbur",
+       "look": "orville",
+       "gesture": "shrug",
+       "at": 0.5
+      },
+      {
+       "who": "orville",
+       "look": "wilbur",
+       "gesture": "thumbs_up",
+       "expr": "laugh",
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.3,
+     "react": [
+      {
+       "who": "wilbur",
+       "expr": "laugh",
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
