@@ -26,6 +26,13 @@ class Cloud(unittest.TestCase):
         self.assertEqual(cloud.next_number(q), 12)
         (paths.DATA / "posts.json").unlink()
 
+    def test_secret_with_a_line_break_is_trimmed(self):
+        os.environ["BUFFER_API_KEY"] = "abc123\n"
+        try:
+            self.assertEqual(publish.keys({"env_file": str(paths.ROOT / "missing.env")})["BUFFER_API_KEY"], "abc123")
+        finally:
+            del os.environ["BUFFER_API_KEY"]
+
     def test_follower_mode(self):
         self.assertFalse(worker.follower({}))
         self.assertFalse(worker.follower({"cloud": {"producer": "pc"}}))

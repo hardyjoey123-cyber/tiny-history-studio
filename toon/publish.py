@@ -63,8 +63,8 @@ def keys(p: dict) -> dict:
                 out[k.strip()] = v.strip().strip('"')
     import os
     for k in ("BUFFER_API_KEY", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"):
-        if os.environ.get(k):                                  # GitHub Actions: keys come from the repository's secrets
-            out[k] = os.environ[k]
+        if os.environ.get(k, "").strip():                      # GitHub Actions: keys come from the repository's secrets
+            out[k] = os.environ[k].strip()                     # a pasted secret can end in a line break (2026-11-29 run #7)
     return out
 
 
