@@ -24,3 +24,7 @@ data/spend.json
 *.env
 keys.env
 data/weekly-made.json
+
+# local secrets, never on GitHub
+keys.env
+*.env

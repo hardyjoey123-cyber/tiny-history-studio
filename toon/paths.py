@@ -43,7 +43,8 @@ def config() -> dict:
             pass
     if os.environ.get("TOON_PORT"):
         cfg["server"]["port"] = int(os.environ["TOON_PORT"])
-    if cfg.get("codex", {}).get("enabled"):
+    # Codex lives on this PC only; GitHub's machines have the claude command and the CLAUDE_CODE_OAUTH_TOKEN secret
+    if cfg.get("codex", {}).get("enabled") and not os.environ.get("GITHUB_ACTIONS"):
         cfg["writer"]["engine"] = "codex_cli"
         if cfg["review"].get("vision") != "off":
             cfg["review"]["vision"] = "codex_cli"

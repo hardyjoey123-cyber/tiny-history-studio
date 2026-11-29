@@ -93,6 +93,19 @@ class Ending(unittest.TestCase):
         self.assertIn('script.get("end_question")', src)
 
 
+class CloudWriter(unittest.TestCase):
+    def test_cloud_uses_claude_even_when_codex_is_on_here(self):
+        (paths.ROOT / "config.toml").write_text('[codex]\nenabled = true\n', encoding="utf-8")
+        try:
+            self.assertEqual(paths.config()["writer"]["engine"], "codex_cli")
+            os.environ["GITHUB_ACTIONS"] = "true"
+            self.assertNotEqual(paths.config()["writer"]["engine"], "codex_cli")
+            self.assertNotEqual(paths.config()["review"]["vision"], "codex_cli")
+        finally:
+            os.environ.pop("GITHUB_ACTIONS", None)
+            (paths.ROOT / "config.toml").unlink()
+
+
 class Weekly(unittest.TestCase):
     def test_candidates_skip_episodes_already_used(self):
         posts = {str(n): {"status": "published"} for n in range(5, 13)}
