@@ -5,7 +5,7 @@ width = 1080
 height = 1920
 fps = 30
 min_seconds = 20          # the story sets the length (was 28 until 2026-11-28); shorter than this is stretched
-max_seconds = 60          # an episode longer than this is tightened
+max_seconds = 75          # an episode longer than this is tightened (was 60; 2026-11-29 the writer aims for 61-72 s, Buffer allows Shorts up to 3 min)
 
 [schedule]
 episodes_per_day = 2      # normal days: two new episodes (was 1; 2 posts a day since 2026-11-28, Joey asked)
@@ -69,3 +69,10 @@ port = 8830
 
 [tts]
 models_dir = "../videos/tts-models"   # Kokoro voice model (already on this computer)
+
+[voice]
+# The narrator (2026-11-29). "storyteller" = the new delivery (lines of one thought recorded together, tones, stressed
+# words, fixed pronunciations, cleaner sound); "legacy" = the old voice, one line at a time (am_michael).
+engine = "storyteller"
+blend = { am_michael = 0.5, am_puck = 0.5 }   # Kokoro voices mixed into one narrator; am_michael alone = the old timbre
+speed = 1.0

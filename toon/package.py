@@ -82,33 +82,65 @@ def deliver(ep) -> Path:
     tags = BASE_TAGS + ([era] if era else []) + [t if t.startswith("#") else "#" + t for t in (s.get("hashtags") or [])][:5]
     if s.get("cliffhanger"):
         tags.append("#tobecontinued")
+    if s.get("part") in (1, 2):
+        tags.append(f"#part{s['part']}")
     post_title = youtube_title(s)
+    if s.get("part") in (1, 2) and "part" not in post_title.lower():
+        post_title = youtube_title({**s, "yt_title": f"{(s.get('yt_title') or s.get('title') or '').strip()} (Part {s['part']})"})
     desc = (s.get("logline") or s.get("premise", "")).strip()
+    ask = str(s.get("comment_question") or "").strip()
+    if ask:                                                            # the first line people read: invite a comment
+        desc = f"{ask} Tell me in the comments! {desc}"
     when = ", ".join(x for x in (s.get("date"), s.get("place")) if x)
-    desc += (f" ({when})" if when else "") + " Follow for a new true story every day."
+    desc += (f" ({when})" if when else "")
+    from .writer import series_name
+    if series_name(s.get("series")):
+        desc += f" Series: {series_name(s.get('series'))}."
+    desc += " Follow for a new true story every day."
     (folder / "post.txt").write_text(
         f"TITLE\n{post_title}\n\nDESCRIPTION\n{desc}\n\nHASHTAGS\n{' '.join(dict.fromkeys(tags))}\n", encoding="utf-8")
     (folder / "quality-report.md").write_text(report(ep, video), encoding="utf-8")
     try:
-        phone_check(tl, folder / "phone-check.jpg")
+        phone_check(tl, folder / "phone-check.jpg", ep.dir / "final.mp4")
     except Exception as e:                                               # a picture for checking, never worth failing an episode
         paths.log("studio").warning("phone check picture failed: %s", e)
     (folder / "script.md").write_text(script_md(s, tl), encoding="utf-8")
     (folder / "shot-list.md").write_text(shot_list_md(s, tl), encoding="utf-8")
     (folder / "sources.md").write_text(sources_md(s), encoding="utf-8")
     opts = [youtube_title(s)] + [f"{o} | Tiny History" if len(o) <= 55 else o for o in (s.get("title_options") or [])]
-    (folder / "titles.txt").write_text("\n".join(dict.fromkeys(opts)) + "\n", encoding="utf-8")
+    why = f"\nChosen: {youtube_title(s)}\nWhy: {s['title_reason']}\n" if s.get("title_reason") else ""
+    (folder / "titles.txt").write_text("\n".join(dict.fromkeys(opts)) + "\n" + why, encoding="utf-8")
     if not getattr(ep, "outdir", None):
         update_continuity(ep, s)
+        try:
+            from . import experiment
+            experiment.record(ep)
+        except Exception as e:                                           # bookkeeping only, never worth failing an episode
+            paths.log("studio").warning("experiment log: %s", e)
     return video
 
 
-def phone_check(tl: dict, out: Path) -> None:
+def video_frame(video: Path, t: float, w: int, h: int):
+    """One frame of the FINISHED video file (RGB array), so the phone check shows what viewers get. None if unreadable."""
+    import subprocess
+    if not video or not Path(video).exists():
+        return None
+    p = subprocess.run([str(x) for x in (paths.ffmpeg(), "-v", "error", "-ss", f"{max(0.0, t):.3f}", "-i", video, "-frames:v", "1",
+                                         "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-")],
+                       capture_output=True, creationflags=paths.NO_WINDOW)
+    if p.returncode != 0 or len(p.stdout or b"") != w * h * 3:
+        return None
+    return np.frombuffer(p.stdout, np.uint8).reshape(h, w, 3)
+
+
+def phone_check(tl: dict, out: Path, video: Path | None = None) -> None:
     """Key moments at real phone size with the Shorts buttons and title area shaded, to check that captions, faces and the
-    action stay clear of them: 0.5 s, 1.5 s, the middle of every shot, and the last second."""
+    action stay clear of them: the first frame, 0.5 s, 1.5 s, the middle of every shot, and the last second. Frames come
+    from the finished video file when there is one (2026-11-29), else they are drawn from the timeline."""
     from PIL import Image, ImageDraw, ImageFont
     from .render import render_frame
-    times = [(0.5, "0.5s"), (1.5, "1.5s")] + [((sh["t0"] + sh["t1"]) / 2, sh["id"]) for sh in tl["shots"]] + [(tl["duration"] - 0.4, "end")]
+    times = [(0.0, "first frame"), (0.5, "0.5s"), (1.5, "1.5s")] + [((sh["t0"] + sh["t1"]) / 2, sh["id"]) for sh in tl["shots"]] + \
+        [(tl["duration"] - 0.4, "end")]
     w, h = 324, 576
     cols = 6
     rows = (len(times) + cols - 1) // cols
@@ -119,8 +151,12 @@ def phone_check(tl: dict, out: Path) -> None:
     except OSError:
         fnt = ImageFont.load_default()
     for i, (t, lab) in enumerate(times):
-        a = render_frame(tl, max(0.0, t), w / 1080)
-        im = Image.fromarray(a[..., [2, 1, 0]]).convert("RGBA")
+        fr = video_frame(video, t, w, h)
+        if fr is not None:
+            im = Image.fromarray(fr).convert("RGBA")
+        else:
+            a = render_frame(tl, max(0.0, t), w / 1080)
+            im = Image.fromarray(a[..., [2, 1, 0]]).convert("RGBA")
         ui = Image.new("RGBA", im.size, (0, 0, 0, 0))
         u = ImageDraw.Draw(ui)
         u.rectangle([int(w * 0.86), int(h * 0.42), w, int(h * 0.86)], fill=(255, 40, 40, 70))     # like / comment / share column
@@ -222,6 +258,7 @@ def report(ep, video: Path) -> str:
         lines.append(f"Speech recognition NOT done: {sp.get('reason', 'unknown')}. Instead: {sp.get('method', 'nothing')}.")
         for p in sp.get("levels", []):
             lines.append(f"- line {p['line']} {p['who']}: {p['level_db']} dB")
+    lines += ["", "## Storytelling checklist (the finished video)", ""] + storytelling_md(ep)
     lines += ["", "## Review and repairs", ""]
     for r in st.get("reviews", []):
         vis = (f"visual review done, score {r.get('vision_score')}/10" if r.get("vision_done")
@@ -257,14 +294,53 @@ def report(ep, video: Path) -> str:
     return "\n".join(lines) + "\n"
 
 
+def storytelling_md(ep) -> list[str]:
+    """The seven questions from Joey's 2026-11-29 brief as the reviewer answered them, plus the measured checks."""
+    from .review import CHECKLIST
+    st, s = ep.state, ep.script
+    out = []
+    revs = [r for r in st.get("reviews", []) if r.get("checklist")]
+    cl = revs[-1]["checklist"] if revs else None
+    if cl:
+        for k, q in CHECKLIST.items():
+            v = cl.get(k) or {}
+            out.append(f"- {'YES' if v.get('pass') else 'NO '} {q} {v.get('note', '')}".rstrip())
+    else:
+        out.append("- The visual reviewer did not answer the checklist this time (see the review section); measured checks below.")
+    measured = {"slow_open": "first second shows action", "no_action": "every line is performed", "too_small": "subject big enough",
+                "caption_on_face": "captions clear of faces", "caption_long": "captions 2-4 words", "same_framing": "shot sizes mixed",
+                "no_closeup": "has a close-up or object shot", "long_shot": "shots change with the story"}
+    last = (st.get("reviews") or [{}])[-1].get("issues", [])
+    for kind, name in measured.items():
+        n = sum(1 for i in last if i.get("kind") == kind)
+        out.append(f"- measured: {name}: {'ok' if not n else f'{n} problem(s) left'}")
+    mo = st.get("opening_motion")
+    if mo is not None:
+        out.append(f"- measured on the finished file: movement in the first second = {mo} (0.6 or more counts as moving)")
+    if st.get("captions_moved"):
+        out.append(f"- captions moved clear of faces or action on {len(st['captions_moved'])} line(s)")
+    if st.get("restaged"):
+        out.append("- re-staged after the video review: " + "; ".join(st["restaged"]["notes"][:5]))
+    if s.get("_craft_open"):
+        out += ["- script points the writer did not fix:"] + [f"  - {x}" for x in s["_craft_open"]]
+    if s.get("story"):
+        st_ = s["story"]
+        out.append("- story: " + " -> ".join(f"{k}: {st_[k]}" for k in ("want", "problem", "attempt", "turn", "second_complication", "result")
+                                             if st_.get(k)))
+    if s.get("payoff"):
+        out.append(f"- payoff: {s['payoff']}")
+    return out
+
+
 def update_continuity(ep, s: dict) -> None:
     f = paths.SERIES / "continuity.json"
     c = paths.read_json(f, None) or {"episodes": [], "open_threads": [], "jokes": {}, "day": 412}
     c["episodes"] = [e for e in c["episodes"] if e.get("number") != ep.n]
     c["episodes"].append({"number": ep.n, "title": s.get("title"), "event": s.get("event"), "date": s.get("date"), "place": s.get("place"),
                           "day": s.get("day"), "premise": s.get("premise"),
-                          "summary": s.get("summary") or s.get("premise"), "logline": s.get("logline", ""),
+                          "summary": s.get("summary") or s.get("premise"), "logline": s.get("logline", ""), "series": s.get("series"),
                           "idea": s.get("idea"), "reserve": s.get("reserve"), "jokes": s.get("jokes") or [],
+                          "era": s.get("era"), "part": s.get("part") or 0, "next_part": s.get("next_part") or "",
                           "threads_opened": s.get("threads_opened") or [], "threads_closed": s.get("threads_closed") or []})
     c["episodes"].sort(key=lambda e: e["number"])
     # everything below is recomputed from the episode list, so making an episode twice never double-counts

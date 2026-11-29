@@ -1,6 +1,8 @@
 """Draws frames and renders shots to video. Every frame is drawn from the timeline alone."""
 from __future__ import annotations
 
+import re
+
 import json
 import math
 import os
@@ -11,7 +13,7 @@ import skia
 
 from . import paths
 from .draw import INK, WHITE, clamp, ease_back, ease_in_out, ease_out, fill, font, line, linear, oval, poly, rrect, shade, shape, stroke, text, wobble
-from . import hscenes
+from . import hscenes, things
 from .rigs import CAST, SPEAKER_COLORS
 from .scenes import FLOOR_Y
 from .stage import H, SAFE, W, camera_at, hand_at, items_at, poses_at, prop_at, shot_at, to_screen
@@ -178,8 +180,7 @@ def draw_hook(c, hook: str, t: float, end: float) -> None:
     a = 255 * (1 - clamp((t - (end - 0.3)) / 0.3))
     if a <= 0:
         return
-    draw_logo(c, W / 2 - 40, 215, 0.36, a)
-    lines, f = hook_lines(hook)
+    lines, f = hook_lines(hook)                     # no logo here: the opening is the action and the hook (2026-11-29)
     s = ease_back(clamp(t / 0.3), 2.6)
     y0 = 420
     c.save()
@@ -191,6 +192,21 @@ def draw_hook(c, hook: str, t: float, end: float) -> None:
     for i, ln in enumerate(lines):
         text(c, ln, W / 2 - 40, y0 + i * step, f, HOOK_COLOR, INK, 22, a=a)
     c.restore()
+
+
+def _kw(w: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", w.lower())
+
+
+def key_words(ln: dict, chunk: dict) -> set[int]:
+    """Which words of this caption phrase are highlighted: the line's 'key' words, else numbers. At most two per phrase."""
+    want = {_kw(x) for k in (ln.get("key") or []) for x in str(k).split()} - {""}
+    out = []
+    for i, (_, _, word) in enumerate(chunk["words"]):
+        k = _kw(word)
+        if (want and k in want) or (not want and re.search(r"\d", word)):
+            out.append(i)
+    return set(out[:2])
 
 
 def caption_layout(chunk_text: str, size: float = 92) -> tuple[skia.Font, float]:
@@ -232,12 +248,16 @@ def draw_caption(c, tl, t):
     c.translate(cx, y - f.getSize() * 0.35)
     c.scale(0.86 + 0.14 * pop, 0.86 + 0.14 * pop)
     c.translate(-cx, -(y - f.getSize() * 0.35))
-    x = cx - w / 2                                                        # the spoken word lights up in the speaker's colour
+    x = cx - w / 2
     space = f.measureText(" ")
-    for a, b, word in chunk["words"]:
+    keys = key_words(ln, chunk)
+    for i, (a, b, word) in enumerate(chunk["words"]):
         ww = f.measureText(word)
         on = a <= t + 0.03
-        rgb = col_ if (a <= t + 0.03 < b + 0.15) else (WHITE if on else (226, 220, 236))
+        if i in keys:                                                     # only the important words are yellow (2026-11-29)
+            rgb = col_ if on else (238, 214, 120)
+        else:
+            rgb = WHITE if on else (226, 220, 236)
         text(c, word, x, y, f, rgb, INK, 15, align="left", a=255 if on else 215)
         x += ww + space
     c.restore()
@@ -304,7 +324,14 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
         _overlays(c, tl, sh, t, info, overlays, None, {})
         return
     ctx = {"effects": sh.get("effects") or [], "t0": sh["t0"], "props": {i: prop_at(sh, i, t) for i in sh.get("props") or {}}}
+    kin = {}
+    for i in sh.get("props") or {}:                                        # speed and acceleration (wheels, a car squatting)
+        a, b, c_ = prop_at(sh, i, t - 1 / 30), ctx["props"][i], prop_at(sh, i, t + 1 / 30)
+        v = (c_["x"] - a["x"]) * 15
+        kin[i] = {"v": v, "a": (c_["x"] - 2 * b["x"] + a["x"]) * 900, "dx": b["x"] - sh["props"][i]["init"]["x"]}
+    ctx["kin"] = kin
     poses = poses_at(tl, sh, t)
+    thing_now = things.finish(tl, sh, t, poses)                            # objects follow bodies, hands go onto objects
     cam = camera_at(tl, sh, t, poses)
     cx, cy, z = cam
     c.save()
@@ -318,13 +345,24 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
         sw = CAST[p["who"]].half_w * 1.9 * p["scale"] * k
         if p["y"] >= FLOOR_Y - 5:
             c.drawOval(skia.Rect.MakeXYWH(p["x"] - sw, FLOOR_Y - 18, sw * 2, 40), fill(INK, 70 * k))
+    held = {tid for tid, s_ in thing_now.items() if s_.get("mode") in ("carry", "grip")}
+    for tid, s_ in thing_now.items():                                      # things on the floor / being pulled or dragged
+        if tid not in held:
+            dr = s_.get("held_by")
+            things.draw(c, s_, t, poses.get(dr) if dr else None)
     its = items_at(sh, t)
     for it in its:
         if not it.get("who"):
             draw_item(c, it["kind"], it["x"], it["y"], it["pop"] * 1.5, it.get("rot", 0))
-    order = sorted(poses.values(), key=lambda p: (p["speaking"], p["x"]))   # the speaker is drawn last (in front)
+    order = sorted(poses.values(), key=lambda p: (not p.get("seated"), p["speaking"], p["x"]))   # riders first, speaker last
+    front_done = False
     for p in order:
+        if not p.get("seated") and not front_done:                       # car bodywork over the people inside it only
+            hscenes.front_props(c, spec, t, ctx)
+            front_done = True
         c.save()
+        if p.get("seated"):                                               # a passenger shows only above the car's sill
+            c.clipRect(skia.Rect.MakeLTRB(-1e5, -1e5, 1e5, p["y"] - 120 * p["scale"]))
         c.translate(p["x"], p["y"] - p["lift"])
         fl = p["flip"]
         c.scale(p["scale"] * (1 if fl >= 0 else -1) * max(abs(fl), 0.4), p["scale"])   # turns snap through the middle
@@ -343,6 +381,18 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
                 ix += p["facing"] * 30 * math.sin(u * math.pi)
                 flip = max(0.08, abs(math.cos(u * math.pi * 7)))
             draw_item(c, it["kind"], ix, iy, it["pop"] * 1.3, flip=flip)
+    if not front_done:
+        hscenes.front_props(c, spec, t, ctx)
+    for tid in held:                                                       # held things in front of the body,
+        things.draw(c, thing_now[tid], t)
+    for p in order:                                                        # and the hands round them
+        if p.get("hands") and p.get("_grip_world"):
+            c.save()
+            c.translate(p["x"], p["y"] - p["lift"])
+            fl = p["flip"]
+            c.scale(p["scale"] * (1 if fl >= 0 else -1) * max(abs(fl), 0.4), p["scale"])
+            CAST[p["who"]].draw_hands(c, p)
+            c.restore()
     hs = hand_at(tl, sh, t)
     if hs:
         draw_hand(c, hs)
@@ -370,13 +420,13 @@ def draw_label(c, label: dict, u: float):
     a = 255 * min(clamp(u / 0.25), clamp((2.6 - u) / 0.4))
     if a <= 0:
         return
-    f = font("lilita", 58)
+    f = font("lilita", 48)                          # a small tag over the action, never a card (2026-11-29: was 58/36)
     tw = f.measureText(label["text"].upper())
-    if tw > 820:
-        f = font("lilita", 58 * 820 / tw)
-        tw = 820
+    if tw > 760:
+        f = font("lilita", 48 * 760 / tw)
+        tw = 760
     sub = (label.get("sub") or "").upper()
-    sf = font("lilita", 36)
+    sf = font("lilita", 32)
     sw = sf.measureText(sub) if sub else 0
     w = max(tw, sw) + 70
     x0 = W / 2 - 40 - w / 2
@@ -385,10 +435,10 @@ def draw_label(c, label: dict, u: float):
     c.translate(W / 2 - 40, 470)
     c.scale(s, s)
     c.translate(-(W / 2 - 40), -470)
-    shape(c, rrect(x0, 400, x0 + w, 512 if sub else 470, 16), (246, 236, 206), w=7, a=a)
-    text(c, label["text"].upper(), W / 2 - 40, 457, f, (120, 50, 36), a=a)
+    shape(c, rrect(x0, 410, x0 + w, 504 if sub else 466, 14), (246, 236, 206), w=6, a=a)
+    text(c, label["text"].upper(), W / 2 - 40, 455, f, (120, 50, 36), a=a)
     if sub:
-        text(c, sub, W / 2 - 40, 498, sf, INK, a=a)
+        text(c, sub, W / 2 - 40, 492, sf, INK, a=a)
     c.restore()
 
 
@@ -402,8 +452,8 @@ def _overlays(c, tl, sh, t, info, overlays, cam, poses):
     first_screen = tl["shots"][0].get("screen")
     if tl.get("hook") and not first_screen and t < max(badge_end, 2.2):
         draw_hook(c, tl["hook"], t, max(badge_end, 2.2))
-    elif t < badge_end and not (sh["index"] == 0 and sh["scene"].get("type") == "title"):
-        a = 255 * (1 - clamp((t - (badge_end - 0.4)) / 0.4))
+    elif tl.get("legacy_badge") and t < badge_end and not (sh["index"] == 0 and sh["scene"].get("type") == "title"):
+        a = 255 * (1 - clamp((t - (badge_end - 0.4)) / 0.4))      # old episodes only: logo + episode name over the opening
         s = ease_back(clamp(t / 0.35))
         draw_logo(c, W / 2 - 40, 300, 0.55 * s, a)
         sub = f"EPISODE {tl.get('number', 1)}  ·  {tl.get('title', '').upper()}"

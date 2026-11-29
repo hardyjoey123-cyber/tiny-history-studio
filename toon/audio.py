@@ -550,6 +550,44 @@ def sfx(name: str, dur: float = 0.0) -> np.ndarray:
             put(out, _lp(_noise(0.25, 50 + k), 8) * np.exp(-_t(0.25) * 12) * 1.4, k * 0.5)
             k += 1
         return out
+    if name == "step":                                     # one footfall (timed to the drawn foot landing)
+        t = _t(0.12)
+        return (_lp(_noise(0.12, 61), 6) * np.exp(-t * 55) * 1.2 + np.sin(2 * np.pi * (90 + 60 * np.exp(-t * 40)) * t) * np.exp(-t * 35) * 0.5).astype(np.float32)
+    if name == "scrape":                                   # stone or wood dragged over a floor
+        d = max(0.3, dur or 1.0)
+        t = _t(d)
+        n = _lp(_hp(_noise(d, 62)), 3)
+        rough = 0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 7 * t + np.sin(2 * np.pi * 1.3 * t) * 3))
+        env = np.minimum(1, t / 0.06) * np.minimum(1, (d - t) / 0.12)
+        return (n * rough * env * 0.55 + _lp(_noise(d, 63), 25) * env * 0.5).astype(np.float32)
+    if name == "stone_crack":                              # a heavy stone hits the floor and splits
+        out = np.zeros(int(1.4 * SR), dtype=np.float32)
+        put(out, sfx("thud") * 1.2, 0)
+        t = _t(0.25)
+        put(out, (_hp(_noise(0.25, 64)) * np.exp(-t * 30) * 0.9).astype(np.float32), 0.0)
+        for k, at in enumerate((0.02, 0.05, 0.09, 0.16)):
+            put(out, (_hp(_noise(0.05, 65 + k)) * np.exp(-_t(0.05) * 70) * 0.5).astype(np.float32), at)
+        tt = _t(1.2)
+        put(out, (_lp(_noise(1.2, 70), 12) * np.exp(-tt * 3) * 0.35).astype(np.float32), 0.05)    # grit settling
+        return out
+    if name == "car_start":                                # starter whirr, then the engine catches
+        out = np.zeros(int(2.0 * SR), dtype=np.float32)
+        t = _t(0.7)
+        whirr = np.sin(2 * np.pi * np.cumsum(30 + 8 * np.sin(2 * np.pi * 9 * t)) / SR) * (np.sin(2 * np.pi * 9 * t) > 0)
+        put(out, (_lp(whirr.astype(np.float32), 4) * 0.35), 0)
+        put(out, sfx("engine", 1.3) * 1.2, 0.6)
+        return out
+    if name == "car_door":
+        out = np.zeros(int(0.6 * SR), dtype=np.float32)
+        put(out, kick(0.2) * 0.8, 0)
+        put(out, (_hp(_noise(0.06, 72)) * np.exp(-_t(0.06) * 60) * 0.6).astype(np.float32), 0)
+        return out
+    if name == "strain":                                   # wood creaking and grit under a heavy load (people stay silent)
+        d = max(0.4, dur or 1.0)
+        t = _t(d)
+        f = 140 + 50 * np.sin(2 * np.pi * 0.9 * t)
+        y = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.05 * np.minimum(1, t / 0.2) * np.minimum(1, (d - t) / 0.2)
+        return (_lp(y.astype(np.float32), 6) + _lp(_noise(d, 73), 30) * 0.15).astype(np.float32)
     if name == "tada":
         out = np.zeros(int(1.8 * SR), dtype=np.float32)
         for m in (60, 64, 67, 72):
@@ -593,10 +631,9 @@ def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
     fx_duck = 1 - 0.6 * gi                         # sound effects dip under the narrator too, so no word is drowned
     m = dia + fx * fx_duck.astype(np.float32) + mus * duck.astype(np.float32)
     peak = float(np.max(np.abs(m))) or 1.0
-    m = np.where(np.abs(m) > 0.8, np.sign(m) * (0.8 + 0.2 * np.tanh((np.abs(m) - 0.8) / 0.2)), m)   # soft limiter
-    m = m * (0.89 / max(float(np.max(np.abs(m))), 1e-6))                                         # peak at -1 dBFS
-    st = np.stack([m, m], axis=1)
     out.parent.mkdir(parents=True, exist_ok=True)
+    m = master(m, out)
+    st = np.stack([m, m], axis=1)
     sf.write(str(out), st, SR, subtype="PCM_16")
 
     def db(x):
@@ -604,6 +641,40 @@ def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
     sp = speech > 0
     return {"peak_before_limit": round(peak, 3), "dialogue_db": db(dia[sp]) if sp.any() else -200,
             "music_under_speech_db": db((mus * duck)[sp]) if sp.any() else -200, "music_alone_db": db(mus[~sp]) if (~sp).any() else -200}
+
+
+LOUDNESS_LUFS = -14.5      # YouTube/TikTok play at about -14; the verify step accepts -18 to -12
+
+
+def lufs(x: np.ndarray, tmp: Path) -> float | None:
+    """Integrated loudness (EBU R128) of a mono mix, measured by ffmpeg."""
+    import subprocess
+    sf.write(str(tmp), x, SR, subtype="FLOAT")
+    try:
+        p = subprocess.run([str(paths.ffmpeg()), "-hide_banner", "-nostats", "-i", str(tmp), "-af", "ebur128", "-f", "null", "-"],
+                           capture_output=True, text=True, creationflags=getattr(paths, "NO_WINDOW", 0))
+        m = re.findall(r"I:\s+(-?[\d.]+) LUFS", p.stderr)
+        return float(m[-1]) if m else None
+    except Exception:
+        return None
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def master(m: np.ndarray, out: Path) -> np.ndarray:
+    """One loudness for every episode, then a look-ahead limiter instead of squashing peaks (no distortion,
+    no clipping). Falls back to plain peak normalising if ffmpeg cannot measure."""
+    from . import voice
+    m = m.astype(np.float32)
+    m = m * (0.5 / max(float(np.max(np.abs(m))), 1e-6))
+    lu = lufs(m, out.with_name(out.stem + "_measure.wav"))
+    if lu is not None:
+        m = m * 10 ** ((LOUDNESS_LUFS - lu) / 20)
+    m = voice.limit(m, SR, ceiling=10 ** (-2.0 / 20), look=0.006)
+    pk = float(np.max(np.abs(m)))
+    if pk > 0.8:
+        m = m * (0.8 / pk)
+    return voice.fade_edges(m, SR, 4)
 
 
 def silences(wav: Path, min_len: float = 1.2, floor_db: float = -48) -> list[list[float]]:

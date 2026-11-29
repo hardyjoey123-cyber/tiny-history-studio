@@ -7,8 +7,10 @@
   make <n> [script]   make episode n now, in this window (script: a JSON file; otherwise the writer makes one)
   pilot <script> <name>  a test episode kept apart in output/Pilots (never posted)
   cloud               one studio shift on GitHub Actions
+  weekly [now]        join the week's Shorts into one long video for Joey to upload (the cloud does it on Sundays)
   sync                (this PC, when the cloud makes the episodes) fetch the cloud's memory and new episodes
   sheets              redraw the character and location sheets
+  experiment          rewrite feedback/experiment.md (which improvements the next five Shorts used, numbers at the same age)
   connect-codex       connect the local Codex CLI to your ChatGPT plan
   codex-status        check ChatGPT sign-in without making a model call
   restart             stop the running studio, wait for it, and start the updated version
@@ -69,6 +71,10 @@ def main(argv: list[str]) -> int:
         import webbrowser
         webbrowser.open(f"http://127.0.0.1:{paths.config()['server']['port']}")
         return 0
+    if cmd == "experiment":
+        from . import experiment
+        say(experiment.write_md())
+        return 0
     if cmd == "sheets":
         from . import sheets
         sheets.all_sheets()
@@ -77,7 +83,13 @@ def main(argv: list[str]) -> int:
     if cmd == "cloud":                       # one shift on GitHub Actions (see toon/cloud.py and .github/workflows/studio.yml)
         from . import cloud
         return cloud.run()
-    if cmd == "sync":                        # this PC follows the cloud: fetch its memory and download new episodes
+    if cmd == "weekly":                      # weekly [now]: join the week's Shorts into one long video (Sundays by itself)
+        from . import weekly
+        rec = weekly.make(force="now" in argv)
+        say(f"made {rec['folder']} ({len(rec['episodes'])} episodes, {rec['seconds']:.0f} s)" if rec else
+            "nothing made (not Sunday, already made today, or too few new episodes: see data/studio.log)")
+        return 0
+    if cmd == "sync":                      # this PC follows the cloud: fetch its memory and download new episodes
         from . import follow
         say(follow.sync())
         return 0

@@ -26,11 +26,23 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
 {{
  "title": "short title", "event": "name of the event", "date": "when", "place": "where",
  "question": "the ONE central question, problem or surprising detail the whole episode is built around",
+ "story": {{"want": "what someone wants", "problem": "what gets in the way", "attempt": "what they try",
+            "turn": "what goes wrong or changes", "second_complication": "a new problem after the first fix ('' if the story has none)",
+            "result": "the final result"}},
+ "payoff": "how the last line answers 'question': a reveal, a consequence or a callback to line 1",
+ "series": one of __SERIES__,
+ "part": 0 (a complete story) | 1 (part 1 of 2, see PARTS) | 2 (only when EVENT TO TELL says it is part 2),
+ "next_part": "part 1 only: what part 2 will tell, one sentence ('' otherwise)",
+ "end_question": "a short question for the comments shown on screen at the very end, max 28 characters, e.g. 'WOULD YOU HAVE FLOWN IT?'",
+ "comment_question": "the same question as one friendly sentence for the top of the video description, inviting an opinion",
  "hooks": ["five different possible opening lines, each true and checkable"],
  "hook_line": "the hook you chose (it is narration line 1)", "hook_reason": "why it is the strongest accurate one",
  "hook": "2-5 BIG words shown on screen for the first 2 seconds, max 32 characters, e.g. 'A COIN FLIP FOR HISTORY'",
- "yt_title": "the YouTube title, max 55 characters: a true curiosity gap",
- "title_options": ["three title options, max 55 characters each"],
+ "rehooks": [narration line numbers (line 1 = 1) that RE-HOOK the viewer: a twist, a "but", a surprising number, a new open question],
+ "comic_beat": "the one light funny moment you staged (line number + what we see), or '' when the event is too sad for one",
+ "title_options": ["exactly three accurate title options, 4-9 words, max 55 characters each"],
+ "yt_title": "the strongest of the three title_options (copied exactly): the most interesting question, conflict or surprising detail",
+ "title_reason": "why that title beats the other two",
  "premise": "two sentences", "logline": "one punchy sentence for social media",
  "summary": "what the episode tells, for the series notes",
  "facts": ["every factual claim the narration makes, one per item, precise"],
@@ -57,7 +69,8 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
       PROP = {{"kind": one of {hscenes.PROPS}, "x": 0-1, "depth": "near"|"far", "scale": 0.5-2, "color": colour, "flip": true,
                "lit": true (windows lit, engine running), "size": 0.5-1.5 (fire), "air": height above ground, "rot": degrees,
                "id": "name" (gives the prop a name so prop beats can MOVE it and the camera can follow it as "@name"),
-               "pilot": cast id (wright_flyer: drawn lying on the wing), "open": 0-1 (chest lid), "broken": true, "dolly": true}}
+               "pilot": cast id (wright_flyer: drawn lying on the wing), "open": 0-1 (chest lid), "broken": true, "dolly": true,
+               "dry": true (a ship on show indoors, no water)}}   a ship/boat with an "id" sinks below a waterline when its "air" goes negative
    "label": {{"text": "Pudding Lane", "sub": "2 September 1666"}}   date and place, shown briefly over the action
    "transition": "cut" (default) | "fade" | "flash"   use fade/flash only for a real jump in time
    "place": [{{"who": cast id, "x": 0-1, "facing": "left"|"right", "expr": ..., "gesture": ..., "look": ..., "hold": PROP}}]
@@ -70,6 +83,7 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
 }}
 BEATS
 - {{"type":"line","who":"narrator","text":"what the narrator says (under 150 characters)","caption":"optional on-screen version (digits allowed)",
+    "key": ["1-2 words of the caption to highlight in yellow: a number, a name or the surprising word (optional; most words stay white)"],
     "speed": 0.85-1.15 (slower for weight, faster for excitement), "gap": seconds of silence after it (a dramatic pause),
     "react":[{{"who": cast id, "expr":..., "gesture":..., "look":..., "do": one-shot, "emote":..., "hold": PROP, "at": 0-1 (when during the line)}}],
     "cam": {{...}}, "sfx": name}}
@@ -93,20 +107,49 @@ do (one-shots): {sorted(ONESHOTS)}
 emote: {sorted(EMOTES)}
 sfx: {sorted(SFX)}
 RULES
-STORY: build the episode around "question": what people wanted, what went wrong, what happened because of it. Plain,
-conversational words, like telling a friend. Cut background that does not help the central story. 7-13 narration lines,
-70-140 words: let the story set the length (20-58 seconds), never pad it.
-OPENING: write five hooks, pick the strongest TRUE one; it is line 1 (under 12 words) and it must happen ON SCREEN in the first
-1-2 seconds: the first shot shows exactly what line 1 says (five ships leave -> five ships on screen). No date cards, no title
-cards: the date and place go in a "label" over the action.
+STORY: build the episode around "question" and fill "story": someone WANTS something, a PROBLEM gets in the way, they TRY
+something, it goes wrong or CHANGES (when the history has one, a second complication after the first fix), and the RESULT.
+Every line is cause and effect ("so", "but", "then"), never a list of facts. Plain, conversational words, like telling a friend.
+Keep background only when it helps the viewer understand the story. LENGTH: aim for 61-72 seconds: 11-16 narration lines,
+145-170 words (Shorts of a minute or more do much better than short ones; the example pilot below is shorter than this). Fill the
+minute with MORE STORY (a second complication, a consequence, a surprising detail, a comparison), never with filler or slow talk.
+RE-HOOKS: about every 10 seconds (every 2-3 lines, never more than 35 words apart) give the viewer a new reason to stay: a twist
+("but..."), a surprising number, a reversal or a new open question. List those line numbers in "rehooks".
+DELIVERY: vary it like a storyteller: "speed" slower on heavy lines, faster on excited ones, a "gap" before a reveal; never every
+line the same.
+FUN: when the event allows it, one light comic moment that is true to the spirit of the record: an exaggerated cartoon reaction
+(jaw drops, someone falls over laughing, a hat flies off), shown physically and listed in "reconstructed" if staged. Never laugh
+at victims, deaths or suffering; for a sad event leave "comic_beat" empty.
+OPENING: write five hooks, pick the strongest TRUE one; it is line 1 (under 12 words), it makes the viewer curious at once, and
+it must happen ON SCREEN in the first 1-2 seconds: the first shot shows exactly what line 1 says (five ships leave -> five ships
+on screen) and something already moves in the first second. No date cards, no title cards, no logos, no introductions: the date
+and place go in a small "label" over the action. Do not spend the opening on dates or background.
 ACTING: whenever the narrator describes an action, a character or object PERFORMS it: anticipation (expr/look first), the action
 (gesture + prop beat or item), contact, and a visible result (dust, splash, a broken prop, a reaction). Eyes look at what matters
-("look": "@prop" or the other person). Camera zooms and sliding people across the floor are NOT acting.
-FRAMING: vertical phone screen. The important person or object is big enough to read at once. Mix wide, medium, close-up and
-object shots; change the picture when the story changes (a new shot, not just a zoom).
-ENDING: a satisfying reveal, consequence or callback to the opening. No closing card (a small logo appears by itself).
-ACCURACY: every claim in "facts", with "sources". Never invent quotations, thoughts or dramatic incidents and present them as
-fact; list staged details in "reconstructed". Write numbers in "text" as words (the voice reads them) and as digits in "caption".
+("look": "@prop" or the other person). Camera zooms, pushes and sliding people across the floor ("slide_to") are NOT acting:
+every narration line needs a gesture, a one-shot "do", a "hold", an item, a prop beat, a walk/run/hop or an effect.
+FRAMING: vertical phone screen. The important person, face, hand or object is big enough to read at once; little empty sky or
+floor. Mix establishing (wide), medium, close-up and object shots ("on": ["@prop"]); change the shot when the information changes
+(a new shot, not just a zoom), and never use the same framing more than three shots in a row. Give each action time to read.
+CAPTIONS: they are cut into 2-4 word phrases automatically and timed to the voice. Mark at most 1-2 "key" words per line.
+ENDING: the last line pays off "question" (see "payoff"): a reveal, consequence or callback to the opening. At most one short
+follow line, no closing card (a small logo appears by itself).
+LOOP: when it fits naturally, word the last line so it flows straight back into line 1 (people who watch again count twice),
+e.g. last line "...and it all started with" + line 1 "A bakery left its oven on." Never force it and never sacrifice accuracy.
+PARTS: if the event is too big to tell well in one minute, set "part": 1, tell the first half as a full mini-story that ends on
+a true, open question or turn, and say what comes next in "next_part"; the last line teases part 2 ("Part 2 shows what they
+found."). Use part 1 at most for one event in four. A part 2 opens with a one-line recap and still makes sense on its own.
+COMMENTS: "end_question" and "comment_question" ask something viewers can answer from their own opinion ("Would you have...?",
+"Which was the worse idea?"), never a fact quiz and never "like and subscribe".
+TITLES: three accurate options that state the most interesting question, conflict or surprising detail, never vague and never
+misleading. Weak: "Twelve Seconds". Strong: "The First Flight Lasted Just 12 Seconds". Weak: "First Voyage Around the World".
+Strong: "Magellan Didn't Survive the Voyage Around the World". Weak: "The Great Fire of London". Strong: "One Bakery Fire Burned
+13,000 Houses". yt_title is the strongest one, copied exactly.
+SERIES: put the episode in a series when it honestly fits (the event's "series" is a suggestion); it must still work on its own.
+ACCURACY: every claim in "facts", with "sources". Sources are museums, archives, universities, encyclopedias, government or
+scholarly pages, never a YouTube/TikTok video or another creator's channel (their storytelling is a model, not proof). Never invent
+quotations, thoughts or dramatic incidents and present them as fact; list staged details in "reconstructed". Write numbers in
+"text" as words (the voice reads them) and as digits in "caption".
 Family-friendly: show battles, disasters and deaths with respect and without gore (smoke, ruins, sad faces). No real modern brands."""
 
 SYSTEM = ("You are the head writer and animation director of TINY HISTORY, a daily animated history short (YouTube Shorts, TikTok). "
@@ -126,7 +169,160 @@ FACTCHECK_SCHEMA = {"type": "object", "properties": {
 FACTCHECK_SYSTEM = ("You are a careful history fact-checker. Check every factual claim in the narration and the facts list of this "
                     "short animated history script. Use web search when you are not certain. Report only real errors or claims "
                     "stated more certainly than the evidence allows (legends presented as fact count), invented quotations, and invented private "
-                    "thoughts. Minor simplification is fine. In 'sources' give the reliable source (and URL) you used for each important claim.")
+                    "thoughts. Minor simplification is fine. In 'sources' give the reliable source (and URL) you used for each important claim. "
+                    "Reliable means museums, archives, universities, encyclopedias, government or scholarly pages: a YouTube or TikTok video "
+                    "or another creator's channel is never proof that a claim is true.")
+
+# sources that are never evidence (2026-11-29 brief: "Do not treat another creator's video as proof")
+UNRELIABLE_SOURCES = re.compile(r"youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|reddit\.com|x\.com/|twitter\.com|"
+                                r"\bhistorically\b|simple history|oversimplified|\bkings and generals\b", re.I)
+PHYSICAL_BEATS = {"item", "prop", "effect", "photo", "compare", "shake"}
+
+
+def series_list() -> list[dict]:
+    return (paths.read_json(paths.SERIES / "series.json", {}) or {}).get("series") or [{"id": "standalone", "name": ""}]
+
+
+def series_name(sid: str | None) -> str:
+    return next((s.get("name", "") for s in series_list() if s.get("id") == sid), "")
+
+
+def format_text() -> str:
+    opts = ", ".join(f'"{s["id"]}"' + (f' ({s["name"]}: {s.get("for", "")})' if s.get("name") else " (none fits)") for s in series_list())
+    return FORMAT.replace("__SERIES__", "[" + opts + "]")
+
+
+def _line_is_acted(shot: dict, bi: int) -> bool:
+    """Does something physical happen while narration beat `bi` of `shot` is spoken (or right before it)?"""
+    beats = shot.get("beats") or []
+    b = beats[bi]
+    for r in b.get("react") or []:
+        if isinstance(r, dict) and (r.get("gesture") not in (None, "rest") or r.get("do") or r.get("hold") is not None):
+            return True
+    for nb in beats[max(0, bi - 1): bi + 2]:                        # the beat before (it leads into the line) and after (wait: false)
+        if not isinstance(nb, dict) or nb is b:
+            continue
+        if nb.get("type") in PHYSICAL_BEATS or (nb.get("type") == "action" and nb.get("do") != "slide_to"):
+            return True
+        if nb.get("type") == "pause" and any(isinstance(r, dict) and (r.get("gesture") or r.get("do")) for r in nb.get("react") or []):
+            return True
+    return False
+
+
+def _framing(shot: dict) -> str:
+    """The shot's size; 'mixed' when a beat's camera cuts to another size inside the shot."""
+    sizes = {_cam_size(shot.get("cam") or {})} | {_cam_size(b["cam"]) for b in shot.get("beats") or []
+                                                  if isinstance(b, dict) and isinstance(b.get("cam"), dict)}
+    sizes.discard("auto") if len(sizes) > 1 else None
+    return sizes.pop() if len(sizes) == 1 else "mixed"
+
+
+def _cam_size(cam: dict) -> str:
+    on = cam.get("on", "all")
+    if isinstance(on, list) and any(str(w).startswith("@") for w in on) and float(cam.get("zoom") or 1.0) >= 1.3:
+        return "object"
+    if cam.get("zoom") is None:
+        return "auto"                                                # fitted to who is on screen: size unknown here
+    z = float(cam["zoom"])
+    return "close" if z >= 1.7 else ("medium" if z >= 1.2 else "wide")
+
+
+def craft_problems(script: dict) -> list[str]:
+    """The storytelling standard (Joey's brief, 2026-11-29). Sent back to the writer for a correction; if some remain after
+    the last try the episode is still made, and they are listed in its quality report (never a reason to post nothing)."""
+    errs = []
+    story = script.get("story") if isinstance(script.get("story"), dict) else {}
+    missing = [k for k in ("want", "problem", "attempt", "turn", "result") if not str(story.get(k, "")).strip()]
+    if missing:
+        errs.append("fill 'story' (want, problem, attempt, turn, result); missing: " + ", ".join(missing))
+    if not str(script.get("payoff", "")).strip():
+        errs.append("add 'payoff': how the last line answers the opening question")
+    opts = [str(o).strip() for o in script.get("title_options") or [] if str(o).strip()]
+    if len(opts) != 3:
+        errs.append("give exactly three 'title_options'")
+    yt = str(script.get("yt_title", "")).strip()
+    if yt and opts and yt not in opts:
+        errs.append("'yt_title' must be one of the three title_options, copied exactly")
+    if yt and len(yt.split()) < 4:
+        errs.append(f"the title '{yt}' is too vague: say the surprising detail or conflict in 4-9 words")
+    if len(yt) > 60:
+        errs.append("'yt_title' is longer than 55 characters")
+    ids = {s["id"] for s in series_list()}
+    if script.get("series") not in ids:
+        errs.append(f"'series' must be one of {sorted(ids)}")
+    for x in script.get("sources") or []:
+        txt = json.dumps(x, ensure_ascii=False) if isinstance(x, dict) else str(x)
+        if UNRELIABLE_SOURCES.search(txt):
+            errs.append(f"replace the source {txt[:80]}: videos and other creators' channels are not proof; cite a museum, archive, "
+                        "encyclopedia or scholarly page")
+    shots = [sh for sh in script.get("shots") or [] if isinstance(sh, dict)]
+    for si, sh in enumerate(shots):
+        if isinstance(sh.get("scene"), dict) and sh["scene"].get("type") == "title":
+            errs.append(f"shot {si + 1} '{sh.get('id')}': no date or title cards anywhere; show the action and put the date in a 'label'")
+    # every narration line is performed, not just narrated over a still picture
+    unacted, first_acted = [], None
+    li = 0
+    for si, sh in enumerate(shots):
+        screen = isinstance(sh.get("scene"), dict) and sh["scene"].get("type") in ("map", "title")
+        for bi, b in enumerate(sh.get("beats") or []):
+            if isinstance(b, dict) and b.get("type") == "line":
+                li += 1
+                acted = screen or _line_is_acted(sh, bi)
+                if li == 1:
+                    early_react = any(isinstance(r, dict) and float(r.get("at", 0) or 0) <= 0.35 and
+                                      (r.get("gesture") not in (None, "rest") or r.get("do") or r.get("hold") is not None)
+                                      for r in b.get("react") or [])
+                    lead_in = any(isinstance(x, dict) and x.get("type") in ("prop", "item", "action", "effect")
+                                  for x in (sh.get("beats") or [])[:bi + 2])
+                    first_acted = not screen and (early_react or lead_in)
+                if not acted:
+                    unacted.append(f"line {li} ('{str(b.get('text', ''))[:40]}')")
+    if first_acted is False:
+        errs.append("the first second must show action: in shot 1, a prop beat, item or action before line 1, or a react with a "
+                    "gesture/do at 'at' <= 0.3, performing what line 1 says")
+    if unacted and len(unacted) > max(1, li // 5):
+        errs.append("nobody physically does anything during " + "; ".join(unacted[:6]) +
+                    ": add a gesture, do, hold, item, prop beat, walk or effect that performs what the narrator says")
+    # framing mix
+    frames = [_framing(sh) for sh in shots if not (isinstance(sh.get("scene"), dict) and sh["scene"].get("type") == "map")]
+    if frames and not any(f in ("close", "object", "auto", "mixed") for f in frames):
+        errs.append("no close-up or object shot: show a face, hand or the key object big at least once")
+    run = 1
+    for a, b in zip(frames, frames[1:]):
+        run = run + 1 if a == b and a not in ("auto", "mixed") else 1
+        if run > 3:
+            errs.append(f"four or more {a} shots in a row: mix wide, medium, close-up and object shots")
+            break
+    return errs
+
+
+def pace_problems(script: dict) -> list[str]:
+    """Length and re-hooks (Joey's request 2026-11-29, from a video on viral animated Shorts: about-a-minute Shorts beat
+    30-second ones, and the viewer gets a new reason to stay about every 10 seconds). Sent back once like craft_problems."""
+    lines = [b for sh in script.get("shots") or [] if isinstance(sh, dict) for b in sh.get("beats") or []
+             if isinstance(b, dict) and b.get("type") == "line"]
+    if not lines:
+        return []
+    words = [len(str(b.get("text", "")).split()) for b in lines]
+    errs = []
+    if sum(words) < 140:
+        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.3:.0f} s): aim for 145-170 words (61-72 s) by "
+                    "telling more of the story (a second complication, a consequence, a surprising detail), never filler")
+    elif sum(words) > 185:
+        errs.append(f"the narration is {sum(words)} words: keep it to 145-170 (61-72 s)")
+    marks = sorted({int(x) for x in script.get("rehooks") or [] if str(x).strip().isdigit() and 1 <= int(x) <= len(lines)})
+    if not marks:
+        errs.append("add 'rehooks': the line numbers where a twist, surprising number or new question re-hooks the viewer "
+                    "(about every 10 seconds)")
+        return errs
+    starts = [sum(words[:i]) for i in range(len(lines))] + [sum(words)]
+    points = sorted({1, *marks})
+    for a, b in zip(points, points[1:] + [len(lines) + 1]):
+        if starts[b - 1] - starts[a - 1] > 35:
+            errs.append(f"lines {a}-{b - 1} run {starts[b - 1] - starts[a - 1]} words (over 15 s) without a re-hook: "
+                        "add a twist, surprising number or new question in between and list it in 'rehooks'")
+            break
+    return errs
 
 
 def bible_text() -> str:
@@ -166,7 +362,16 @@ def next_idea(c: dict, post_day: dt.date | None = None) -> dict | None:
     """The next unused event. One whose anniversary falls in the week the episode will be posted goes first;
     otherwise the backlog order (best-known topics are at the top)."""
     used = {e.get("idea") for e in c.get("episodes", [])} | {(paths.read_json(p, {}) or {}).get("idea") for p in paths.EPISODES.glob("ep*/script.json")}
-    free = [i for i in paths.read_json(paths.SERIES / "backlog.json", []) or [] if i.get("id") not in used]
+    eps = sorted(c.get("episodes", []), key=lambda e: e.get("number", 0))
+    last = eps[-1] if eps else {}
+    if last.get("part") == 1 and last.get("next_part") and f"{last.get('idea')}-part2" not in used:
+        # a part 1 was just made: part 2 is next, so it posts right after it (added 2026-11-29)
+        return {"id": f"{last.get('idea')}-part2", "event": last.get("event"), "date": last.get("date"), "place": last.get("place"),
+                "series": last.get("series"), "part": 2,
+                "angle": f"PART 2 of 2 (set \"part\": 2). Part 1 (\"{last.get('title')}\") told: {last.get('summary')}. "
+                         f"Part 2 tells: {last['next_part']}"}
+    from . import audience
+    free = audience.rank([i for i in paths.read_json(paths.SERIES / "backlog.json", []) or [] if i.get("id") not in used], c)
     if post_day:
         for idea in free:
             a = idea.get("anniversary")
@@ -229,6 +434,8 @@ def story_problems(script: dict) -> list[str]:
     errs = []
     if not str(script.get("question", "")).strip():
         errs.append("add 'question': the one central question, problem or surprising detail")
+    if len(str(script.get("end_question") or "")) > 28:
+        errs.append("'end_question' must be at most 28 characters")
     if len([h for h in script.get("hooks") or [] if str(h).strip()]) < 5:
         errs.append("add 'hooks': five possible opening lines; line 1 is the strongest true one")
     if len(script.get("sources") or []) < 2:
@@ -267,23 +474,26 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
         covered_text(c),
         feedback_summary(),
         "EVENT TO TELL: " + (json.dumps(idea, ensure_ascii=False) if idea else "choose a famous, surprising real event not covered yet"),
-        FORMAT,
+        format_text(),
         "EXAMPLE OF A FINISHED SCRIPT (the approved pilot; match its storytelling, acting and framing, not its topic):\n" + json.dumps(pilot, ensure_ascii=False),
         f"Write episode {number}.",
     ])
-    feedback, problems = "", []
+    feedback, problems, craft = "", [], []
     script = None
     for attempt in range(2):
         if not take_budget():
             raise WriterUnavailable("the daily limit of AI calls was reached")
         script = _call(["--tools", ""], SYSTEM, prompt + feedback, cfg)
-        problems = validate(script) + story_problems(script) + ([too_similar(script, c)] if too_similar(script, c) else [])
-        if not problems:
+        similar = None if (idea or {}).get("part") == 2 else too_similar(script, c)          # a part 2 shares its event
+        problems = validate(script) + story_problems(script) + ([similar] if similar else [])
+        craft = craft_problems(script) + pace_problems(script) if isinstance(script, dict) else []
+        if not problems and not craft:
             break
         feedback = ("\n\nYOUR PREVIOUS SCRIPT:\n" + json.dumps(script, ensure_ascii=False)[:14000] +
-                    "\n\nIT HAS THESE PROBLEMS. Return the corrected full script:\n- " + "\n- ".join(problems[:15]))
+                    "\n\nIT HAS THESE PROBLEMS. Return the corrected full script:\n- " + "\n- ".join((problems + craft)[:18]))
     if problems:
         raise WriterUnavailable("the script still had problems after a correction: " + "; ".join(problems[:4]))
+    script["_craft_open"] = craft                                   # storytelling points still open: shown in the quality report
     fc = fact_check(script, take_budget, cfg)
     if fc.get("done") and fc.get("problems") and take_budget():
         fix_prompt = (prompt + "\n\nYOUR SCRIPT:\n" + json.dumps(script, ensure_ascii=False)[:14000] +
@@ -298,6 +508,10 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
             pass
     script["number"] = number
     script["idea"] = idea.get("id") if idea else None
+    if (idea or {}).get("part") == 2:
+        script["part"], script["next_part"] = 2, ""
+    elif script.get("part") not in (0, 1):
+        script["part"] = 0
     script["_writer"] = (f"Codex on ChatGPT plan ({cfg['writer'].get('codex_model') or 'default model'})"
                          if cfg["writer"].get("engine") == "codex_cli" else
                          f"claude command ({cfg['writer'].get('model', 'sonnet')})")
@@ -306,6 +520,52 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
         have = {str(x.get("url", "")) for x in script.get("sources") or [] if isinstance(x, dict)}
         script["sources"] = list(script.get("sources") or []) + [x for x in fc["sources"] if str(x.get("url", "")) not in have]
     return script
+
+
+def narration(script: dict) -> list[str]:
+    return [str(b.get("text", "")) for sh in script.get("shots") or [] for b in sh.get("beats") or []
+            if isinstance(b, dict) and b.get("type") == "line"]
+
+
+def revise_staging(script: dict, notes: list[str], take_budget, cfg: dict) -> dict | None:
+    """After the rendered video was reviewed: one call that re-stages the shots to fix what the reviewer saw (first frame,
+    acting, framing, opening, payoff). The narration, facts and sources must stay exactly as fact-checked; a revision that
+    changes them, or does not animate, is thrown away. Returns the new script or None."""
+    if cfg["writer"].get("engine") not in ("claude_cli", "codex_cli") or not notes or not take_budget():
+        return None
+    keep = {k: v for k, v in script.items() if k.startswith("_") or k in ("number", "idea", "reserve")}
+    body = {k: v for k, v in script.items() if k not in keep}
+    prompt = "\n\n".join([
+        format_text(),
+        "THE SCRIPT, ALREADY FACT-CHECKED:\n" + json.dumps(body, ensure_ascii=False)[:16000],
+        "A REVIEWER WATCHED THE RENDERED VIDEO AND FOUND:\n- " + "\n- ".join(notes[:10]),
+        "Fix these by changing the STAGING only: shots, scenes, props, places, reactions, gestures, prop/item/action/effect beats, "
+        "camera and labels. You may split a shot, add a shot or reorder beats inside a shot. Keep every narration line's 'text' word for "
+        "word and in the same order, and keep facts, sources, titles and hooks. Return the full corrected script."])
+    log = paths.log("studio")
+    try:
+        new = _call(["--tools", ""], SYSTEM, prompt, cfg)
+    except WriterUnavailable as e:
+        log.warning("re-staging: the writer could not be reached (%s)", e)
+        return None
+    if isinstance(new, dict):                                       # an answer with only the changed parts keeps the rest
+        new = {**body, **new}
+    why = ("the answer was not a script" if not isinstance(new, dict) else
+           "it does not animate: " + "; ".join(validate(new)[:3]) if validate(new) else
+           "it breaks the story rules: " + "; ".join(story_problems(new)[:3]) if story_problems(new) else
+           "it changed the fact-checked narration" if narration(new) != narration(script) else "")
+    if why:
+        log.warning("re-staging thrown away: %s", why)
+        return None
+    for k in ("facts", "sources", "title_options", "yt_title", "hooks", "hook_line", "question", "story", "payoff", "series",
+              "part", "next_part", "end_question", "comment_question"):
+        if k in script:
+            new[k] = script[k]
+    if not new.get("reconstructed"):                                # staging changed, so its own list of staged details wins
+        new["reconstructed"] = script.get("reconstructed", [])
+    new.update(keep)
+    new["_craft_open"] = craft_problems(new)
+    return new
 
 
 def reserve_script(number: int) -> dict | None:

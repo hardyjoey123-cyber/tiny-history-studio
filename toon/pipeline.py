@@ -11,7 +11,7 @@ import shutil
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from . import audio, paths, review, stage
+from . import voice, audio, paths, review, stage
 from .render import frame_ranges, render_frame, render_shot, save_png
 
 STAGES = ["voices", "timeline", "preview", "review", "final", "verify", "package"]
@@ -101,6 +101,10 @@ class Episode:
         redo = set(self.state["tune"].pop("revoice", []) or [])
         out = []
         lines = [b for sh in s["shots"] for b in sh["beats"] if b.get("type") == "line"]
+        if voice.settings()["engine"] != "legacy":                 # the storyteller narrator (2026-11-29)
+            out = voice.record(s, d, speed, redo, old, check=self.check,
+                               progress=lambda pc, msg: self.progress("voices", pc, msg))
+            lines = []
         for i, b in enumerate(lines):
             self.check()
             v = audio.VOICES[b["who"]]
@@ -135,6 +139,9 @@ class Episode:
         lines = paths.read_json(self.dir / "audio" / "lines.json", [])
         tl = stage.compile_timeline(self.script, lines, self.state["tune"])
         tl["fps"] = self.cfg["video"]["fps"]
+        self.state["captions_moved"] = review.place_captions(tl)       # captions step aside for faces and the action
+        for sh in tl["shots"]:
+            sh["hash"] = stage.shot_hash(tl, sh)
         paths.write_json(self.dir / "timeline.json", tl)
         lv = audio.mix(tl, self.dir / "audio", self.dir / "mix.wav", seed=self.n)
         self.state["levels"] = lv
@@ -234,7 +241,8 @@ class Episode:
         vision = self.state.get("vision") or {}
         if rounds == 0 or rounds >= max_rounds or self.state.get("vision_pending"):
             self.progress("review", 55, "looking at the frames")
-            vision = review.vision_review(rdir, sheets, self.cfg, self.budget, [sh["id"] for sh in tl["shots"]])
+            vision = review.vision_review(rdir, sheets, self.cfg, self.budget, [sh["id"] for sh in tl["shots"]],
+                                          review.story_brief(self.script, tl))
             self.state["vision"] = vision
             self.state["vision_pending"] = False
         if vision.get("done"):
@@ -243,9 +251,18 @@ class Episode:
         for i in issues:                                                 # captions over a body are fine; only faces count
             if i.get("source") == "visual review" and i.get("kind") == "caption_overlap" and "face" not in str(i.get("detail", "")).lower():
                 i["fix"] = "none"
+        failed = review.checklist_failures(vision)
+        for item, v in failed.items():                                   # checklist answers that a camera change can help with
+            for sid in v.get("shots") or [None]:
+                fix = {"first_frame_action": "act_now", "actions_visible": "zoom_in"}.get(item, "none")
+                issues.append({"kind": "checklist:" + item, "shot": sid, "detail": v.get("note", ""), "fix": fix,
+                               "source": "visual review"})
         fixable = [i for i in issues if i.get("fix") not in (None, "none")]
         self.state.setdefault("reviews", []).append({"round": rounds, "issues": issues, "vision_done": bool(vision.get("done")),
-                                                     "vision_reason": vision.get("reason", ""), "vision_score": vision.get("score")})
+                                                     "vision_reason": vision.get("reason", ""), "vision_score": vision.get("score"),
+                                                     "checklist": vision.get("checklist") if vision.get("done") else None})
+        if self.restage(issues, failed):
+            return True
         if fixable and rounds < max_rounds:
             tune, changes, revoice = review.plan_repairs(fixable, self.state["tune"], [sh["id"] for sh in tl["shots"]])
             if changes:
@@ -259,6 +276,37 @@ class Episode:
         self.state["open_issues"] = issues
         self.mark("review")
         return False
+
+    RESTAGE_KINDS = {"slow_open", "no_action", "same_framing", "no_closeup", "checklist:first_frame_action",
+                     "checklist:opening_reason_to_stay", "checklist:animation_matches_narration", "checklist:actions_visible",
+                     "checklist:scenes_move_story", "checklist:ending_payoff"}
+
+    def restage(self, issues: list[dict], failed: dict) -> bool:
+        """Problems seen in the rendered video that only new staging can fix (nobody acts, the opening picture does not show
+        line 1, no payoff on screen): once per episode, the writer re-stages the shots with the narration, facts and sources
+        locked, and the episode is voiced, timed and drawn again. Returns True when that happened."""
+        if self.state.get("restaged") or self.state.get("restage_tried"):
+            return False
+        notes = [f"{i['kind'].replace('checklist:', '')} (shot {i.get('shot') or '-'}): {i.get('detail', '')}"
+                 for i in issues if i.get("kind") in self.RESTAGE_KINDS]
+        if not notes:
+            return False
+        self.state["restage_tried"] = True
+        self.save()
+        from . import writer
+        self.progress("review", 70, "re-staging the shots the review flagged")
+        new = writer.revise_staging(self.script, notes, self.budget, self.cfg)
+        if not new:
+            self.log.info("ep%d: re-staging was not possible (no writer call left or the revision did not pass the checks)", self.n)
+            return False
+        paths.write_json(self.dir / "script.before-restage.json", self.script)
+        paths.write_json(self.dir / "script.json", new)
+        self.state["restaged"] = {"notes": notes, "at": dt.datetime.now().isoformat(timespec="seconds")}
+        self.state["repairs"].append("re-staged after the video review: " + "; ".join(notes[:4]))
+        self.state["vision_pending"] = True
+        self.log.info("ep%d re-staged after review: %s", self.n, "; ".join(notes[:4]))
+        self.undo_from("voices")
+        return True
 
     # ---------------------------------------------------------------- 5. final render
     def final(self):
@@ -304,18 +352,37 @@ class Episode:
         stats = self.state.get("render_stats", {})
         checks["no blank frames"] = all(s.get("std_min", 99) > 4 for s in stats.values())
         checks["every shot visibly moves"] = all(s.get("diff_max", 0) > 0.4 for s in stats.values())
+        motion = self.opening_motion(f)
+        self.state["opening_motion"] = motion
+        checks["the first second of the finished video shows movement"] = motion is None or motion >= 0.6
         self.progress("verify", 40, "listening to the dialogue")
         heard = self.transcribe(tl)
         checks["every line of dialogue can be heard" + ("" if heard.get("done") else " (level check only)")] = heard["ok"]
         self.state["verify"] = {"checks": checks, "duration": round(dur, 2), "loudness_lufs": loud, "true_peak_dbfs": peak, "speech": heard}
         self.save()
         bad = [k for k, ok in checks.items() if not ok]
-        hard = [k for k in bad if k not in ("loudness is normal for social video (-18 to -12 LUFS)",)]
+        hard = [k for k in bad if k not in ("loudness is normal for social video (-18 to -12 LUFS)",
+                                            "the first second of the finished video shows movement")]   # reported, never blocks posting
         if hard:
             self.log.warning("ep%d failed checks: %s", self.n, bad)
             self.undo_from("timeline" if any(k.startswith("every line of dialogue") for k in bad) else "final")
             raise EpisodeError("the finished video failed: " + "; ".join(hard))
         self.mark("verify")
+
+    def opening_motion(self, video: Path) -> float | None:
+        """Average pixel change between the first frame of the FINISHED file and the frames at 0.3, 0.6 and 0.9 s, in the
+        picture area under the hook (the hook words animate by themselves, so they are left out). None if it cannot be read."""
+        import numpy as np
+        frames = []
+        for t in (0.0, 0.3, 0.6, 0.9):
+            import subprocess
+            p = subprocess.run([str(x) for x in (paths.ffmpeg(), "-v", "error", "-ss", f"{t:.2f}", "-i", video, "-frames:v", "1",
+                                                 "-vf", "scale=270:480", "-f", "rawvideo", "-pix_fmt", "gray", "-")],
+                               capture_output=True, creationflags=paths.NO_WINDOW)
+            if p.returncode != 0 or len(p.stdout or b"") != 270 * 480:
+                return None
+            frames.append(np.frombuffer(p.stdout, np.uint8).reshape(480, 270)[160:400].astype(np.float32))
+        return round(float(np.mean([np.abs(x - frames[0]).mean() for x in frames[1:]])), 2)
 
     def level_check(self, tl: dict) -> dict:
         """Fallback when speech recognition cannot run: every line's stretch of the finished mix must be loud enough."""

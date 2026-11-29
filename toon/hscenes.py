@@ -29,19 +29,21 @@ GROUNDS = {"grass": (110, 160, 80), "sand": (226, 196, 140), "snow": (236, 240, 
            "deck": (160, 112, 70), "moon": (170, 170, 176), "ice": (200, 226, 240), "mud": (110, 86, 60)}
 WEATHERS = ["none", "rain", "snow", "fog", "smoke", "embers"]
 STYLES = {"palace": (150, 60, 70), "hall": (120, 104, 90), "room": (190, 160, 120), "workshop": (140, 110, 80), "church": (170, 166, 150),
-          "cabin": (130, 90, 60), "office": (176, 180, 170), "lab": (200, 210, 214), "bakery": (196, 150, 104), "cell": (110, 110, 116)}
+          "cabin": (130, 90, 60), "office": (176, 180, 170), "lab": (200, 210, 214), "bakery": (196, 150, 104), "cell": (110, 110, 116),
+          "abbey": (120, 116, 128)}
 FLOORS = {"wood": (150, 104, 64), "stone": (130, 128, 124), "tile": (200, 190, 170), "carpet": (150, 50, 60)}
 PROPS = ["castle", "house_old", "house", "cottage", "tent", "pyramid", "temple", "tree", "pine", "palm", "factory", "wall", "tower",
          "cannon", "wagon", "statue", "rocket", "plane", "train", "lighthouse", "windmill", "bridge", "oven", "bed", "table", "throne",
          "desk", "bookshelf", "barrel", "column", "window", "banner", "ruins", "cathedral", "church", "ship", "crowd", "campfire",
          "fire", "flag", "well", "fence", "gunpowder", "door", "lamp", "printing_press", "boat", "moon_lander", "telescope_big", "stall", "bicycle",
-         "wright_flyer", "rail", "box_camera", "shed", "chest", "dune"]
+         "wright_flyer", "rail", "box_camera", "shed", "chest", "dune", "car", "coronation_chair", "altar"]
 ANIMATED = {"ship", "boat", "windmill", "fire", "campfire", "crowd", "flag", "factory", "lighthouse", "oven", "rocket", "lamp"}
 BIG = {"castle", "pyramid", "temple", "factory", "tower", "lighthouse", "windmill", "cathedral", "church", "ship", "bridge", "ruins", "dune"}
 EFFECTS = ["explosion", "fireworks", "flash", "smoke_puff", "splash", "sparkle", "dust", "lightning", "gust", "ash", "sand"]
-PROP_H = {"wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
+PROP_H = {"car": 390, "coronation_chair": 560, "altar": 160, "wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
           "cannon": 160, "wagon": 260, "barrel": 120, "shed": 420}
-PIVOT = {"wright_flyer": 0.45, "rail": 0.0}            # where a turning prop turns (share of its height above the ground)
+PIVOT = {"wright_flyer": 0.45, "rail": 0.0, "car": 0.15}
+FRONT_LAYER = {"car"}                                   # drawn twice: inside behind the people, bodywork in front of them            # where a turning prop turns (share of its height above the ground)
 
 
 def validate_scene(spec, tag: str) -> list[str]:
@@ -291,7 +293,44 @@ def _indoor(c, spec):
     style = spec.get("style", "room")
     k = COLORS.get(spec.get("wall"), STYLES.get(style, STYLES["room"])) if spec.get("wall") else STYLES.get(style, STYLES["room"])
     c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, FLOOR_Y), linear((0, 0), (0, FLOOR_Y), [shade(k, 0.7), k]))
-    if style in ("palace", "church", "hall"):
+    if style == "abbey":                                                    # Gothic: pointed arches, tall windows, night
+        dark = shade(k, 0.45)
+        c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, FLOOR_Y), linear((0, 0), (0, FLOOR_Y), [shade(k, 0.28), shade(k, 0.62)]))
+        for i, x in enumerate(range(-140, WORLD_W + 200, 420)):
+            ar = skia.Path()                                                 # an arch bay with a moonlit lancet window
+            ar.moveTo(x + 40, FLOOR_Y - INDOOR_DEPTH)
+            ar.lineTo(x + 40, 900)
+            ar.quadTo(x + 40, 560, x + 210, 420)
+            ar.quadTo(x + 380, 560, x + 380, 900)
+            ar.lineTo(x + 380, FLOOR_Y - INDOOR_DEPTH)
+            ar.close()
+            c.drawPath(ar, fill(shade(k, 0.38)))
+            c.drawPath(ar, stroke(shade(k, 0.2), 8))
+            win = skia.Path()
+            win.moveTo(x + 150, 1250)
+            win.lineTo(x + 150, 820)
+            win.quadTo(x + 150, 690, x + 210, 640)
+            win.quadTo(x + 270, 690, x + 270, 820)
+            win.lineTo(x + 270, 1250)
+            win.close()
+            c.drawPath(win, linear((0, 640), (0, 1250), [(90, 120, 190), (40, 60, 120)]))
+            c.save()
+            c.clipPath(win, True)
+            for gy_ in range(660, 1250, 70):
+                line(c, x + 140, gy_, x + 280, gy_ + 20, (30, 34, 60), 5)
+            line(c, x + 210, 640, x + 210, 1250, (30, 34, 60), 7)
+            for j, (cx_, cy_) in enumerate(((x + 180, 760), (x + 240, 900), (x + 180, 1060), (x + 240, 1160))):
+                c.drawCircle(cx_, cy_, 16, fill([(170, 60, 70), (70, 120, 190), (200, 170, 70), (80, 150, 100)][j % 4], 150))
+            c.restore()
+            c.drawPath(win, stroke(INK, 7))
+            beam = poly([(x + 150, 1250), (x + 270, 1250), (x + 470, FLOOR_Y + 40), (x + 200, FLOOR_Y + 40)])   # moonlight
+            c.drawPath(beam, fill((150, 180, 240), 34))
+        for x in range(70, WORLD_W, 420):                                    # clustered stone pillars
+            shape(c, rrect(x, 300, x + 90, FLOOR_Y - INDOOR_DEPTH + 10, 10), shade(k, 0.72), outline=dark, w=6)
+            line(c, x + 30, 320, x + 30, FLOOR_Y - INDOOR_DEPTH, shade(k, 0.6), 5)
+            line(c, x + 62, 320, x + 62, FLOOR_Y - INDOOR_DEPTH, shade(k, 0.85), 5)
+            shape(c, rrect(x - 16, 300, x + 106, 336, 6), shade(k, 0.8), outline=dark, w=5)
+    elif style in ("palace", "church", "hall"):
         for x in range(100, WORLD_W, 300):
             shape(c, rrect(x, 300, x + 70, FLOOR_Y, 6), shade(k, 1.25), outline=shade(k, 0.6), w=5)
             shape(c, rrect(x - 20, 280, x + 90, 320, 6), shade(k, 1.3), outline=shade(k, 0.6), w=5)
@@ -308,6 +347,8 @@ def _indoor(c, spec):
             for x in range(0 if (y // 90) % 2 else -60, WORLD_W, 120):
                 c.drawRect(skia.Rect.MakeXYWH(x, y, 116, 86), stroke(shade(k, 0.7), 4))
     fk = FLOORS.get(spec.get("floor", "wood"), FLOORS["wood"])
+    if style == "abbey":
+        fk = shade(fk, 0.62)
     seam = FLOOR_Y - INDOOR_DEPTH
     c.drawRect(skia.Rect.MakeLTRB(0, seam, WORLD_W, WORLD_H), linear((0, seam), (0, WORLD_H), [shade(fk, 0.8), shade(fk, 1.15)]))
     for i in range(-10, 26):
@@ -328,6 +369,8 @@ def prop_pos(p: dict, indoor: bool) -> tuple[float, float, float, float]:
     far = p.get("depth", "far" if (kind in BIG and not indoor) else "near") == "far"
     x = 100 + float(p.get("x", 0.5)) * (WORLD_W - 200)
     s = float(p.get("scale", 1.0)) * (1.0 if (far or indoor) else NEAR_SCALE.get(kind, 1.0))
+    if indoor and p.get("depth") == "near":                               # standing in the room with the people
+        return x, FLOOR_Y - 70, s, 0.0
     if indoor:
         return x, FLOOR_Y - INDOOR_DEPTH + 10, s, 0.0                      # against the wall, behind the people
     if far:
@@ -365,7 +408,8 @@ def _props(c, spec, t, which: str = "all", ctx: dict | None = None):
     items = sorted(spec.get("props") or [], key=lambda p: (bool(p.get("id")), prop_pos(p, indoor)[1]))   # moving props in front
     moving = (ctx or {}).get("props") or {}
     for p in items:
-        animated = p["kind"] in ANIMATED or (p["kind"] == "rocket" and p.get("lit")) or bool(p.get("fly")) or bool(p.get("id"))
+        animated = p["kind"] in ANIMATED or (p["kind"] == "rocket" and p.get("lit")) or bool(p.get("fly")) or bool(p.get("id")) \
+            or p["kind"] in FRONT_LAYER
         if (t is None) == animated:
             continue
         x, y, s, fade = prop_pos(p, indoor)
@@ -378,6 +422,7 @@ def _props(c, spec, t, which: str = "all", ctx: dict | None = None):
             rot = st["rot"]
             if st.get("set"):
                 p = {**p, **st["set"]}
+            p = {**p, "_kin": ((ctx or {}).get("kin") or {}).get(p.get("id"), {}), "_layer": "back"}
             if st["air"] > 20 and p.get("bob", True):                       # flying things never hang perfectly still
                 y -= math.sin((t or 0.0) * 3.1) * 7
                 rot += math.sin((t or 0.0) * 2.3) * 1.2
@@ -389,6 +434,10 @@ def _props(c, spec, t, which: str = "all", ctx: dict | None = None):
         if fade > 0:
             c.saveLayer(None, None)                                         # distant things get a little sky-coloured haze
         c.save()
+        water = p["kind"] in ("ship", "boat") and st is not None and (st["air"] < 0 or p.get("waterline"))
+        if water:                                                           # sinking: the sea hides what is below the waterline
+            wl = prop_pos(p, indoor)[1] + 22 * s
+            c.clipRect(skia.Rect.MakeLTRB(-100000, -100000, 100000, wl))
         c.translate(x, y)
         if rot:
             ph = PIVOT.get(p["kind"], 0.5) * PROP_H.get(p["kind"], 300) * s
@@ -398,6 +447,10 @@ def _props(c, spec, t, which: str = "all", ctx: dict | None = None):
         c.scale(s * (-1 if p.get("flip") else 1), s)
         PROP_DRAW[p["kind"]](c, p, t or 0.0)
         c.restore()
+        if water and st["air"] < -10:                                       # churned water where the hull goes under
+            for i in range(7):
+                wob = math.sin((t or 0.0) * 4 + i * 1.7) * 6 * s
+                c.drawPath(oval(x - 420 * s + i * 140 * s, wl + wob, 80 * s, 13 * s), fill((226, 238, 246), 220))
         if fade > 0:
             haze = fill(sky, 255 * fade * 0.6)
             haze.setBlendMode(skia.BlendMode.kSrcATop)
@@ -768,10 +821,11 @@ def _church(c, p, t):
 
 
 def _ship(c, p, t):
-    bob = math.sin(t * 1.6) * 10
+    dry = bool(p.get("dry"))                                               # on show indoors: it does not float or rock
+    bob = 0.0 if dry else math.sin(t * 1.6) * 10
     c.save()
     c.translate(0, bob)
-    c.rotate(math.sin(t * 1.3) * 2)
+    c.rotate(0.0 if dry else math.sin(t * 1.3) * 2)
     k = colr(p, (130, 84, 50))
     h = skia.Path()
     h.moveTo(-380, -140)
@@ -781,8 +835,30 @@ def _ship(c, p, t):
     h.close()
     shape(c, h, k, w=8)
     line(c, -360, -110, 360, -110, shade(k, 1.4), 8)
-    for x, hgt in ((-150, 520), (120, 600)):
+    if p.get("guns"):                                                      # two rows of gun ports (two gun decks)
+        opened = bool(p.get("ports_open"))
+        for row, y in enumerate((-96, -56)):
+            for i in range(-4, 5):
+                x = i * 62 + (14 if row else 0)
+                if opened:
+                    c.drawRect(skia.Rect.MakeXYWH(x - 15, y - 12, 30, 24), fill((26, 18, 14)))
+                    shape(c, rrect(x - 15, y - 38, x + 15, y - 16, 3), (176, 42, 38), w=3)   # lid swung up
+                    c.drawPath(oval(x, y, 7, 6), fill((70, 70, 76)))                        # the cannon's mouth
+                else:
+                    shape(c, rrect(x - 15, y - 12, x + 15, y + 12, 3), (176, 42, 38), w=3)
+                if opened and row == 1 and p.get("flooding"):                   # the sea pours in through the lower ports
+                    jet = skia.Path()
+                    jet.moveTo(x - 22, y - 30 + math.sin(t * 9 + i) * 4)
+                    jet.cubicTo(x - 10, y - 26, x + 4, y - 14, x + 8, y + 4)
+                    jet.lineTo(x - 8, y + 4)
+                    jet.cubicTo(x - 10, y - 10, x - 16, y - 20, x - 30, y - 24)
+                    jet.close()
+                    shape(c, jet, (80, 150, 210), outline=(40, 90, 150), w=3)
+    rig = p.get("rig", "full")                                             # "none": a bare raised hull; "bare": masts, no sails
+    for x, hgt in (() if rig == "none" else ((-150, 520), (120, 600))):
         line(c, x, -140, x, -140 - hgt, (110, 74, 44), 14)
+        if rig == "bare":
+            continue
         for i, w in enumerate((150, 120)):
             y = -140 - hgt + 60 + i * 200
             s = skia.Path()
@@ -799,8 +875,11 @@ def _ship(c, p, t):
     for i in range(5, -1, -1):
         fl.lineTo(120 + i * 14, -700 + math.sin(t * 6 + i) * 5)
     fl.close()
-    shape(c, fl, colr({"color": p.get("flag")}, (200, 50, 50)), w=4)
+    if rig == "full":
+        shape(c, fl, colr({"color": p.get("flag")}, (200, 50, 50)), w=4)
     c.restore()
+    if p.get("dry"):                                                       # on show indoors: no sea under it
+        return
     for i in range(6):                                                     # water around the hull
         x = -460 + i * 180 + (t * 60) % 180
         c.drawPath(oval(x, 20, 90, 14), fill((60, 120, 180)))
@@ -1106,7 +1185,113 @@ def _dune(c, p, t):
     line(c, -200, -360, 200, -380, shade(k, 0.88), 6)
 
 
-PROP_DRAW = {"wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_camera, "shed": _shed, "chest": _chest, "dune": _dune,
+def _car(c, p, t):
+    """A small 1950 saloon (generic): about 1.45 m tall and 3.9 m long at the people's scale. Wheels turn with the
+    distance driven; the body squats back when it pulls away and dips forward when it brakes; exhaust puffs when the
+    engine runs. Drawn in two layers: the dark inside (behind the people sitting in it) and the bodywork in front."""
+    k = colr(p, (40, 70, 60))
+    kin = p.get("_kin") or {}
+    layer = p.get("_layer", "back")
+    pitch = clamp(-(kin.get("a", 0.0)) / 2600.0, -1, 1) * 2.2               # degrees: nose up under acceleration
+    run = bool(p.get("lit")) or abs(kin.get("v", 0.0)) > 5
+    c.save()
+    c.translate(0, -60)
+    c.rotate(-pitch)
+    c.translate(0, 60)
+    bob = math.sin(t * 31) * 1.6 if run else 0.0
+    c.translate(0, bob)
+    roof = skia.Path()
+    roof.moveTo(-330, -175)
+    roof.cubicTo(-310, -330, -240, -385, -60, -388)
+    roof.cubicTo(110, -388, 190, -330, 250, -175)
+    roof.close()
+    if layer == "back":
+        c.drawPath(roof, fill((30, 32, 40)))
+        shape(c, rrect(-250, -300, -170, -150, 18), (90, 60, 50), w=4)      # seat backs
+        shape(c, rrect(-20, -300, 60, -150, 18), (90, 60, 50), w=4)
+        c.restore()
+        return
+    body = skia.Path()                                                      # bodywork with the side windows cut out
+    body.setFillType(skia.PathFillType.kEvenOdd)
+    body.moveTo(-500, -70)
+    body.cubicTo(-505, -170, -440, -205, -330, -185)
+    body.cubicTo(-310, -330, -240, -385, -60, -388)
+    body.cubicTo(110, -388, 190, -330, 250, -185)
+    body.cubicTo(380, -200, 500, -170, 505, -70)
+    body.lineTo(505, -40)
+    body.lineTo(-500, -40)
+    body.close()
+    w_ = skia.Path()                                                       # one long side window (thin pillar drawn after)
+    w_.moveTo(-300, -185)
+    w_.lineTo(-280, -330)
+    w_.quadTo(-240, -366, -100, -368)
+    w_.lineTo(170, -360)
+    w_.quadTo(210, -300, 230, -185)
+    w_.close()
+    body.addPath(w_)
+    c.drawPath(body, fill(k))
+    c.save()
+    c.clipPath(body, True)
+    c.drawRect(skia.Rect.MakeLTRB(-520, -150, 520, -40), fill(shade(k, 0.82)))
+    line(c, -500, -150, 505, -150, shade(k, 1.3), 6)
+    c.restore()
+    c.drawPath(body, stroke(INK, 8))
+    line(c, -95, -366, -95, -185, INK, 9)                                   # slim pillar between the seats
+    line(c, -95, -366, -95, -185, shade(k, 0.9), 4)
+    line(c, -95, -185, -95, -60, INK, 5)                                    # door line and handle
+    line(c, 190, -185, 190, -60, INK, 5)
+    line(c, 120, -170, 160, -170, (210, 210, 216), 7)
+    line(c, -440, -120, -440, -60, INK, 4)                                  # boot
+    shape(c, rrect(-520, -78, -470, -48, 10), (200, 200, 206), w=5)         # bumpers
+    shape(c, rrect(478, -78, 528, -48, 10), (200, 200, 206), w=5)
+    shape(c, oval(470, -132, 22, 26), (250, 236, 170) if run else (220, 220, 200), w=5)   # headlamp
+    if p.get("lights"):
+        c.drawPath(poly([(480, -150), (900, -230), (900, -20), (480, -110)]), fill((255, 240, 170), 60))
+    ang = (kin.get("dx", 0.0) / 60.0)                                       # wheels roll with the distance travelled
+    for wx in (-300, 300):
+        c.drawCircle(wx, -40, 64, fill(INK))
+        c.drawCircle(wx, -40, 30, fill((170, 170, 176)))
+        for j in range(4):
+            a_ = ang + j * math.pi / 2
+            line(c, wx, -40, wx + math.cos(a_) * 52, -40 + math.sin(a_) * 52, (90, 90, 96), 6)
+        c.drawCircle(wx, -40, 64, stroke(INK, 6))
+    c.restore()
+    if run:                                                                 # exhaust puffs drift back from the tailpipe
+        for j in range(4):
+            ph = (t * 1.6 + j / 4) % 1.0
+            v = kin.get("v", 0.0)
+            c.drawCircle(-520 - ph * (80 + abs(v) * 0.18), -40 - ph * 40, 14 + ph * 30, fill((210, 210, 214), 150 * (1 - ph)))
+
+
+def _coronation_chair(c, p, t):
+    """The Coronation Chair (oak, c. 1300): tall gabled back, arms, and an open shelf under the seat where the stone sat."""
+    k = colr(p, (150, 104, 60))
+    d = shade(k, 0.7)
+    back = poly([(-120, -280), (-120, -470), (0, -580), (120, -470), (120, -280)])
+    shape(c, back, k, w=7)
+    for x in (-60, 0, 60):
+        line(c, x, -300, x, -460 + abs(x) * 0.4, d, 5)
+    c.drawPath(poly([(-40, -490), (0, -540), (40, -490)]), fill((214, 170, 70)))
+    for x in (-150, 150):                                                    # posts with little pinnacles
+        shape(c, rrect(x - 16, -470, x + 16, 0, 5), k, w=6)
+        shape(c, poly([(x - 18, -470), (x, -520), (x + 18, -470)]), k, w=5)
+    shape(c, rrect(-170, -300, 170, -260, 6), k, w=6)                        # seat
+    shape(c, rrect(-160, -200, 160, -180, 4), d, w=5)                        # shelf rail above the stone
+    shape(c, rrect(-170, -20, 170, 0, 4), d, w=5)                            # base
+    for x in (-110, 110):                                                    # lion feet
+        shape(c, oval(x, 8, 40, 20), (214, 170, 70), w=5)
+    c.drawRect(skia.Rect.MakeLTRB(-150, -180, 150, -20), fill((50, 34, 26), 140))   # the dark space under the seat
+
+
+def _altar(c, p, t):
+    k = colr(p, (176, 166, 150))
+    shape(c, rrect(-160, -150, 160, 0, 6), k, w=7)
+    shape(c, rrect(-180, -170, 180, -140, 6), shade(k, 1.1), w=6)
+    for x in (-110, 0, 110):
+        line(c, x, -130, x, -10, shade(k, 0.8), 5)
+
+
+PROP_DRAW = {"car": _car, "coronation_chair": _coronation_chair, "altar": _altar, "wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_camera, "shed": _shed, "chest": _chest, "dune": _dune,
              "bicycle": _bicycle, "castle": _castle, "house_old": _house_old, "house": _house, "cottage": _cottage, "tent": _tent, "pyramid": _pyramid,
              "temple": _temple, "tree": _tree, "pine": _pine, "palm": _palm, "factory": _factory, "wall": _wall, "tower": _tower,
              "cannon": _cannon, "wagon": _wagon, "statue": _statue, "rocket": _rocket, "plane": _plane, "train": _train,
@@ -1116,6 +1301,33 @@ PROP_DRAW = {"wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_ca
              "campfire": _campfire, "fire": _fire, "flag": _flag, "well": _well, "fence": _fence, "gunpowder": _gunpowder,
              "door": _door, "lamp": _lamp, "printing_press": _printing_press, "boat": _boat, "moon_lander": _moon_lander,
              "telescope_big": _telescope_big, "stall": _stall}
+
+
+def front_props(c, spec, t, ctx):
+    """The front layer of props people can sit inside (a car's bodywork over its driver)."""
+    if spec.get("type") not in ("outdoor", "indoor"):
+        return
+    indoor = spec.get("type") == "indoor"
+    moving = (ctx or {}).get("props") or {}
+    for p in spec.get("props") or []:
+        if p["kind"] not in FRONT_LAYER:
+            continue
+        x, y, s_, fade = prop_pos(p, indoor)
+        y -= float(p.get("air", 0))
+        rot = 0.0
+        st = moving.get(p.get("id")) if p.get("id") else None
+        if st is not None:
+            x, y, rot = st["x"], prop_pos(p, indoor)[1] - st["air"], st["rot"]
+            if st.get("set"):
+                p = {**p, **st["set"]}
+        p = {**p, "_kin": ((ctx or {}).get("kin") or {}).get(p.get("id"), {}), "_layer": "front"}
+        c.save()
+        c.translate(x, y)
+        if rot:
+            c.rotate(rot * (-1 if p.get("flip") else 1))
+        c.scale(s_ * (-1 if p.get("flip") else 1), s_)
+        PROP_DRAW[p["kind"]](c, p, t)
+        c.restore()
 
 
 # ================================================================ effects that happen at a moment

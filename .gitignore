@@ -19,3 +19,8 @@ data/backlog-before-*.json
 data/pilot-before-*.json
 data/spend.json
 *.zip
+
+# keys stay on this computer (GitHub gets them as encrypted secrets)
+*.env
+keys.env
+data/weekly-made.json

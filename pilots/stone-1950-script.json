@@ -1,0 +1,1046 @@
+{
+ "number": 900,
+ "title": "The Christmas Heist of the Stone of Destiny",
+ "yt_title": "Students Stole a King's Stone. It Snapped in Two.",
+ "title_options": [
+  "The Christmas Heist of the Stone of Destiny",
+  "Students Stole a King's Stone. It Snapped in Two.",
+  "They Stole a 336-Pound Stone From Westminster Abbey"
+ ],
+ "event": "The removal of the Stone of Scone from Westminster Abbey",
+ "date": "25 December 1950",
+ "place": "Westminster Abbey, London",
+ "era": "modern",
+ "question": "Can four students get a 336-pound coronation stone out of Westminster Abbey without being caught?",
+ "hooks": [
+  "Three students broke into Westminster Abbey on Christmas morning to steal a rock.",
+  "They stole the stone kings were crowned on, and dropped it.",
+  "The getaway couple pretended to be in love to fool a policeman.",
+  "The stolen stone came back to Scotland in one piece."
+ ],
+ "hook": "THE CHRISTMAS HEIST",
+ "premise": "Four Glasgow students take the Stone of Destiny from Westminster Abbey on Christmas morning 1950. It breaks as they pull it out; they drag one half on a coat, carry the other to the car, fool a policeman by posing as a couple, and the mended stone turns up at Arbroath Abbey four months later.",
+ "logline": "Students stole the Stone of Destiny on Christmas morning. It snapped in two.",
+ "summary": "Animation and voice preview (2026-11-29). Shows: sneaking walk, a heavy pull with tugs, a stone that falls and breaks, dragging on a coat, a heavy lift and carry, setting it in a car boot, a policeman walking up, the lovers' clinch, the car pulling away, and the mended stone at Arbroath.",
+ "facts": [
+  "On 25 December 1950 four Glasgow University students, Ian Hamilton, Gavin Vernon, Kay Matheson and Alan Stuart, removed the Stone of Scone from Westminster Abbey.",
+  "The men got in through Poets' Corner in the night; Kay Matheson waited outside in a car.",
+  "Edward I took the stone from Scotland in 1296; it was fitted into the Coronation Chair and monarchs were crowned over it.",
+  "The stone weighs about 152 kg (336 lb).",
+  "As it was removed from under the Coronation Chair it crashed to the floor and broke into two pieces.",
+  "The three men dragged the larger piece using Hamilton's coat; Hamilton carried the smaller piece to the car waiting outside.",
+  "A policeman appeared; Hamilton and Matheson fell into a lovers' clinch, and the policeman stopped and chatted with them although it was about 5 a.m.",
+  "The stone, repaired in Glasgow, was found on 11 April 1951 on the site of the high altar at Arbroath Abbey."
+ ],
+ "sources": [
+  {
+   "claim": "Date, the four students, entry through Poets' Corner, break into two pieces, coat drag, small piece to the car, policeman and lovers' clinch at 5 a.m., repair, Arbroath 11 April 1951",
+   "source": "Wikipedia, '1950 removal of the Stone of Scone'",
+   "url": "https://en.wikipedia.org/wiki/1950_removal_of_the_Stone_of_Scone"
+  },
+  {
+   "claim": "Weight 152 kg; taken by Edward I in 1296; monarchs crowned on it; broke during removal; dragged on a mackintosh; repaired in Glasgow; deposited at Arbroath Abbey 11 April 1951",
+   "source": "Historic Environment Scotland, '20 facts revealed about the Stone of Destiny' (2016)",
+   "url": "https://www.historicenvironment.scot/about-us/news/20-facts-revealed-about-the-stone-of-destiny"
+  },
+  {
+   "claim": "336 lb (152 kg)",
+   "source": "Wikipedia, 'Stone of Scone'",
+   "url": "https://en.wikipedia.org/wiki/Stone_of_Scone"
+  }
+ ],
+ "reconstructed": [
+  "Faces, clothes, the car and exact positions are cartoon reconstructions; the real car was a small 1950s saloon (the students drove to London in Ford Anglias).",
+  "Who pulled the stone, and how, is not recorded in detail; Gavin pulling while Alan braces is a staging choice. Sources differ on whether it broke in two or lost a corner; the larger accounts say two pieces.",
+  "The abbey interior is simplified; the Coronation Chair is drawn from its well-known shape.",
+  "Whether a cuddle or a kiss: sources say a 'lovers' clinch'.",
+  "Who left the stone at Arbroath is not shown."
+ ],
+ "music": "sneaky",
+ "hashtags": [
+  "#stoneofdestiny",
+  "#scotland",
+  "#1950"
+ ],
+ "cast": {
+  "ian": {
+   "name": "Ian Hamilton, law student",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "black",
+   "outfit": "coat",
+   "color": "tan",
+   "accent": "brown"
+  },
+  "gavin": {
+   "name": "Gavin Vernon, student",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "brown",
+   "outfit": "suit",
+   "color": "grey",
+   "accent": "navy"
+  },
+  "alan": {
+   "name": "Alan Stuart, student",
+   "skin": "fair",
+   "hair": "short",
+   "hair_color": "blonde",
+   "hat": "cap",
+   "outfit": "coat",
+   "color": "olive",
+   "accent": "brown"
+  },
+  "kay": {
+   "name": "Kay Matheson, student and getaway driver",
+   "skin": "light",
+   "hair": "curly",
+   "hair_color": "auburn",
+   "outfit": "coat",
+   "color": "maroon",
+   "accent": "gold"
+  },
+  "bobby": {
+   "name": "a London police constable",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "grey",
+   "beard": "mustache",
+   "hat": "bobby",
+   "outfit": "uniform",
+   "color": "navy",
+   "accent": "silver"
+  }
+ },
+ "shots": [
+  {
+   "id": "breakin",
+   "does": "Night inside the abbey. Ian creeps in on tiptoe, glancing around; Gavin and Alan creep in behind him.",
+   "scene": {
+    "type": "indoor",
+    "style": "abbey",
+    "floor": "stone",
+    "take": 1,
+    "props": [
+     {
+      "kind": "coronation_chair",
+      "id": "chair",
+      "x": 0.62,
+      "depth": "near"
+     }
+    ]
+   },
+   "things": [
+    {
+     "id": "stone",
+     "kind": "stone",
+     "x": 0.62,
+     "air": 90
+    }
+   ],
+   "label": {
+    "text": "Westminster Abbey, London",
+    "sub": "Christmas morning, 1950"
+   },
+   "place": [
+    {
+     "who": "ian",
+     "x": 0.12,
+     "facing": "right",
+     "expr": "nervous",
+     "gesture": "sneak"
+    }
+   ],
+   "cam": {
+    "on": [
+     "ian"
+    ],
+    "zoom": 1.35
+   },
+   "music": "sneaky",
+   "beats": [
+    {
+     "type": "action",
+     "who": "ian",
+     "do": "sneak_to",
+     "to": 0.42,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "hook",
+     "text": "It's Christmas morning, 1950, and three students are breaking into Westminster Abbey.",
+     "react": [
+      {
+       "who": "ian",
+       "look": "left",
+       "at": 0.35
+      },
+      {
+       "who": "ian",
+       "look": "@stone",
+       "expr": "awe",
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "type": "action",
+     "who": "gavin",
+     "do": "enter",
+     "from": "left",
+     "to": 0.12,
+     "wait": false,
+     "expr": "nervous",
+     "gesture": "sneak"
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "wry",
+     "text": "They've come for a rock.",
+     "cam": {
+      "on": "all",
+      "zoom": 1.0,
+      "ease": "smooth"
+     },
+     "react": [
+      {
+       "who": "gavin",
+       "look": "@stone",
+       "at": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stone",
+   "does": "Close on the Coronation Chair and the stone under its seat; Ian leans in, amazed.",
+   "scene": {
+    "type": "indoor",
+    "style": "abbey",
+    "floor": "stone",
+    "take": 1,
+    "props": [
+     {
+      "kind": "coronation_chair",
+      "id": "chair",
+      "x": 0.62,
+      "depth": "near"
+     }
+    ]
+   },
+   "things": [
+    {
+     "id": "stone",
+     "kind": "stone",
+     "x": 0.62,
+     "air": 90
+    }
+   ],
+   "place": [
+    {
+     "who": "ian",
+     "x": 0.5,
+     "facing": "right",
+     "expr": "awe",
+     "look": "@stone"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@stone"
+    ],
+    "frame": "thing",
+    "zoom": 1.75
+   },
+   "beats": [
+    {
+     "type": "action",
+     "who": "ian",
+     "do": "peek",
+     "dur": 2.4,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "pause_before": 0.15,
+     "text": "Not just any rock... the Stone of Destiny.",
+     "stress": [
+      "Destiny"
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "England took it from Scotland in 1296, to crown its kings on.",
+     "cam": {
+      "on": [
+       "ian",
+       "@stone"
+      ],
+      "zoom": 1.25,
+      "ease": "smooth"
+     },
+     "react": [
+      {
+       "who": "ian",
+       "look": "camera",
+       "expr": "determined",
+       "at": 0.75
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scots",
+   "does": "Ian close up, turning to us, determined; then all three nod.",
+   "scene": {
+    "type": "indoor",
+    "style": "abbey",
+    "floor": "stone",
+    "take": 2,
+    "props": [
+     {
+      "kind": "coronation_chair",
+      "id": "chair",
+      "x": 0.62,
+      "depth": "near"
+     }
+    ]
+   },
+   "things": [
+    {
+     "id": "stone",
+     "kind": "stone",
+     "x": 0.62,
+     "air": 90
+    }
+   ],
+   "place": [
+    {
+     "who": "alan",
+     "x": 0.05,
+     "facing": "right",
+     "expr": "nervous"
+    },
+    {
+     "who": "gavin",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "determined"
+    },
+    {
+     "who": "ian",
+     "x": 0.55,
+     "facing": "left",
+     "expr": "determined",
+     "look": "camera"
+    }
+   ],
+   "cam": {
+    "on": [
+     "ian"
+    ],
+    "frame": "face",
+    "zoom": 2.5
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "warm",
+     "text": "These students are Scottish, and they want it back.",
+     "stress": [
+      "back"
+     ],
+     "react": [
+      {
+       "who": "ian",
+       "do": "nod",
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.3,
+     "cam": {
+      "on": "all",
+      "zoom": 1.0,
+      "ease": "cut"
+     },
+     "react": [
+      {
+       "who": "gavin",
+       "do": "nod",
+       "look": "ian",
+       "at": 0.0
+      },
+      {
+       "who": "alan",
+       "do": "nod",
+       "expr": "determined",
+       "at": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pull",
+   "does": "Gavin grips the stone's end and pulls in three tugs, stepping back as it slides out; Alan braces behind him; Ian wrings his hands. The stone tips off the shelf, crashes and breaks; all three jump.",
+   "scene": {
+    "type": "indoor",
+    "style": "abbey",
+    "floor": "stone",
+    "take": 3,
+    "props": [
+     {
+      "kind": "coronation_chair",
+      "id": "chair",
+      "x": 0.62,
+      "depth": "near"
+     }
+    ]
+   },
+   "things": [
+    {
+     "id": "stone",
+     "kind": "stone",
+     "x": 0.62,
+     "air": 90
+    }
+   ],
+   "place": [
+    {
+     "who": "alan",
+     "x": 0.0,
+     "facing": "right",
+     "expr": "worried"
+    },
+    {
+     "who": "gavin",
+     "x": 0.36,
+     "facing": "right",
+     "expr": "determined"
+    },
+    {
+     "who": "ian",
+     "x": 1.02,
+     "facing": "left",
+     "expr": "nervous",
+     "gesture": "wring",
+     "look": "@stone"
+    }
+   ],
+   "cam": {
+    "on": [
+     "gavin",
+     "@stone"
+    ],
+    "zoom": 1.3
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "One problem. It weighs as much as two grown men.",
+     "stress": [
+      "two"
+     ],
+     "react": [
+      {
+       "who": "gavin",
+       "look": "@stone",
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "type": "action",
+     "who": "alan",
+     "do": "brace",
+     "dur": 3.0,
+     "gesture": "hold_out",
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "gavin",
+     "do": "pull",
+     "thing": "stone",
+     "to": 0.5,
+     "dur": 2.8,
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "gavin",
+     "do": "back_to",
+     "to": 0.22,
+     "dur": 2.8,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "They heave it out from under the chair...",
+     "gap": 0.6
+    },
+    {
+     "type": "thing",
+     "id": "stone",
+     "do": "fall",
+     "break": true,
+     "vx": -40,
+     "spin": -60,
+     "cam": {
+      "on": [
+       "@stone"
+      ],
+      "frame": "thing",
+      "zoom": 2.0,
+      "ease": "cut"
+     },
+     "react": [
+      {
+       "who": "gavin",
+       "do": "startle",
+       "expr": "scared",
+       "look": "@stone"
+      },
+      {
+       "who": "ian",
+       "do": "startle",
+       "gesture": "cover_eyes",
+       "expr": "scared"
+      },
+      {
+       "who": "alan",
+       "expr": "scared",
+       "gesture": "gasp",
+       "look": "@stone",
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "pause_before": 0.3,
+     "text": "and it snaps in two.",
+     "stress": [
+      "snaps"
+     ],
+     "cam": {
+      "on": [
+       "gavin",
+       "alan"
+      ],
+      "frame": "face",
+      "zoom": 1.9,
+      "ease": "cut"
+     },
+     "react": [
+      {
+       "who": "gavin",
+       "look": "alan",
+       "expr": "worried",
+       "at": 0.4
+      },
+      {
+       "who": "alan",
+       "look": "gavin",
+       "expr": "worried",
+       "at": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drag",
+   "does": "Gavin walks backwards dragging the big half on Ian's coat while Alan pushes; Ian squats, grips the small half, strains, lifts it and carries it off with short heavy steps.",
+   "scene": {
+    "type": "indoor",
+    "style": "abbey",
+    "floor": "stone",
+    "take": 4,
+    "props": [
+     {
+      "kind": "coronation_chair",
+      "id": "chair",
+      "x": 0.62,
+      "depth": "far"
+     }
+    ]
+   },
+   "things": [
+    {
+     "id": "big",
+     "kind": "stone_big",
+     "x": 0.52
+    },
+    {
+     "id": "small",
+     "kind": "stone_small",
+     "x": 0.83
+    }
+   ],
+   "place": [
+    {
+     "who": "gavin",
+     "x": 0.32,
+     "facing": "right",
+     "expr": "strain",
+     "gesture": "rest"
+    },
+    {
+     "who": "alan",
+     "x": 0.7,
+     "facing": "left",
+     "expr": "determined",
+     "gesture": "push"
+    },
+    {
+     "who": "ian",
+     "x": 1.0,
+     "facing": "left",
+     "expr": "determined",
+     "look": "@small",
+     "gesture": "rest"
+    }
+   ],
+   "cam": {
+    "on": [
+     "gavin",
+     "@big"
+    ],
+    "zoom": 1.45
+   },
+   "music": "sneaky",
+   "beats": [
+    {
+     "type": "action",
+     "who": "gavin",
+     "do": "drag_to",
+     "thing": "big",
+     "to": 0.02,
+     "gap": 208,
+     "dur": 3.6,
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "alan",
+     "do": "walk_to",
+     "to": 0.32,
+     "dur": 3.6,
+     "gesture": "push",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "No time to panic. The big half gets dragged out on Ian's coat,",
+     "flow": true
+    },
+    {
+     "type": "action",
+     "who": "ian",
+     "do": "lift",
+     "thing": "small",
+     "dur": 2.4,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "and Ian lugs the small half out to a waiting car.",
+     "stress": [
+      "lugs"
+     ],
+     "cam": {
+      "on": [
+       "ian"
+      ],
+      "zoom": 1.35,
+      "ease": "smooth"
+     }
+    },
+    {
+     "type": "action",
+     "who": "ian",
+     "do": "walk_to",
+     "to": 1.12,
+     "dur": 1.6
+    }
+   ]
+  },
+  {
+   "id": "boot",
+   "does": "Outside in the gaslight, the getaway car waits with Kay at the wheel. Ian staggers up with the stone and sets it down into the boot.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "night",
+    "far": "city_old",
+    "ground": "cobbles",
+    "take": 1,
+    "props": [
+     {
+      "kind": "cathedral",
+      "x": 0.2,
+      "depth": "far"
+     },
+     {
+      "kind": "lamp",
+      "x": 0.9
+     },
+     {
+      "kind": "car",
+      "id": "car",
+      "x": 0.68,
+      "color": "green",
+      "lit": false
+     }
+    ]
+   },
+   "things": [
+    {
+     "id": "small",
+     "kind": "stone_small",
+     "x": 0.1
+    }
+   ],
+   "place": [
+    {
+     "who": "kay",
+     "x": 0.75,
+     "ride": "car",
+     "seat": 0.2,
+     "facing": "left",
+     "expr": "nervous",
+     "look": "ian"
+    },
+    {
+     "who": "ian",
+     "x": -0.05,
+     "facing": "right",
+     "expr": "strain",
+     "carrying": "small"
+    }
+   ],
+   "cam": {
+    "on": [
+     "ian",
+     "@car"
+    ],
+    "zoom": 0.9
+   },
+   "beats": [
+    {
+     "type": "action",
+     "who": "ian",
+     "do": "walk_to",
+     "to": 0.27,
+     "dur": 1.3
+    },
+    {
+     "type": "action",
+     "who": "ian",
+     "do": "put_down",
+     "thing": "small",
+     "air": 150,
+     "dur": 1.3,
+     "sfx": "car_door"
+    },
+    {
+     "type": "action",
+     "who": "ian",
+     "do": "relief",
+     "dur": 1.0,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "pause_before": 0.1,
+     "text": "Then a policeman strolls up.",
+     "react": [
+      {
+       "who": "kay",
+       "expr": "scared",
+       "look": "right",
+       "at": 0.2
+      },
+      {
+       "who": "ian",
+       "do": "startle",
+       "look": "right",
+       "expr": "scared",
+       "at": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "police",
+   "does": "Ian and Kay sit in the car. The constable walks up and bends to the window; they lean into a cuddle. He chats and laughs, then waves as the car pulls away.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "night",
+    "far": "city_old",
+    "ground": "cobbles",
+    "take": 2,
+    "props": [
+     {
+      "kind": "cathedral",
+      "x": 0.2,
+      "depth": "far"
+     },
+     {
+      "kind": "lamp",
+      "x": 0.9
+     },
+     {
+      "kind": "car",
+      "id": "car",
+      "x": 0.5,
+      "color": "green",
+      "lit": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "ian",
+     "x": 0.4,
+     "ride": "car",
+     "seat": -0.3,
+     "facing": "right",
+     "expr": "nervous",
+     "look": "kay"
+    },
+    {
+     "who": "kay",
+     "x": 0.6,
+     "ride": "car",
+     "seat": 0.2,
+     "facing": "left",
+     "expr": "nervous",
+     "look": "ian"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@car"
+    ],
+    "zoom": 0.85
+   },
+   "beats": [
+    {
+     "type": "action",
+     "who": "bobby",
+     "do": "enter",
+     "from": "right",
+     "to": 0.92,
+     "dur": 2.0,
+     "wait": false,
+     "expr": "suspicious",
+     "look": "kay"
+    },
+    {
+     "type": "action",
+     "who": "ian",
+     "do": "lean_close",
+     "dur": 6.5,
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "kay",
+     "do": "lean_close",
+     "dur": 6.5,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "wry",
+     "text": "So Ian and Kay, the driver, pretend to be a couple in love.",
+     "cam": {
+      "on": [
+       "ian",
+       "kay"
+      ],
+      "frame": "face",
+      "zoom": 1.9,
+      "ease": "cut"
+     },
+     "react": [
+      {
+       "who": "ian",
+       "expr": "embarrassed",
+       "emote": "heart",
+       "at": 0.45
+      },
+      {
+       "who": "kay",
+       "expr": "embarrassed",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "type": "action",
+     "who": "bobby",
+     "do": "peek",
+     "dur": 3.0,
+     "wait": false,
+     "cam": {
+      "on": [
+       "bobby",
+       "@car"
+      ],
+      "zoom": 0.95,
+      "ease": "cut"
+     }
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "wry",
+     "text": "He stops to chat. At five in the morning.",
+     "stress": [
+      "five"
+     ],
+     "react": [
+      {
+       "who": "bobby",
+       "expr": "laugh",
+       "gesture": "hips",
+       "at": 0.15
+      },
+      {
+       "who": "ian",
+       "expr": "nervous",
+       "look": "camera",
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "type": "sfx",
+     "name": "car_start",
+     "gain": 0.8
+    },
+    {
+     "type": "pause",
+     "dur": 0.7,
+     "react": [
+      {
+       "who": "bobby",
+       "gesture": "wave",
+       "expr": "happy"
+      },
+      {
+       "who": "kay",
+       "expr": "relieved",
+       "at": 0.4
+      },
+      {
+       "who": "ian",
+       "expr": "relieved",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "type": "prop",
+     "id": "car",
+     "to": {
+      "x": 1.75
+     },
+     "dur": 2.0,
+     "ease": "in",
+     "wait": true
+    }
+   ]
+  },
+  {
+   "id": "arbroath",
+   "does": "Daylight in the ruins of Arbroath Abbey. The stone sits on the altar, the mend visible across it.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "hills",
+    "ground": "grass",
+    "take": 1,
+    "props": [
+     {
+      "kind": "ruins",
+      "x": 0.5,
+      "depth": "far"
+     },
+     {
+      "kind": "altar",
+      "x": 0.5
+     }
+    ]
+   },
+   "things": [
+    {
+     "id": "mended",
+     "kind": "stone",
+     "x": 0.5,
+     "air": 240,
+     "mended": true
+    }
+   ],
+   "label": {
+    "text": "Arbroath Abbey, Scotland",
+    "sub": "11 April 1951"
+   },
+   "cam": {
+    "on": [
+     "@mended"
+    ],
+    "frame": "thing",
+    "zoom": 2.2,
+    "move": "push"
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "effect",
+     "kind": "sparkle",
+     "x": 0.5
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "text": "Four months later, it turned up in Scotland, at Arbroath Abbey... in one piece.",
+     "stress": [
+      "one"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -88,6 +88,11 @@ def run() -> int:
         made.append(r)
         notes += settle(cfg)                         # books the new episode for the next free day
     paths.write_json(paths.DATA / "cloud-made.json", made)
+    try:                                             # Sundays: the week's Shorts joined into one long video (toon/weekly.py)
+        from . import weekly
+        weekly.make()
+    except Exception as e:
+        log.error("weekly video failed: %s\n%s", e, traceback.format_exc())
     st = publish.load()
     log.info("cloud shift done: made %s; booked ahead %d; publisher said %s", [m["number"] for m in made],
              booked(st, dt.date.today().isoformat()), sorted(set(notes)))

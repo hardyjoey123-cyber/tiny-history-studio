@@ -1,0 +1,1055 @@
+{
+ "number": 0,
+ "title": "The Warship That Sank in Minutes",
+ "yt_title": "The Warship That Sank Minutes Into Its First Voyage",
+ "title_options": [
+  "The Warship That Sank Minutes Into Its First Voyage",
+  "Thirty Men Ran Across Its Deck. It Sailed Anyway.",
+  "Sweden's Mightiest Warship Sank Within Sight of Shore"
+ ],
+ "title_reason": "It states the surprising fact (minutes, first voyage) as a question the video answers: how could that happen?",
+ "event": "The sinking of the Swedish warship Vasa",
+ "date": "10 August 1628",
+ "place": "Stockholm harbour, Sweden",
+ "era": "early-modern",
+ "series": "plans-went-wrong",
+ "question": "How did the most powerful warship in the Baltic sink just minutes after it set sail?",
+ "story": {
+  "want": "Sweden's king wanted a mighty warship with two decks of heavy cannons.",
+  "problem": "All that weight sat high above the water, so the ship was top-heavy.",
+  "attempt": "A stability test: thirty men ran across the deck.",
+  "turn": "The ship rolled so badly the admiral stopped the test, but it sailed anyway.",
+  "second_complication": "A first gust tipped it and it came back up; a stronger gust pushed it over and water poured in through the open gunports.",
+  "result": "Vasa sank in the harbour and 30 people died; 333 years later it was raised and now has its own museum."
+ },
+ "payoff": "The opening says it sank within minutes; the ending calls back: the ship that sailed for minutes now has its own museum.",
+ "hooks": [
+  "The most powerful warship in the Baltic sank within minutes.",
+  "Thirty men ran across a warship's deck, and it nearly tipped over.",
+  "This warship's first voyage lasted only minutes.",
+  "A king's giant warship was beaten by a gust of wind.",
+  "This ship spent three hundred thirty-three years at the bottom of a harbour."
+ ],
+ "hook_line": "The most powerful warship in the Baltic sank within minutes.",
+ "hook_reason": "It is the strongest true surprise (power vs. minutes), it is the Vasa Museum's own description, and the first frame can show it: the ship heeling over.",
+ "hook": "SUNK IN MINUTES",
+ "rehooks": [
+  3,
+  5,
+  7,
+  8,
+  11
+ ],
+ "comic_beat": "",
+ "premise": "In 1628 Sweden launched the most powerful warship in the Baltic. It sank in Stockholm harbour minutes after setting sail.",
+ "logline": "Thirty men ran across its deck and it nearly tipped over. It sailed anyway.",
+ "summary": "Vasa: the king wants two decks of heavy guns, the ship is top-heavy, a stability test is stopped, it sails anyway, two gusts, water through the open gunports, it sinks; raised in 1961, now in its own museum.",
+ "facts": [
+  "Vasa was the most powerful warship in the Baltic and foundered in Stockholm harbour on 10 August 1628, minutes after setting sail for the first time.",
+  "King Gustav II Adolf ordered Vasa; it carried heavy guns on two gun decks, which was unusual at the time.",
+  "Its upperworks were too tall and heavily built for the hull below the waterline, putting the centre of gravity too high (top-heavy).",
+  "Before the voyage, while moored at the quayside, about thirty men ran back and forth across the deck in a stability test; the ship rolled so much that Admiral Klas Fleming stopped the test.",
+  "The ship sailed anyway.",
+  "A first gust heeled the ship over and it came back up; a much stronger gust pushed it over so far that water poured in through the open gunports on the lower gun deck.",
+  "Thirty people died.",
+  "The wreck was found in 1956 and raised in April 1961, after 333 years underwater.",
+  "Vasa is displayed in the Vasa Museum in Stockholm."
+ ],
+ "sources": [
+  {
+   "claim": "Date, Stockholm harbour, 'most powerful warship in the Baltic', minutes after setting sail, the two gusts and the open gunports, all but 30 survived, top-heavy hull",
+   "source": "Vasa Museum (Vasamuseet), 'The disaster'",
+   "url": "https://www.vasamuseet.se/en/vasa-history/disaster"
+  },
+  {
+   "claim": "Stability test at the quayside: thirty men ran back and forth; the admiral stopped it for fear she would capsize",
+   "source": "The Irish Times, 16 May 2023, report on the Vasa",
+   "url": "https://www.irishtimes.com/world/europe/2023/05/16/the-vasa-was-one-of-the-most-powerful-ships-in-the-world-for-about-20-minutes"
+  },
+  {
+   "claim": "Ordered by Gustav II Adolf; heavy guns on two gun decks; first gust heeled it; raised in 1961",
+   "source": "Archaeology Magazine (Archaeological Institute of America), July/August 2012 feature on Vasa",
+   "url": "https://archive.archaeology.org/1207/features/vasa_warship_sweden_stockholm_harbor.html"
+  },
+  {
+   "claim": "Found 1956, raised 1961 after 333 years underwater, now in the Vasa Museum",
+   "source": "U.S. Naval Institute, Naval History magazine, April 2010, Museum Report",
+   "url": "https://www.usni.org/magazines/naval-history-magazine/2010/april/museum-report"
+  },
+  {
+   "claim": "Vasa salvage",
+   "source": "Vasa Museum, 'The salvage'",
+   "url": "https://www.vasamuseet.se/en/vasa-history/salvage"
+  }
+ ],
+ "reconstructed": [
+  "Faces, clothes, colours and positions are cartoon reconstructions; the ship is the show's generic ship drawing, not a model of Vasa.",
+  "The king is shown pointing at a cannon in a workshop to stand for his order; he was not at the sinking and is not shown there.",
+  "Two sailors stand for the thirty men in the stability test, and the test is shown on an open deck.",
+  "The onlooker on the quay and the modern museum visitor are invented characters; crowds did watch from the shore, but no individual is identified.",
+  "The heel, the sinking and the raising are shortened and simplified (the real ship was lifted with pontoons over weeks)."
+ ],
+ "music": "tense",
+ "hashtags": [
+  "#vasa",
+  "#sweden",
+  "#shipwreck"
+ ],
+ "cast": {
+  "king": {
+   "name": "King Gustav II Adolf of Sweden",
+   "skin": "fair",
+   "hair": "short",
+   "hair_color": "auburn",
+   "beard": "goatee",
+   "hat": "wide",
+   "outfit": "armor",
+   "color": "silver",
+   "accent": "gold",
+   "prop": "none",
+   "size": "tall"
+  },
+  "fleming": {
+   "name": "Admiral Klas Fleming",
+   "skin": "fair",
+   "hair": "long",
+   "hair_color": "brown",
+   "beard": "mustache",
+   "hat": "wide",
+   "outfit": "coat",
+   "color": "navy",
+   "accent": "gold",
+   "prop": "none",
+   "size": "normal"
+  },
+  "sailor": {
+   "name": "a Vasa sailor",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "blonde",
+   "beard": "none",
+   "hat": "cap",
+   "outfit": "tunic",
+   "color": "blue",
+   "accent": "cream",
+   "prop": "none",
+   "size": "normal"
+  },
+  "sailor2": {
+   "name": "another Vasa sailor",
+   "skin": "light",
+   "hair": "curly",
+   "hair_color": "red",
+   "beard": "stubble",
+   "hat": "none",
+   "outfit": "tunic",
+   "color": "olive",
+   "accent": "cream",
+   "prop": "none",
+   "size": "normal"
+  },
+  "onlooker": {
+   "name": "a Stockholm woman watching from the quay",
+   "skin": "fair",
+   "hair": "bun",
+   "hair_color": "brown",
+   "beard": "none",
+   "hat": "bonnet",
+   "outfit": "dress",
+   "color": "maroon",
+   "accent": "cream",
+   "prop": "none",
+   "size": "normal"
+  },
+  "visitor": {
+   "name": "a museum visitor today",
+   "skin": "medium",
+   "hair": "curly",
+   "hair_color": "black",
+   "beard": "none",
+   "hat": "none",
+   "outfit": "suit",
+   "color": "teal",
+   "accent": "white",
+   "prop": "none",
+   "size": "normal"
+  }
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "does": "Object shot: the huge warship on the harbour water already leans over in a gust and starts to go down; a woman on the quay gasps and covers her eyes.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "cobbles",
+    "props": [
+     {
+      "kind": "ship",
+      "id": "vasa",
+      "x": 0.58,
+      "depth": "far",
+      "scale": 1.5,
+      "flag": "blue",
+      "guns": true,
+      "rot": 8,
+      "ports_open": true
+     }
+    ]
+   },
+   "label": {
+    "text": "Stockholm harbour",
+    "sub": "10 August 1628"
+   },
+   "place": [
+    {
+     "who": "onlooker",
+     "x": 0.22,
+     "facing": "right",
+     "expr": "scared",
+     "look": "@vasa",
+     "gesture": "gasp"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@vasa",
+     "onlooker"
+    ],
+    "zoom": 1.45
+   },
+   "beats": [
+    {
+     "type": "effect",
+     "kind": "gust",
+     "x": 0.6
+    },
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "rot": 16
+     },
+     "dur": 0.7,
+     "ease": "out",
+     "sfx": "creak",
+     "wait": false
+    },
+    {
+     "type": "prop",
+     "id": "vasa",
+     "delay": 1.2,
+     "to": {
+      "rot": 26,
+      "air": -170
+     },
+     "dur": 2.0,
+     "ease": "in",
+     "sfx": "splash",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The most powerful warship in the Baltic sank within minutes.",
+     "key": [
+      "minutes"
+     ],
+     "react": [
+      {
+       "who": "onlooker",
+       "expr": "scared",
+       "gesture": "gasp",
+       "at": 0.0
+      },
+      {
+       "who": "onlooker",
+       "gesture": "cover_eyes",
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.3
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "does": "Medium at the shipyard quay: the king points up at the new warship's two rows of gun ports while a sailor shoves a heavy cannon toward it.",
+   "transition": "flash",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "cobbles",
+    "take": 5,
+    "props": [
+     {
+      "kind": "ship",
+      "id": "vasa",
+      "x": 0.62,
+      "depth": "far",
+      "scale": 1.5,
+      "flag": "blue",
+      "guns": true
+     },
+     {
+      "kind": "cannon",
+      "id": "gun",
+      "x": 0.5
+     }
+    ]
+   },
+   "label": {
+    "text": "Stockholm shipyard",
+    "sub": "1626-1628"
+   },
+   "place": [
+    {
+     "who": "king",
+     "x": 0.12,
+     "facing": "right",
+     "expr": "determined",
+     "gesture": "point_up",
+     "look": "@vasa"
+    },
+    {
+     "who": "sailor",
+     "x": 0.86,
+     "facing": "left",
+     "expr": "determined",
+     "gesture": "push"
+    }
+   ],
+   "cam": {
+    "on": [
+     "king",
+     "@vasa"
+    ],
+    "zoom": 1.25
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "gun",
+     "to": {
+      "x": 0.4
+     },
+     "dur": 1.4,
+     "ease": "in_out",
+     "land": 0.5,
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "sailor",
+     "do": "walk_to",
+     "to": 0.7,
+     "dur": 1.4,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Sweden's king ordered a warship with two decks of heavy cannons.",
+     "key": [
+      "two",
+      "decks"
+     ],
+     "react": [
+      {
+       "who": "king",
+       "gesture": "point_up",
+       "look": "@vasa",
+       "at": 0.0
+      },
+      {
+       "who": "sailor",
+       "gesture": "push",
+       "expr": "worried",
+       "at": 0.1
+      },
+      {
+       "who": "king",
+       "gesture": "hips",
+       "expr": "smug",
+       "look": "camera",
+       "at": 0.75
+      },
+      {
+       "who": "sailor",
+       "gesture": "droop",
+       "look": "king",
+       "at": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "topheavy",
+   "does": "Close object shot: the ship's tall hull with two rows of heavy guns rocks one way, then the other.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "cobbles",
+    "take": 2,
+    "props": [
+     {
+      "kind": "ship",
+      "id": "vasa",
+      "x": 0.5,
+      "depth": "far",
+      "scale": 1.5,
+      "flag": "blue",
+      "guns": true
+     }
+    ]
+   },
+   "place": [],
+   "cam": {
+    "on": [
+     "@vasa"
+    ],
+    "zoom": 1.7
+   },
+   "music": "sneaky",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "rot": -8
+     },
+     "dur": 0.7,
+     "ease": "in_out",
+     "sfx": "creak",
+     "wait": false
+    },
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "rot": 9
+     },
+     "dur": 0.9,
+     "ease": "in_out",
+     "wait": false
+    },
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "rot": 0
+     },
+     "dur": 0.8,
+     "ease": "out",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "But all that weight sat high above the water.",
+     "key": [
+      "high"
+     ],
+     "react": []
+    }
+   ]
+  },
+  {
+   "id": "test",
+   "does": "Medium on the deck: two sailors, far apart, sprint across the deck and back; the picture rolls and they wobble.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "deck",
+    "props": [
+     {
+      "kind": "barrel",
+      "x": 0.04
+     },
+     {
+      "kind": "flag",
+      "x": 0.96,
+      "color": "blue"
+     }
+    ]
+   },
+   "label": {
+    "text": "The stability test",
+    "sub": "At the quayside"
+   },
+   "place": [
+    {
+     "who": "sailor",
+     "x": 0.05,
+     "facing": "right",
+     "expr": "determined"
+    },
+    {
+     "who": "sailor2",
+     "x": 0.55,
+     "facing": "right",
+     "expr": "excited"
+    },
+    {
+     "who": "fleming",
+     "x": 0.97,
+     "facing": "left",
+     "expr": "suspicious",
+     "gesture": "hips",
+     "look": "sailor"
+    }
+   ],
+   "cam": {
+    "on": [
+     "sailor",
+     "sailor2"
+    ],
+    "zoom": 1.15
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "action",
+     "who": "sailor",
+     "do": "run_to",
+     "to": 0.33,
+     "dur": 0.9,
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "sailor2",
+     "do": "run_to",
+     "to": 0.83,
+     "dur": 0.9,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Before it sailed, thirty men ran back and forth across the deck.",
+     "caption": "Before it sailed, 30 men ran back and forth across the deck.",
+     "key": [
+      "30",
+      "men"
+     ],
+     "react": [
+      {
+       "who": "sailor",
+       "look": "right",
+       "at": 0.1
+      },
+      {
+       "who": "sailor2",
+       "look": "right",
+       "at": 0.1
+      }
+     ],
+     "sfx": "steps"
+    },
+    {
+     "type": "action",
+     "who": "sailor",
+     "do": "run_to",
+     "to": 0.05,
+     "dur": 0.9,
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "sailor2",
+     "do": "run_to",
+     "to": 0.55,
+     "dur": 0.9,
+     "wait": false
+    },
+    {
+     "type": "shake",
+     "amount": 0.7
+    },
+    {
+     "type": "pause",
+     "dur": 0.7,
+     "react": [
+      {
+       "who": "sailor",
+       "expr": "scared",
+       "gesture": "flail"
+      },
+      {
+       "who": "sailor2",
+       "expr": "scared",
+       "gesture": "tremble"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stop",
+   "does": "Medium: the admiral flinches as the deck rolls, throws up a hand, and the sailor skids to a stop and freezes.",
+   "cam": {
+    "on": [
+     "fleming",
+     "sailor2"
+    ],
+    "zoom": 1.5
+   },
+   "beats": [
+    {
+     "type": "shake",
+     "amount": 0.6
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The ship rolled so badly that the admiral stopped the test.",
+     "key": [
+      "stopped"
+     ],
+     "react": [
+      {
+       "who": "fleming",
+       "expr": "scared",
+       "do": "flinch",
+       "at": 0.0
+      },
+      {
+       "who": "fleming",
+       "gesture": "hold_out",
+       "expr": "angry",
+       "look": "sailor2",
+       "at": 0.4
+      },
+      {
+       "who": "sailor2",
+       "gesture": "rest",
+       "do": "double_take",
+       "expr": "scared",
+       "look": "fleming",
+       "at": 0.5
+      },
+      {
+       "who": "fleming",
+       "do": "shake_head",
+       "at": 0.8
+      },
+      {
+       "who": "sailor2",
+       "gesture": "droop",
+       "do": "nod",
+       "at": 0.85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sails",
+   "does": "Wide: the woman waves from the quay as the ship glides out across the harbour.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "cobbles",
+    "take": 3,
+    "props": [
+     {
+      "kind": "ship",
+      "id": "vasa",
+      "x": 0.32,
+      "depth": "far",
+      "scale": 1.5,
+      "flag": "blue",
+      "guns": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "onlooker",
+     "x": 0.1,
+     "facing": "right",
+     "expr": "happy",
+     "look": "@vasa"
+    }
+   ],
+   "cam": {
+    "on": [
+     "onlooker",
+     "@vasa"
+    ],
+    "zoom": 1.15
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "x": 0.56
+     },
+     "dur": 1.5,
+     "ease": "in_out",
+     "wait": false
+    },
+    {
+     "type": "sfx",
+     "name": "cheer"
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "It sailed anyway.",
+     "speed": 0.9,
+     "gap": 0.5,
+     "key": [
+      "anyway"
+     ],
+     "react": [
+      {
+       "who": "onlooker",
+       "gesture": "wave",
+       "expr": "excited",
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gust1",
+   "does": "Object shot: a gust hits the sails, the ship leans hard over, then swings back upright; the woman gasps, then relaxes.",
+   "cam": {
+    "on": [
+     "@vasa"
+    ],
+    "zoom": 1.5
+   },
+   "beats": [
+    {
+     "type": "effect",
+     "kind": "gust",
+     "x": 0.55
+    },
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "rot": 18
+     },
+     "dur": 0.8,
+     "ease": "out",
+     "sfx": "creak",
+     "wait": false
+    },
+    {
+     "type": "prop",
+     "id": "vasa",
+     "delay": 1.2,
+     "to": {
+      "rot": 0
+     },
+     "dur": 1.2,
+     "ease": "in_out",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "A gust of wind tipped it over... and it came back up.",
+     "key": [
+      "back",
+      "up"
+     ],
+     "react": [
+      {
+       "who": "onlooker",
+       "gesture": "gasp",
+       "expr": "scared",
+       "at": 0.05
+      },
+      {
+       "who": "onlooker",
+       "gesture": "rest",
+       "expr": "hopeful",
+       "at": 0.75
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flood",
+   "does": "Close object shot: a stronger gust shoves the ship far over and the sea surges over its low side with a splash.",
+   "cam": {
+    "on": [
+     "@vasa"
+    ],
+    "zoom": 1.45
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "effect",
+     "kind": "gust",
+     "x": 0.55
+    },
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "rot": 30,
+      "air": -60
+     },
+     "dur": 1.3,
+     "ease": "in",
+     "sfx": "creak",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Then a stronger gust pushed it over,",
+     "key": [
+      "stronger"
+     ]
+    },
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "rot": 33,
+      "air": -170
+     },
+     "dur": 1.6,
+     "ease": "in",
+     "wait": false,
+     "set": {
+      "ports_open": true,
+      "flooding": true
+     }
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "and water poured in through the open gun ports.",
+     "caption": "and water poured in through the open gunports.",
+     "key": [
+      "open",
+      "gunports."
+     ],
+     "sfx": "splash"
+    }
+   ]
+  },
+  {
+   "id": "sinks",
+   "does": "Medium: the woman on the quay watches the ship slide under the water behind her and lowers her head.",
+   "cam": {
+    "on": [
+     "onlooker",
+     "@vasa"
+    ],
+    "zoom": 1.25
+   },
+   "music": "sad",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "rot": 34,
+      "air": -1000
+     },
+     "dur": 3.0,
+     "ease": "in",
+     "sfx": "splash",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Thirty people died.",
+     "caption": "30 people died.",
+     "speed": 0.88,
+     "gap": 0.6,
+     "react": [
+      {
+       "who": "onlooker",
+       "look": "@vasa",
+       "expr": "heartbroken",
+       "gesture": "gasp",
+       "at": 0.0
+      },
+      {
+       "who": "onlooker",
+       "gesture": "droop",
+       "look": "down",
+       "at": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "raised",
+   "does": "Object shot: the dark, bare old hull, no masts or sails, rises up out of the harbour.",
+   "transition": "flash",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_modern",
+    "ground": "cobbles",
+    "props": [
+     {
+      "kind": "ship",
+      "id": "vasa",
+      "x": 0.5,
+      "depth": "far",
+      "scale": 1.5,
+      "color": "brown",
+      "air": -900,
+      "rot": 8,
+      "guns": true,
+      "rig": "none"
+     }
+    ]
+   },
+   "label": {
+    "text": "Stockholm harbour",
+    "sub": "April 1961"
+   },
+   "cam": {
+    "on": [
+     "@vasa"
+    ],
+    "zoom": 1.45
+   },
+   "music": "mystery",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "vasa",
+     "to": {
+      "air": -60,
+      "rot": 0
+     },
+     "dur": 2.8,
+     "ease": "out",
+     "sfx": "splash",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Three hundred thirty-three years later, it came back up.",
+     "caption": "333 years later, it came back up.",
+     "key": [
+      "333"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "museum",
+   "does": "Medium in the museum hall: a visitor walks up to the preserved hull with its bare masts, points up at it and grins; callback to 'minutes'.",
+   "scene": {
+    "type": "indoor",
+    "style": "hall",
+    "floor": "stone",
+    "props": [
+     {
+      "kind": "ship",
+      "x": 0.6,
+      "scale": 1.2,
+      "color": "brown",
+      "id": "hull",
+      "dry": true,
+      "guns": true,
+      "rig": "bare"
+     },
+     {
+      "kind": "banner",
+      "x": 0.06
+     }
+    ]
+   },
+   "label": {
+    "text": "Vasa Museum",
+    "sub": "Stockholm, today"
+   },
+   "place": [
+    {
+     "who": "visitor",
+     "x": 0.05,
+     "facing": "right",
+     "expr": "neutral",
+     "look": "up"
+    }
+   ],
+   "cam": {
+    "on": [
+     "visitor",
+     "@hull"
+    ],
+    "zoom": 1.05
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "action",
+     "who": "visitor",
+     "do": "walk_to",
+     "to": 0.24,
+     "dur": 1.2,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The ship that sailed for minutes now has its own museum.",
+     "key": [
+      "minutes"
+     ],
+     "react": [
+      {
+       "who": "visitor",
+       "gesture": "point_up",
+       "expr": "surprised",
+       "look": "up",
+       "at": 0.25
+      },
+      {
+       "who": "visitor",
+       "expr": "excited",
+       "do": "jump",
+       "look": "camera",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.4,
+     "react": [
+      {
+       "who": "visitor",
+       "gesture": "shade_eyes",
+       "look": "up"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

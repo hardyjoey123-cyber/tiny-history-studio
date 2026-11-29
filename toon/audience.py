@@ -1,0 +1,104 @@
+"""Lets real view numbers steer WHICH topic is written next (added 2026-11-29, Joey: "get enough views to make money").
+
+feedback/youtube.csv (filled from Buffer) says how many views each posted episode got. Each episode belongs to a kind of
+story (its series: "Plans That Went Wrong", "Lost and Found", ...) and an era. Kinds and eras that beat the channel's
+average move up the backlog; ones that lag move down. Rules, so a few lucky videos cannot take over:
+- only episodes at least MIN_AGE_DAYS old count (newer numbers are still growing);
+- nothing changes until MIN_EPISODES of them exist;
+- a kind's effect is shrunk towards average while it has few episodes, and capped at x0.5 .. x2;
+- every EXPLORE-th episode ignores the numbers and takes the backlog's next topic, so new kinds still get tried.
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+
+from . import paths
+
+MIN_AGE_DAYS = 2
+MIN_EPISODES = 4
+PRIOR = 2.0          # a kind counts as this many "average" episodes before its own numbers
+EXPLORE = 3
+
+
+def era_of(idea: dict) -> str | None:
+    """The idea's era, or worked out from its date ('around 2560 BC' -> ancient, '15 April 1912' -> modern)."""
+    if idea.get("era"):
+        return idea["era"]
+    import re
+    d = str(idea.get("date") or "")
+    nums = [int(x) for x in re.findall(r"\d{1,4}", d.replace(",", ""))]
+    if not nums:
+        return None
+    if re.search(r"\bBCE?\b", d, re.I):
+        return "ancient"
+    year = max(nums)                                 # '24 August 79' -> 79, '15 April 1912' -> 1912
+    return "ancient" if year < 500 else "medieval" if year < 1500 else "early-modern" if year < 1800 else "modern"
+
+
+def _views() -> dict[int, float]:
+    f = paths.FEEDBACK / "youtube.csv"
+    out = {}
+    if not f.exists():
+        return out
+    today = dt.date.today()
+    with f.open(encoding="utf-8-sig") as fh:
+        for r in csv.DictReader(fh):
+            try:
+                n, v = int(r["episode"]), float(r.get("youtube_views") or "")
+                posted = dt.date.fromisoformat((r.get("posted") or "")[:10])
+            except (ValueError, KeyError):
+                continue
+            if (today - posted).days >= MIN_AGE_DAYS:
+                out[n] = v
+    return out
+
+
+def _kinds(c: dict) -> dict[int, dict]:
+    """episode number -> {"series": ..., "era": ...}, falling back to the backlog idea it was written from."""
+    backlog = {i.get("id"): i for i in paths.read_json(paths.SERIES / "backlog.json", []) or []}
+    out = {}
+    for e in c.get("episodes", []):
+        idea = backlog.get(e.get("idea")) or {}
+        out[int(e.get("number", 0))] = {"series": e.get("series") or idea.get("series"), "era": e.get("era") or era_of(idea) or era_of(e)}
+    return out
+
+
+def weights(c: dict) -> dict[tuple[str, str], float]:
+    """{("series", "plans-went-wrong"): 1.4, ("era", "modern"): 0.8, ...}; empty while there is too little data."""
+    views = _views()
+    kinds = _kinds(c)
+    rows = [(views[n], kinds.get(n, {})) for n in views]
+    if len(rows) < MIN_EPISODES:
+        return {}
+    avg = sum(v for v, _ in rows) / len(rows) or 1.0
+    out = {}
+    for field in ("series", "era"):
+        groups: dict[str, list[float]] = {}
+        for v, k in rows:
+            if k.get(field):
+                groups.setdefault(k[field], []).append(v)
+        for g, vs in groups.items():
+            shrunk = (sum(vs) + PRIOR * avg) / (len(vs) + PRIOR)
+            out[(field, g)] = max(0.5, min(2.0, shrunk / avg))
+    return out
+
+
+def rank(free: list[dict], c: dict) -> list[dict]:
+    """The backlog's free topics, best bet first. Keeps the backlog order when there is no data or on an explore turn."""
+    w = weights(c)
+    if not w or len(c.get("episodes", [])) % EXPLORE == EXPLORE - 1:
+        return free
+
+    def score(i_idea):
+        i, idea = i_idea
+        s = w.get(("series", idea.get("series")), 1.0) * w.get(("era", era_of(idea)), 1.0)
+        return -(s - 0.02 * i)                     # small nudge so the backlog's order still breaks ties
+    return [idea for _, idea in sorted(enumerate(free), key=score)]
+
+
+def summary(c: dict) -> str:
+    w = weights(c)
+    if not w:
+        return "not enough view data yet (needs %d episodes at least %d days old)" % (MIN_EPISODES, MIN_AGE_DAYS)
+    return ", ".join(f"{g} x{v:.2f}" for (_, g), v in sorted(w.items(), key=lambda x: -x[1]))

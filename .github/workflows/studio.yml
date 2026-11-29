@@ -108,6 +108,13 @@ jobs:
               tag = f"ep-{m['number']:03d}"
               notes = (folder / "post.txt").read_text() if (folder / "post.txt").exists() else m["title"]
               subprocess.run(["gh", "release", "create", tag, *files, "--title", m["title"], "--notes", notes], check=False)
+          # Sundays: the weekly long video (toon/weekly.py) for Joey to upload to YouTube himself
+          wk = json.loads(pathlib.Path("data/weekly-made.json").read_text()) if pathlib.Path("data/weekly-made.json").exists() else []
+          for m in wk:
+              folder = pathlib.Path(m["folder"])
+              files = [str(p) for p in sorted(folder.iterdir()) if p.is_file()]
+              subprocess.run(["gh", "release", "create", f"weekly-{m['date']}", *files, "--title", f"Weekly {m['date']}",
+                              "--notes", (folder / "upload.txt").read_text()], check=False)
           EOF
 
       - name: Save the studio's memory back to the repository
@@ -115,7 +122,7 @@ jobs:
         run: |
           git config user.name "tiny-history-studio"
           git config user.email "studio@users.noreply.github.com"
-          git add data/queue.json data/posts.json data/budget.json data/cloud-made.json series/continuity.json feedback/ || true
+          git add data/queue.json data/posts.json data/budget.json data/cloud-made.json data/weekly.json series/continuity.json feedback/ || true
           git diff --cached --quiet && exit 0
           git commit -q -m "studio shift $(date +%F_%H%M)"
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

@@ -1,0 +1,524 @@
+"""The narrator, version 2 (2026-11-29): a storyteller's delivery, still made with Kokoro on this computer.
+
+What changed against the old one-line-at-a-time voice (audio.speak):
+- One consistent storyteller voice: a 50/50 blend of am_michael (the channel's voice) and am_puck. Measured on the same
+  passage it keeps Michael's pitch (~120 Hz) and clarity, moves more (pitch range 4.3 vs 3.9 semitones) and drifts less
+  between lines. `[voice] blend` in config.toml changes it; `[voice] engine = "legacy"` brings the old voice back.
+- Lines that belong to one thought are recorded TOGETHER and cut apart in the pauses, so sentences flow into each other
+  with natural rhythm instead of every line starting fresh and ending with the same full stop.
+- Each line has a `tone` (hook, curious, tense, reveal, quick, warm, wry, excited, calm) that sets its pace and the pause
+  around it: quick connecting lines run on, reveals get a beat before them and are read slower.
+- `stress`: words that get a natural accent (a small pitch rise and lift, done with pitch-synchronous overlap-add,
+  so the word keeps its length and the voice its character).
+- Pronunciation: years are read as people say them ("1950" -> "nineteen fifty", not "nineteen hundred fifty"),
+  and a lexicon (series/pronounce.json + the script's `pronounce`) fixes names ("Scone" -> skoon).
+- Clean sound: proper 24 -> 48 kHz resampling (the old linear stretch left a metallic edge), rumble filter, a little
+  presence, gentle compression and one loudness for every line, soft edges (no clicks), no clipping.
+"""
+from __future__ import annotations
+
+import difflib
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+from . import audio, paths
+
+SR = audio.SR
+TTS_SR = audio.TTS_SR
+NARRATOR = {"blend": {"am_michael": 0.5, "am_puck": 0.5}, "speed": 1.0, "lang": "en-us"}
+# tone: (speed, pause before the line in seconds, pause after it when the next line does not flow on)
+TONES = {
+    "hook": (1.03, 0.0, 0.22),      # curious or urgent, straight in
+    "curious": (0.99, 0.0, 0.26),
+    "tense": (0.94, 0.08, 0.30),
+    "reveal": (0.89, 0.38, 0.42),   # a beat before it, a touch slower
+    "quick": (1.09, 0.0, 0.10),     # connecting information: keep moving
+    "warm": (0.97, 0.0, 0.26),
+    "wry": (1.0, 0.12, 0.26),       # a dry aside, after a small beat
+    "excited": (1.07, 0.0, 0.18),
+    "calm": (0.95, 0.0, 0.30),
+}
+GROUP_MAX_LINES = 3
+GROUP_MAX_CHARS = 260
+ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+        "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+
+
+# ================================================================ words -> what the voice says
+def two_digits(n: int) -> str:
+    if n < 20:
+        return ONES[n]
+    return TENS[n // 10] + ("-" + ONES[n % 10] if n % 10 else "")
+
+
+def say_year(y: int) -> str:
+    """How people read a year: 1950 -> nineteen fifty, 1905 -> nineteen oh five, 1900 -> nineteen hundred,
+    2008 -> two thousand eight, 2015 -> twenty fifteen, 476 -> four seventy-six."""
+    if 2000 <= y <= 2009:
+        return "two thousand" + (" " + ONES[y % 10] if y % 10 else "")
+    hi, lo = divmod(y, 100)
+    if lo == 0:
+        return two_digits(hi) + " hundred"
+    tail = ("oh " + ONES[lo]) if lo < 10 else two_digits(lo)
+    return (two_digits(hi) + " " + tail) if hi else tail
+
+
+def spoken(text: str) -> str:
+    """The script line as it should be read aloud (the caption keeps the written form)."""
+    t = audio.speakable(text)
+    t = re.sub(r"\b(\d{1,4})\s*(AD|BC|BCE|CE)\b", lambda m: say_year(int(m.group(1))) + " " + " ".join(m.group(2).upper()), t,
+               flags=re.I)
+    # years: four digits, not followed by a unit that makes it a quantity
+    t = re.sub(r"(?<![\d,])\b(1[0-9]{3}|20[0-9]{2})\b(?![\d,])(?!\s*(?:pounds|kg|kilos|feet|foot|metres|meters|miles|people|men|tons|tonnes|years|km|%))",
+               lambda m: say_year(int(m.group(1))), t)
+    t = re.sub(r"\b(\d{1,2})\s*a\.m\.", lambda m: m.group(1) + " A M", t)
+    t = re.sub(r"\b(\d{1,2})\s*p\.m\.", lambda m: m.group(1) + " P M", t)
+    t = re.sub(r"\b(\d+)(st|nd|rd|th)\b", lambda m: m.group(1) + m.group(2), t)
+    return t
+
+
+def lexicon(script: dict | None = None) -> dict:
+    lex = paths.read_json(paths.ROOT / "series" / "pronounce.json", {}) or {}
+    lex = {k: v for k, v in lex.items() if not k.startswith("_")}
+    lex.update((script or {}).get("pronounce") or {})
+    return lex
+
+
+def phonemes(text: str, lex: dict, lang: str = "en-us") -> str:
+    """Kokoro phonemes for a line, with lexicon words swapped in. A lexicon value in IPA (has a stress mark) is used
+    as it is; a plain respelling ("skoon") is phonemized instead of the real spelling."""
+    k = audio.kokoro()
+    t = spoken(text)
+    if not lex:
+        return k.tokenizer.phonemize(t, lang)
+    pat = re.compile(r"\b(" + "|".join(re.escape(w) for w in sorted(lex, key=len, reverse=True)) + r")\b", re.I)
+    out, last = [], 0
+    for m in pat.finditer(t):
+        if m.start() > last:
+            out.append(k.tokenizer.phonemize(t[last:m.start()], lang) if t[last:m.start()].strip(" ") else "")
+        key = next(w for w in lex if w.lower() == m.group(1).lower())
+        v = lex[key]
+        out.append(v if ("ˈ" in v or "ˌ" in v) else k.tokenizer.phonemize(v, lang))
+        last = m.end()
+    if last < len(t):
+        out.append(k.tokenizer.phonemize(t[last:], lang))
+    return " ".join(s.strip() for s in out if s.strip()).replace(" ,", ",").replace(" .", ".").replace(" ?", "?").replace(" !", "!")
+
+
+# ================================================================ the voice
+_style_cache: dict = {}
+
+
+def style(blend: dict) -> np.ndarray:
+    key = json.dumps(blend, sort_keys=True)
+    if key not in _style_cache:
+        k = audio.kokoro()
+        tot = sum(blend.values()) or 1.0
+        _style_cache[key] = sum(k.get_voice_style(n) * (w / tot) for n, w in blend.items()).astype(np.float32)
+    return _style_cache[key]
+
+
+def settings() -> dict:
+    cfg = (paths.config().get("voice") or {}) if hasattr(paths, "config") else {}
+    s = dict(NARRATOR)
+    if cfg.get("blend"):
+        s["blend"] = dict(cfg["blend"])
+    if cfg.get("speed"):
+        s["speed"] = float(cfg["speed"])
+    s["engine"] = cfg.get("engine", "storyteller")
+    return s
+
+
+def synth(ph: str, speed: float, voice: dict) -> np.ndarray:
+    k = audio.kokoro()
+    x, sr = k.create(ph, voice=style(voice["blend"]), speed=float(np.clip(speed, 0.6, 1.6)), lang=voice.get("lang", "en-us"),
+                     is_phonemes=True, sentence_pause=0.0, clause_pause=0.0)
+    return np.asarray(x, dtype=np.float32)
+
+
+# ================================================================ clean sound
+def _kaiser_lowpass(cut: float, taps: int = 97, beta: float = 8.0) -> np.ndarray:
+    n = np.arange(taps) - (taps - 1) / 2
+    h = 2 * cut * np.sinc(2 * cut * n) * np.kaiser(taps, beta)
+    return (h / h.sum()).astype(np.float32)
+
+
+def upsample2(x: np.ndarray) -> np.ndarray:
+    """24 kHz -> 48 kHz with a proper anti-imaging filter (band edge 11 kHz)."""
+    y = np.zeros(len(x) * 2, dtype=np.float32)
+    y[::2] = x
+    return (np.convolve(y, _kaiser_lowpass(0.229), mode="same") * 2).astype(np.float32)
+
+
+def eq(x: np.ndarray, sr: int) -> np.ndarray:
+    """Zero-phase tone shaping: 4th-order rumble cut at 70 Hz, a soft dip in the boxy 250-400 Hz range,
+    +1.5 dB of presence around 3.5 kHz for clarity on phone speakers."""
+    n = 1 << int(np.ceil(np.log2(len(x) + sr)))
+    X = np.fft.rfft(x, n)
+    f = np.fft.rfftfreq(n, 1 / sr) + 1e-6
+    hp = 1 / np.sqrt(1 + (70 / f) ** 8)
+    box = 10 ** (-1.2 * np.exp(-0.5 * (np.log2(f / 320) / 0.5) ** 2) / 20)
+    pres = 10 ** (1.5 * np.exp(-0.5 * (np.log2(f / 3500) / 0.7) ** 2) / 20)
+    return np.fft.irfft(X * hp * box * pres, n)[: len(x)].astype(np.float32)
+
+
+def _hop_rms(x: np.ndarray, sr: int, hop_s: float = 0.005, win_s: float = 0.02):
+    hop, win = max(1, int(sr * hop_s)), max(1, int(sr * win_s))
+    c = np.concatenate([[0.0], np.cumsum(x.astype(np.float64) ** 2)])
+    centers = np.arange(0, len(x), hop)
+    a = np.clip(centers - win // 2, 0, len(x))
+    b = np.clip(centers + win // 2, 0, len(x))
+    return centers, np.sqrt((c[b] - c[a]) / np.maximum(1, b - a))
+
+
+def _smooth_gain(g_db: np.ndarray, hop_s: float, attack: float, release: float) -> np.ndarray:
+    """Gain curve with attack (gain going down) and release (coming back up), in dB per hop."""
+    ka, kr = 1 - np.exp(-hop_s / attack), 1 - np.exp(-hop_s / release)
+    out = np.empty_like(g_db)
+    cur = 0.0
+    for i, g in enumerate(g_db):
+        cur += (g - cur) * (ka if g < cur else kr)
+        out[i] = cur
+    return out
+
+
+def compress(x: np.ndarray, sr: int, ratio: float = 2.6, knee_db: float = -6.0) -> np.ndarray:
+    """Gentle speech compression: loud syllables come down towards the line's typical level, so the volume is steady."""
+    centers, r = _hop_rms(x, sr)
+    lv = 20 * np.log10(np.maximum(r, 1e-7))
+    speech = lv[lv > lv.max() - 30]
+    if not len(speech):
+        return x
+    thr = float(np.median(speech)) + knee_db + 6
+    over = np.maximum(0.0, lv - thr)
+    g = _smooth_gain(-over * (1 - 1 / ratio), 0.005, 0.008, 0.12)
+    return (x * 10 ** (np.interp(np.arange(len(x)), centers, g) / 20)).astype(np.float32)
+
+
+def limit(x: np.ndarray, sr: int, ceiling: float = 0.7, look: float = 0.005) -> np.ndarray:
+    """Look-ahead peak limiter: gain comes down just BEFORE a peak instead of squaring it off (no distortion)."""
+    hop = max(1, int(sr * 0.001))
+    n = int(np.ceil(len(x) / hop))
+    pk = np.abs(np.pad(x, (0, n * hop - len(x)))).reshape(n, hop).max(axis=1)
+    need = np.minimum(1.0, ceiling / np.maximum(pk, 1e-9))
+    la = max(1, int(look / 0.001))
+    need = np.array([need[max(0, i - 1): i + la + 1].min() for i in range(n)])     # see peaks coming (and just gone)
+    g_db = 20 * np.log10(need)
+    g = 10 ** (_smooth_gain(g_db, 0.001, 0.0015, 0.08) / 20)
+    g = np.minimum(g, np.repeat(need, 1))                                          # never let a peak through
+    gs = np.interp(np.arange(len(x)), np.arange(n) * hop + hop / 2, g)
+    return np.clip(x * gs, -ceiling, ceiling).astype(np.float32)                  # the last fraction of a dB, if any
+
+
+def speech_level_db(x: np.ndarray, sr: int) -> float:
+    _, r = _hop_rms(x, sr, 0.01, 0.03)
+    lv = 20 * np.log10(np.maximum(r, 1e-7))
+    s = lv[lv > lv.max() - 25]
+    return float(np.mean(s)) if len(s) else -90.0
+
+
+def fade_edges(x: np.ndarray, sr: int, ms: float = 8.0) -> np.ndarray:
+    n = min(len(x) // 2, int(sr * ms / 1000))
+    if n > 1:
+        w = np.sin(np.linspace(0, np.pi / 2, n)) ** 2
+        x = x.copy()
+        x[:n] *= w
+        x[-n:] *= w[::-1]
+    return x
+
+
+def polish(x24: np.ndarray) -> np.ndarray:
+    x = upsample2(x24 - float(np.mean(x24)))
+    x = eq(x, SR)
+    x = compress(x, SR)
+    return x
+
+
+TARGET_DB = -19.0       # every line's speech at the same level (dBFS, speech frames)
+
+
+def level(x: np.ndarray) -> np.ndarray:
+    x = x * 10 ** ((TARGET_DB - speech_level_db(x, SR)) / 20)
+    return limit(x, SR, ceiling=0.8)
+
+
+# ================================================================ emphasis (a natural pitch accent on one word)
+def _f0_marks(x: np.ndarray, sr: int):
+    """Pitch periods through x: list of (sample position, period in samples, or 0 where unvoiced)."""
+    hop, win = int(sr * 0.005), int(sr * 0.04)
+    lo, hi = int(sr / 380), int(sr / 65)
+    frames = list(range(0, max(1, len(x) - win), hop))
+    es = [float(np.sqrt((x[i:i + win] ** 2).mean())) for i in frames]
+    emax = max(es) if es else 0.0
+    per = []
+    for i, e in zip(frames, es):
+        if e < 0.06 * emax:
+            per.append(0)
+            continue
+        f = x[i:i + win] * np.hanning(win)
+        ac = np.fft.irfft(np.abs(np.fft.rfft(f, 2 * win)) ** 2)[:win]
+        ac /= ac[0] + 1e-9
+        lag = lo + int(np.argmax(ac[lo:hi]))
+        per.append(lag if ac[lag] > 0.3 else 0)
+    per = [p if (0 < k < len(per) - 1 and (per[k - 1] or per[k + 1])) or p == 0 else p for k, p in enumerate(per)]
+    marks = []
+    t = 0
+    while t < len(x) - 1:
+        p = per[min(len(per) - 1, (t + win // 2) // hop)] if per else 0
+        if p:
+            if marks and marks[-1][1]:
+                c = marks[-1][0] + p                                  # next period, snapped to the nearby peak
+                a, b = max(0, c - p // 4), min(len(x), c + p // 4)
+            else:
+                a, b = t, min(len(x), t + p)
+            m = a + int(np.argmax(x[a:b])) if b > a else t
+            marks.append((min(m, len(x) - 1), p))
+            t = m + max(1, int(p * 0.75))
+        else:
+            marks.append((t, 0))
+            t += hop
+    return marks
+
+
+def accent(x: np.ndarray, sr: int, a: float, b: float, semis: float = 2.2, gain_db: float = 2.0) -> np.ndarray:
+    """Raise the pitch of x[a:b] (seconds) along a smooth hump (peak `semis`) and lift it a little, keeping its length.
+    Time-domain PSOLA: two-period grains at each pitch mark, re-spaced closer together for a higher pitch.
+    Outside the word nothing changes; the edit is crossfaded in where its pitch change is still zero."""
+    i0, i1 = int(a * sr), int(b * sr)
+    m_ = int(0.08 * sr)
+    s0, s1 = max(0, i0 - m_), min(len(x), i1 + m_)
+    seg = x[s0:s1].astype(np.float64)
+    if i1 - i0 < sr * 0.06:
+        return x
+    marks = _f0_marks(seg.astype(np.float32), sr)
+    w0, w1 = i0 - s0, i1 - s0
+    if sum(1 for m, p in marks if p and w0 <= m <= w1) < 4:
+        return x
+    pos = np.array([m for m, _ in marks], dtype=np.float64)
+
+    def hump(ti):
+        u = (ti - w0) / max(1, w1 - w0)
+        return float(np.sin(np.pi * u) ** 0.8) if 0 <= u <= 1 else 0.0
+
+    n = len(seg)
+    out = np.zeros(n)
+    wsum = np.zeros(n)
+    ts = float(pos[0])
+    uv = int(sr * 0.005)
+    while ts < n - 1:
+        j = int(np.argmin(np.abs(pos - ts)))
+        m, p = marks[j]
+        if p:
+            L, step = p, p / 2 ** (semis * hump(ts) / 12)
+        else:
+            L, step = uv, uv
+        win = np.hanning(2 * L + 2)[1:-1]
+        c = int(round(ts))
+        src = np.arange(m - L, m + L)
+        dst = np.arange(c - L, c + L)
+        ok = (src >= 0) & (src < n) & (dst >= 0) & (dst < n)
+        out[dst[ok]] += seg[src[ok]] * win[ok]
+        wsum[dst[ok]] += win[ok]
+        ts += max(1.0, step)
+    alpha = np.clip(wsum / 0.6, 0, 1)
+    res = alpha * out / np.maximum(wsum, 1e-6) + (1 - alpha) * seg
+    ramp = np.zeros(n)                                                # 0 outside the word, 1 across it, eased in the margins
+    e = min(int(0.03 * sr), w0, n - w1)
+    ramp[w0:w1] = 1.0
+    if e > 1:
+        ramp[w0 - e:w0] = np.sin(np.linspace(0, np.pi / 2, e)) ** 2
+        ramp[w1:w1 + e] = np.cos(np.linspace(0, np.pi / 2, e)) ** 2
+    mixd = seg * (1 - ramp) + res * ramp
+    gain = 1 + (10 ** (gain_db / 20) - 1) * np.array([hump(i) for i in range(n)])
+    y = x.copy()
+    y[s0:s1] = (mixd * gain).astype(np.float32)
+    return y
+
+
+# ================================================================ cutting a recorded group back into lines
+def _tokens(s: str) -> list[str]:
+    return [w for w in (re.sub(r"[^a-z0-9' ]", " ", spoken(s).lower().replace("-", " "))).split() if w]
+
+
+def _heard_tokens(words: list) -> list[tuple[float, float, str]]:
+    out = []
+    for a, b, w in words:
+        for tok in _tokens(w):
+            out.append((a, b, tok))
+    return out
+
+
+def split_points(x: np.ndarray, sr: int, texts: list[str], words: list) -> list[int] | None:
+    """Sample positions where a recording of several lines can be cut between them (in the pause), or None."""
+    heard = _heard_tokens(words)
+    mine, owner = [], []
+    for i, t in enumerate(texts):
+        tk = _tokens(t)
+        mine += tk
+        owner += [i] * len(tk)
+    sm = difflib.SequenceMatcher(None, mine, [h[2] for h in heard], autojunk=False)
+    match = {}
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            match[blk.a + k] = blk.b + k
+    if len(match) < len(mine) * 0.6:
+        return None
+    _, r = _hop_rms(x, sr, 0.005, 0.02)
+    hop = int(sr * 0.005)
+    cuts = []
+    for i in range(len(texts) - 1):
+        last = [match[k] for k in range(len(mine)) if owner[k] == i and k in match]
+        first = [match[k] for k in range(len(mine)) if owner[k] == i + 1 and k in match]
+        if not last or not first:
+            return None
+        e, s = heard[max(last)][1], heard[min(first)][0]
+        a, b = int((min(e, s) - 0.12) * sr) // hop, int((max(e, s) + 0.12) * sr) // hop
+        a, b = max(0, a), min(len(r) - 1, b)
+        if b <= a:
+            return None
+        seg = r[a:b + 1]
+        quiet = seg < max(seg.min() * 4, 10 ** (-48 / 20))
+        best, bl, cur, cl = None, 0, None, 0                       # longest quiet run, cut in its middle
+        for j, q in enumerate(quiet):
+            if q:
+                cur = j if cur is None else cur
+                cl += 1
+                if cl > bl:
+                    best, bl = cur, cl
+            else:
+                cur, cl = None, 0
+        j = (best + bl // 2) if best is not None else int(np.argmin(seg))
+        cuts.append((a + j) * hop)
+    if any(c2 <= c1 for c1, c2 in zip(cuts, cuts[1:])):
+        return None
+    return cuts
+
+
+def trim_soft(x: np.ndarray, sr: int, keep_head: float = 0.03, keep_tail: float = 0.12) -> np.ndarray:
+    """Trim silence relative to the line's own loudness (soft word endings stay), keeping a little air."""
+    centers, r = _hop_rms(x, sr, 0.005, 0.02)
+    lv = 20 * np.log10(np.maximum(r, 1e-7))
+    on = np.where(lv > lv.max() - 42)[0]
+    if not len(on):
+        return x
+    a = max(0, int(centers[on[0]] - keep_head * sr))
+    b = min(len(x), int(centers[on[-1]] + keep_tail * sr))
+    return x[a:b]
+
+
+# ================================================================ the whole narration of an episode
+def plan(script: dict) -> list[dict]:
+    """Every narration line with its delivery: text, tone, speed, pauses, stress, and which lines are read together."""
+    out = []
+    for si, sh in enumerate(script["shots"]):
+        for b in sh["beats"]:
+            if b.get("type") != "line":
+                continue
+            tone = b.get("tone") or ("hook" if not out else "warm")
+            sp, before, after = TONES.get(tone, TONES["warm"])
+            out.append({"text": b["text"], "tone": tone, "speed": round(sp * float(b.get("speed", 1.0)), 3),
+                        "pause_before": float(b.get("pause_before", before)), "after": after,
+                        "stress": list(b.get("stress") or []), "flow": b.get("flow"), "shot": si})
+    # group: consecutive lines in one shot, same speed, no beat before the next one, short enough
+    gid, cur = 0, None
+    for i, ln in enumerate(out):
+        prev = out[i - 1] if i else None
+        joins = prev is not None and prev["shot"] == ln["shot"] and prev["speed"] == ln["speed"] and ln["pause_before"] < 0.15 \
+            and prev.get("flow") is not False and ln.get("flow") is not False and cur is not None \
+            and len(cur) < GROUP_MAX_LINES and sum(len(out[j]["text"]) for j in cur) + len(ln["text"]) <= GROUP_MAX_CHARS
+        if prev is not None and prev.get("flow") is True and prev["speed"] == ln["speed"] and cur is not None and len(cur) < GROUP_MAX_LINES:
+            joins = True
+        if not joins:
+            gid += 1
+            cur = []
+        cur.append(i)
+        ln["group"] = gid
+    return out
+
+
+def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None, old: dict | None = None,
+           check=None, progress=None) -> list[dict]:
+    """Record the narration of a whole episode into d/lineNN_*.wav. Returns one dict per line, like audio.speak
+    (dur, env, visemes, wav, words) plus `gap` (seconds of pause the timeline should leave after the line) and
+    `pause_before`."""
+    voice = settings()
+    lex = lexicon(script)
+    lines = plan(script)
+    old = old or {}
+    redo = redo or set()
+    groups: dict[int, list[int]] = {}
+    for i, ln in enumerate(lines):
+        groups.setdefault(ln["group"], []).append(i)
+    res: list[dict | None] = [None] * len(lines)
+    done = 0
+    for g, idx in groups.items():
+        if check:
+            check()
+        sp = lines[idx[0]]["speed"] * voice["speed"] * speed_k
+        texts = [lines[i]["text"] for i in idx]
+        sig = [texts, sp, voice["blend"], [lines[i]["stress"] for i in idx], {w: lex[w] for w in sorted(lex)}, "v2"]
+        key = hashlib.sha1(json.dumps(sig, sort_keys=True).encode()).hexdigest()[:10]
+        names = [f"line{i:02d}_{key}_{k}.wav" for k, i in enumerate(idx)]
+        if all(n in old and (d / n).exists() for n in names) and not (set(idx) & redo):
+            for i, n in zip(idx, names):
+                res[i] = old[n]
+            done += len(idx)
+            continue
+        parts = _record_group(texts, sp, voice, lex)
+        for k, (i, n, x) in enumerate(zip(idx, names, parts)):
+            ln = lines[i]
+            words = None
+            if ln["stress"]:
+                tmp = d / ("_" + n)
+                sf.write(str(tmp), x, SR, subtype="PCM_16")
+                words = audio.word_times(tmp)
+                tmp.unlink(missing_ok=True)
+                for w in ln["stress"]:
+                    hit = [v for v in words if _tokens(v[2]) and _tokens(w) and _tokens(v[2])[0] == _tokens(w)[0]]
+                    if hit:
+                        x = accent(x, SR, hit[0][0], hit[0][1])
+            x = fade_edges(level(x), SR, 6)
+            d.mkdir(parents=True, exist_ok=True)
+            sf.write(str(d / n), x, SR, subtype="PCM_16")
+            in_group_next = k < len(idx) - 1
+            r = audio.analyse(x, SR) | {"wav": n, "key": n, "who": "narrator", "text": ln["text"], "tone": ln["tone"],
+                                         "gap": 0.0 if in_group_next else ln["after"], "pause_before": ln["pause_before"],
+                                         "group": ln["group"]}
+            r["words"] = audio.word_times(d / n)
+            res[i] = r
+        done += len(idx)
+        if progress:
+            progress(done / len(lines) * 100, f"line {done} of {len(lines)}")
+    return res  # type: ignore[return-value]
+
+
+def _record_group(texts: list[str], speed: float, voice: dict, lex: dict) -> list[np.ndarray]:
+    """Read several lines in one breath and cut them apart in the pauses; one line alone if that fails."""
+    if len(texts) > 1:
+        ph = " ".join(phonemes(t, lex) for t in texts)
+        x = polish(synth(ph, speed, voice))
+        tmp = paths.ROOT / "data" / "_group.wav"
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        sf.write(str(tmp), x, SR, subtype="PCM_16")
+        words = audio.word_times(tmp)
+        tmp.unlink(missing_ok=True)
+        cuts = split_points(x, SR, texts, words) if words else None
+        if cuts:
+            bounds = [0] + cuts + [len(x)]
+            parts = [x[a:b] for a, b in zip(bounds, bounds[1:])]
+            # the very first and last edges are trimmed; the joins keep the natural pause, split in two
+            parts[0] = trim_soft(parts[0], SR, keep_tail=10.0)
+            parts[-1] = trim_soft(parts[-1], SR, keep_head=10.0)
+            return parts
+    return [trim_soft(polish(synth(phonemes(t, lex), speed, voice)), SR) for t in texts]
+
+
+# ================================================================ the old voice, for comparisons
+def legacy_line(text: str, out: Path, speed_k: float = 1.0) -> dict:
+    return audio.speak("narrator", text, out, speed_k)

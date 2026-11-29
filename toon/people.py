@@ -18,6 +18,10 @@ from . import rigs
 from .draw import INK, WHITE, fill, line, mix, oval, poly, rrect, shade, shape, stroke
 from .rigs import Rig
 
+
+def clamp_(v, lo=0.0, hi=1.0):
+    return lo if v < lo else hi if v > hi else v
+
 SKINS = {"light": (250, 214, 186), "fair": (255, 224, 200), "tan": (232, 184, 140), "medium": (205, 150, 108),
          "olive": (196, 156, 112), "brown": (160, 108, 72), "dark": (110, 70, 48)}
 HAIR_COLORS = {"black": (40, 34, 40), "brown": (110, 72, 44), "blonde": (234, 196, 112), "red": (190, 84, 44),
@@ -29,7 +33,7 @@ COLORS = {"red": (204, 58, 52), "blue": (60, 104, 186), "green": (64, 140, 84), 
 HAIRS = ["short", "long", "curly", "bun", "braids", "bald", "none", "wig"]
 BEARDS = ["none", "beard", "mustache", "goatee", "stubble"]
 HATS = ["none", "crown", "tricorn", "tophat", "wide", "helmet", "roman", "cap", "turban", "headscarf", "laurel", "hardhat",
-        "space", "pharaoh", "bicorne", "baker", "cowboy", "kepi", "fez", "hood", "bonnet", "nightcap"]
+        "space", "pharaoh", "bicorne", "baker", "cowboy", "kepi", "fez", "hood", "bonnet", "nightcap", "bobby"]
 OUTFITS = ["tunic", "robe", "coat", "dress", "uniform", "armor", "suit", "toga", "spacesuit", "apron", "overalls", "nightgown"]
 PROPS = ["none", "bulb", "wrench", "sword", "flag", "scroll", "torch", "spear", "lantern", "quill", "telescope", "book", "bucket", "hammer", "shield",
          "map", "candle", "letter", "pickaxe", "cup", "cheese"]
@@ -119,25 +123,58 @@ class Person(Rig):
         shape(c, oval(hx, hy, self.hand_r + 1, self.hand_r), self.hand, w=6)
         shape(c, oval(hx + side * 10, hy - 10, 7, 9), self.hand, w=4)   # thumb
 
+    def feet(self, pose):
+        """Each foot as (x, lift) in the body's own space: planted feet from the walk cycle when moving
+        (pose['feet']), otherwise standing with the stance width the action asks for."""
+        if pose.get("feet"):
+            return pose["feet"]
+        wide = pose.get("stance", 0.0)
+        return [(-self.hip[0] - wide * 0.8, 0.0), (self.hip[0] + wide, 0.0)]
+
     def _legs(self, c, pose):
-        ph, amt = pose.get("walk", 0.0), pose.get("walk_amt", 0.0)
+        if pose.get("seated"):                                          # sitting: the legs are under the seat
+            return
         long_ = self.outfit in ("robe", "dress", "toga", "nightgown")
         leg = self.skin_rgb if self.outfit in ("toga", "tunic", "armor") else shade(self.color, 0.5)
         sandal = self.outfit in ("toga", "tunic", "armor")
+        crouch = pose.get("crouch", 0.0)
+        L1 = L2 = 34.0                                                  # thigh and shin: the knee bends forward
         for i, side in enumerate((-1, 1)):
-            a = ph + i * math.pi
-            fx = side * self.hip[0] + math.sin(a) * 30 * amt
-            lift = max(0.0, math.cos(a)) * 24 * amt
-            hx_, hy_ = side * self.hip[0], self.hip[1]
+            fx, lift = self.feet(pose)[i]
+            fy = -16 - lift
+            hx_, hy_ = side * self.hip[0] * 0.8, self.hip[1] + crouch
+            dx, dy = fx - hx_, fy - hy_
+            d = max(1e-3, math.hypot(dx, dy))
+            if d > (L1 + L2) * 0.995:                                    # can't reach: the foot comes up to the leg
+                k = (L1 + L2) * 0.995 / d
+                fx, fy = hx_ + dx * k, hy_ + dy * k
+                dx, dy, d = fx - hx_, fy - hy_, (L1 + L2) * 0.995
+            a_ = (L1 * L1 - L2 * L2 + d * d) / (2 * d)
+            h = math.sqrt(max(0.0, L1 * L1 - a_ * a_))
+            mx, my = hx_ + dx * a_ / d, hy_ + dy * a_ / d
+            kx1, ky1 = mx - dy / d * h, my + dx / d * h
+            kx2, ky2 = mx + dy / d * h, my - dx / d * h
+            kx, ky = (kx1, ky1) if kx1 > kx2 else (kx2, ky2)             # knees point the way the person faces
             if not long_:
-                line(c, hx_, hy_, fx, -16 - lift, INK, 27)
-                line(c, hx_, hy_, fx, -16 - lift, leg, 18)
+                p = skia.Path()
+                p.moveTo(hx_, hy_)
+                p.lineTo(kx, ky)
+                p.lineTo(fx, fy)
+                c.drawPath(p, stroke(INK, 27))
+                c.drawPath(p, stroke(leg, 18))
+            elif crouch > 8:                                             # a long skirt bunches when the knees bend
+                pass
+            toe = 0.0 if lift < 2 else clamp_((lift - 2) / 30) * 14      # a lifted foot tips its toe down
             if sandal:
-                shape(c, oval(fx + 10, -13 - lift, 30, 13), (150, 104, 64), w=5)
+                shape(c, oval(fx + 10, fy + 3, 30, 13), (150, 104, 64), w=5)
                 for k in range(2):
-                    line(c, fx - 8, -26 - lift - k * 16, fx + 8, -30 - lift - k * 16, (120, 80, 48), 5)
+                    line(c, fx - 8, fy - 10 - k * 16, fx + 8, fy - 14 - k * 16, (120, 80, 48), 5)
             else:
-                shape(c, rrect(fx - 24, -34 - lift, fx + 36, -2 - lift, 14), (60, 46, 40) if self.outfit != "spacesuit" else (220, 220, 226), w=5)
+                c.save()
+                c.translate(fx, fy)
+                c.rotate(toe)
+                shape(c, rrect(-24, -18, 36, 14, 14), (60, 46, 40) if self.outfit != "spacesuit" else (220, 220, 226), w=5)
+                c.restore()
 
     def _head_path(self, hx, hy, r) -> skia.Path:
         """Egg-shaped head, fuller at the jaw."""
@@ -350,6 +387,19 @@ class Person(Rig):
             col = k if hat == "kepi" else shade(k, 0.8)
             shape(c, rrect(hx - r + 4, top - 10, hx + r - 4, top + 34, 18), col, w=6)
             shape(c, oval(hx + 70, top + 30, 50, 12), shade(col, 0.7), w=5)
+        elif hat == "bobby":                                   # British police custodian helmet (added 2026-11-29)
+            col = (30, 34, 58)
+            d = skia.Path()
+            d.moveTo(hx - r + 2, top + 30)
+            d.cubicTo(hx - r + 6, top - 70, hx - 30, top - 118, hx + 4, top - 120)
+            d.cubicTo(hx + 38, top - 118, hx + r - 6, top - 70, hx + r - 2, top + 30)
+            d.close()
+            shape(c, d, col, w=6)
+            shape(c, oval(hx + 4, top - 122, 14, 10), col, w=5)
+            shape(c, rrect(hx - r - 6, top + 20, hx + r + 6, top + 38, 9), shade(col, 0.8), w=5)
+            star = poly([(hx + 4 + 22 * math.cos(math.radians(90 + i * 36)) * (1 if i % 2 == 0 else 0.45),
+                          top - 40 - 22 * math.sin(math.radians(90 + i * 36)) * (1 if i % 2 == 0 else 0.45)) for i in range(10)])
+            shape(c, star, (214, 214, 220), w=3)
         elif hat == "turban":
             for i in range(3):
                 shape(c, oval(hx, top + 10 - i * 22, r + 6 - i * 14, 30), a if i % 2 == 0 else shade(a, 0.85), w=5)

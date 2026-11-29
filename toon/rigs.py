@@ -42,6 +42,11 @@ EXPRESSIONS = {
     "embarrassed": _e(open=0.9, blush=1.0, smile=0.35, bl=-10, br=-10, sweat=0.45, mwide=0.8),
     "determined": _e(open=0.92, lid=0.15, bl=16, br=16, bh=-0.3, smile=0.5),
     "sleepy": _e(open=0.38, lid=0.7, smile=0.0, bh=-0.4, squash=0.03),
+    # added 2026-11-29 for physical acting
+    "strain": _e(open=0.0, arc=0.0, bl=20, br=20, bh=-0.6, smile=-0.35, mopen=0.32, mwide=1.3, teeth=1.0, sweat=0.9, squash=0.02),
+    "relieved": _e(open=0.55, lid=0.45, bl=-12, br=-12, bh=0.1, smile=0.55, mopen=0.12, squash=0.03),
+    "nervous": _e(open=1.0, pupil=0.8, bl=-14, br=-14, bh=0.35, smile=-0.25, mwide=0.6, sweat=0.6),
+    "awe": _e(open=1.25, pupil=1.15, bh=0.85, smile=0.15, mopen=0.38, mround=0.8, sparkle=1.0),
 }
 
 # mouth shapes for speech: (open, wide, round, teeth)
@@ -84,6 +89,9 @@ GESTURES = {
     "push": (("p", 76, 1.0, 3, 2, 0), ("p", 80, 1.0, 3, 2, 0.7)),            # both arms out low and forward
     "dig": (("p", 40, 0.95, 26, 1.6, 0), ("p", 46, 1.0, 26, 1.6, 0.4)),       # both arms down working the ground
     "shade_eyes": (_REST, ("a", "eyes", 26, -52, 0)),                         # looking far away
+    "sneak": (("p", 62, 0.62, 3, 1.4, 0), ("p", 74, 0.66, 3, 1.4, 1.2)),      # hands up and close, creeping
+    "wipe_brow": (_REST, ("a", "eyes", 6, -66, 6)),                           # back of the hand across the forehead
+    "wring": (("a", "chest", 22, 26, 6), ("a", "chest", -22, 26, 6)),         # hands twisting together: nerves
 }
 
 
@@ -258,36 +266,111 @@ class Rig:
         c.drawPath(m, stroke(INK, 6))
 
     # ---- whole character
-    def draw(self, c: skia.Canvas, pose: dict) -> None:
+    def hip_pivot(self) -> float:
+        return float(self.hip[1]) if self.hip else float(self.hip_y)
+
+    def hand_targets(self, pose: dict) -> list:
+        """Where both hands go, in the upper body's own space: the gesture, the walk's arm swing, and on top of that
+        any hand placed on an object (pose['hands'], blended in by pose['hands_k'])."""
         t = pose.get("t", 0.0)
+        mixg = pose.get("gmix", 1.0)
+        ov = pose.get("hands") or (None, None)
+        ok = pose.get("hands_k", 1.0)
+        sw_ph, sw_amp = pose.get("swing", (0.0, 0.0))
+        out = []
+        for i, side in enumerate((-1, 1)):
+            ax, ay = self.hand_pos(side, pose.get("ga", "rest"), t)
+            bx, by = self.hand_pos(side, pose.get("gb", "rest"), t)
+            hx, hy = lerp(ax, bx, mixg), lerp(ay, by, mixg)
+            hy -= pose.get("env", 0.0) * 10                       # hands lift a little with the voice
+            if sw_amp:                                            # arms swing against the legs while walking
+                a = sw_ph + (0.0 if side > 0 else math.pi)
+                hx += math.sin(a) * 34 * sw_amp
+                hy -= abs(math.cos(a)) * 6 * sw_amp
+            back, front = pose.get("reach", (1e9, 1e9))
+            hx = min(hx, front) if hx > 0 else max(hx, -back)     # never reach into a neighbour
+            tgt = ov[i] if i < len(ov) else None
+            if tgt is not None:
+                hx, hy = lerp(hx, tgt[0], ok), lerp(hy, tgt[1], ok)
+            out.append((side, hx, hy))
+        return out
+
+    def draw(self, c: skia.Canvas, pose: dict) -> None:
         sq = pose.get("squash", 0.0) + pose["expr"]["squash"]
         c.save()
         c.rotate(pose.get("lean", 0.0) + pose["expr"]["tilt"] * 0.5)
         self._legs(c, pose)
+        c.translate(0, pose.get("crouch", 0.0))                   # knees bend: everything above the hips drops
+        bend = pose.get("bend", 0.0)
+        if bend:                                                  # bending at the waist (forward = positive)
+            hp = self.hip_pivot()
+            c.translate(0, hp)
+            c.rotate(bend)
+            c.translate(0, -hp)
         c.scale(1 + sq * 0.7, 1 - sq)
-        mixg = pose.get("gmix", 1.0)
-        hands = []
-        for side in (-1, 1):
-            ax, ay = self.hand_pos(side, pose.get("ga", "rest"), t)
-            bx, by = self.hand_pos(side, pose.get("gb", "rest"), t)
-            hx, hy = lerp(ax, bx, mixg), lerp(ay, by, mixg)
-            env = pose.get("env", 0.0)
-            hy -= env * 10                                    # hands lift a little with the voice
-            back, front = pose.get("reach", (1e9, 1e9))
-            hx = min(hx, front) if hx > 0 else max(hx, -back)  # never reach into a neighbour
-            hands.append((side, hx, hy))
+        hands = self.hand_targets(pose)
+        pose["_hands_local"] = hands
         for side, hx, hy in hands:                            # arms behind the body
-            if abs(hx) >= self.half_w * 0.8:
+            if abs(hx) >= self.half_w * 0.8 and not (pose.get("hands_front") and pose.get("hands")):
                 self._arm(c, side, hx, hy)
         self._before_body(c, pose)
         self._body(c, pose)
         self._face(c, pose)
         self._after_face(c, pose)
-        for side, hx, hy in hands:                            # arms in front (hand on face, chest, hip)
-            if abs(hx) < self.half_w * 0.8:
+        for side, hx, hy in hands:                            # arms in front (hand on face, chest, hip, or round an object)
+            if abs(hx) < self.half_w * 0.8 or (pose.get("hands_front") and pose.get("hands")):
                 self._arm(c, side, hx, hy)
         self._hold(c, pose, hands[1][1], hands[1][2])
         c.restore()
+
+    def draw_hands(self, c: skia.Canvas, pose: dict) -> None:
+        """Only the hands, drawn again on top of a held object so the fingers wrap over its edge."""
+        sq = pose.get("squash", 0.0) + pose["expr"]["squash"]
+        c.save()
+        c.rotate(pose.get("lean", 0.0) + pose["expr"]["tilt"] * 0.5)
+        c.translate(0, pose.get("crouch", 0.0))
+        bend = pose.get("bend", 0.0)
+        if bend:
+            hp = self.hip_pivot()
+            c.translate(0, hp)
+            c.rotate(bend)
+            c.translate(0, -hp)
+        c.scale(1 + sq * 0.7, 1 - sq)
+        for i, (side, hx, hy) in enumerate(pose.get("_hands_local") or self.hand_targets(pose)):
+            if (pose.get("hands") or (None, None))[i] is not None:
+                shape(c, oval(hx, hy, self.hand_r + 1, self.hand_r), self.hand, w=6)
+                shape(c, oval(hx + side * 10, hy - 10, 7, 9), self.hand, w=4)
+        c.restore()
+
+    # ---- the same chain of moves as draw(), as numbers: upper-body space <-> world
+    def _chain(self, pose: dict):
+        fl = pose.get("flip", 1.0)
+        sx = pose["scale"] * (1 if fl >= 0 else -1) * max(abs(fl), 0.4)
+        sy = pose["scale"]
+        rot = math.radians(pose.get("lean", 0.0) + pose["expr"]["tilt"] * 0.5)
+        sq = pose.get("squash", 0.0) + pose["expr"]["squash"]
+        return sx, sy, rot, pose.get("crouch", 0.0), math.radians(pose.get("bend", 0.0)), self.hip_pivot(), 1 + sq * 0.7, 1 - sq
+
+    def to_world(self, pose: dict, lx: float, ly: float) -> tuple[float, float]:
+        sx, sy, rot, cr, bd, hp, kx, ky = self._chain(pose)
+        x, y = lx * kx, ly * ky
+        y -= hp
+        x, y = x * math.cos(bd) - y * math.sin(bd), x * math.sin(bd) + y * math.cos(bd)
+        y += hp + cr
+        x, y = x * math.cos(rot) - y * math.sin(rot), x * math.sin(rot) + y * math.cos(rot)
+        return pose["x"] + x * sx, pose["y"] - pose.get("lift", 0.0) + y * sy
+
+    def to_local(self, pose: dict, wx: float, wy: float) -> tuple[float, float]:
+        sx, sy, rot, cr, bd, hp, kx, ky = self._chain(pose)
+        x, y = (wx - pose["x"]) / sx, (wy - (pose["y"] - pose.get("lift", 0.0))) / sy
+        x, y = x * math.cos(-rot) - y * math.sin(-rot), x * math.sin(-rot) + y * math.cos(-rot)
+        y -= hp + cr
+        x, y = x * math.cos(-bd) - y * math.sin(-bd), x * math.sin(-bd) + y * math.cos(-bd)
+        y += hp
+        return x / kx, y / ky
+
+    def head_world(self, pose: dict) -> tuple[float, float]:
+        return self.to_world(pose, self.face[0], self.face[1])
 
     def _dot_eye(self, c, ex, cy, o, e, lx, ly, blink):
         if o < 0.2 or e["arc"] > 0.5:

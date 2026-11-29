@@ -123,6 +123,97 @@ lives on as `tests/fixture-great-fire.json` (engine tests only). Pilots are made
   acting. Each delivery has `phone-check.jpg` (key moments at phone size, with the Shorts buttons and title area shaded).
 - `RENDER_VERSION` 12.
 
+### Storytelling brief, round 2 (2026-11-29, Joey's 12-point brief from Historically / Simple History findings)
+
+Preview (never posted): **`output/Pilots/vasa-1628-preview/`** — the Vasa warship (1628), series "Plans That Went Wrong".
+Its script is `pilots/vasa-1628-script.json`. `RENDER_VERSION` 13.
+
+- **Opening:** no logo or episode badge at the start any more (only the hook words over the action); labels are smaller.
+  The writer must show action in the first second; the timeline check `slow_open` repairs a still opening (`act_now`:
+  the first reaction starts with line 1), and the finished MP4 is measured for movement in its first second.
+- **Story:** the script has `story` (want, problem, attempt, turn, second_complication, result) and `payoff`.
+  `writer.craft_problems` checks it, plus: no title/date cards anywhere, every narration line physically performed
+  (camera moves and `slide_to` don't count), a close-up or object shot, never 4 shots of the same size in a row,
+  three `title_options` with `yt_title` one of them (+ `title_reason`), a `series`, and no video/social/creator sources.
+  These go back to the writer once; anything still open is listed in the quality report (they never stop an episode).
+- **Series:** `series/series.json` (Inventions That Almost Failed, History's Strangest Solutions, One Decision That
+  Changed History, Plans That Went Wrong, Lost and Found, standalone). `backlog.json` suggests one per topic; the series
+  name goes into the YouTube description.
+- **Captions:** 2-4 words (a lonely last word is rebalanced, never makes 5), white text with only 1-2 `key` words (or
+  numbers) in yellow, and each line's caption moves up (`review.place_captions`) when it would cover any face, a hand at
+  work or a moving prop. The old face check only looked at the speaker, who is always the faceless narrator.
+- **Review of the finished video:** the reviewer now answers 7 questions (first frame action, reason to stay, picture
+  matches narration, actions visible, captions, every scene moves the story, payoff) with the narration and timings in
+  front of it. Measured checks: `slow_open`, `no_action`, `too_small`, `long_shot`, `same_framing`, `no_closeup`,
+  `caption_long`, `caption_on_face`. Camera-fixable ones are repaired; story-level ones trigger ONE re-staging call
+  (`writer.revise_staging`): shots and acting are redone with narration, facts and sources locked (a revision that
+  changes a narration word is thrown away). `phone-check.jpg` is now cut from the finished MP4.
+- **Experiment:** `toon/experiment.py`. The first five normal episodes made with this code (the cloud uses it only after a push) are recorded in
+  `feedback/experiment.json` / `experiment.md` with which improvements each used; Buffer views/likes/comments are kept
+  at 24 h, 48 h and 7 days after posting for them and for the baseline (Ep 5-10). Buffer can't give stayed-to-watch,
+  average % viewed or subscribers: paste those from YouTube Studio into `feedback/youtube-studio.csv`
+  (`episode,age_hours,stayed_to_watch_pct,avg_pct_viewed,subs_gained`). `python -m toon experiment` rewrites the table.
+- **Ships:** a ship or boat prop with an `id` that goes below the water (`air` < 0) is cut at the waterline with foam:
+  heel it with `rot`, sink it with `air`.
+
+### Pace upgrade (2026-11-29, Joey: "read this video … then do it")
+
+From Higgsfield's video "How To Make VIRAL Animated Shorts Using Claude Code" (youtube.com/watch?v=GrFez9F0TF4). Its
+main claims: Shorts of 61 s or more beat 30 s ones, a re-hook about every 10 s, varied emotional delivery, light comic
+moments, the camera never stops moving, judge a channel by 10 videos, post everywhere.
+
+- **Length:** the writer aims for **61-72 s** (11-16 lines, 145-170 words; Ep 1-10 were 47-59 s). `[video] max_seconds`
+  is 75 (was 60). Buffer posts Shorts up to 3 minutes (support.buffer.com, "Using YouTube Shorts with Buffer").
+- **Re-hooks:** the script lists `rehooks` (line numbers with a twist, surprising number or new question). `writer.pace_problems`
+  sends it back once if it is under 140 / over 185 words or goes more than 35 words (~15 s) without a re-hook.
+- **Delivery and fun:** vary `speed`/`gap` per line; one light comic cartoon reaction when the event allows it (`comic_beat`,
+  never about victims or deaths).
+- **Experiment:** three new columns in `feedback/experiment.md`: 61 s or longer, re-hooks, comic moment.
+- Already done before: the camera always drifts (`stage.DRIFT`), the experiment judges by several videos.
+- Not done: posting to TikTok / Instagram / Facebook (Buffer free plan is full; TikTok needs Joey's sign-up),
+  Higgsfield (paid; everything here is drawn by code), vidIQ (paid).
+- The pilot and Vasa examples got `rehooks` only; their narration (and approved videos) are unchanged and shorter than
+  the new target, which the prompt says.
+
+### Animation and narrator upgrade (2026-11-29, Joey's brief: "animated stories" + "a person telling a story")
+
+Preview: **`output/Pilots/stone-1950/`** (the 1950 Stone of Destiny theft; never posted) with
+`voice-comparison.mp4` (same passage, old voice then new) and `voice-before.wav` / `voice-after.wav`.
+Remake it with `.venv\Scripts\python.exe pilots\make_preview.py all` (no AI calls; script `pilots/stone-1950-script.json`),
+and the comparison with `pilots\voice_comparison.py`.
+
+**Narrator** (`toon/voice.py`, `[voice]` in config.toml; `engine = "legacy"` brings the old one back):
+- Voice: a 50/50 blend of am_michael (the channel's voice) and am_puck. Measured against 11 other Kokoro voices and
+  blends on one passage: same pitch as Michael, clear (no recognition errors), more pitch movement (4.3 vs 3.9
+  semitones), steadiest from line to line. Kokoro stays: it is the best free voice that runs on this PC and in the cloud.
+- Lines of one thought in one shot are **recorded together** and cut apart in the pauses, so sentences flow.
+- Each line may have `tone` (hook, curious, tense, reveal, quick, warm, wry, excited, calm: pace and pauses),
+  `stress` (words that get a natural pitch accent), `pause_before`, `flow` (true = join the next line).
+- Years read the way people say them ("1950" = nineteen fifty; before, Kokoro said "nineteen hundred fifty"), and
+  `series/pronounce.json` + a script's `pronounce` fix names (Scone, Arbroath, Pompeii, Gutenberg...).
+- Sound: proper resampling (the old linear stretch left noise above 12 kHz, now 55 dB lower), rumble filter, light presence
+  lift, gentle compression, one level per line, no clicks; the mix is set to -14.5 LUFS with a look-ahead limiter.
+
+**Animation** (`rigs.py`, `people.py`, `stage.py`, new `things.py`), `RENDER_VERSION` 14:
+- Bodies: knees (two-part legs), hips that drop (`crouch`), a waist that bends, feet set apart for effort.
+- Walking with **planted feet** (the step cycle follows the distance moved, so feet never slide), arm swing, weight
+  dropping onto each step; footstep sounds land on the drawn footfalls. Gaits: `walk_to`, `run_to`, `sneak_to`,
+  `back_to`, `drag_to` (walking backwards pulling a thing); walking while holding something becomes a heavy carry.
+- Physical actions with anticipation, effort and follow-through: `lift`, `pull` (in tugs), `put_down` (`air` = onto
+  something), `drop`, `reach`, `startle`, `stumble`, `relief`, `peek`, `brace`, `lean_close`, `wipe_brow`. Faces
+  `strain`, `relieved`, `nervous` (eyes dart), `awe`; gestures `sneak`, `wring`, `wipe_brow`.
+- **Things** (`"things": [{"id", "kind", "x", "air"}]` per shot): stone, crate, sack, chest_box, bucket, log, suitcase.
+  The object follows the body and the hands are placed on its handles; let go, it falls with gravity, bounces,
+  settles, and a breakable one splits (`{"type": "thing", "id": ..., "do": "fall", "break": true, "react": [...]}`).
+- Camera: `"frame": "face" | "hands" | "thing"` for close-ups (zoom up to 3.4); `"@id"` of a thing works like a prop.
+- New props: `car` (people ride in it with `"ride": "car", "seat"`; wheels turn with distance, the body squats as it
+  pulls away), `coronation_chair`, `altar`; indoor style `abbey` (night, moonlit windows); indoor props can be
+  `"depth": "near"`; hat `bobby`. New sounds: step, scrape, stone_crack, car_start, car_door, strain.
+- Checks: `tests/test_acting_voice.py` (feet stay planted, hands reach what they hold, the stone breaks, years, grouping).
+
+Not done yet: the writer's prompt (`writer.FORMAT`) does not teach these new words, so automatic episodes only use them
+once FORMAT is updated; and the cloud gets all of this only after a `git push`.
+
 ## Folders
 
 ```
@@ -184,6 +275,9 @@ cartoons/
   `tiny-history-studio` from this folder, copies the Buffer and Cloudinary keys from `..\clipper\.env` into GitHub's
   encrypted secrets (never shown), stores the Claude token (`claude setup-token`) as `CLAUDE_CODE_OAUTH_TOKEN`, sets
   `[cloud] producer = "github"`, restarts the studio and starts the first shift.
+- **Claude token expired or wrong?** Double-click `Set Claude token.bat` (`set-claude-token.py`): it runs
+  `claude setup-token`, Joey clicks Authorize, and it saves the code straight into GitHub's secret (no copy/paste;
+  uses git's GitHub sign-in + PyNaCl). Done 2026-11-29: the key check in a run should show 108 characters.
 - **What GitHub does** (`.github/workflows/studio.yml`, `toon/cloud.py`): at 09:00 and 17:30 Chicago time it checks
   Buffer, refreshes view numbers, and makes episodes (at most `max_new_per_shift`) until `booked_ahead` (3) are booked in
   Buffer; each is booked for the next free day at 17:00. Every finished episode becomes a GitHub release `ep-NNN` (video,
@@ -195,6 +289,24 @@ cartoons/
 - **Code changes** made on this PC reach the cloud only after `git push` (commit the change, then push).
 - Not in the cloud: the Pin Agent, the clipper and the dashboard (they still need this PC), and adding videos to the
   YouTube playlists (YouTube Studio clicks).
+- **Downloads without gh** (2026-11-29): `follow.py` uses GitHub's web API with git's saved sign-in when `gh` is missing.
+
+## Growing views (2026-11-29, Joey: "get enough views to make money")
+
+YouTube pays from 1,000 subscribers plus 10 million Shorts views in 90 days or 4,000 long-video watch hours.
+- **Weekly long video** (`toon/weekly.py`, `python -m toon weekly [now]`): Sunday's cloud shift joins the Shorts posted
+  since the last one (at least 5, over 3 minutes) into one long video with chapters, released on GitHub as
+  `weekly-<date>` and synced to `output\Weekly\<date>\`. **Joey uploads it himself** (YouTube Studio; title and
+  description in `upload.txt`): Buffer posts Shorts only, and YouTube's API keeps unverified apps' uploads private.
+- **Topics follow views** (`toon/audience.py`): kinds of story (series) and eras that beat the channel average move up
+  the backlog. Starts after 4 episodes at least 2 days old; effects are shrunk and capped (x0.5-x2); every 3rd episode
+  ignores the numbers so new kinds still get tried.
+- **Part 1 / Part 2**: the writer may split a big event (`"part": 1` + `"next_part"`, at most 1 in 4); the next episode
+  is then part 2. Titles get "(Part N)", the end shows "PART 2 NEXT - FOLLOW!". **Loop endings**: the last line flows
+  back into line 1 when it fits naturally.
+- **Comments**: `end_question` (max 28 characters) is shown at the end instead of "FOLLOW FOR MORE", and
+  `comment_question` is the first line of the description. A real pinned comment is not possible: Buffer cannot do it.
+- Tests: `tests/test_growth.py`.
 
 ## For Claude (maintenance)
 

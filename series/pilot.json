@@ -12,6 +12,16 @@
  "place": "Kill Devil Hills, near Kitty Hawk, North Carolina",
  "era": "modern",
  "question": "Two brothers built a flying machine. Who gets to fly it first, and will it work?",
+ "story": {
+  "want": "Two brothers want to fly the first powered airplane.",
+  "problem": "Only one can fly first, and nobody has ever done it.",
+  "attempt": "They flip a coin; Wilbur wins and tries.",
+  "turn": "He pulls the nose up too far; it stalls and dives into the sand.",
+  "second_complication": "After repairs Orville flies, but the flights are short and a gust later wrecks the Flyer.",
+  "result": "Orville flies for 12 seconds, about 120 feet: the first powered flight."
+ },
+ "payoff": "The coin toss Wilbur won did not give him the first flight; Orville's 12 seconds did, shorter than a jumbo jet's wings.",
+ "series": "almost-failed",
  "hooks": [
   "Two brothers flipped a coin to decide who would fly first. The winner crashed.",
   "The first airplane flight was shorter than a jumbo jet's wings.",
@@ -22,6 +32,14 @@
  "hook_line": "Two brothers flipped a coin to decide who would fly first. (The winner, Wilbur, dives into the sand seconds later.)",
  "hook_reason": "It starts with an action we can show in the first second (a coin in the air), sets up a problem and a question (who flies?), pays off within five seconds with a crash, and the ending can call back to it. Every part is documented. Hook 2 is kept as the mid-story payoff, hook 3 as the ending, hook 4 as the photo moment.",
  "hook": "A COIN FLIP FOR HISTORY",
+ "rehooks": [
+  3,
+  6,
+  8,
+  9,
+  12
+ ],
+ "comic_beat": "",
  "premise": "Wilbur wins a coin toss for the first try and stalls into the sand. Three days later Orville flies for twelve seconds; the same day the wind wrecks the plane for good.",
  "logline": "Wilbur won the coin toss for the first flight. Then he crashed.",
  "summary": "Pilot of the new style. Dec 14 1903: Wilbur wins the toss, climbs too steeply, stalls into the sand. Dec 17: Orville flies 12 s / 120 ft while Wilbur runs at the wingtip and John T. Daniels takes the photo. Three more flights, the last almost a minute; a gust flips and wrecks the Flyer, which never flies again. Callback: Wilbur won the toss, Orville got the first flight.",
@@ -918,7 +936,7 @@
    ],
    "cam": {
     "on": "all",
-    "zoom": 0.95
+    "zoom": 1.3
    },
    "beats": [
     {
@@ -1212,5 +1230,6 @@
     }
    ]
   }
- ]
+ ],
+ "title_reason": "It turns the coin toss into a twist (the winner crashed), which makes people watch to find out who flew first."
 }

@@ -271,6 +271,13 @@ def refresh_stats(k: dict, state: dict, now: dt.datetime) -> bool:
         m = {str(x.get("name", "")).lower(): x.get("value") for x in bp.get("metrics") or []}
         v["stats"] = {"views": m.get("video views"), "likes": m.get("reactions"), "comments": m.get("comments"),
                       "engagement_rate": m.get("eng. rate"), "checked": now.isoformat(timespec="minutes")}
+        try:
+            from . import experiment                                     # numbers at the same age (24 h / 48 h / 7 days)
+            if experiment.snapshot(n, v, now):
+                save(state)
+                experiment.write_md()
+        except Exception as e:
+            paths.log("studio").warning("experiment snapshot: %s", e)
         write_feedback(state)
         return True
     return False
