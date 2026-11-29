@@ -161,9 +161,10 @@ Its script is `pilots/vasa-1628-script.json`. `RENDER_VERSION` 13.
 `[publish] hours = [11, 14, 17]`, `[schedule] episodes_per_day = 3`, `stock_target = 9`, `max_per_day_when_low = 4`,
 `[cloud] booked_ahead = 9` (3 days x 3), `[writer] max_calls_per_day = 45` (one episode uses about 5-8 calls).
 The cloud still runs two shifts a day with at most 2 new episodes each (4 a day possible).
-**GitHub minutes:** the repository is private, so GitHub gives 2,000 free minutes a month. 3 episodes a day is about
-90 a month; at 20+ minutes each that can run out, and then the cloud stops until the next month. Watch it at
-github.com/settings/billing. To go back to 2 a day: `hours = [11, 17]`, `episodes_per_day = 2`, `stock_target = 6`,
+**GitHub minutes:** the repository was made **public** on 2026-11-29 (Joey asked) so GitHub's minutes are free and unlimited
+(a private one gets 2,000 a month, too few for ~90 episodes). Before that, every file, old version, run log and saved log
+was checked: no keys or passwords. Keys stay in GitHub's encrypted secrets and never go in a file; only the timer and
+Joey can start a shift (no pull-request triggers: keep it that way). To go back to 2 a day: `hours = [11, 17]`, `episodes_per_day = 2`, `stock_target = 6`,
 `max_per_day_when_low = 3`, `booked_ahead = 6`.
 
 ### Pace upgrade (2026-11-29, Joey: "read this video … then do it")
@@ -281,8 +282,8 @@ cartoons/
 ## Running on GitHub with the PC off (built 2026-11-28, Joey chose "Free cloud (GitHub)")
 
 - **Set up once:** double-click `Set up cloud studio.bat` (runs `cloud-setup.ps1`). It installs the GitHub command
-  `gh` if needed, signs in to GitHub and Claude in the browser (Joey only), makes the private repository
-  `tiny-history-studio` from this folder, copies the Buffer and Cloudinary keys from `..\clipper\.env` into GitHub's
+  `gh` if needed, signs in to GitHub and Claude in the browser (Joey only), makes the repository
+  `tiny-history-studio` (public since 2026-11-29) from this folder, copies the Buffer and Cloudinary keys from `..\clipper\.env` into GitHub's
   encrypted secrets (never shown), stores the Claude token (`claude setup-token`) as `CLAUDE_CODE_OAUTH_TOKEN`, sets
   `[cloud] producer = "github"`, restarts the studio and starts the first shift.
 - **Claude token expired or wrong?** Double-click `Set Claude token.bat` (`set-claude-token.py`): it runs
@@ -292,7 +293,7 @@ cartoons/
   Buffer, refreshes view numbers, and makes episodes (at most `max_new_per_shift`) until `booked_ahead` (3) are booked in
   Buffer; each is booked for the next free day at 17:00. Every finished episode becomes a GitHub release `ep-NNN` (video,
   cover, script, shot list, sources, titles). The memory files (`data/queue.json`, `posts.json`, `budget.json`,
-  `series/continuity.json`, `feedback/`) are committed back. Free minutes on a private repository: 2,000 a month;
+  `series/continuity.json`, `feedback/`) are committed back. The repository is public, so the minutes are free;
   one episode is roughly 20–40 minutes.
 - **This PC in follower mode** (`producer = "github"`): it makes and posts nothing; every hour while it is on it runs
   `python -m toon sync` (`toon/follow.py`): takes the cloud's memory files and downloads new episodes into `output\`.
