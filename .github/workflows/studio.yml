@@ -7,7 +7,12 @@ on:
   schedule:
     - cron: "0 15 * * *"     # 09:00 in Chicago (winter time; 10:00 in summer)
     - cron: "30 23 * * *"    # 17:30 in Chicago
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test_render:
+        description: "Test only: render the Wright brothers pilot (no AI calls, nothing posted)"
+        type: boolean
+        default: false
 
 concurrency:
   group: studio
@@ -61,11 +66,34 @@ jobs:
         run: |
           mkdir -p .models/tts
           cd .models/tts
-          [ -f kokoro-v1.0.onnx ] || curl -sSL -o kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
-          [ -f voices-v1.0.bin ] || curl -sSL -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          [ -s kokoro-v1.0.onnx ] || curl -fsSL -o kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          [ -s voices-v1.0.bin ] || curl -fsSL -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
           ls -la
+          [ "$(stat -c %s kokoro-v1.0.onnx)" -gt 100000000 ] || { echo "voice model download failed"; exit 1; }
+
+      - name: Check the keys (lengths only, never the values)
+        run: |
+          python - <<'EOF'
+          import os
+          for k in ("CLAUDE_CODE_OAUTH_TOKEN", "BUFFER_API_KEY", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"):
+              v = os.environ.get(k, "")
+              print(f"{k}: {len(v)} characters" + ("  <-- looks wrong (too short)" if len(v) < 5 else ""))
+          EOF
+
+      - name: Test render (the Wright brothers pilot; nothing is posted)
+        if: ${{ inputs.test_render }}
+        run: python -m toon pilot pilots/wright-pilot-script.json cloud-test
+
+      - name: Keep the test video
+        if: ${{ inputs.test_render }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-test-video
+          path: output/Pilots/cloud-test
+          retention-days: 7
 
       - name: The shift
+        if: ${{ !inputs.test_render }}
         run: python -m toon cloud
 
       - name: Keep the finished episodes (one GitHub release each)
