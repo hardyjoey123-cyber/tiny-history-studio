@@ -28,3 +28,4 @@ data/weekly-made.json
 # local secrets, never on GitHub
 keys.env
 *.env
+data/weekly.json
