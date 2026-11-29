@@ -14,6 +14,10 @@ sys.path.insert(0, str(HERE))
 
 from toon import audience, paths, stage, weekly, writer  # noqa: E402
 
+# these tests write and delete config.toml, backlog.json and youtube.csv: never in the real studio folder
+if Path(paths.ROOT).resolve() == HERE:
+    raise unittest.SkipTest("TOON_ROOT must point at a temporary folder")
+
 
 def _csv(rows):
     paths.FEEDBACK.mkdir(parents=True, exist_ok=True)
