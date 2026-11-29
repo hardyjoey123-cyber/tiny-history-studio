@@ -9,6 +9,8 @@ and subscribers gained are NOT available through Buffer: they stay blank until c
 
 | Ep | Title | 1 | 2 | 3 | 3b | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 12 | A 26-Year-Old Said 'Go' as Apollo 11's Alarms Rang | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | - | yes | - | yes |
+| 13 | Australia Sent Machine Guns to Fight Emus | yes | yes | yes | yes | yes | - | yes | yes | yes | yes | yes | - | yes | yes | yes |
 
 Key: 1 opens on action (no cards or logos; date in a small label); 2 five hooks written, strongest true one is line 1; 3 want / problem / try / turn / result; 3b a second complication; 4 every line physically performed; 5 mixed shot sizes incl. a close-up or object shot; 6 2-4 word captions, key words highlighted, placed clear of faces; 7 three titles, strongest chosen; 8 ending pays off the opening; 9 part of a named series; 10 reliable sources + fact-check, staged details listed; 11 finished video passed the 7-question review; 12 61 seconds or longer; 13 a re-hook about every 10 seconds; 14 one light comic moment
 
@@ -16,9 +18,11 @@ Key: 1 opens on action (no cards or logos; date in a small label); 2 five hooks 
 
 | Ep | Group | Age | Views | Likes | Comments | Stayed to watch | Avg % viewed | Subs gained |
 |---|---|---|---|---|---|---|---|---|
-| 5 | baseline | - | no same-age reading yet | | | | | |
+| 5 | baseline | 48 h (read at 65.5 h) | 208 | 5 | 0 | n/a | n/a | n/a |
 | 6 | baseline | - | no same-age reading yet | | | | | |
 | 7 | baseline | - | no same-age reading yet | | | | | |
 | 8 | baseline | - | no same-age reading yet | | | | | |
 | 9 | baseline | - | no same-age reading yet | | | | | |
 | 10 | baseline | - | no same-age reading yet | | | | | |
+| 12 | new | - | no same-age reading yet | | | | | |
+| 13 | new | - | no same-age reading yet | | | | | |

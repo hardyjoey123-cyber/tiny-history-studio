@@ -153,6 +153,34 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 12,
+   "day_key": "2026-11-29",
+   "status": "done",
+   "created": "2026-11-29T11:37:40",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-11-29T11:49:56",
+   "output": "Ep 012 - The Moon Landing Alarms"
+  },
+  {
+   "number": 13,
+   "day_key": "2026-11-29#2",
+   "status": "done",
+   "created": "2026-11-29T11:49:57",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-11-29T12:03:32",
+   "output": "Ep 013 - The Great Emu War"
   }
  ],
  "paused": false

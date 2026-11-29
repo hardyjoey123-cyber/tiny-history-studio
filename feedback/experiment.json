@@ -1,0 +1,55 @@
+{
+ "started": "2026-11-29",
+ "size": 5,
+ "episodes": {
+  "12": {
+   "title": "A 26-Year-Old Said 'Go' as Apollo 11's Alarms Rang",
+   "series": "almost-failed",
+   "made": "2026-11-29T11:49",
+   "used": {
+    "open_with_action": true,
+    "five_hooks": true,
+    "story_arc": true,
+    "second_complication": true,
+    "performed_actions": true,
+    "framing_mix": true,
+    "short_captions": true,
+    "three_titles": true,
+    "payoff": true,
+    "series": true,
+    "sources_checked": true,
+    "video_review": false,
+    "minute_long": true,
+    "rehooks": false,
+    "comic_beat": true
+   },
+   "review_score": 5,
+   "restaged": false
+  },
+  "13": {
+   "title": "Australia Sent Machine Guns to Fight Emus",
+   "series": "plans-went-wrong",
+   "made": "2026-11-29T12:03",
+   "used": {
+    "open_with_action": true,
+    "five_hooks": true,
+    "story_arc": true,
+    "second_complication": true,
+    "performed_actions": true,
+    "framing_mix": false,
+    "short_captions": true,
+    "three_titles": true,
+    "payoff": true,
+    "series": true,
+    "sources_checked": true,
+    "video_review": false,
+    "minute_long": true,
+    "rehooks": true,
+    "comic_beat": true
+   },
+   "review_score": 5,
+   "restaged": false
+  }
+ },
+ "note": "Episodes made after the 2026-11-29 storytelling changes; earlier ones are the baseline."
+}

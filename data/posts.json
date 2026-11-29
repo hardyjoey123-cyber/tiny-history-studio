@@ -8,13 +8,21 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=U9A0GTIO-oA",
   "at": "2026-11-26T18:07:20",
-  "stats_at": 1795893481.9715729,
+  "stats_at": 1795973860.4181857,
   "stats": {
-   "views": 204,
-   "likes": 4,
+   "views": 208,
+   "likes": 5,
    "comments": 0,
-   "engagement_rate": 1.96,
-   "checked": "2026-11-28T13:18"
+   "engagement_rate": 2.4,
+   "checked": "2026-11-29T11:37"
+  },
+  "snapshots": {
+   "48": {
+    "age_hours": 65.5,
+    "views": 208,
+    "likes": 5,
+    "comments": 0
+   }
   }
  },
  "6": {
@@ -27,14 +35,15 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=h7MBamEnDYo",
   "at": "2026-11-28T17:02:07",
-  "stats_at": 1795906948.3959775,
+  "stats_at": 1795973860.5136824,
   "stats": {
-   "views": 0,
-   "likes": 0,
+   "views": 212,
+   "likes": 7,
    "comments": 0,
-   "engagement_rate": 0,
-   "checked": "2026-11-28T17:02"
-  }
+   "engagement_rate": 3.3,
+   "checked": "2026-11-29T11:37"
+  },
+  "snapshots": {}
  },
  "7": {
   "status": "scheduled",
@@ -55,14 +64,25 @@
   "error": ""
  },
  "9": {
-  "status": "scheduled",
+  "status": "published",
   "day": "2026-11-29",
   "slot": "2026-11-29T11:00",
   "title": "The Great Pyramid's Builders Were Paid in Beer | Tiny History",
   "buffer_id": "6b0b3d6164285fb33736de81",
   "due_ts": 1795971600.0,
   "next_check": 1795971720.0,
-  "error": ""
+  "error": "",
+  "link": "https://www.youtube.com/shorts/DNIGgvfyDBA",
+  "at": "2026-11-29T11:37:39",
+  "stats_at": 1795973860.3071046,
+  "stats": {
+   "views": 0,
+   "likes": 0,
+   "comments": 0,
+   "engagement_rate": 0,
+   "checked": "2026-11-29T11:37"
+  },
+  "snapshots": {}
  },
  "10": {
   "status": "scheduled",
@@ -72,6 +92,26 @@
   "buffer_id": "6b0b75aa64285fb3374d7460",
   "due_ts": 1796058000.0,
   "next_check": 1796058120.0,
+  "error": ""
+ },
+ "12": {
+  "status": "scheduled",
+  "day": "2026-12-01",
+  "slot": "2026-12-01T11:00",
+  "title": "A 26-Year-Old Said 'Go' as Apollo 11's Alarms Rang | Tiny History",
+  "buffer_id": "6b0c65c53e3c740122d20209",
+  "due_ts": 1796144400.0,
+  "next_check": 1796144520.0,
+  "error": ""
+ },
+ "13": {
+  "status": "scheduled",
+  "day": "2026-12-01",
+  "slot": "2026-12-01T17:00",
+  "title": "Australia Sent Machine Guns to Fight Emus | Tiny History",
+  "buffer_id": "6b0c68f6fdca5b4894eea1c4",
+  "due_ts": 1796166000.0,
+  "next_check": 1796166120.0,
   "error": ""
  }
 }
