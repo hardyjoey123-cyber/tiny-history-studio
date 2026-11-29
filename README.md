@@ -156,6 +156,16 @@ Its script is `pilots/vasa-1628-script.json`. `RENDER_VERSION` 13.
 - **Ships:** a ship or boat prop with an `id` that goes below the water (`air` < 0) is cut at the waterline with foam:
   heel it with `rot`, sink it with `air`.
 
+### 3 posts a day (2026-11-29, Joey asked)
+
+`[publish] hours = [11, 14, 17]`, `[schedule] episodes_per_day = 3`, `stock_target = 9`, `max_per_day_when_low = 4`,
+`[cloud] booked_ahead = 9` (3 days x 3), `[writer] max_calls_per_day = 45` (one episode uses about 5-8 calls).
+The cloud still runs two shifts a day with at most 2 new episodes each (4 a day possible).
+**GitHub minutes:** the repository is private, so GitHub gives 2,000 free minutes a month. 3 episodes a day is about
+90 a month; at 20+ minutes each that can run out, and then the cloud stops until the next month. Watch it at
+github.com/settings/billing. To go back to 2 a day: `hours = [11, 17]`, `episodes_per_day = 2`, `stock_target = 6`,
+`max_per_day_when_low = 3`, `booked_ahead = 6`.
+
 ### Pace upgrade (2026-11-29, Joey: "read this video … then do it")
 
 From Higgsfield's video "How To Make VIRAL Animated Shorts Using Claude Code" (youtube.com/watch?v=GrFez9F0TF4). Its
@@ -231,7 +241,7 @@ cartoons/
 
 ## Limits
 
-- AI calls (writing + fact-check + frame review): at most **30 a day** (Joey raised it from 14 on 2026-11-28; 10 before that). Nothing paid is used.
+- AI calls (writing + fact-check + frame review): at most **45 a day** (Joey raised it for 3 a day on 2026-11-29; 30 before, 14 and 10 earlier). Nothing paid is used.
 - Rendering uses 3 worker processes at below-normal priority and waits if less than 5 GB of disk is free.
 - Working drawings of finished episodes are deleted after 14 days; finished videos are never deleted.
 - YouTube posting is automatic since 2026-11-24 (see below). TikTok is not; `post.txt` in each folder is ready to paste.
