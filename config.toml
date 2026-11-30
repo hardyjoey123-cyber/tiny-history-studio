@@ -5,7 +5,7 @@ width = 1080
 height = 1920
 fps = 30
 min_seconds = 20          # the story sets the length (was 28 until 2026-11-28); shorter than this is stretched
-max_seconds = 75          # an episode longer than this is tightened (was 60; 2026-11-29 the writer aims for 61-72 s, Buffer allows Shorts up to 3 min)
+max_seconds = 90          # hard limit (60 until 2026-11-29, then 75; 90 since the review may slow the voice). The writer aims for 61-72 s; Buffer allows Shorts up to 3 min
 
 [schedule]
 episodes_per_day = 3      # normal days: three new episodes (3 posts a day since 2026-11-29, Joey asked; was 2)

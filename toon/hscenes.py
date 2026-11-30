@@ -30,18 +30,20 @@ GROUNDS = {"grass": (110, 160, 80), "sand": (226, 196, 140), "snow": (236, 240, 
 WEATHERS = ["none", "rain", "snow", "fog", "smoke", "embers"]
 STYLES = {"palace": (150, 60, 70), "hall": (120, 104, 90), "room": (190, 160, 120), "workshop": (140, 110, 80), "church": (170, 166, 150),
           "cabin": (130, 90, 60), "office": (176, 180, 170), "lab": (200, 210, 214), "bakery": (196, 150, 104), "cell": (110, 110, 116),
-          "abbey": (120, 116, 128)}
-FLOORS = {"wood": (150, 104, 64), "stone": (130, 128, 124), "tile": (200, 190, 170), "carpet": (150, 50, 60)}
+          "abbey": (120, 116, 128), "spacecraft": (150, 156, 166)}
+FLOORS = {"wood": (150, 104, 64), "stone": (130, 128, 124), "tile": (200, 190, 170), "carpet": (150, 50, 60), "metal": (104, 108, 118)}
 PROPS = ["castle", "house_old", "house", "cottage", "tent", "pyramid", "temple", "tree", "pine", "palm", "factory", "wall", "tower",
          "cannon", "wagon", "statue", "rocket", "plane", "train", "lighthouse", "windmill", "bridge", "oven", "bed", "table", "throne",
          "desk", "bookshelf", "barrel", "column", "window", "banner", "ruins", "cathedral", "church", "ship", "crowd", "campfire",
          "fire", "flag", "well", "fence", "gunpowder", "door", "lamp", "printing_press", "boat", "moon_lander", "telescope_big", "stall", "bicycle",
-         "wright_flyer", "rail", "box_camera", "shed", "chest", "dune", "car", "coronation_chair", "altar"]
-ANIMATED = {"ship", "boat", "windmill", "fire", "campfire", "crowd", "flag", "factory", "lighthouse", "oven", "rocket", "lamp"}
+         "wright_flyer", "rail", "box_camera", "shed", "chest", "dune", "car", "coronation_chair", "altar",
+         "control_panel", "crater", "boulder"]
+ANIMATED = {"ship", "boat", "windmill", "fire", "campfire", "crowd", "flag", "factory", "lighthouse", "oven", "rocket", "lamp",
+            "control_panel"}
 BIG = {"castle", "pyramid", "temple", "factory", "tower", "lighthouse", "windmill", "cathedral", "church", "ship", "bridge", "ruins", "dune"}
-EFFECTS = ["explosion", "fireworks", "flash", "smoke_puff", "splash", "sparkle", "dust", "lightning", "gust", "ash", "sand"]
+EFFECTS = ["explosion", "fireworks", "flash", "smoke_puff", "splash", "sparkle", "dust", "lightning", "gust", "ash", "sand", "alarm"]
 PROP_H = {"car": 390, "coronation_chair": 560, "altar": 160, "wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
-          "cannon": 160, "wagon": 260, "barrel": 120, "shed": 420}
+          "cannon": 160, "wagon": 260, "barrel": 120, "shed": 420, "control_panel": 430, "crater": 60, "boulder": 150}
 PIVOT = {"wright_flyer": 0.45, "rail": 0.0, "car": 0.15}
 FRONT_LAYER = {"car"}                                   # drawn twice: inside behind the people, bodywork in front of them            # where a turning prop turns (share of its height above the ground)
 
@@ -270,10 +272,16 @@ def _ground(c, spec):
         for x in range(0, WORLD_W, 80):
             line(c, x, HORIZON - 60, x, HORIZON, shade(k, 0.6), 8)
         line(c, 0, HORIZON - 60, WORLD_W, HORIZON - 60, shade(k, 0.55), 10)
-    elif g == "moon":
+    elif g == "moon":                                                     # small craters with a lit rim, and pebbles
         for _ in range(26):
             x, y, rr = r.uniform(0, WORLD_W), r.uniform(HORIZON + 30, WORLD_H), r.uniform(20, 70)
-            c.drawOval(skia.Rect.MakeXYWH(x, y, rr * 2, rr * 0.7), fill(shade(k, 0.82)))
+            depth = (y - HORIZON) / (WORLD_H - HORIZON)
+            rr *= 0.6 + depth
+            c.drawOval(skia.Rect.MakeXYWH(x, y, rr * 2, rr * 0.7), fill(shade(k, 0.78)))
+            c.drawArc(skia.Rect.MakeXYWH(x, y, rr * 2, rr * 0.7), 10, 160, False, stroke(shade(k, 1.25), 3 + 5 * depth, 220))
+        for _ in range(80):
+            x, y = r.uniform(0, WORLD_W), r.uniform(HORIZON + 10, WORLD_H)
+            c.drawCircle(x, y, r.uniform(3, 9) * (0.5 + (y - HORIZON) / (WORLD_H - HORIZON)), fill(shade(k, 0.7)))
     elif g in ("grass", "dirt", "sand", "snow", "mud"):
         for _ in range(60):
             x, y = r.uniform(0, WORLD_W), r.uniform(HORIZON + 20, WORLD_H)
@@ -342,6 +350,8 @@ def _indoor(c, spec):
     elif style in ("office", "lab", "room"):
         c.drawRect(skia.Rect.MakeLTRB(0, FLOOR_Y - INDOOR_DEPTH - 320, WORLD_W, FLOOR_Y - INDOOR_DEPTH), fill(shade(k, 0.85)))
         line(c, 0, FLOOR_Y - INDOOR_DEPTH - 320, WORLD_W, FLOOR_Y - INDOOR_DEPTH - 320, shade(k, 0.6), 8)
+    elif style == "spacecraft":
+        _spacecraft_walls(c, spec, k)
     elif style == "cell":
         for y in range(100, FLOOR_Y, 90):
             for x in range(0 if (y // 90) % 2 else -60, WORLD_W, 120):
@@ -349,12 +359,67 @@ def _indoor(c, spec):
     fk = FLOORS.get(spec.get("floor", "wood"), FLOORS["wood"])
     if style == "abbey":
         fk = shade(fk, 0.62)
+    if style == "spacecraft" and "floor" not in spec:
+        fk = FLOORS["metal"]
     seam = FLOOR_Y - INDOOR_DEPTH
     c.drawRect(skia.Rect.MakeLTRB(0, seam, WORLD_W, WORLD_H), linear((0, seam), (0, WORLD_H), [shade(fk, 0.8), shade(fk, 1.15)]))
     for i in range(-10, 26):
         line(c, 800 + (i * 100 - 800) * 0.35, seam, i * 100 + (i * 100 - 800) * 0.75, WORLD_H, shade(fk, 0.8), 4, 150)
+    if fk == FLOORS["metal"]:                                              # deck plates with a raised tread pattern
+        r = _rnd(spec, 21)
+        for y in range(seam + 40, WORLD_H, 150):
+            line(c, 0, y, WORLD_W, y, shade(fk, 0.7), 5, 200)
+        for _ in range(160):
+            x, y = r.uniform(0, WORLD_W), r.uniform(seam + 20, WORLD_H)
+            line(c, x, y, x + 18, y - 10, shade(fk, 1.25), 4, 150)
     line(c, 0, seam, WORLD_W, seam, shade(fk, 0.55), 8)
     c.drawRect(skia.Rect.MakeLTRB(0, seam, WORLD_W, seam + 60), linear((0, seam), (0, seam + 60), [(0, 0, 0, 70), (0, 0, 0, 0)]))
+
+
+def _spacecraft_walls(c, spec, k):
+    """Inside a spacecraft (a lunar module or capsule): riveted metal panels, two angled windows onto black space
+    (the grey Moon below by default, "outside": "earth" shows Earth, "space" only stars), banks of switches and gauges."""
+    top = FLOOR_Y - INDOOR_DEPTH
+    r = _rnd(spec, 20)
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, top), linear((0, 0), (0, top), [shade(k, 0.55), shade(k, 0.95)]))
+    for x in range(0, WORLD_W, 360):                                       # wall panels with rivets
+        shape(c, rrect(x + 14, 60, x + 346, top - 20, 18), shade(k, r.uniform(0.86, 1.0)), outline=shade(k, 0.55), w=6)
+        for yy in (84, top - 44):
+            for xx in (x + 40, x + 320):
+                c.drawCircle(xx, yy, 7, fill(shade(k, 0.6)))
+    outside = spec.get("outside", "moon")
+    for wx in (420, 1180):                                                 # two angled windows, like the lunar module's
+        win = poly([(wx - 210, 430), (wx + 210, 430), (wx + 150, 860), (wx - 150, 860)])
+        c.save()
+        c.clipPath(win, True)
+        c.drawRect(skia.Rect.MakeLTRB(wx - 220, 420, wx + 220, 870), linear((0, 420), (0, 870), [(4, 6, 18), (16, 18, 44)]))
+        for _ in range(40):
+            c.drawCircle(r.uniform(wx - 210, wx + 210), r.uniform(430, 860), r.uniform(1.5, 4), fill(WHITE, r.uniform(120, 255)))
+        if outside == "moon":                                              # the grey surface below
+            c.drawPath(poly([(wx - 230, 760), (wx - 60, 730), (wx + 120, 750), (wx + 230, 720), (wx + 230, 880), (wx - 230, 880)]),
+                       fill((168, 168, 174)))
+            for _ in range(6):
+                cx_, cy_ = r.uniform(wx - 200, wx + 200), r.uniform(780, 850)
+                c.drawOval(skia.Rect.MakeXYWH(cx_, cy_, r.uniform(30, 70), r.uniform(10, 18)), fill((130, 130, 138)))
+        elif outside == "earth":
+            c.drawCircle(wx + 60, 640, 120, fill((60, 120, 210)))
+            for dx, dy, rr in ((-40, -30, 40), (30, 40, 34)):
+                c.drawCircle(wx + 60 + dx, 640 + dy, rr, fill((90, 160, 90)))
+        c.restore()
+        c.drawPath(win, stroke(shade(k, 0.4), 26))
+        c.drawPath(win, stroke(INK, 7))
+        line(c, wx - 150, 470, wx - 60, 470, WHITE, 8, 90)                 # a glint on the glass
+    for x0 in (30, 760, 1450):                                             # switch panels
+        shape(c, rrect(x0, 960, x0 + 300, 1240, 14), (70, 74, 84), outline=INK, w=6)
+        for row in range(3):
+            for col in range(5):
+                cx_, cy_ = x0 + 40 + col * 55, 1000 + row * 80
+                c.drawCircle(cx_, cy_, 13, fill((200, 200, 206)))
+                line(c, cx_, cy_, cx_ + 6, cy_ - 26, (230, 230, 236), 7)
+        for i in range(4):
+            c.drawCircle(x0 + 60 + i * 60, 1220, 9, fill([(90, 220, 120), (250, 200, 60), (90, 220, 120), (240, 240, 240)][i]))
+    for y in (300, 330):                                                    # a cable run along the ceiling
+        line(c, 0, y, WORLD_W, y + 10, (60, 62, 70), 12)
 
 
 # buildings and trees standing next to people are drawn bigger than their basic drawing, so people look human-sized
@@ -996,6 +1061,72 @@ def _moon_lander(c, p, t):
         shape(c, oval(s * 190, 0, 30, 10), (200, 200, 210), w=4)
 
 
+def _control_panel(c, p, t):
+    """A spacecraft or mission-control console: switches, round gauges, a small computer display with green digits.
+    "alarm": true flashes its master-alarm light and shows the program alarm code ("code", default 1202).
+    "screen": true adds a monitor on top (mission control)."""
+    alarm = bool(p.get("alarm"))
+    on = alarm and (t * 2.6) % 1.0 < 0.55
+    body = (86, 90, 100)
+    if p.get("screen"):
+        shape(c, rrect(-170, -700, 170, -450, 18), (60, 62, 70), w=7)
+        c.drawRect(skia.Rect.MakeLTRB(-140, -670, 140, -480), fill((20, 40, 30)))
+        for i in range(5):
+            line(c, -120, -650 + i * 34, -50 + (i * 53) % 160, -650 + i * 34, (110, 230, 140), 9, 230)
+    shape(c, poly([(-260, -430), (260, -430), (300, -250), (-300, -250)]), shade(body, 1.15), w=7)   # sloped top
+    shape(c, rrect(-280, -250, 280, 0, 10), body, w=7)
+    for col in range(7):                                                     # toggle switches
+        x = -230 + col * 50
+        c.drawCircle(x, -400, 11, fill((200, 200, 206)))
+        line(c, x, -400, x + (6 if (col + int(t * 0.3)) % 3 else -6), -422, (235, 235, 240), 6)
+    for x in (-180, -70):                                                    # gauges with moving needles
+        c.drawCircle(x, -310, 42, fill((236, 232, 220)))
+        c.drawCircle(x, -310, 42, stroke(INK, 6))
+        a = math.radians(-140 + 100 * (0.5 + 0.5 * math.sin(t * (1.3 if x < -100 else 0.9) + x)))
+        line(c, x, -310, x + math.cos(a) * 32, -310 + math.sin(a) * 32, (200, 40, 40), 5)
+    shape(c, rrect(10, -385, 230, -275, 10), (16, 30, 22), w=6)              # the computer display
+    code = str(p.get("code", "1202")) if alarm else "%02d %02d" % (int(t * 7) % 100, int(t * 3) % 60)
+    if not alarm or on:
+        text(c, code, 120, -312, font(size=54), rgb=(120, 255, 150) if not alarm else (255, 220, 120))
+    if on:
+        c.drawCircle(220, -470, 190, radial((220, -470), 190, [(255, 60, 40, 150), (255, 60, 40, 0)]))
+    shape(c, rrect(160, -510, 280, -440, 12), (255, 60, 50) if on else (110, 40, 40), w=6)      # master alarm
+    if alarm:
+        text(c, "ALARM", 220, -462, font(size=30), rgb=WHITE if on else (180, 160, 160))
+    for i in range(6):                                                       # small status lights
+        if alarm:
+            k = (255, 70, 60) if on and i % 2 else (90, 220, 120)
+        else:
+            k = (90, 220, 120) if (i + int(t * 2)) % 4 else (250, 200, 60)
+        c.drawCircle(-230 + i * 60, -200, 12, fill(k))
+    for i in range(3):
+        shape(c, rrect(-240 + i * 170, -150, -110 + i * 170, -40, 8), shade(body, 0.85), w=5)
+
+
+def _crater(c, p, t):
+    """A crater in the ground: a dark bowl with a bright raised rim (the Moon, or a shell hole)."""
+    w = 420
+    c.drawOval(skia.Rect.MakeLTRB(-w - 10, -76, w + 10, 76), fill((0, 0, 0), 40))
+    c.drawOval(skia.Rect.MakeLTRB(-w + 20, -60, w - 20, 60), linear((0, -60), (0, 60), [(110, 110, 118), (150, 150, 158)]))
+    rim = skia.Path()
+    rim.addOval(skia.Rect.MakeLTRB(-w, -70, w, 70))
+    c.drawPath(rim, stroke((206, 206, 212), 16))
+    c.drawPath(rim, stroke(INK, 6))
+    c.drawOval(skia.Rect.MakeLTRB(-w + 60, -50, w - 120, 40), fill((90, 90, 98), 150))
+
+
+def _boulder(c, p, t):
+    """A big rock (size via "scale"). Several around a crater make a boulder field."""
+    k = colr(p, (150, 148, 150))
+    r = random.Random(str(p.get("x", 0.5)) + str(p.get("seed", 0)))
+    pts = [(math.cos(a) * 130 * r.uniform(0.75, 1.1), -70 + math.sin(a) * 80 * r.uniform(0.75, 1.15))
+           for a in [i * math.tau / 9 for i in range(9)]]
+    pts = [(x, min(y, 0)) for x, y in pts]
+    shape(c, poly(pts), k, w=7)
+    c.drawPath(poly([(-60, -120), (20, -138), (50, -100)]), fill(shade(k, 1.25)))
+    line(c, -20, -60, 40, -40, shade(k, 0.7), 5)
+
+
 def _telescope_big(c, p, t):
     line(c, -60, 0, 0, -200, INK, 10)
     line(c, 60, 0, 0, -200, INK, 10)
@@ -1291,7 +1422,7 @@ def _altar(c, p, t):
         line(c, x, -130, x, -10, shade(k, 0.8), 5)
 
 
-PROP_DRAW = {"car": _car, "coronation_chair": _coronation_chair, "altar": _altar, "wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_camera, "shed": _shed, "chest": _chest, "dune": _dune,
+PROP_DRAW = {"control_panel": _control_panel, "crater": _crater, "boulder": _boulder, "car": _car, "coronation_chair": _coronation_chair, "altar": _altar, "wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_camera, "shed": _shed, "chest": _chest, "dune": _dune,
              "bicycle": _bicycle, "castle": _castle, "house_old": _house_old, "house": _house, "cottage": _cottage, "tent": _tent, "pyramid": _pyramid,
              "temple": _temple, "tree": _tree, "pine": _pine, "palm": _palm, "factory": _factory, "wall": _wall, "tower": _tower,
              "cannon": _cannon, "wagon": _wagon, "statue": _statue, "rocket": _rocket, "plane": _plane, "train": _train,
@@ -1415,6 +1546,11 @@ def screen_effect(c, t, effects, W, H):
     """Effects that cover the whole picture (flash, lightning)."""
     for t0, kind, x in effects or []:
         u = t - t0
+        if kind == "alarm" and 0 <= u < 3.0:                               # a master alarm: red light pulsing for 3 s
+            pulse = 0.5 + 0.5 * math.cos(u * math.tau * 2.6)
+            fade_ = min(1.0, (3.0 - u) / 0.5)
+            c.drawRect(skia.Rect.MakeWH(W, H), radial((W / 2, H * 0.4), H * 0.8, [(255, 40, 30, 0), (255, 30, 20, int(120 * pulse * fade_))]))
+            c.drawRect(skia.Rect.MakeWH(W, H), fill((255, 40, 30), 34 * pulse * fade_))
         if kind in ("flash", "lightning") and 0 <= u < 0.6:
             c.drawRect(skia.Rect.MakeWH(W, H), fill(WHITE, 230 * (1 - u / 0.6) if kind == "flash" else 200 * (u < 0.08 or 0.16 < u < 0.22)))
 

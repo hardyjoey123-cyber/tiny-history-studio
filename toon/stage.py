@@ -25,7 +25,7 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 14     # 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 15     # 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
@@ -52,7 +52,7 @@ MOODS = {"bouncy", "sneaky", "tense", "sad", "epic", "mystery", "stop"}
 SFX = {"ding", "boing", "pop", "whoosh", "thud", "ring", "tick", "sparkle", "slide_up", "slide_down", "sting", "rimshot",
        "crickets", "wah_wah", "heartbeat", "zip", "steps", "scratch", "gasp_hit", "drumroll", "tada",
        "boom", "crackle", "bell_toll", "waves", "wind", "thunder", "splash", "cheer", "quill", "hoofs", "creak",
-       "engine", "click", "crunch", "hammer", "coin", "dig", "step", "scrape", "stone_crack", "car_start", "car_door", "strain"}
+       "engine", "click", "crunch", "hammer", "coin", "dig", "step", "scrape", "stone_crack", "car_start", "car_door", "strain", "alarm"}
 EASES = {"linear": lambda u: clamp(u), "in": ease_in, "out": ease_out, "in_out": ease_in_out, "back": ease_back, "bounce": bounce_out}
 PROP_BOX = {"wright_flyer": (430, 440), "rail": (640, 40), "box_camera": (90, 330), "chest": (110, 150), "ship": (420, 700),
             "boat": (200, 200), "plane": (250, 260), "rocket": (140, 760), "cannon": (160, 160), "wagon": (220, 260), "barrel": (60, 120),
@@ -270,8 +270,8 @@ def validate(script: dict) -> list[str]:
         errs.append(f"too many narration lines ({lines}); keep to 14 or fewer so it fits in 60 seconds")
     words = sum(len(str(b.get("text", "")).split()) for sh in shots if isinstance(sh, dict) for b in sh.get("beats") or []
                 if isinstance(b, dict) and b.get("type") == "line")
-    if words > 165:
-        errs.append(f"narration is {words} words; keep it under 150 so the episode stays under 60 seconds")
+    if words > 190:                                     # 2026-11-29 pace upgrade: episodes aim for 61-72 s (145-170 words)
+        errs.append(f"narration is {words} words; keep it to 145-170 so the episode stays around 61-72 seconds")
     return errs
 
 
@@ -625,7 +625,7 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                 s_fx = {"explosion": [("boom", 1.0)], "fireworks": [("pop", 0.6), ("sparkle", 0.6)], "flash": [("whoosh", 0.5)],
                         "lightning": [("thunder", 1.0)], "splash": [("splash", 0.8)], "smoke_puff": [("whoosh", 0.4)],
                         "sparkle": [("sparkle", 0.6)], "dust": [("thud", 0.5)], "gust": [("wind", 0.8)], "ash": [],
-                        "sand": []}.get(b["kind"], [])
+                        "sand": [], "alarm": [("alarm", 0.7)]}.get(b["kind"], [])
                 if b.get("silent"):
                     s_fx = []
                 for name, g in s_fx:

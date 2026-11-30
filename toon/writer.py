@@ -70,7 +70,12 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
                "lit": true (windows lit, engine running), "size": 0.5-1.5 (fire), "air": height above ground, "rot": degrees,
                "id": "name" (gives the prop a name so prop beats can MOVE it and the camera can follow it as "@name"),
                "pilot": cast id (wright_flyer: drawn lying on the wing), "open": 0-1 (chest lid), "broken": true, "dolly": true,
-               "dry": true (a ship on show indoors, no water)}}   a ship/boat with an "id" sinks below a waterline when its "air" goes negative
+               "dry": true (a ship on show indoors, no water),
+               "alarm": true (control_panel: its master-alarm light flashes, "code": "1202" shown), "screen": true (control_panel: a monitor on top)}}
+      SPACE: inside a spacecraft use indoor "style": "spacecraft" ("outside": "moon"|"earth"|"space" is what the windows show)
+      with a "control_panel" prop (also in an "office" for mission control, with "screen": true); flash an alarm with a prop beat
+      "set": {{"alarm": true}} and/or the effect "alarm" (red light pulsing + beeping). On the Moon: ground "moon", sky "space",
+      far "earth", props "moon_lander", "crater", "boulder". Never put astronauts in a wooden "cabin" (that is a ship's cabin).   a ship/boat with an "id" sinks below a waterline when its "air" goes negative
    "label": {{"text": "Pudding Lane", "sub": "2 September 1666"}}   date and place, shown briefly over the action
    "transition": "cut" (default) | "fade" | "flash"   use fade/flash only for a real jump in time
    "place": [{{"who": cast id, "x": 0-1, "facing": "left"|"right", "expr": ..., "gesture": ..., "look": ..., "hold": PROP}}]
@@ -550,6 +555,9 @@ def revise_staging(script: dict, notes: list[str], take_budget, cfg: dict) -> di
         return None
     if isinstance(new, dict):                                       # an answer with only the changed parts keeps the rest
         new = {**body, **new}
+        restored = lock_narration(new, script)
+        if restored:
+            log.info("re-staging: put the fact-checked words back in %d line(s)", restored)
     why = ("the answer was not a script" if not isinstance(new, dict) else
            "it does not animate: " + "; ".join(validate(new)[:3]) if validate(new) else
            "it breaks the story rules: " + "; ".join(story_problems(new)[:3]) if story_problems(new) else
@@ -566,6 +574,28 @@ def revise_staging(script: dict, notes: list[str], take_budget, cfg: dict) -> di
     new.update(keep)
     new["_craft_open"] = craft_problems(new)
     return new
+
+
+def lock_narration(new: dict, script: dict) -> int:
+    """A re-staging must not change the fact-checked narration. When the writer reworded some lines but kept the same
+    number of lines, put the original text, caption and key words back (in order) instead of throwing the whole re-staging
+    away. Returns how many lines were put back; a different number of lines is left alone (and then refused)."""
+    def lines(s):
+        return [b for sh in s.get("shots") or [] if isinstance(sh, dict) for b in sh.get("beats") or []
+                if isinstance(b, dict) and b.get("type") == "line"]
+    old, cur = lines(script), lines(new)
+    if len(old) != len(cur):
+        return 0
+    n = 0
+    for o, c in zip(old, cur):
+        if str(c.get("text", "")) != str(o.get("text", "")):
+            n += 1
+            for k in ("text", "caption", "key"):
+                if k in o:
+                    c[k] = o[k]
+                else:
+                    c.pop(k, None)
+    return n
 
 
 def reserve_script(number: int) -> dict | None:

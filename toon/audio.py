@@ -368,6 +368,13 @@ def sfx(name: str, dur: float = 0.0) -> np.ndarray:
         t = _t(0.4)
         f = 40 + 90 * np.exp(-t * 25)
         return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 11) * 0.9 + _lp(_noise(0.4, 2), 40) * np.exp(-t * 30) * 1.5).astype(np.float32)
+    if name == "alarm":                                                    # a master-alarm beeping: two tones, 3 s
+        d = max(1.0, min(dur or 3.0, 6.0))
+        t = _t(d)
+        tone = np.where((t * 2.6) % 1.0 < 0.5, 880.0, 660.0)
+        gate = ((t * 5.2) % 1.0 < 0.8).astype(np.float32)
+        y = (np.sign(np.sin(2 * np.pi * np.cumsum(tone) / SR)) * 0.5 + np.sin(2 * np.pi * np.cumsum(tone) / SR) * 0.5) * gate
+        return (_lp(y, 3) * 0.16 * np.minimum(1, (d - t) / 0.2)).astype(np.float32)
     if name == "ring":
         d = 0.9
         t = _t(d)

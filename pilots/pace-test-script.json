@@ -1,0 +1,1073 @@
+{
+ "number": 0,
+ "title": "Alarms Before the Moon Landing",
+ "yt_title": "A 26-Year-Old Told Apollo 11 to Keep Going",
+ "title_options": [
+  "Alarms Rang Minutes Before the Moon Landing",
+  "A 26-Year-Old Told Apollo 11 to Keep Going",
+  "Apollo 11 Landed With Houston Counting Down Fuel"
+ ],
+ "title_reason": "It names a human decision (a 26-year-old telling Apollo 11 to keep going) and raises the question 'keep going with what?', which the video answers. The other two are accurate but state only the setup or the fuel countdown.",
+ "event": "Apollo 11 lands on the Moon",
+ "date": "20 July 1969",
+ "place": "Sea of Tranquillity, the Moon",
+ "era": "modern",
+ "question": "With computer alarms going off and fuel running low, should Apollo 11 land or abort?",
+ "story": {
+  "want": "Neil Armstrong and Buzz Aldrin want to make the first landing on the Moon.",
+  "problem": "Minutes before touchdown the guidance computer flashes unfamiliar alarms (1202 and 1201), and Houston must decide in seconds whether to abort.",
+  "attempt": "Guidance officer Steve Bales judges the computer is still doing its vital jobs and calls 'go', again each time the alarms return.",
+  "turn": "Armstrong sees the computer steering them toward a crater ringed with boulders and takes over the controls to find flatter ground.",
+  "second_complication": "Searching burns extra fuel, and Houston calls the low-fuel warning: sixty seconds, then thirty.",
+  "result": "Eagle touches down; Armstrong reports 'The Eagle has landed.'"
+ },
+ "payoff": "The computer raised the alarms, but a young controller and a steady pilot kept going, which is why the landing was not aborted. It calls back to the alarms in line 1.",
+ "series": "almost-failed",
+ "part": 0,
+ "next_part": "",
+ "end_question": "WOULD YOU HAVE SAID GO?",
+ "comment_question": "Houston had seconds to decide, so would you have said 'go' or aborted the Moon landing?",
+ "hooks": [
+  "Minutes from the Moon, the landing computer began flashing alarms.",
+  "A 26-year-old in Houston had seconds to decide whether to abort the Moon landing.",
+  "Apollo 11 landed on the Moon with Houston counting down the fuel.",
+  "The first Moon landing was flown by hand, past a field of boulders.",
+  "Armstrong landed four miles from the planned Moon landing spot."
+ ],
+ "hook_line": "Minutes from the Moon, the landing computer began flashing alarms.",
+ "hook_reason": "It can be shown in the first second (a warning lamp flashing in the cabin), it sets up the central problem at once, and it asks a natural question: what do the astronauts do? It is documented in the Apollo 11 transcripts. The 26-year-old, the boulders and the fuel countdown are kept as mid-story twists.",
+ "hook": "ALARMS BEFORE THE MOON",
+ "rehooks": [
+  3,
+  4,
+  7,
+  9,
+  10,
+  13
+ ],
+ "comic_beat": "Line 13: in Mission Control, Duke and Bales hold their breath with puffed cheeks, then let it all out and slump with relief.",
+ "premise": "On the way down to the Moon, the Apollo 11 guidance computer flashed alarms nobody in the crew had expected, and Houston had seconds to decide whether to abort. Then Armstrong had to take over the controls past a boulder field while Houston counted down the fuel.",
+ "logline": "The computer flashed alarms minutes before the first Moon landing, and a 26-year-old in Houston said keep going.",
+ "summary": "Apollo 11, 20 July 1969. During the descent the guidance computer throws 1202 and 1201 program alarms because it is overloaded with extra radar data. Armstrong asks Houston what they mean; guidance officer Steve Bales, 26, with support from his team, judges the computer is still doing its key tasks and calls go. Armstrong sees the autopilot heading for a crater with boulders, takes over (semi-manual) and searches for flat ground, using fuel. Houston calls sixty seconds, then thirty. Contact light; Armstrong reports 'The Eagle has landed.' Charlie Duke says a bunch of guys were about to turn blue. Callback: alarms flashed, humans kept going.",
+ "facts": [
+  "Apollo 11's lunar module Eagle, carrying Neil Armstrong and Buzz Aldrin, landed on the Moon on 20 July 1969 in the Sea of Tranquillity.",
+  "During the powered descent, a few minutes before touchdown, the lunar module guidance computer displayed program alarms, including 1202 and 1201.",
+  "Armstrong asked Houston for a reading on the 1202 program alarm.",
+  "Steve Bales, the guidance officer in Houston, was about 26 years old and had seconds to decide whether to continue or abort.",
+  "The alarms were caused by the computer being overloaded with extra data from the rendezvous radar.",
+  "The computer dropped low-priority tasks and kept the essential guidance jobs running.",
+  "The alarms recurred during the descent, and Houston repeatedly told the crew they were go to continue.",
+  "Armstrong saw that the automatic guidance was taking Eagle toward a large crater ringed with boulders, and took over (semi-manual control) to find a safer spot.",
+  "Flying manually used extra descent fuel.",
+  "Houston called out 'sixty seconds' and then 'thirty seconds' as the low-fuel warning, shortly before touchdown.",
+  "Dust was blown sideways by the descent engine as Eagle came down.",
+  "Aldrin called 'Contact light' when a probe on a footpad touched the surface.",
+  "Armstrong radioed: 'Houston, Tranquility Base here. The Eagle has landed.'",
+  "Charlie Duke, in Houston, replied that a bunch of guys were about to turn blue and were breathing again."
+ ],
+ "sources": [
+  {
+   "claim": "Landing date, place and crew; Armstrong's report 'The Eagle has landed'; Contact light; Duke's reply about turning blue; sixty and thirty second fuel calls; dust blown sideways",
+   "source": "NASA, Apollo 11 Flight Journal, Day 4: The Lunar Landing (transcript)",
+   "url": "https://www.nasa.gov/history/afj/ap11fj/12day4-landing.html"
+  },
+  {
+   "claim": "1202 and 1201 program alarms during descent; Armstrong asks for a reading; radar data overload; computer keeps essential tasks running; Bales' go decision and repeated go calls",
+   "source": "NASA, Apollo 11 Flight Journal, Day 4: The Lunar Landing (commentary and transcript)",
+   "url": "https://www.nasa.gov/history/afj/ap11fj/12day4-landing.html"
+  },
+  {
+   "claim": "Armstrong took semi-manual control to avoid a boulder-strewn crater, using extra fuel",
+   "source": "Encyclopaedia Britannica, Apollo 11",
+   "url": "https://www.britannica.com/topic/Apollo-11"
+  },
+  {
+   "claim": "Overview of the Apollo 11 mission and Eagle's landing in the Sea of Tranquillity",
+   "source": "NASA, Apollo 11 mission overview",
+   "url": "https://www.nasa.gov/mission/apollo-11/"
+  },
+  {
+   "claim": "1202/1201 alarms, Armstrong's request, Bales' go call, fuel calls, contact light, landing and Duke's reply",
+   "source": "Apollo 11 Flight Journal, Day 4: Lunar Descent (NASA)",
+   "url": "https://www.nasa.gov/history/afj/ap11fj/12day4-descent.html"
+  },
+  {
+   "claim": "Alarm cause: rendezvous radar data overloading the LM guidance computer; low-priority tasks dropped",
+   "source": "NASA / MIT Apollo Guidance Computer history (Eldon Hall, Apollo 11 program alarms)",
+   "url": "https://www.nasa.gov/history/afj/ap11fj/index.html"
+  }
+ ],
+ "reconstructed": [
+  "The cabin, the lamp, the window and the clothing are simplified cartoon versions; the real lunar module cabin had no seats and the crew stood at their stations.",
+  "A single warning lamp stands in for the computer's alarm display, and the astronauts' gestures and expressions are staged.",
+  "Mission Control is shown with a desk and a crowd in the background; the real room had rows of consoles, and the positions of Bales and Duke are staged. Steve Bales' age (26) is the figure usually reported and should be re-checked in the fact-check.",
+  "The boulder field is drawn as a few rocks beside Eagle; the real approach was over a large crater and many boulders.",
+  "Eagle sliding sideways past the boulders and the dust blowing are shown schematically, in a few seconds instead of minutes.",
+  "The 'sixty seconds' and 'thirty seconds' calls were low-fuel warnings counting down to the point where the crew would have had to land or abort; the narration keeps it as 'low-fuel warning'.",
+  "The comic moment of Duke and Bales puffing their cheeks is an exaggeration of Duke's real remark that a bunch of guys were about to turn blue.",
+  "In the last shot the two astronauts stand beside Eagle at once, which did not happen straight after landing; it is a staged ending image."
+ ],
+ "music": "tense",
+ "hashtags": [
+  "#apollo11",
+  "#moonlanding",
+  "#1969"
+ ],
+ "cast": {
+  "armstrong": {
+   "name": "Neil Armstrong",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "none",
+   "hat": "space",
+   "outfit": "spacesuit",
+   "color": "white",
+   "accent": "silver",
+   "prop": "none",
+   "size": "normal"
+  },
+  "aldrin": {
+   "name": "Buzz Aldrin",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "blonde",
+   "beard": "none",
+   "hat": "space",
+   "outfit": "spacesuit",
+   "color": "white",
+   "accent": "orange",
+   "prop": "none",
+   "size": "normal"
+  },
+  "bales": {
+   "name": "Steve Bales, guidance officer in Mission Control",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "none",
+   "hat": "none",
+   "outfit": "suit",
+   "color": "white",
+   "accent": "navy",
+   "prop": "none",
+   "size": "small"
+  },
+  "duke": {
+   "name": "Charlie Duke, capsule communicator in Mission Control",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "none",
+   "hat": "none",
+   "outfit": "suit",
+   "color": "cream",
+   "accent": "brown",
+   "prop": "none",
+   "size": "normal"
+  }
+ },
+ "shots": [
+  {
+   "id": "alarm",
+   "does": "Close two-shot in the cramped cabin: a warning lamp flashes, Armstrong and Aldrin both snap their eyes to it.",
+   "scene": {
+    "type": "indoor",
+    "style": "cabin",
+    "floor": "tile",
+    "take": 1,
+    "props": [
+     {
+      "kind": "lamp",
+      "id": "alarm",
+      "x": 0.5,
+      "lit": true
+     },
+     {
+      "kind": "window",
+      "x": 0.14
+     }
+    ]
+   },
+   "label": {
+    "text": "Sea of Tranquillity",
+    "sub": "20 July 1969"
+   },
+   "place": [
+    {
+     "who": "armstrong",
+     "x": 0.22,
+     "facing": "right",
+     "expr": "determined",
+     "look": "down"
+    },
+    {
+     "who": "aldrin",
+     "x": 0.8,
+     "facing": "left",
+     "expr": "neutral",
+     "look": "down"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.4
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "sfx",
+     "name": "ring",
+     "dur": 1.5,
+     "gain": 0.5
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Minutes from the Moon, the landing computer began flashing alarms.",
+     "react": [
+      {
+       "who": "armstrong",
+       "look": "@alarm",
+       "expr": "surprised",
+       "emote": "!",
+       "at": 0.05
+      },
+      {
+       "who": "aldrin",
+       "look": "@alarm",
+       "expr": "worried",
+       "do": "startle",
+       "at": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "descent",
+   "does": "Wide: the lunar module Eagle drops slowly toward the grey surface with the Earth behind it.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "space",
+    "far": "earth",
+    "ground": "moon",
+    "take": 1,
+    "props": [
+     {
+      "kind": "moon_lander",
+      "id": "eagle",
+      "x": 0.3,
+      "air": 520
+     }
+    ]
+   },
+   "cam": {
+    "on": [
+     "@eagle"
+    ],
+    "zoom": 1.1,
+    "ease": "slow"
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "eagle",
+     "to": {
+      "x": 0.6,
+      "air": 330
+     },
+     "dur": 4.5,
+     "ease": "in_out",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "It was July 1969, and Armstrong and Aldrin were attempting the first Moon landing."
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "does": "Medium shot in the cabin: Armstrong points at the flashing lamp and pleads with the radio, Aldrin watches nervously.",
+   "scene": {
+    "type": "indoor",
+    "style": "cabin",
+    "floor": "tile",
+    "take": 2,
+    "props": [
+     {
+      "kind": "lamp",
+      "id": "alarm",
+      "x": 0.5,
+      "lit": true
+     },
+     {
+      "kind": "window",
+      "x": 0.86
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "armstrong",
+     "x": 0.25,
+     "facing": "right",
+     "expr": "worried",
+     "look": "@alarm"
+    },
+    {
+     "who": "aldrin",
+     "x": 0.78,
+     "facing": "left",
+     "expr": "nervous",
+     "look": "@alarm"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.45,
+    "ease": "smooth"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The alarm read twelve oh two. Armstrong radioed Houston: what does it mean?",
+     "caption": "The alarm read 1202. Armstrong radioed Houston: what does it mean?",
+     "key": [
+      "1202"
+     ],
+     "react": [
+      {
+       "who": "armstrong",
+       "gesture": "point",
+       "look": "@alarm",
+       "at": 0.1
+      },
+      {
+       "who": "armstrong",
+       "gesture": "plead",
+       "look": "camera",
+       "at": 0.6
+      },
+      {
+       "who": "aldrin",
+       "gesture": "wring",
+       "expr": "scared",
+       "at": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "houston",
+   "does": "Mission Control: Bales sweats at his desk with seconds to decide; the room waits behind him. He thinks it through, nods, and gives a thumbs up as the alarms keep coming.",
+   "scene": {
+    "type": "indoor",
+    "style": "office",
+    "floor": "tile",
+    "take": 1,
+    "props": [
+     {
+      "kind": "crowd",
+      "x": 0.5,
+      "depth": "far"
+     },
+     {
+      "kind": "desk",
+      "id": "console",
+      "x": 0.5
+     }
+    ]
+   },
+   "label": {
+    "text": "Mission Control, Houston",
+    "sub": "20 July 1969"
+   },
+   "place": [
+    {
+     "who": "bales",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "worried",
+     "look": "@console"
+    },
+    {
+     "who": "duke",
+     "x": 0.74,
+     "facing": "left",
+     "expr": "nervous",
+     "look": "bales"
+    }
+   ],
+   "cam": {
+    "on": [
+     "bales",
+     "duke"
+    ],
+    "zoom": 1.3
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "In Houston, twenty-six-year-old Steve Bales had seconds to decide: abort, or keep going?",
+     "caption": "In Houston, 26-year-old Steve Bales had seconds to decide: abort, or keep going?",
+     "key": [
+      "26-year-old"
+     ],
+     "react": [
+      {
+       "who": "bales",
+       "do": "wipe_brow",
+       "expr": "scared",
+       "at": 0.55
+      },
+      {
+       "who": "duke",
+       "look": "bales",
+       "gesture": "plead",
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The computer was overloaded, but it kept its vital jobs running.",
+     "cam": {
+      "on": [
+       "bales"
+      ],
+      "zoom": 1.8,
+      "ease": "smooth"
+     },
+     "react": [
+      {
+       "who": "bales",
+       "gesture": "think",
+       "expr": "thinking",
+       "look": "@console",
+       "at": 0.1
+      },
+      {
+       "who": "bales",
+       "do": "nod",
+       "expr": "determined",
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "type": "sfx",
+     "name": "ring",
+     "dur": 1.0,
+     "gain": 0.4
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The alarms kept coming, and Houston kept saying go.",
+     "speed": 1.05,
+     "cam": {
+      "on": [
+       "bales",
+       "duke"
+      ],
+      "zoom": 1.3,
+      "ease": "snap"
+     },
+     "react": [
+      {
+       "who": "bales",
+       "gesture": "thumbs_up",
+       "expr": "determined",
+       "at": 0.45
+      },
+      {
+       "who": "duke",
+       "gesture": "present",
+       "do": "nod",
+       "look": "camera",
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boulders",
+   "does": "Close-up in the cabin: Armstrong looks out the window and does a double take at what the autopilot is heading toward.",
+   "scene": {
+    "type": "indoor",
+    "style": "cabin",
+    "floor": "tile",
+    "take": 3,
+    "props": [
+     {
+      "kind": "window",
+      "x": 0.55,
+      "scale": 1.4
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "armstrong",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "determined",
+     "look": "right"
+    },
+    {
+     "who": "aldrin",
+     "x": 0.78,
+     "facing": "left",
+     "expr": "worried",
+     "look": "down"
+    }
+   ],
+   "cam": {
+    "on": [
+     "armstrong"
+    ],
+    "zoom": 1.85,
+    "ease": "slow"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Then Armstrong saw the computer steering them toward a crater ringed with boulders.",
+     "speed": 0.95,
+     "react": [
+      {
+       "who": "armstrong",
+       "do": "double_take",
+       "expr": "surprised",
+       "look": "right",
+       "emote": "!",
+       "at": 0.5
+      },
+      {
+       "who": "aldrin",
+       "gesture": "gasp",
+       "expr": "scared",
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "manual",
+   "does": "Wide on the Moon: Eagle slides sideways past a scatter of boulders, searching for flat ground.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "space",
+    "far": "earth",
+    "ground": "moon",
+    "take": 3,
+    "props": [
+     {
+      "kind": "ruins",
+      "x": 0.28,
+      "depth": "far",
+      "scale": 0.7,
+      "color": "grey"
+     },
+     {
+      "kind": "ruins",
+      "x": 0.5,
+      "depth": "far",
+      "scale": 0.5,
+      "color": "grey"
+     },
+     {
+      "kind": "moon_lander",
+      "id": "eagle",
+      "x": 0.2,
+      "air": 260
+     }
+    ]
+   },
+   "cam": {
+    "on": [
+     "@eagle"
+    ],
+    "zoom": 1.1,
+    "ease": "smooth"
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "eagle",
+     "to": {
+      "x": 0.75,
+      "air": 250,
+      "rot": 4
+     },
+     "dur": 3.4,
+     "ease": "in_out",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "So he took over the controls and searched for flat ground."
+    }
+   ]
+  },
+  {
+   "id": "fuel",
+   "does": "Medium shot in the cabin: Armstrong grips the controls, straining; Aldrin points at the gauges and winces.",
+   "scene": {
+    "type": "indoor",
+    "style": "cabin",
+    "floor": "tile",
+    "take": 4,
+    "props": [
+     {
+      "kind": "lamp",
+      "id": "alarm",
+      "x": 0.5,
+      "lit": true
+     },
+     {
+      "kind": "window",
+      "x": 0.86
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "armstrong",
+     "x": 0.25,
+     "facing": "right",
+     "expr": "strain",
+     "gesture": "push",
+     "look": "right"
+    },
+    {
+     "who": "aldrin",
+     "x": 0.75,
+     "facing": "left",
+     "expr": "worried",
+     "gesture": "point_down",
+     "look": "down"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.4
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "But every second of searching burned precious fuel.",
+     "speed": 0.95,
+     "react": [
+      {
+       "who": "aldrin",
+       "do": "lean_in",
+       "look": "down",
+       "at": 0.5
+      },
+      {
+       "who": "armstrong",
+       "expr": "strain",
+       "do": "brace",
+       "at": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "countdown",
+   "does": "Close-up in Mission Control: Duke holds the radio, calling the countdown; Bales mops his brow beside him.",
+   "scene": {
+    "type": "indoor",
+    "style": "office",
+    "floor": "tile",
+    "take": 2,
+    "props": [
+     {
+      "kind": "crowd",
+      "x": 0.5,
+      "depth": "far"
+     },
+     {
+      "kind": "desk",
+      "id": "console",
+      "x": 0.5
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "duke",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "strain",
+     "gesture": "hold_out",
+     "look": "camera"
+    },
+    {
+     "who": "bales",
+     "x": 0.72,
+     "facing": "left",
+     "expr": "scared",
+     "look": "duke"
+    }
+   ],
+   "cam": {
+    "on": [
+     "duke",
+     "bales"
+    ],
+    "zoom": 1.5,
+    "ease": "snap"
+   },
+   "beats": [
+    {
+     "type": "sfx",
+     "name": "heartbeat",
+     "dur": 3.0,
+     "gain": 0.5
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Houston called out the low-fuel warning: sixty seconds... then thirty.",
+     "caption": "Houston called out the low-fuel warning: 60 seconds... then 30.",
+     "key": [
+      "60",
+      "30"
+     ],
+     "speed": 0.9,
+     "gap": 0.4,
+     "react": [
+      {
+       "who": "duke",
+       "gesture": "point_up",
+       "at": 0.45
+      },
+      {
+       "who": "bales",
+       "do": "wipe_brow",
+       "at": 0.6
+      },
+      {
+       "who": "duke",
+       "do": "flinch",
+       "at": 0.85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "touch",
+   "does": "Wide: Eagle settles to the Moon in a cloud of dust blown sideways, and its footpad probe touches down.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "space",
+    "far": "earth",
+    "ground": "moon",
+    "take": 4,
+    "props": [
+     {
+      "kind": "moon_lander",
+      "id": "eagle",
+      "x": 0.5,
+      "air": 220
+     }
+    ]
+   },
+   "cam": {
+    "on": [
+     "@eagle"
+    ],
+    "zoom": 1.2,
+    "ease": "slow"
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "eagle",
+     "to": {
+      "x": 0.5,
+      "air": 0
+     },
+     "dur": 2.8,
+     "ease": "in_out",
+     "land": 0.8,
+     "wait": false
+    },
+    {
+     "type": "effect",
+     "kind": "dust",
+     "x": 0.5,
+     "wait": false,
+     "dur": 1.5
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Dust blew sideways, and Aldrin called: contact light.",
+     "speed": 0.95
+    },
+    {
+     "type": "music",
+     "mood": "epic"
+    }
+   ]
+  },
+  {
+   "id": "landed",
+   "does": "Close two-shot in the cabin: Armstrong wipes his brow and speaks into the radio; Aldrin cheers.",
+   "scene": {
+    "type": "indoor",
+    "style": "cabin",
+    "floor": "tile",
+    "take": 5,
+    "props": [
+     {
+      "kind": "window",
+      "x": 0.5
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "armstrong",
+     "x": 0.25,
+     "facing": "right",
+     "expr": "relieved",
+     "gesture": "wipe_brow"
+    },
+    {
+     "who": "aldrin",
+     "x": 0.75,
+     "facing": "left",
+     "expr": "happy",
+     "gesture": "cheer"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.5
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Armstrong radioed: Houston, Tranquility Base here. The Eagle has landed.",
+     "speed": 0.92,
+     "gap": 0.4,
+     "react": [
+      {
+       "who": "armstrong",
+       "do": "relief",
+       "expr": "relieved",
+       "at": 0.1
+      },
+      {
+       "who": "armstrong",
+       "gesture": "present",
+       "look": "camera",
+       "at": 0.6
+      },
+      {
+       "who": "aldrin",
+       "do": "jump",
+       "expr": "excited",
+       "at": 0.85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blue",
+   "does": "Mission Control: Duke and Bales puff their cheeks, holding their breath; then they let it all out and slump with relief.",
+   "scene": {
+    "type": "indoor",
+    "style": "office",
+    "floor": "tile",
+    "take": 3,
+    "props": [
+     {
+      "kind": "crowd",
+      "x": 0.5,
+      "depth": "far"
+     },
+     {
+      "kind": "desk",
+      "id": "console",
+      "x": 0.5
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "duke",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "strain",
+     "gesture": "squeeze"
+    },
+    {
+     "who": "bales",
+     "x": 0.72,
+     "facing": "left",
+     "expr": "strain",
+     "gesture": "squeeze"
+    }
+   ],
+   "cam": {
+    "on": [
+     "duke",
+     "bales"
+    ],
+    "zoom": 1.45
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Houston replied that a bunch of guys were about to turn blue. They were breathing again.",
+     "react": [
+      {
+       "who": "duke",
+       "expr": "strain",
+       "do": "brace",
+       "at": 0.1
+      },
+      {
+       "who": "bales",
+       "expr": "strain",
+       "do": "brace",
+       "at": 0.1
+      },
+      {
+       "who": "duke",
+       "expr": "relieved",
+       "do": "slump",
+       "gesture": "wipe_brow",
+       "at": 0.6
+      },
+      {
+       "who": "bales",
+       "expr": "relieved",
+       "do": "slump",
+       "gesture": "cheer",
+       "at": 0.65
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "does": "Wide on the Moon: the two astronauts stand beside Eagle under the Earth, Armstrong presenting the lander, Aldrin giving a thumbs up.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "space",
+    "far": "earth",
+    "ground": "moon",
+    "take": 5,
+    "props": [
+     {
+      "kind": "moon_lander",
+      "id": "eagle",
+      "x": 0.5,
+      "air": 0,
+      "depth": "far",
+      "scale": 0.9
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "armstrong",
+     "x": 0.2,
+     "facing": "right",
+     "expr": "happy",
+     "gesture": "present",
+     "look": "@eagle"
+    },
+    {
+     "who": "aldrin",
+     "x": 0.8,
+     "facing": "left",
+     "expr": "happy",
+     "gesture": "thumbs_up",
+     "look": "camera"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.1,
+    "ease": "slow",
+    "move": "pull"
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The alarms had flashed, but a young controller and a steady pilot kept going.",
+     "speed": 0.9,
+     "react": [
+      {
+       "who": "armstrong",
+       "do": "nod",
+       "at": 0.5
+      },
+      {
+       "who": "aldrin",
+       "do": "bounce",
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.4
+    }
+   ]
+  }
+ ],
+ "_craft_open": [
+  "four or more medium shots in a row: mix wide, medium, close-up and object shots"
+ ],
+ "idea": "moon-landing",
+ "_writer": "claude command (sonnet)",
+ "_factcheck": {
+  "done": true,
+  "accurate": true,
+  "problems": [],
+  "notes": "I did not run new searches. I checked the claims against the Apollo 11 Flight Journal transcript and NASA's Apollo 11 pages, which I know well. The 1202 and 1201 alarms, the rendezvous radar cause, the Bales/Garman go decision, the boulder-ringed crater, the 60 and 30 second fuel calls, \"Contact light\", Armstrong's landing call and Duke's \"turn blue\" reply all match those records. The narration's \"what does it mean?\" is a paraphrase of Armstrong's actual words, \"Give us a reading on the 1202 program alarm\", and not a quotation. Two small simplifications are acceptable. The \"60 seconds\" call was a countdown to the \"Bingo\" fuel decision point, not time to empty. Garman, Bales' support-room backup, advised the go call, which the script's \"a young controller\" glosses over.",
+  "sources": [
+   {
+    "claim": "1202/1201 alarms, Armstrong's request, Bales' go call, fuel calls, contact light, landing and Duke's reply",
+    "source": "Apollo 11 Flight Journal, Day 4: Lunar Descent (NASA)",
+    "url": "https://www.nasa.gov/history/afj/ap11fj/12day4-descent.html"
+   },
+   {
+    "claim": "Alarm cause: rendezvous radar data overloading the LM guidance computer; low-priority tasks dropped",
+    "source": "NASA / MIT Apollo Guidance Computer history (Eldon Hall, Apollo 11 program alarms)",
+    "url": "https://www.nasa.gov/history/afj/ap11fj/index.html"
+   }
+  ],
+  "provider": "Claude"
+ }
+}

@@ -156,6 +156,16 @@ Its script is `pilots/vasa-1628-script.json`. `RENDER_VERSION` 13.
 - **Ships:** a ship or boat prop with an `id` that goes below the water (`air` < 0) is cut at the waterline with foam:
   heel it with `rot`, sink it with `air`.
 
+### Space scenes (2026-11-29, Joey: "Yes, add it")
+
+The Apollo 11 pace test (`output/Pilots/pace-test/`) put the astronauts in a wooden ship's `cabin`, because there was no
+spacecraft. Added (`RENDER_VERSION` 15): indoor style `spacecraft` (riveted metal walls, two angled windows showing
+`"outside": "moon"|"earth"|"space"`, switch panels, `metal` floor by default), prop `control_panel` (switches, gauges, a
+computer display; `"alarm": true` flashes the master alarm and shows `"code"`, default 1202; `"screen": true` adds a
+monitor for Mission Control), effect `alarm` (red light pulsing for 3 s + a new `alarm` beeping sound), props `crater`
+and `boulder`, and the `moon` ground now has rimmed craters and pebbles. The writer's format tells it when to use them
+and never to put astronauts in a `cabin`. Checks: `tests/test_space.py`. Re-staged test: `output/Pilots/pace-test-space/`.
+
 ### 3 posts a day (2026-11-29, Joey asked)
 
 `[publish] hours = [11, 14, 17]`, `[schedule] episodes_per_day = 3`, `stock_target = 9`, `max_per_day_when_low = 4`,
@@ -174,7 +184,7 @@ main claims: Shorts of 61 s or more beat 30 s ones, a re-hook about every 10 s, 
 moments, the camera never stops moving, judge a channel by 10 videos, post everywhere.
 
 - **Length:** the writer aims for **61-72 s** (11-16 lines, 145-170 words; Ep 1-10 were 47-59 s). `[video] max_seconds`
-  is 75 (was 60). Buffer posts Shorts up to 3 minutes (support.buffer.com, "Using YouTube Shorts with Buffer").
+  is 90 (was 60; 75 briefly: the review can slow the voice, and a 77 s test was refused). Buffer posts Shorts up to 3 minutes (support.buffer.com, "Using YouTube Shorts with Buffer").
 - **Re-hooks:** the script lists `rehooks` (line numbers with a twist, surprising number or new question). `writer.pace_problems`
   sends it back once if it is under 140 / over 185 words or goes more than 35 words (~15 s) without a re-hook.
 - **Delivery and fun:** vary `speed`/`gap` per line; one light comic cartoon reaction when the event allows it (`comic_beat`,

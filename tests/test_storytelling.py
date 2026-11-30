@@ -84,9 +84,15 @@ class Writer(unittest.TestCase):
             new = writer.revise_staging(s, ["slow_open: nothing moves"], lambda: True, cfg)
         self.assertEqual(new["shots"][0]["cam"]["zoom"], 1.6)
         self.assertEqual(new["_factcheck"], {"done": True})
-        changed = copy.deepcopy(moved)
+        changed = copy.deepcopy(moved)                                  # a reworded line: the checked words are put back
         changed["shots"][0]["beats"][3]["text"] = "A made-up new claim."
         with mock.patch.object(writer, "_call", return_value=changed):
+            new = writer.revise_staging(s, ["x"], lambda: True, cfg)
+        self.assertEqual(writer.narration(new), writer.narration(s))
+        self.assertEqual(new["shots"][0]["cam"]["zoom"], 1.6)
+        extra = copy.deepcopy(moved)                                    # an added line can't be matched up: thrown away
+        extra["shots"][0]["beats"].append({"type": "line", "who": "narrator", "text": "A made-up new claim."})
+        with mock.patch.object(writer, "_call", return_value=extra):
             self.assertIsNone(writer.revise_staging(s, ["x"], lambda: True, cfg))
 
 
