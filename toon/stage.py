@@ -275,6 +275,40 @@ def validate(script: dict) -> list[str]:
     return errs
 
 
+def _look_dicts(script: dict):
+    for sh in script.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        for p in sh.get("place") or []:
+            if isinstance(p, dict):
+                yield p
+        for b in sh.get("beats") or []:
+            if isinstance(b, dict):
+                yield b
+                for r in b.get("react") or []:
+                    if isinstance(r, dict):
+                        yield r
+
+
+def tidy(script: dict) -> int:
+    """Drop 'look' targets that point at nothing on stage (2026-11-29: Ep 15 failed on one).
+    A wrong glance is cosmetic, so it is removed instead of failing the episode. Returns how many were dropped."""
+    if not isinstance(script, dict) or not any("look must be" in e for e in validate(script)):
+        return 0
+    dropped = 0
+    for d in list(_look_dicts(script)):
+        look = d.get("look")
+        if not look or look in LOOKS:
+            continue
+        before = sum("look must be" in e for e in validate(script))
+        del d["look"]
+        if sum("look must be" in e for e in validate(script)) < before:
+            dropped += 1
+        else:
+            d["look"] = look
+    return dropped
+
+
 def _check_acting(b: dict, tag: str, onstage: set) -> list[str]:
     errs = []
     if b.get("expr") and b["expr"] not in EXPRESSIONS:

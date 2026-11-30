@@ -15,7 +15,7 @@ import re
 
 from . import hscenes, paths, people, review
 from .rigs import EXPRESSIONS, GESTURES
-from .stage import ACTIONS, CAM_EASE, EASES, EMOTES, ITEMS, LOOKS, MOODS, ONESHOTS, SFX, validate
+from .stage import ACTIONS, CAM_EASE, EASES, EMOTES, ITEMS, LOOKS, MOODS, ONESHOTS, SFX, tidy, validate
 from .things import KINDS as THING_KINDS
 from .voice import TONES
 
@@ -620,6 +620,7 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
         if not take_budget():
             raise WriterUnavailable("the daily limit of AI calls was reached")
         script = _call(["--tools", ""], SYSTEM, prompt + feedback, cfg)
+        tidy(script)                                                  # drop glances at nothing instead of failing
         similar = None if (idea or {}).get("part") == 2 else too_similar(script, c)          # a part 2 shares its event
         problems = validate(script) + story_problems(script) + ([similar] if similar else [])
         craft = craft_problems(script) + pace_problems(script) if isinstance(script, dict) else []
@@ -637,6 +638,7 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
                       "and return the full corrected script:\n" + json.dumps(fc["problems"], ensure_ascii=False))
         try:
             fixed = _call(["--tools", ""], SYSTEM, fix_prompt, cfg)
+            tidy(fixed)
             if not validate(fixed):
                 script = fixed
                 fc["corrected"] = True
@@ -686,6 +688,7 @@ def revise_staging(script: dict, notes: list[str], take_budget, cfg: dict) -> di
         return None
     if isinstance(new, dict):                                       # an answer with only the changed parts keeps the rest
         new = {**body, **new}
+        tidy(new)
         restored = lock_narration(new, script)
         if restored:
             log.info("re-staging: put the fact-checked words back in %d line(s)", restored)
