@@ -299,6 +299,8 @@ https://www.animationmentor.com/?p=87279).
 
 - **Camera keeps leaning people in frame** (`stage._cam_target`): a person's frame width now includes their head, so someone leaning far back to tug is not cut off; a fixed zoom is loosened when a person and the thing they work on do not both fit (found in the preview at 0:22).
 
+- **Quieter effects + more facts** (Joey, same evening): all sound effects 3 dB down (`audio.FX_LEVEL` 0.39, was 0.55). The writer's FACTS rule: most lines carry one concrete true detail (number, name, date, object, comparison), at least three "most people don't know" facts, end on the most surprising one, 10+ sourced items in `facts`; `writer.fact_problems` sends thin scripts back. The Stone of Destiny preview script gained 4 checked facts (152 kilos; draped in a Saltire; nobody prosecuted; home to Scotland in 1996 but lent for coronations, Charles III 2023). Flag prop: `"saltire": true` draws Scotland's flag.
+
 Still not done: hands and held objects are kept in frame only by the writer's instructions and the existing review
 (no automatic "hands visible" check yet); follow-through is only on hats, hair and hems (no capes, sashes, feathers or
 props in the hand); weight shifts are for standing people only (walks already drop weight onto each step); no sound for

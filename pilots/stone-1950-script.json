@@ -30,7 +30,11 @@
   "As it was removed from under the Coronation Chair it crashed to the floor and broke into two pieces.",
   "The three men dragged the larger piece using Hamilton's coat; Hamilton carried the smaller piece to the car waiting outside.",
   "A policeman appeared; Hamilton and Matheson fell into a lovers' clinch, and the policeman stopped and chatted with them although it was about 5 a.m.",
-  "The stone, repaired in Glasgow, was found on 11 April 1951 on the site of the high altar at Arbroath Abbey."
+  "The stone, repaired in Glasgow, was found on 11 April 1951 on the site of the high altar at Arbroath Abbey.",
+  "The stone was found at Arbroath Abbey draped in a Saltire, Scotland's flag.",
+  "None of the four students was ever prosecuted.",
+  "On St Andrew's Day 1996 the stone was officially returned to Scotland and kept at Edinburgh Castle.",
+  "It was returned on the understanding that it would go back to Westminster Abbey for coronations; it was used at the coronation of King Charles III on 6 May 2023."
  ],
  "sources": [
   {
@@ -47,6 +51,16 @@
    "claim": "336 lb (152 kg)",
    "source": "Wikipedia, 'Stone of Scone'",
    "url": "https://en.wikipedia.org/wiki/Stone_of_Scone"
+  },
+  {
+   "claim": "Draped in a Saltire at Arbroath; no one charged/prosecuted",
+   "source": "The Scotsman, 'On this day, 1951: The Stone of Destiny'; History.com, 'What Is the Stone of Scone?'",
+   "url": "https://history.com/news/what-is-the-stone-of-scone"
+  },
+  {
+   "claim": "Returned to Scotland on St Andrew's Day 1996, may be borrowed for coronations",
+   "source": "Press and Journal, 'When the Stone of Destiny returned to Scotland 25 years ago'; Historic Environment Scotland blog 'The story of the Stone of Destiny' (2023)",
+   "url": "https://blog.historicenvironment.scot/2023/05/the-story-of-the-stone-of-destiny"
   }
  ],
  "reconstructed": [
@@ -453,7 +467,7 @@
      "type": "line",
      "who": "narrator",
      "tone": "tense",
-     "text": "One problem. It weighs as much as two grown men.",
+     "text": "One problem. It weighs a hundred and fifty-two kilos, as much as two grown men.",
      "stress": [
       "two"
      ],
@@ -463,6 +477,10 @@
        "look": "@stone",
        "at": 0.0
       }
+     ],
+     "caption": "One problem. It weighs 152 kilos, as much as two grown men.",
+     "key": [
+      "152 kilos"
      ]
     },
     {
@@ -1000,6 +1018,13 @@
      {
       "kind": "altar",
       "x": 0.5
+     },
+     {
+      "kind": "flag",
+      "x": 0.72,
+      "saltire": true,
+      "id": "saltire",
+      "air": -600
      }
     ]
    },
@@ -1038,6 +1063,74 @@
      "text": "Four months later, it turned up in Scotland, at Arbroath Abbey... in one piece.",
      "stress": [
       "one"
+     ]
+    },
+    {
+     "type": "prop",
+     "id": "saltire",
+     "to": {
+      "air": 0
+     },
+     "dur": 0.8,
+     "ease": "back",
+     "land": 0.4,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "warm",
+     "text": "Draped in Scotland's flag.",
+     "cam": {
+      "on": [
+       "@mended",
+       "@saltire"
+      ],
+      "zoom": 1.4,
+      "ease": "smooth"
+     }
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "wry",
+     "text": "And nobody was ever prosecuted.",
+     "stress": [
+      "nobody"
+     ]
+    },
+    {
+     "type": "effect",
+     "kind": "sparkle",
+     "x": 0.5,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "In 1996, Britain sent the stone home to Scotland for good...",
+     "caption": "In 1996, it went home to Scotland for good...",
+     "cam": {
+      "on": [
+       "@mended"
+      ],
+      "frame": "thing",
+      "zoom": 2.0,
+      "ease": "smooth"
+     },
+     "flow": true
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "text": "but it still travels south for coronations. King Charles was crowned over it in 2023.",
+     "stress": [
+      "Charles"
+     ],
+     "key": [
+      "2023"
      ]
     }
    ]

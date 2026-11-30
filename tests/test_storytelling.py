@@ -38,8 +38,9 @@ class Writer(unittest.TestCase):
         for s in (vasa(), wright()):
             self.assertEqual(stage.validate(s), [])
             self.assertEqual(writer.story_problems(s), [])
-            # these approved examples predate the narrator's tones (2026-11-29), so the tone rule is left out for them
-            self.assertEqual([e for e in writer.craft_problems(s) if "'tone'" not in e], [], s["title"])
+            # these approved examples predate the narrator's tones and the facts rule (2026-11-29), so those are left out
+            newer = ("'tone'", "'facts'", "concrete detail")
+            self.assertEqual([e for e in writer.craft_problems(s) if not any(n in e for n in newer)], [], s["title"])
 
     def test_missing_story_payoff_series_and_titles_are_sent_back(self):
         s = vasa()

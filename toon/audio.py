@@ -681,6 +681,9 @@ def sfx(name: str, dur: float = 0.0) -> np.ndarray:
 
 
 # ================================================================ the mix
+FX_LEVEL = 0.39       # all sound effects (was 0.55; Joey 2026-11-29: "a bit more quieter", about 3 dB down)
+
+
 def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
     """Dialogue + music (ducked under speech) + effects -> one 48 kHz stereo WAV. Returns level numbers."""
     total = timeline["duration"]
@@ -696,7 +699,7 @@ def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
     fx = np.zeros(n, dtype=np.float32)
     for s in timeline["sfx"]:
         t0, name, gain = s[0], s[1], s[2] if len(s) > 2 else 0.8
-        put(fx, sfx(name, s[3] if len(s) > 3 else 0.0), t0, gain * 0.55)
+        put(fx, sfx(name, s[3] if len(s) > 3 else 0.0), t0, gain * FX_LEVEL)
     mus = music_track(timeline, seed) * 0.42
     # ducking: music drops while anyone is speaking (fast down, slow back up)
     speech = np.zeros(n, dtype=np.float32)

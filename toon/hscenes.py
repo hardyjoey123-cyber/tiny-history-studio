@@ -1014,6 +1014,16 @@ def _flag(c, p, t):
     for i in range(10, -1, -1):
         fl.lineTo(i * 22, -380 + math.sin(t * 5 + i * 0.6) * 12 * i / 10)
     fl.close()
+    if p.get("saltire"):                                                   # Scotland's flag: a white X on blue
+        c.drawPath(fl, fill((0, 94, 184)))
+        c.save()
+        c.clipPath(fl, True)
+        for a, b in (((0, -520), (220, -380)), ((0, -380), (220, -520))):
+            wv = lambda i: math.sin(t * 5 + i * 0.6) * 12 * i / 10
+            line(c, a[0], a[1] + wv(a[0] / 22), b[0], b[1] + wv(b[0] / 22), WHITE, 26)
+        c.restore()
+        c.drawPath(fl, stroke(INK, 6))
+        return
     shape(c, fl, colr(p, (200, 50, 50)), w=6)
 
 

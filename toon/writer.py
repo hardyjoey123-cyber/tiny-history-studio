@@ -74,7 +74,7 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
                "lit": true (windows lit, engine running), "size": 0.5-1.5 (fire), "air": height above ground, "rot": degrees,
                "id": "name" (gives the prop a name so prop beats can MOVE it and the camera can follow it as "@name"),
                "pilot": cast id (wright_flyer: drawn lying on the wing), "open": 0-1 (chest lid), "broken": true, "dolly": true,
-               "dry": true (a ship on show indoors, no water),
+               "dry": true (a ship on show indoors, no water), "saltire": true (flag: Scotland's white X on blue),
                "alarm": true (control_panel: its master-alarm light flashes, "code": "1202" shown), "screen": true (control_panel: a monitor on top)}}
       SPACE: inside a spacecraft use indoor "style": "spacecraft" ("outside": "moon"|"earth"|"space" is what the windows show)
       with a "control_panel" prop (also in an "office" for mission control, with "screen": true); flash an alarm with a prop beat
@@ -137,6 +137,12 @@ Every line is cause and effect ("so", "but", "then"), never a list of facts. Pla
 Keep background only when it helps the viewer understand the story. LENGTH: aim for 61-72 seconds: 11-16 narration lines,
 145-170 words (Shorts of a minute or more do much better than short ones; the example pilot below is shorter than this). Fill the
 minute with MORE STORY (a second complication, a consequence, a surprising detail, a comparison), never with filler or slow talk.
+FACTS (Joey 2026-11-29: "more facts that keep people actually interested"): pack the story with TRUE, SPECIFIC, SURPRISING
+details woven into the action, never a dry list. Most lines carry one concrete thing: a number ("152 kilograms"), a name,
+a date, a real object or place, or a comparison everyone can picture ("as heavy as two grown men"). Include at least three
+"most people don't know this" facts (the odd detail, the unexpected consequence, what happened next and is still true
+today) and end on the most surprising true fact you have. Prefer one vivid exact detail over a vague summary ("they hid it
+in a Ford Anglia" beats "they hid it"). At least 10 items in "facts", every one checkable and sourced.
 RE-HOOKS: about every 10 seconds (every 2-3 lines, never more than 35 words apart) give the viewer a new reason to stay: a twist
 ("but..."), a surprising number, a reversal or a new open question. List those line numbers in "rehooks".
 DELIVERY: read it like a person telling a friend a great story, not like an announcer. EVERY line gets a "tone" that fits its job
@@ -335,6 +341,26 @@ def delivery_problems(shots: list) -> list[str]:
     return out
 
 
+CONCRETE = re.compile(r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|"
+                      r"hundred|thousand|million|half|first|last|only)\b|\b[A-Z][a-z]{2,}", re.M)
+
+
+def fact_problems(script: dict) -> list[str]:
+    """Too few facts, or too many lines with nothing concrete in them (Joey 2026-11-29: "more facts")."""
+    out = []
+    facts = [f for f in script.get("facts") or [] if str(f).strip()]
+    if len(facts) < 10:
+        out.append(f"only {len(facts)} items in 'facts': weave in more true, specific, surprising details (at least 10)")
+    lines = [str(b.get("text", "")) for sh in script.get("shots") or [] if isinstance(sh, dict)
+             for b in sh.get("beats") or [] if isinstance(b, dict) and b.get("type") == "line"]
+    # a capital at the start of a sentence is not a name: look past the first word of each sentence
+    vague = [t for t in lines if not CONCRETE.search(re.sub(r"(^|[.!?]\s+)\w+", " ", t))]
+    if lines and len(vague) > len(lines) * 0.5:
+        out.append(f"{len(vague)} of {len(lines)} lines have no concrete detail (number, name, date, object, comparison), e.g. '"
+                   + vague[0][:50] + "': give most lines one specific true fact")
+    return out
+
+
 def craft_problems(script: dict) -> list[str]:
     """The storytelling standard (Joey's brief, 2026-11-29). Sent back to the writer for a correction; if some remain after
     the last try the episode is still made, and they are listed in its quality report (never a reason to post nothing)."""
@@ -385,7 +411,7 @@ def craft_problems(script: dict) -> list[str]:
                     first_acted = not screen and (early_react or lead_in)
                 if not acted:
                     unacted.append(f"line {li} ('{str(b.get('text', ''))[:40]}')")
-    errs += verb_problems(shots) + delivery_problems(shots)
+    errs += verb_problems(shots) + delivery_problems(shots) + fact_problems(script)
     if first_acted is False:
         errs.append("the first second must show action: in shot 1, a prop beat, item or action before line 1, or a react with a "
                     "gesture/do at 'at' <= 0.3, performing what line 1 says")
