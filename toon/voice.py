@@ -602,19 +602,22 @@ def cb_batch(items: list[tuple[str, str]], lex: dict, progress=None) -> list[np.
             ex, cfg = CB_TONES.get(tone, CB_TONES["warm"])
             job["items"].append({"text": cb_text(text, lex), "exaggeration": ex, "cfg": cfg, "out": str(tmp / f"{k:03d}.wav")})
         (tmp / "job.json").write_text(json.dumps(job), encoding="utf-8")
-        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", TQDM_DISABLE="1")
         try:
-            p = subprocess.Popen([str(py), str(Path(__file__).with_name("cb_worker.py")), str(tmp / "job.json")],
-                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
-                                 env=env, creationflags=getattr(paths, "NO_WINDOW", 0))
-            n = 0
-            for line in p.stdout:
-                if not line.startswith("model"):
-                    n += 1
-                    if progress:
-                        progress(n / len(items) * 100, f"voice: part {n} of {len(items)}")
-            err = p.stderr.read()
-            if p.wait(timeout=3600) != 0:
+            # stderr goes to a file: Chatterbox prints progress bars there, and an unread pipe fills up and freezes it
+            with open(tmp / "stderr.txt", "w", encoding="utf-8", errors="replace") as errf:
+                p = subprocess.Popen([str(py), str(Path(__file__).with_name("cb_worker.py")), str(tmp / "job.json")],
+                                     stdout=subprocess.PIPE, stderr=errf, text=True, encoding="utf-8", errors="replace",
+                                     env=env, creationflags=getattr(paths, "NO_WINDOW", 0))
+                n = 0
+                for line in p.stdout:
+                    if re.match(r"\d+s ", line):              # one line per finished item ("12s They've come...")
+                        n += 1
+                        if progress:
+                            progress(n / len(items) * 100, f"voice: part {n} of {len(items)}")
+                rc = p.wait(timeout=3600)
+            err = (tmp / "stderr.txt").read_text(encoding="utf-8", errors="replace")
+            if rc != 0:
                 (paths.ROOT / "data").mkdir(exist_ok=True)
                 (paths.ROOT / "data" / "chatterbox-error.txt").write_text(err[-4000:], encoding="utf-8")
                 return None
