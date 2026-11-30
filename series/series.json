@@ -1,11 +1,40 @@
 {
  "_about": "Recognisable series for TINY HISTORY (added 2026-11-29). Every episode still has to work on its own. The writer picks one of these ids for 'series' (or 'standalone' when none fits honestly). backlog.json suggests one per topic.",
  "series": [
-  {"id": "almost-failed", "name": "Inventions That Almost Failed", "for": "an invention, first attempt or discovery that very nearly did not work or was nearly ignored"},
-  {"id": "strange-solutions", "name": "History's Strangest Solutions", "for": "a real problem solved in an odd, clever or desperate way"},
-  {"id": "one-decision", "name": "One Decision That Changed History", "for": "one choice by one person or group, and what it caused"},
-  {"id": "plans-went-wrong", "name": "Plans That Went Wrong", "for": "a big plan that backfired or ended the opposite way"},
-  {"id": "lost-and-found", "name": "Lost and Found", "for": "something lost, buried or forgotten, and how it was found again"},
-  {"id": "standalone", "name": "", "for": "a good story that fits none of the series"}
+  {
+   "id": "almost-failed",
+   "name": "Inventions That Almost Failed",
+   "for": "an invention, first attempt or discovery that very nearly did not work or was nearly ignored"
+  },
+  {
+   "id": "strange-solutions",
+   "name": "History's Strangest Solutions",
+   "for": "a real problem solved in an odd, clever or desperate way"
+  },
+  {
+   "id": "one-decision",
+   "name": "One Decision That Changed History",
+   "for": "one choice by one person or group, and what it caused"
+  },
+  {
+   "id": "plans-went-wrong",
+   "name": "Plans That Went Wrong",
+   "for": "a big plan that backfired or ended the opposite way"
+  },
+  {
+   "id": "lost-and-found",
+   "name": "Lost and Found",
+   "for": "something lost, buried or forgotten, and how it was found again"
+  },
+  {
+   "id": "history-myths",
+   "name": "History Myths Busted",
+   "for": "something almost everyone believes about the past that is wrong: open on the myth, then show what really happened and where the myth came from"
+  },
+  {
+   "id": "standalone",
+   "name": "",
+   "for": "a good story that fits none of the series"
+  }
  ]
 }

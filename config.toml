@@ -57,6 +57,9 @@ days_ahead = 3            # book today + the next 2 days (6 slots) in Buffer, so
 env_file = "../clipper/.env"   # Buffer + Cloudinary keys are shared with the clipper
 privacy = "public"
 category_id = "27"        # YouTube category: Education
+extra_channels = []       # the same video as a Reel/TikTok at the same time (2026-11-29). Add Buffer channels that belong to
+                          # Tiny History as "instagram:<id>", "facebook:<id>" or "tiktok:<id>". NEVER the TikTok already in
+                          # Buffer (clutchclipsdaily4 = the clips account). Buffer's free plan allows 3 channels; all 3 are used.
 
 [cloud]
 # Who makes and posts the episodes (added 2026-11-28).

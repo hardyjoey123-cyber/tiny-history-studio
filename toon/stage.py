@@ -25,7 +25,7 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 16     # 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 17     # 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
@@ -42,7 +42,7 @@ GAITS = {"walk": (130, 0.56, 22, 6, 2, 4, 3, 0.8, 260), "run": (200, 0.36, 36, 1
          "sneak": (100, 0.62, 30, 4, 0, 28, 16, 0.0, 140), "carry": (110, 0.6, 14, 9, -2, 16, -3, 0.0, 190),
          "drag": (90, 0.62, 12, 5, -3, 30, 24, 0.0, 120), "back": (110, 0.56, 16, 4, -2, 6, 0, 0.4, 200)}
 ACTIONS = MOVES | set(ONESHOTS)
-EMOTES = {"!", "?", "...", "note", "heart", "anger", "sparkle", "zzz"}
+EMOTES = {"!", "?", "...", "note", "heart", "anger", "sparkle", "zzz", "sweat_burst", "steam", "dizzy", "idea"}   # last 4: 2026-11-29
 from . import things as THINGS
 LOOKS = {"camera", "up", "down", "left", "right", "away", "hand"}
 ITEMS = {"ticket", "coin", "key", "button", "envelope", "yarn"}
@@ -960,14 +960,45 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
     shots[-1]["t1"] = round(total, 3)
     if script.get("cliffhanger"):
         sfx.append([end_t0 - 0.05, "sting", 0.95])
+    extras = moments(script, lines)
+    for k in ("guess", "answer", "mascot"):
+        if extras.get(k):
+            sfx.append([extras[k]["t"] + (0.1 if k == "mascot" else 0.0), {"guess": "tick", "answer": "ding", "mascot": "pop"}[k], 0.45])
     tl = {"fps": 30, "duration": round(total, 3), "day": script.get("day", 0), "number": script.get("number", 0),
           "title": script.get("title", ""), "hook": (script.get("hook") or "").strip()[:32], "shots": shots, "lines": lines, "cast": script.get("cast") or {},
           "date": script.get("date", ""), "place": script.get("place", ""),
           "sfx": [[round(s[0], 3)] + list(s[1:]) for s in sorted(sfx, key=lambda s: s[0])],
-          "music": music, "end": {"t0": round(end_t0, 3), "text": end_text}, "tune": tune}
+          "music": music, "end": {"t0": round(end_t0, 3), "text": end_text}, "tune": tune, **extras}
     for sh in shots:
         sh["hash"] = shot_hash(tl, sh)
     return tl
+
+
+def moments(script: dict, lines: list) -> dict:
+    """The quiz moment and the owl's visit (2026-11-29), placed on the narration's real timing.
+    script "guess": {"line": n, "answer_line": m, "text": "GUESS HOW LONG?"}  (line 1 = the first narration line)
+    script "mascot": {"line": n, "mood": "gasp"|"laugh"|"think"|"wow"}. Anything missing or out of range is left out."""
+    narr = sorted((ln for ln in lines if ln.get("who") == NARRATOR), key=lambda ln: ln["t0"])
+    out: dict = {}
+
+    def at(n):
+        try:
+            n = int(n)
+        except (TypeError, ValueError):
+            return None
+        return narr[n - 1] if 1 <= n <= len(narr) else None
+    g = script.get("guess") if isinstance(script.get("guess"), dict) else {}
+    ask, ans = at(g.get("line")), at(g.get("answer_line"))
+    q = str(g.get("text") or "").strip().upper()[:26]
+    if ask and ans and q and ans["t0"] > ask["t1"]:
+        out["guess"] = {"t": round(ask["t0"], 3), "dur": round(min(3.4, max(2.4, ans["t0"] - ask["t0"])), 3), "text": q}
+        out["answer"] = {"t": round(ans["t0"], 3), "dur": 1.6}
+    m = script.get("mascot") if isinstance(script.get("mascot"), dict) else {}
+    ln = at(m.get("line"))
+    if ln and ln is not narr[0]:
+        from .mascot import MOODS
+        out["mascot"] = {"t": round(ln["t0"] + 0.15, 3), "mood": m.get("mood") if m.get("mood") in MOODS else "gasp"}
+    return out
 
 
 def footfalls(x0: float, x1: float, dur: float, stride: float) -> list[float]:
@@ -1022,7 +1053,7 @@ def shot_hash(tl: dict, sh: dict) -> str:
     """Changes only when something visible in this shot changes, so untouched shots are not drawn again."""
     lines = [{k: v for k, v in ln.items() if k != "wav"} for ln in tl["lines"] if ln["t1"] > sh["t0"] and ln["t0"] < sh["t1"]]
     blob = json.dumps([{k: v for k, v in sh.items() if k != "hash"}, lines, tl["day"], tl["end"], tl["title"], tl.get("hook", ""), tl["number"],
-                       tl.get("cast"), RENDER_VERSION], sort_keys=True)
+                       tl.get("cast"), tl.get("guess"), tl.get("answer"), tl.get("mascot"), RENDER_VERSION], sort_keys=True)
     return hashlib.sha1(blob.encode()).hexdigest()[:12]
 
 

@@ -94,7 +94,7 @@ class Publish(Base):
         inp = creates[0]["variables"]["input"]
         self.assertEqual(inp["channelId"], "yt1")
         yt = inp["metadata"]["youtube"]
-        self.assertEqual(yt["title"], "Pompeii | Tiny History")   # ep 1 is before first_episode
+        self.assertEqual(yt["title"], "Pompeii")   # the show name is dropped (2026-11-29)   # ep 1 is before first_episode
         self.assertFalse(yt["madeForKids"])
         self.assertIn("#shorts", inp["text"])
         self.assertNotIn("#historytok", inp["text"])
@@ -107,7 +107,7 @@ class Publish(Base):
         self.run_ticks(Fake(), times=2)
         fake = Fake()
         self.run_ticks(fake, now=AT_6PM + dt.timedelta(days=1), times=1)
-        self.assertEqual(fake.creates()[0]["variables"]["input"]["metadata"]["youtube"]["title"], "Tea Party | Tiny History")
+        self.assertEqual(fake.creates()[0]["variables"]["input"]["metadata"]["youtube"]["title"], "Tea Party")
 
     def test_waits_for_the_hour(self):
         fake = Fake()

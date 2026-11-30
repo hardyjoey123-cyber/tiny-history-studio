@@ -135,6 +135,36 @@ def draw_emote(c, kind, x, y, u, z):
             st.quadTo(dx, dy, dx - r, dy)
             st.quadTo(dx, dy, dx, dy - r)
             shape(c, st, (255, 236, 120), w=4, a=a)
+    elif kind == "sweat_burst":                          # three drops fly off the head (2026-11-29)
+        for k, ang in enumerate((-60, -20, 25)):
+            r = 50 + 60 * ease_out(u)
+            dx, dy = r * math.sin(math.radians(ang)), -r * math.cos(math.radians(ang))
+            d = skia.Path()
+            d.moveTo(dx, dy - 22)
+            d.quadTo(dx + 16, dy + 2, dx, dy + 12)
+            d.quadTo(dx - 16, dy + 2, dx, dy - 22)
+            shape(c, d, (140, 205, 255), w=4, a=a)
+    elif kind == "steam":                                # angry puffs out of the head
+        for k, side in enumerate((-1, 1)):
+            for j in range(3):
+                v = (u * 3 + j / 3) % 1
+                c.drawCircle(side * (30 + 40 * v), -20 - 90 * v, 16 + 18 * v, fill((240, 240, 240), a * (1 - v)))
+                c.drawCircle(side * (30 + 40 * v), -20 - 90 * v, 16 + 18 * v, stroke((150, 150, 160), 4, a * (1 - v)))
+    elif kind == "dizzy":                                # little stars circling the head
+        for k in range(3):
+            ang = u * 10 + k * 2.09
+            sx, sy = 70 * math.cos(ang), -30 + 22 * math.sin(ang)
+            st = poly([(sx + 18 * math.cos(math.radians(90 + i * 36)) * (1 if i % 2 == 0 else 0.45),
+                        sy - 18 * math.sin(math.radians(90 + i * 36)) * (1 if i % 2 == 0 else 0.45)) for i in range(10)])
+            shape(c, st, (255, 222, 70), w=4, a=a)
+    elif kind == "idea":                                 # a lightbulb switches on
+        on = u > 0.18
+        shape(c, oval(0, -70, 42, 46), (255, 236, 120) if on else (235, 235, 225), w=7, a=a)
+        shape(c, rrect(-20, -28, 20, 4, 6), (170, 170, 180), w=6, a=a)
+        if on:
+            for k in range(7):
+                ang = math.radians(-180 + k * 30)
+                line(c, 62 * math.cos(ang), -70 + 62 * math.sin(ang), 84 * math.cos(ang), -70 + 84 * math.sin(ang), (255, 210, 60), 7, a)
     elif kind == "zzz":
         for k in range(3):
             text(c, "z", k * 30, -k * 40, font("lilita", 50 + k * 14), WHITE, INK, 8, a=a)
@@ -472,6 +502,18 @@ def _overlays(c, tl, sh, t, info, overlays, cam, poses):
     for ov in sh.get("overlays") or []:
         if ov["kind"] == "compare" and ov["t"] <= t < ov["t"] + ov["dur"]:
             draw_compare(c, ov, t - ov["t"])
+    g = tl.get("guess")
+    if g:
+        g0 = max(g["t"], max(badge_end, 2.2) if tl.get("hook") and not first_screen else 0.0)   # never over the hook words
+        if g0 <= t < g0 + g["dur"]:
+            draw_guess(c, g["text"], t - g0, g["dur"])
+    an = tl.get("answer")
+    if an and an["t"] <= t < an["t"] + an["dur"]:
+        draw_guess(c, "HERE'S THE ANSWER", t - an["t"], an["dur"], answer=True)
+    mv = tl.get("mascot")
+    if mv:
+        from .mascot import draw_visit
+        draw_visit(c, mv["mood"], t - mv["t"], W, H)
     end = tl.get("end", {})
     box = None
     if t < end.get("t0", 9e9):
@@ -492,6 +534,44 @@ def _overlays(c, tl, sh, t, info, overlays, cam, poses):
             c.drawRect(skia.Rect.MakeWH(W, H), fill(WHITE, 235 * f_))
     if info is not None:
         info.update(caption=box)
+
+
+def draw_guess(c, q: str, u: float, dur: float, answer: bool = False) -> None:
+    """The quiz moment (2026-11-29): 'GUESS!' + the question with a ticking clock, later 'HERE'S THE ANSWER'.
+    Asking viewers to guess keeps them to the end and gets them commenting their guess."""
+    a = 255 * min(1.0, u / 0.15, max(0.0, (dur - u) / 0.3))
+    if a <= 0:
+        return
+    k = ease_back(clamp(u / 0.3), 2.4)
+    y = 640
+    f = font("lilita", 62)
+    if f.measureText(q) > 700:
+        f = font("lilita", 62 * 700 / f.measureText(q))
+    w = f.measureText(q) + (180 if not answer else 80)
+    cx = W / 2 - 40
+    c.save()
+    c.translate(cx, y)
+    c.scale(k, k)
+    c.rotate(-2 + wobble(u * 3, 7))
+    fill_rgb = (120, 220, 130) if answer else (255, 222, 70)
+    shape(c, rrect(-w / 2, -62, w / 2, 26, 22), fill_rgb, w=8, a=a)
+    if answer:
+        text(c, q, 0, 0, f, INK, a=a)
+    else:
+        text(c, q, -40, 0, f, INK, a=a)
+        # a little clock whose hand ticks round
+        ox, oy = w / 2 - 70, -18
+        shape(c, oval(ox, oy, 34, 34), WHITE, w=6, a=a)
+        ang = math.radians(int(u * 4) * 45 - 90)
+        line(c, ox, oy, ox + 22 * math.cos(ang), oy + 22 * math.sin(ang), INK, 6, a)
+        # the "GUESS!" sticker
+        c.save()
+        c.translate(-w / 2 + 20, -70)
+        c.rotate(-10)
+        shape(c, rrect(-10, -44, 170, 6, 14), (230, 70, 70), w=6, a=a)
+        text(c, "GUESS!", 80, -6, font("lilita", 44), WHITE, a=a)
+        c.restore()
+    c.restore()
 
 
 def draw_end_brand(c, tl, t):

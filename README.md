@@ -401,6 +401,38 @@ YouTube pays from 1,000 subscribers plus 10 million Shorts views in 90 days or 4
   `comment_question` is the first line of the description. A real pinned comment is not possible: Buffer cannot do it.
 - Tests: `tests/test_growth.py`.
 
+## Ten improvements (2026-11-29, Joey: "think of 10 things to make the videos better" -> "Do them all")
+
+1. **Same video on more networks** (`toon/publish.py`, `[publish] extra_channels`). Each episode booked for YouTube is also
+   booked at the same time as an Instagram/Facebook Reel or a TikTok. Starts empty: Buffer's free plan has 3 channels and all 3
+   are used (Tiny History YouTube, Pinterest, and the clips TikTok `clutchclipsdaily4`, which must NEVER get cartoons). Joey needs
+   a Tiny History account on that network plus a free Buffer channel slot (or a paid plan), then adds `"instagram:<buffer channel id>"`.
+2. **Anniversaries**: the closest anniversary from 3 days before to 7 days after the posting day wins (`writer.next_idea`). 7 date-tied
+   topics were added for December and January (Marconi, Amundsen, A Christmas Carol, Earthrise, the Christmas Truce, Washington's crossing,
+   Ellis Island). Exactly on the day: `#onthisday`.
+3. **Shorter titles**: no " | Tiny History" on the end. The Shorts feed shows only the first few words. Older queued posts lose it too (`publish.read_post`).
+4. **Guess moments**: script `"guess": {"line", "answer_line", "text"}`. A yellow GUESS! badge with a ticking clock when the question
+   is asked, and a green HERE'S THE ANSWER badge later (`render.draw_guess`, `stage.moments`).
+5. **History Myths Busted** series (`series.json`, 5 myth topics in the backlog: Napoleon's height is first, anniversary 12-02).
+6. **Professor Hoot** (`toon/mascot.py`): a small owl in a graduation cap pops in from the left for 2.6 s on one line, `"mascot": {"line", "mood"}`
+   (gasp, laugh, think, wow).
+7. **Bigger faces**: expressions `shocked` and `jaw_drop`, emotes `steam`, `sweat_burst`, `dizzy` and `idea` (a lightbulb). The writer is told to use
+   them at every twist (FACES rule). Preview of 4-7: `output\Pilots\new-faces-owl-guess-preview.png`. RENDER_VERSION 17.
+8. **YouTube watch-time numbers** (`toon/analytics.py`): average % viewed, average seconds watched and subscribers gained per Short go into
+   `feedback/youtube-studio.csv` every cloud shift (the experiment table and the writer read it). The swipe-away rate is not in the API. Numbers arrive 1-3 days late.
+9. **Sequel to a hit** (`audience.winner`): a Short with at least 300 views and at least 2x the others' average gets one follow-up in the same series (at most 1 in 5 episodes).
+10. **Playlists and related-video links**: Joey does these in YouTube Studio. Steps: `YouTube playlists - what to click.md`.
+
+### YouTube watch-time numbers: one-time setup (Joey, about 10 minutes, free)
+1. Go to console.cloud.google.com, signed in with the Google account that owns the channel. Create a project called "Tiny History numbers".
+2. APIs & Services -> Library -> **YouTube Analytics API** -> Enable.
+3. APIs & Services -> OAuth consent screen: External, app name "Tiny History numbers", your email. Add yourself as a test user,
+   then click **Publish app** (otherwise Google cancels the sign-in after 7 days).
+4. Credentials -> Create credentials -> OAuth client ID -> **Desktop app** -> Download JSON (it lands in Downloads as `client_secret_....json`).
+5. Double-click **`Connect YouTube numbers.bat`** and allow "See YouTube Analytics reports". If Google warns that the app is unverified, click
+   Advanced -> Go to Tiny History numbers (it is your own app). The keys are saved in `keys.env` (never uploaded) and given to GitHub as encrypted secrets.
+After that: `python -m toon analytics` fetches the numbers right away. The cloud does it every shift.
+
 ## For Claude (maintenance)
 
 - Checks: `.venv\Scripts\python.exe -m unittest discover -s tests` (from `cartoons/`, touches nothing real).

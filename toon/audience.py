@@ -97,6 +97,35 @@ def rank(free: list[dict], c: dict) -> list[dict]:
     return [idea for _, idea in sorted(enumerate(free), key=score)]
 
 
+# a hit gets a follow-up (Joey 2026-11-29: "make a sequel to the winner")
+HIT_TIMES = 2.0      # views at least this many times the average of the other episodes ...
+HIT_MIN_VIEWS = 300  # ... and at least this many views, so one lucky small number is not a "hit"
+SEQUEL_EVERY = 5     # at most one sequel in this many episodes
+
+
+def winner(c: dict) -> dict | None:
+    """The posted episode that clearly beat the rest and has no sequel yet, or None.
+    {"number", "title", "event", "series", "views", "times"}."""
+    views = _views()
+    eps = {int(e.get("number", 0)): e for e in c.get("episodes", [])}
+    if len(views) < MIN_EPISODES:
+        return None
+    recent = [e.get("idea") or "" for e in sorted(eps.values(), key=lambda e: e.get("number", 0))[-(SEQUEL_EVERY - 1):]]
+    if any(str(i).startswith("sequel-") for i in recent):
+        return None
+    done = {e.get("idea") for e in eps.values()}
+    best = None
+    for n, v in views.items():
+        others = [x for m, x in views.items() if m != n]
+        avg = sum(others) / len(others) if others else 0
+        if n in eps and f"sequel-ep{n}" not in done and v >= HIT_MIN_VIEWS and avg > 0 and v >= HIT_TIMES * avg:
+            if best is None or v > best["views"]:
+                e = eps[n]
+                best = {"number": n, "title": e.get("title"), "event": e.get("event"), "series": e.get("series"),
+                        "views": int(v), "times": round(v / avg, 1)}
+    return best
+
+
 def summary(c: dict) -> str:
     w = weights(c)
     if not w:

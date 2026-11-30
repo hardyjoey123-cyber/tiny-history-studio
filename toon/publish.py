@@ -108,9 +108,13 @@ def read_post(folder: Path) -> dict:
     tags = [t for t in tags if t.lower() not in ("#historytok", "#learnontiktok")]
     if "#shorts" not in [t.lower() for t in tags]:
         tags.insert(1, "#shorts")
+    all_tags = " ".join(parts.get("HASHTAGS", [])).split()
     title = " ".join(parts.get("TITLE", [])) or folder.name
+    title = re.sub(r"\s*\|\s*Tiny History\s*$", "", title, flags=re.I) or title   # episodes made before 2026-11-29 too
     desc = " ".join(parts.get("DESCRIPTION", []))
-    return {"title": title[:100], "text": f"{desc}\n\n{' '.join(dict.fromkeys(tags))}".strip()}
+    other = [t for t in all_tags if t.lower() != "#shorts"]
+    return {"title": title[:100], "text": f"{desc}\n\n{' '.join(dict.fromkeys(tags))}".strip(),
+            "other_text": f"{title}\n\n{desc}\n\n{' '.join(dict.fromkeys(other))}".strip()}
 
 
 # ------------------------------------------------------------------ the two web services
@@ -169,6 +173,79 @@ def unhost(public_id: str, k: dict) -> None:
               {"Content-Type": "application/x-www-form-urlencoded"}, 30)
     except Unsure:
         pass
+
+
+# ------------------------------------------------------------------ the same video on other networks (2026-11-29)
+# [publish] extra_channels = ["instagram:<buffer channel id>", "facebook:<id>", "tiktok:<id>"]. Each episode booked for
+# YouTube is booked at the same time on these too, as a Reel / TikTok. Empty = YouTube only. Only list channels that
+# belong to Tiny History: the TikTok channel already in Buffer is the clips account and must NOT be listed.
+EXTRA_META = {"instagram": lambda post: {"instagram": {"type": "reel", "shouldShareToFeed": True}},
+              "facebook": lambda post: {"facebook": {"type": "reel"}},
+              "tiktok": lambda post: {"tiktok": {"title": post["title"][:90]}}}
+
+
+def extra_channels(p: dict) -> list[tuple[str, str]]:
+    out = []
+    for x in p.get("extra_channels") or []:
+        service, _, cid = str(x).partition(":")
+        if service.strip().lower() in EXTRA_META and cid.strip():
+            out.append((service.strip().lower(), cid.strip()))
+    return out
+
+
+def book_extras(k: dict, p: dict, v: dict, url: str, post: dict, at: dt.datetime, now_post: bool) -> None:
+    """Hand the same hosted video to every extra channel. A refusal there never touches the YouTube post."""
+    for service, cid in extra_channels(p):
+        inp = {"channelId": cid, "text": post.get("other_text") or post["text"], "schedulingType": "automatic",
+               "mode": "shareNow", "needsApproval": False, "source": "tinyhistory", "assets": [{"video": {"url": url}}],
+               "metadata": EXTRA_META[service](post)}
+        if not now_post:
+            inp.update(mode="customScheduled",
+                       dueAt=dt.datetime.fromtimestamp(at.timestamp(), dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"))
+        e = {"service": service, "status": "failed"}
+        try:
+            res = gql(k, CREATE, {"input": inp}).get("createPost") or {}
+            bp = res.get("post") or {}
+            if bp.get("id"):
+                e.update(status="scheduled", buffer_id=str(bp["id"]), next_check=at.timestamp() + 120)
+            else:
+                e["error"] = str(res.get("message") or res.get("__typename") or "no post id")[:200]
+        except Unsure as ex:
+            e.update(status="check", error=f"could not tell if Buffer got it ({ex}); look at Buffer before retrying")
+        except PublishError as ex:
+            e["error"] = str(ex)[:200]
+        v.setdefault("extras", {})[cid] = e
+        paths.log("studio").info("extra %s (%s): %s %s", service, cid, e["status"], e.get("error", ""))
+
+
+def extras_pending(v: dict) -> bool:
+    return any(e.get("status") == "scheduled" for e in (v.get("extras") or {}).values())
+
+
+def check_extras(k: dict, state: dict, now: dt.datetime) -> bool:
+    """Ask Buffer about extra-network posts whose time has come; free the hosted video once nothing needs it."""
+    for n, v in state.items():
+        if not extras_pending(v):
+            continue
+        for cid, e in v["extras"].items():
+            if e.get("status") != "scheduled" or now.timestamp() < e.get("next_check", 0):
+                continue
+            try:
+                bp = gql(k, STATUS, {"input": {"id": e["buffer_id"]}}).get("post") or {}
+            except (Unsure, PublishError) as ex:
+                e.update(next_check=now.timestamp() + 600, error=str(ex)[:200])
+                return True
+            st = str(bp.get("status") or "").lower()
+            if st == "sent":
+                e.update(status="published", link=bp.get("externalLink") or "", error="")
+            elif st in ("error", "failed"):
+                e.update(status="failed", error=((bp.get("error") or {}).get("message") or "Buffer could not publish it")[:300])
+            else:
+                e["next_check"] = now.timestamp() + 600
+            if not extras_pending(v) and v.get("status") in ("published", "failed"):
+                unhost(f"tinyhistory/ep{int(n):03d}", k)
+            return True
+    return False
 
 
 # ------------------------------------------------------------------ one step at a time
@@ -256,7 +333,8 @@ def check_one(k: dict, n: str, v: dict, now: dt.datetime) -> str:
     st = str(bp.get("status") or "").lower()
     if st == "sent":
         v.update(status="published", link=bp.get("externalLink") or "", error="", at=now.isoformat(timespec="seconds"))
-        unhost(f"tinyhistory/ep{int(n):03d}", k)
+        if not extras_pending(v):                      # Reels / TikTok of the same video still need it otherwise
+            unhost(f"tinyhistory/ep{int(n):03d}", k)
         log.info("ep%s published on YouTube through Buffer: %s", n, v["link"])
     elif st in ("error", "failed"):
         v.update(status="failed", error=((bp.get("error") or {}).get("message") or "Buffer could not publish it")[:300])
@@ -338,6 +416,9 @@ def tick(cfg: dict, now: dt.datetime | None = None) -> str:
             return note
     if any(v.get("status") == "sent_to_buffer" for v in state.values()):
         return "waiting"
+    if check_extras(k, state, now):
+        save(state)
+        return "extras"
 
     # 2) a day still free (today or the next few)? hand the oldest waiting episode to Buffer for it
     pick = due(p, state, now)
@@ -395,6 +476,8 @@ def tick(cfg: dict, now: dt.datetime | None = None) -> str:
         unhost(f"tinyhistory/ep{n:03d}", k)
         log.error("ep%d: %s", n, v["error"])
         return "failed"
+    if extra_channels(p):
+        book_extras(k, p, v, url, post, at, now_post)
     if now_post:
         v.update(status="sent_to_buffer", buffer_id=str(bp["id"]), next_check=time.time() + 20, error="")
         log.info("ep%d handed to Buffer for YouTube (post %s)", n, bp["id"])

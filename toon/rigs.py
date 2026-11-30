@@ -47,6 +47,9 @@ EXPRESSIONS = {
     "relieved": _e(open=0.55, lid=0.45, bl=-12, br=-12, bh=0.1, smile=0.55, mopen=0.12, squash=0.03),
     "nervous": _e(open=1.0, pupil=0.8, bl=-14, br=-14, bh=0.35, smile=-0.25, mwide=0.6, sweat=0.6),
     "awe": _e(open=1.25, pupil=1.15, bh=0.85, smile=0.15, mopen=0.38, mround=0.8, sparkle=1.0),
+    # added 2026-11-29: bigger cartoon reactions for twists and reveals
+    "shocked": _e(open=1.5, pupil=0.42, bl=-6, br=-6, bh=1.25, smile=-0.2, mopen=0.85, mround=0.7, sweat=1.0, squash=-0.05),
+    "jaw_drop": _e(open=1.42, pupil=0.5, bh=1.15, smile=-0.1, mopen=1.65, mwide=0.85, mround=0.35, teeth=1.0, squash=-0.07),
 }
 
 # mouth shapes for speech: (open, wide, round, teeth)

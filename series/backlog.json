@@ -1,5 +1,24 @@
 [
  {
+  "id": "napoleon-height",
+  "event": "The myth that Napoleon was short",
+  "date": "1769-1821",
+  "place": "France and Britain",
+  "era": "early-modern",
+  "angle": "HISTORY MYTH: he was about 5 ft 7 in, normal for his time; French inches were longer than English ones and British cartoonists drew him tiny on purpose",
+  "anniversary": "12-02",
+  "series": "history-myths"
+ },
+ {
+  "id": "vikings-helmets",
+  "event": "The myth of Vikings in horned helmets",
+  "date": "around 793-1066",
+  "place": "Scandinavia",
+  "era": "medieval",
+  "angle": "HISTORY MYTH: no horned Viking battle helmet has ever been found; the horns came from costumes for Wagner's opera in 1876",
+  "series": "history-myths"
+ },
+ {
   "id": "titanic",
   "event": "The sinking of the Titanic",
   "date": "15 April 1912",
@@ -363,5 +382,96 @@
   "angle": "12 seconds, 120 feet; 66 years later people walked on the Moon",
   "anniversary": "12-17",
   "series": "almost-failed"
+ },
+ {
+  "id": "nero-fiddle",
+  "event": "The myth that Nero fiddled while Rome burned",
+  "date": "July AD 64",
+  "place": "Rome",
+  "era": "ancient",
+  "angle": "HISTORY MYTH: the fiddle did not exist yet and Nero was about 50 km away at Antium; he rushed back and opened his gardens to the homeless",
+  "anniversary": "07-19",
+  "series": "history-myths"
+ },
+ {
+  "id": "let-them-eat-cake",
+  "event": "The myth that Marie Antoinette said 'Let them eat cake'",
+  "date": "1789",
+  "place": "Versailles, France",
+  "era": "early-modern",
+  "angle": "HISTORY MYTH: no record shows she said it; Rousseau wrote the line about 'a great princess' when she was still a child in Austria",
+  "series": "history-myths"
+ },
+ {
+  "id": "salem-burning",
+  "event": "The myth that Salem burned witches",
+  "date": "1692",
+  "place": "Salem, Massachusetts",
+  "era": "early-modern",
+  "angle": "HISTORY MYTH: nobody was burned at Salem; the trials ended when the governor's own wife was accused",
+  "series": "history-myths"
+ },
+ {
+  "id": "marconi-atlantic",
+  "event": "Marconi's first radio signal across the Atlantic",
+  "date": "12 December 1901",
+  "place": "Signal Hill, Newfoundland",
+  "angle": "experts said radio waves could not follow the curve of the Earth; he held the antenna up with a kite in a gale and heard three faint clicks: the letter S",
+  "anniversary": "12-12",
+  "series": "almost-failed"
+ },
+ {
+  "id": "amundsen-pole",
+  "event": "Amundsen reaches the South Pole",
+  "date": "14 December 1911",
+  "place": "Antarctica",
+  "angle": "he beat Scott by five weeks using dogs, skis and furs copied from Arctic peoples",
+  "anniversary": "12-14",
+  "series": "one-decision"
+ },
+ {
+  "id": "christmas-carol",
+  "event": "Charles Dickens publishes A Christmas Carol",
+  "date": "19 December 1843",
+  "place": "London",
+  "angle": "he paid to publish it himself; it sold out by Christmas Eve, yet he made far less money than he hoped",
+  "anniversary": "12-19",
+  "series": "plans-went-wrong"
+ },
+ {
+  "id": "apollo-8-earthrise",
+  "event": "Apollo 8 photographs Earthrise",
+  "date": "24 December 1968",
+  "place": "Orbit around the Moon",
+  "angle": "the most famous space photo was not on the plan: the astronauts scrambled for colour film as Earth rose over the Moon",
+  "anniversary": "12-24",
+  "series": "almost-failed"
+ },
+ {
+  "id": "christmas-truce",
+  "event": "The Christmas Truce of 1914",
+  "date": "24-25 December 1914",
+  "place": "The Western Front, Belgium",
+  "angle": "enemy soldiers climbed out of the trenches, sang carols and swapped gifts; in some places they played football",
+  "anniversary": "12-24",
+  "series": "standalone"
+ },
+ {
+  "id": "washington-delaware",
+  "event": "Washington crosses the Delaware",
+  "date": "25-26 December 1776",
+  "place": "Delaware River, New Jersey",
+  "angle": "a night crossing through ice and sleet, then a surprise attack at Trenton that kept the revolution alive",
+  "anniversary": "12-25",
+  "series": "one-decision"
+ },
+ {
+  "id": "ellis-island",
+  "event": "Ellis Island opens and Annie Moore is first through",
+  "date": "1 January 1892",
+  "place": "New York Harbor",
+  "angle": "a 17-year-old Irish girl, on her birthday, was the first of about 12 million people processed there",
+  "anniversary": "01-01",
+  "series": "standalone"
  }
 ]

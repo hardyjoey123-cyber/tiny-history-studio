@@ -1231,5 +1231,10 @@
    ]
   }
  ],
- "title_reason": "It turns the coin toss into a twist (the winner crashed), which makes people watch to find out who flew first."
+ "title_reason": "It turns the coin toss into a twist (the winner crashed), which makes people watch to find out who flew first.",
+ "guess": {},
+ "mascot": {
+  "line": 12,
+  "mood": "gasp"
+ }
 }

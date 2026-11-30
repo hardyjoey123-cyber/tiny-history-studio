@@ -25,9 +25,10 @@ def _ui_font() -> str:
 
 
 def youtube_title(s: dict) -> str:
-    """The clickable title the writer made (curiosity, not the plain event name), with the show name when it fits."""
-    base = (s.get("yt_title") or s.get("title") or "Tiny History").strip()
-    return f"{base} | Tiny History" if len(base) <= 70 - len(" | Tiny History") else base[:100]
+    """The clickable title the writer made (curiosity, not the plain event name). No " | Tiny History" on the end since
+    2026-11-29 (Joey: "do them all"): the Shorts feed shows only the first few words, so the show name only took space
+    from the story. The channel name and #tinyhistory carry the brand."""
+    return (s.get("yt_title") or s.get("title") or "Tiny History").strip()[:100]
 
 
 def srt_time(t: float) -> str:
@@ -84,6 +85,8 @@ def deliver(ep) -> Path:
         tags.append("#tobecontinued")
     if s.get("part") in (1, 2):
         tags.append(f"#part{s['part']}")
+    if s.get("on_this_day"):
+        tags.append("#onthisday")
     post_title = youtube_title(s)
     if s.get("part") in (1, 2) and "part" not in post_title.lower():
         post_title = youtube_title({**s, "yt_title": f"{(s.get('yt_title') or s.get('title') or '').strip()} (Part {s['part']})"})
@@ -107,7 +110,7 @@ def deliver(ep) -> Path:
     (folder / "script.md").write_text(script_md(s, tl), encoding="utf-8")
     (folder / "shot-list.md").write_text(shot_list_md(s, tl), encoding="utf-8")
     (folder / "sources.md").write_text(sources_md(s), encoding="utf-8")
-    opts = [youtube_title(s)] + [f"{o} | Tiny History" if len(o) <= 55 else o for o in (s.get("title_options") or [])]
+    opts = [youtube_title(s)] + [o.strip() for o in (s.get("title_options") or [])]
     why = f"\nChosen: {youtube_title(s)}\nWhy: {s['title_reason']}\n" if s.get("title_reason") else ""
     (folder / "titles.txt").write_text("\n".join(dict.fromkeys(opts)) + "\n" + why, encoding="utf-8")
     if not getattr(ep, "outdir", None):

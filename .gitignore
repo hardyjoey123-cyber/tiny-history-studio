@@ -27,3 +27,6 @@ keys.env
 data/weekly-made.json
 # data/weekly.json is NOT ignored: it is the weekly video memory, and the workflow's git add needs it
 data/tmp*/
+
+# Google sign-in file for the YouTube numbers (keys go to keys.env)
+client_secret*.json

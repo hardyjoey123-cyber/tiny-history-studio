@@ -88,6 +88,11 @@ def run() -> int:
         made.append(r)
         notes += settle(cfg)                         # books the new episode for the next free day
     paths.write_json(paths.DATA / "cloud-made.json", made)
+    try:                                             # watch-time numbers from YouTube Analytics (toon/analytics.py)
+        from . import analytics
+        log.info("analytics: %s", analytics.refresh())
+    except Exception as e:
+        log.warning("analytics failed: %s", e)
     try:                                             # Sundays: the week's Shorts joined into one long video (toon/weekly.py)
         from . import weekly
         weekly.make()

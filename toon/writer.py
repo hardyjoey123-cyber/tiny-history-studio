@@ -42,6 +42,9 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
  "hook": "2-5 BIG words shown on screen for the first 2 seconds, max 32 characters, e.g. 'A COIN FLIP FOR HISTORY'",
  "rehooks": [narration line numbers (line 1 = 1) that RE-HOOK the viewer: a twist, a "but", a surprising number, a new open question],
  "comic_beat": "the one light funny moment you staged (line number + what we see), or '' when the event is too sad for one",
+ "guess": {{"line": narration line number (2 or later) where the narrator asks viewers to guess, "answer_line": the later line that gives
+            the answer, "text": "the question in 2-4 BIG words, max 26 characters, e.g. 'GUESS HOW LONG?'"}} or {{}} (see GUESS),
+ "mascot": {{"line": narration line number (never 1), "mood": one of ["gasp", "laugh", "think", "wow"]}} (see MASCOT),
  "title_options": ["exactly three accurate title options, 4-9 words, max 55 characters each"],
  "yt_title": "the strongest of the three title_options (copied exactly): the most interesting question, conflict or surprising detail",
  "title_reason": "why that title beats the other two",
@@ -153,6 +156,17 @@ punchline. Avoid tongue-twisters, strings of numbers, brackets and abbreviations
 FUN: when the event allows it, one light comic moment that is true to the spirit of the record: an exaggerated cartoon reaction
 (jaw drops, someone falls over laughing, a hat flies off), shown physically and listed in "reconstructed" if staged. Never laugh
 at victims, deaths or suffering; for a sad event leave "comic_beat" empty.
+GUESS (2026-11-29): when the story has a surprising number or outcome, the narrator asks viewers to guess it early ("How long
+do you think the war lasted? Guess...") and gives the answer later, ideally in the last third. A badge with a ticking clock
+shows the "text" while the question is asked; "HERE'S THE ANSWER" shows when the answer line starts. People stay to find out
+and comment their guess. The asked line and the answer line must both be true; never ask a guess the story does not answer.
+Leave {{}} only when there is honestly nothing to guess.
+MASCOT (2026-11-29): Professor Hoot, the show's small owl in a graduation cap, pops in at the left edge for 2.6 seconds on ONE
+line: the biggest twist or the funniest moment. Moods: gasp (a shock), laugh (the comic beat), think (a puzzle or a sad
+moment, quiet), wow (an amazing fact). He never speaks and never appears on line 1. For a sad event use "think".
+FACES (2026-11-29): at every twist, reveal and comic beat at least one person shows a BIG cartoon face: "shocked" or
+"jaw_drop" (a twist), "laugh", "angry" with emote "steam", "worried" with emote "sweat_burst", "excited" with emote "idea"
+(someone has the clever idea), "dizzy" (a fall or confusion). Give the face a beat to read before the next cut.
 OPENING: write five hooks, pick the strongest TRUE one; it is line 1 (under 12 words), it makes the viewer curious at once, and
 it must happen ON SCREEN in the first 1-2 seconds: the first shot shows exactly what line 1 says (five ships leave -> five ships
 on screen) and something already moves in the first second. No date cards, no title cards, no logos, no introductions: the date
@@ -412,6 +426,7 @@ def craft_problems(script: dict) -> list[str]:
                 if not acted:
                     unacted.append(f"line {li} ('{str(b.get('text', ''))[:40]}')")
     errs += verb_problems(shots) + delivery_problems(shots) + fact_problems(script)
+    errs += moment_problems(script, li)
     if first_acted is False:
         errs.append("the first second must show action: in shot 1, a prop beat, item or action before line 1, or a react with a "
                     "gesture/do at 'at' <= 0.3, performing what line 1 says")
@@ -428,6 +443,45 @@ def craft_problems(script: dict) -> list[str]:
         if run > 3:
             errs.append(f"four or more {a} shots in a row: mix wide, medium, close-up and object shots")
             break
+    return errs
+
+
+def moment_problems(script: dict, n_lines: int) -> list[str]:
+    """The guess, the owl and the big faces (2026-11-29). Sent back once like the other craft points."""
+    errs = []
+    g = script.get("guess")
+    if isinstance(g, dict) and g:
+        try:
+            a, b = int(g.get("line")), int(g.get("answer_line"))
+            if not (1 <= a < b <= n_lines):
+                errs.append(f"'guess': line {a} must come before answer_line {b}, both between 1 and {n_lines}")
+        except (TypeError, ValueError):
+            errs.append("'guess' needs whole numbers for 'line' and 'answer_line'")
+        if not str(g.get("text") or "").strip() or len(str(g.get("text"))) > 26:
+            errs.append("'guess' needs 'text': 2-4 big words, at most 26 characters")
+    elif g is None:
+        errs.append("add 'guess' (or {} when there is honestly nothing to guess)")
+    m = script.get("mascot")
+    if not isinstance(m, dict) or not m:
+        errs.append("add 'mascot': {\"line\": n, \"mood\": gasp|laugh|think|wow} for the biggest moment")
+    else:
+        try:
+            if not (2 <= int(m.get("line")) <= n_lines):
+                errs.append(f"'mascot' line must be between 2 and {n_lines}")
+        except (TypeError, ValueError):
+            errs.append("'mascot' needs a whole number 'line'")
+    big = {"shocked", "jaw_drop", "laugh", "scared", "surprised", "angry", "excited", "awe"}
+    used = set()
+    for sh in script.get("shots") or []:
+        for b in (sh.get("beats") or []) if isinstance(sh, dict) else []:
+            for r in (b.get("react") or []) if isinstance(b, dict) else []:
+                if isinstance(r, dict) and r.get("expr"):
+                    used.add(r["expr"])
+            for pl in (sh.get("place") or []):
+                if isinstance(pl, dict) and pl.get("expr"):
+                    used.add(pl["expr"])
+    if n_lines >= 6 and not used & big:
+        errs.append("no big cartoon face anywhere: at the twist give someone 'shocked' or 'jaw_drop' (see FACES)")
     return errs
 
 
@@ -493,6 +547,10 @@ def covered_text(c: dict) -> str:
     return "EVENTS ALREADY COVERED (do not repeat): " + ("; ".join(f"{e.get('event') or e.get('title')} ({e.get('date', '')})" for e in eps) or "none")
 
 
+ANNIV_BEFORE = 3   # an anniversary up to this many days BEFORE the posting day still counts ("this week in history")
+ANNIV_AFTER = 7    # ... and up to this many days after it (was: 0-6 days after only, until 2026-11-29)
+
+
 def next_idea(c: dict, post_day: dt.date | None = None) -> dict | None:
     """The next unused event. One whose anniversary falls in the week the episode will be posted goes first;
     otherwise the backlog order (best-known topics are at the top)."""
@@ -506,18 +564,36 @@ def next_idea(c: dict, post_day: dt.date | None = None) -> dict | None:
                 "angle": f"PART 2 of 2 (set \"part\": 2). Part 1 (\"{last.get('title')}\") told: {last.get('summary')}. "
                          f"Part 2 tells: {last['next_part']}"}
     from . import audience
+    hit = audience.winner(c)
+    if hit and f"sequel-ep{hit['number']}" not in used:
+        # a clear hit gets a follow-up while the algorithm is still pushing it (added 2026-11-29)
+        return {"id": f"sequel-ep{hit['number']}", "series": hit.get("series"), "sequel_of": hit["number"],
+                "angle": f"SEQUEL TO A HIT: episode {hit['number']} (\"{hit.get('title')}\", about {hit.get('event')}) got "
+                         f"{hit['views']} views, {hit['times']} times the channel average. Choose a DIFFERENT real event, not covered "
+                         f"yet, that the same viewers will want next: the same series and the same kind of surprise. Put that event "
+                         f"in \"event\", \"date\" and \"place\". It must work on its own; the description may say "
+                         f"'If you liked {hit.get('event')}, you'll like this one'."}
     free = audience.rank([i for i in paths.read_json(paths.SERIES / "backlog.json", []) or [] if i.get("id") not in used], c)
     if post_day:
+        near = []
         for idea in free:
             a = idea.get("anniversary")
             if a:
                 try:
                     m, d = (int(x) for x in a.split("-"))
-                    gap = (dt.date(post_day.year, m, d) - post_day).days % 366
+                    gaps = [(dt.date(post_day.year + k, m, d) - post_day).days for k in (-1, 0, 1)]
                 except ValueError:
                     continue
-                if gap <= 6:
-                    return {**idea, "angle": idea.get("angle", "") + f" (it will be posted near the anniversary, {a}: mention it at the end)"}
+                gaps = [g for g in gaps if -ANNIV_BEFORE <= g <= ANNIV_AFTER]
+                gap = min(gaps, key=abs) if gaps else None
+                if gap is not None:
+                    near.append((abs(gap), gap, idea))
+        if near:                                     # the closest anniversary wins (a day after counts too: "this week in history")
+            _, gap, idea = min(near, key=lambda x: x[0])
+            when = "on the anniversary" if gap == 0 else (f"{gap} day(s) before the anniversary" if gap > 0 else f"{-gap} day(s) after the anniversary")
+            return {**idea, "on_this_day": gap == 0,
+                    "angle": idea.get("angle", "") + f" (it will be posted {when}, {idea['anniversary']}: say so in the last line or "
+                                                      f"the label, e.g. 'This week in 1911...', and put it in a title option)"}
     return free[0] if free else None
 
 
@@ -646,6 +722,9 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
             pass
     script["number"] = number
     script["idea"] = idea.get("id") if idea else None
+    for k in ("sequel_of", "on_this_day"):                     # 2026-11-29: a sequel to a hit / posted on the anniversary
+        if (idea or {}).get(k):
+            script[k] = idea[k]
     if (idea or {}).get("part") == 2:
         script["part"], script["next_part"] = 2, ""
     elif script.get("part") not in (0, 1):

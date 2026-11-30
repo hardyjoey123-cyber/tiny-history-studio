@@ -14,6 +14,8 @@
   connect-codex       connect the local Codex CLI to your ChatGPT plan
   codex-status        check ChatGPT sign-in without making a model call
   restart             stop the running studio, wait for it, and start the updated version
+  connect-youtube     one-time: let the studio read the channel's watch-time numbers (read-only, free)
+  analytics           fetch watch-time numbers now (feedback/youtube-studio.csv)
 """
 from __future__ import annotations
 
@@ -39,6 +41,13 @@ def main(argv: list[str]) -> int:
         status = codex_cli.login_status()
         say(status["message"])
         return 0 if status["ready"] else 1
+    if cmd == "connect-youtube":
+        from . import analytics
+        return analytics.connect(say)
+    if cmd == "analytics":
+        from . import analytics
+        say(analytics.refresh(force=True))
+        return 0
     if cmd == "restart":
         import subprocess
         import time
