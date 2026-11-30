@@ -370,6 +370,11 @@ def refresh_stats(k: dict, state: dict, now: dt.datetime) -> bool:
         except Exception as e:
             paths.log("studio").warning("experiment snapshot: %s", e)
         write_feedback(state)
+        try:
+            from . import lengthtest                                     # long vs short (2026-11-30)
+            lengthtest.write_md()
+        except Exception as e:
+            paths.log("studio").warning("length test table: %s", e)
         return True
     return False
 

@@ -103,9 +103,35 @@ class Captions(unittest.TestCase):
 
 class Writer(unittest.TestCase):
     def test_prompt_teaches_the_explainer_shape(self):
-        for w in ("30-45 seconds", "STRANGEST THING", "ANIMATED DEMONSTRATION", "HOLD THE REVEAL", "REACTION", "CUTAWAY",
+        self.assertIn("30-45 seconds", writer.format_text("short"))
+        for w in ("STRANGEST THING", "ANIMATED DEMONSTRATION", "HOLD THE REVEAL", "REACTION", "CUTAWAY",
                   "MOST OF THE FRAME", "CUT ON ACTION", "printing_press", '"by"', "versus"):
-            self.assertIn(w, writer.FORMAT)
+            self.assertIn(w, writer.format_text())
+
+
+class LengthTest(unittest.TestCase):
+    """Joey 2026-11-30: long by default, every 4th episode short, compared in feedback/length-test.md."""
+
+    def test_every_fourth_is_short(self):
+        from toon import lengthtest
+        cfg = {"writer": {"short_every": 4}}
+        self.assertEqual([lengthtest.mode_for(n, cfg) for n in range(17, 25)],
+                         ["long", "long", "long", "short", "long", "long", "long", "short"])
+        self.assertEqual(lengthtest.mode_for(20, {"writer": {"short_every": 0}}), "long")
+
+    def test_table_compares_only_old_enough_episodes(self):
+        import datetime as dt
+        from toon import lengthtest
+        with tempfile.TemporaryDirectory() as d,                 mock.patch.object(lengthtest, "FILE", Path(d) / "lt.json"), mock.patch.object(lengthtest, "MD", Path(d) / "lt.md"),                 mock.patch.object(lengthtest.paths, "FEEDBACK", Path(d)):
+            (Path(d) / "lt.json").write_text(json.dumps({"18": {"length": "long", "seconds": 66}, "20": {"length": "short", "seconds": 40},
+                                                         "21": {"length": "long", "seconds": 64}}), encoding="utf-8")
+            rows = ["episode,title,event,posted,youtube_views,likes,comments,checked", "18,a,a,2026-12-01,900,1,0,x",
+                    "20,b,b,2026-12-02,500,1,0,x", "21,c,c,2026-12-05,50,0,0,x"]
+            (Path(d) / "youtube.csv").write_text("\n".join(rows) + "\n",
+                                                 encoding="utf-8")
+            md = lengthtest.write_md(dt.date(2026, 12, 5))
+            self.assertIn("| long (61-72 s) | 1 | 900 |", md)             # ep 21 is too new to count
+            self.assertIn("| short (30-45 s) | 1 | 500 |", md)
 
 
 class Takes(unittest.TestCase):

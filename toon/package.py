@@ -120,6 +120,12 @@ def deliver(ep) -> Path:
             experiment.record(ep)
         except Exception as e:                                           # bookkeeping only, never worth failing an episode
             paths.log("studio").warning("experiment log: %s", e)
+        try:
+            from . import lengthtest                                     # long vs short (2026-11-30)
+            lengthtest.record(ep)
+            lengthtest.write_md()
+        except Exception as e:
+            paths.log("studio").warning("length test log: %s", e)
     return video
 
 

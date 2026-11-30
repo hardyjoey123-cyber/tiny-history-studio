@@ -151,8 +151,7 @@ RULES
 STORY: build the episode around "question" and fill "story": someone WANTS something, a PROBLEM gets in the way, they TRY
 something, it goes wrong or CHANGES (when the history has one, a second complication after the first fix), and the RESULT.
 Every line is cause and effect ("so", "but", "then"), never a list of facts. Plain, conversational words, like telling a friend.
-Keep background only when it helps the viewer understand the story. LENGTH (2026-11-30): aim for 30-45 seconds: 7-11
-narration lines, 75-115 words. Short and tight: cut background, keep the question, the problem and the answer you can SEE.
+Keep background only when it helps the viewer understand the story. __LENGTH__
 SHAPE (2026-11-30, explainer style): open in the first second on the STRANGEST THING THE VIEWER CAN SEE (not a date, not a face
 talking). Ask ONE question (in "question", and out loud early). Show the PROBLEM so it can be seen (a scribe still on page one
 after months). Then REVEAL THE ANSWER THROUGH AN ANIMATED DEMONSTRATION: the machine works, step by step, each step its own
@@ -165,7 +164,7 @@ a date, a real object or place, or a comparison everyone can picture ("as heavy 
 "most people don't know this" facts (the odd detail, the unexpected consequence, what happened next and is still true
 today) and end on the most surprising true fact you have. Prefer one vivid exact detail over a vague summary ("they hid it
 in a Ford Anglia" beats "they hid it"). At least 10 items in "facts", every one checkable and sourced.
-RE-HOOKS: about every 10 seconds (every 2-3 lines, never more than 30 words apart) give the viewer a new reason to stay: a twist
+RE-HOOKS: about every 10 seconds (every 2-3 lines, never more than 35 words apart) give the viewer a new reason to stay: a twist
 ("but..."), a surprising number, a reversal or a new open question. List those line numbers in "rehooks".
 DELIVERY: read it like a person telling a friend a great story, not like an announcer. EVERY line gets a "tone" that fits its job
 (the hook "hook", background "quick", the problem "tense", the twist "reveal", an aside "wry"); never more than two lines in a
@@ -289,9 +288,19 @@ def voice_acting_example() -> str:
             "pause_before, things, lift/pull/brace and frame close-ups, not its topic):\n" + json.dumps(shots, ensure_ascii=False))
 
 
-def format_text() -> str:
+# Joey 2026-11-30: "I want them long but maybe a few can be short till we can see what one does better" (toon/lengthtest.py)
+LENGTH_TEXT = {
+    "long": "LENGTH: this is a LONG episode: aim for 61-72 seconds: 11-16 narration lines, 145-170 words. Fill the minute with "
+            "MORE STORY (a second complication, a consequence, a surprising detail, a comparison), never with filler or slow talk.",
+    "short": "LENGTH: this is a SHORT episode (the long-vs-short test): aim for 30-45 seconds: 7-11 narration lines, 75-115 "
+             "words. Short and tight: cut background, keep the question, the problem and the answer you can SEE.",
+}
+WORDS_FOR = {"long": (140, 185, "145-170", "61-72 s"), "short": (70, 120, "75-115", "30-45 s")}
+
+
+def format_text(length: str = "long") -> str:
     opts = ", ".join(f'"{s["id"]}"' + (f' ({s["name"]}: {s.get("for", "")})' if s.get("name") else " (none fits)") for s in series_list())
-    return FORMAT.replace("__SERIES__", "[" + opts + "]")
+    return FORMAT.replace("__SERIES__", "[" + opts + "]").replace("__LENGTH__", LENGTH_TEXT.get(length, LENGTH_TEXT["long"]))
 
 
 def _line_is_acted(shot: dict, bi: int) -> bool:
@@ -510,7 +519,6 @@ def moment_problems(script: dict, n_lines: int) -> list[str]:
     return errs
 
 
-WORDS = (70, 120)          # 2026-11-30 brief: 30-45 s (75-115 words); 140-185 (61-72 s) from 2026-11-29 to 11-30
 
 
 def pace_problems(script: dict) -> list[str]:
@@ -522,11 +530,12 @@ def pace_problems(script: dict) -> list[str]:
         return []
     words = [len(str(b.get("text", "")).split()) for b in lines]
     errs = []
-    if sum(words) < WORDS[0]:
-        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.4:.0f} s): aim for 75-115 words (30-45 s): "
-                    "show the problem and the answer more clearly, never filler")
-    elif sum(words) > WORDS[1]:
-        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.4:.0f} s): keep it to 75-115 (30-45 s): "
+    lo, hi, aim, secs = WORDS_FOR.get(script.get("length", "long"), WORDS_FOR["long"])   # long unless it is a short test
+    if sum(words) < lo:
+        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.4:.0f} s): aim for {aim} words ({secs}): "
+                    "tell more of the story (a second complication, a consequence, a surprising detail), never filler")
+    elif sum(words) > hi:
+        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.4:.0f} s): keep it to {aim} ({secs}): "
                     "cut background, keep the question, the problem and the demonstrated answer")
     marks = sorted({int(x) for x in script.get("rehooks") or [] if str(x).strip().isdigit() and 1 <= int(x) <= len(lines)})
     if not marks:
@@ -536,8 +545,8 @@ def pace_problems(script: dict) -> list[str]:
     starts = [sum(words[:i]) for i in range(len(lines))] + [sum(words)]
     points = sorted({1, *marks})
     for a, b in zip(points, points[1:] + [len(lines) + 1]):
-        if starts[b - 1] - starts[a - 1] > 30:
-            errs.append(f"lines {a}-{b - 1} run {starts[b - 1] - starts[a - 1]} words (over 12 s) without a re-hook: "
+        if starts[b - 1] - starts[a - 1] > 35:
+            errs.append(f"lines {a}-{b - 1} run {starts[b - 1] - starts[a - 1]} words (over 15 s) without a re-hook: "
                         "add a twist, surprising number or new question in between and list it in 'rehooks'")
             break
     return errs
@@ -709,12 +718,14 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
     if idea:
         idea = {k: v for k, v in idea.items() if k != "anniversary"}
     pilot = paths.read_json(paths.SERIES / "pilot.json", {})
+    from .lengthtest import mode_for
+    length = mode_for(number, cfg)                                    # long, or a short for the long-vs-short test
     prompt = "\n\n".join([
         "SERIES BIBLE\n" + bible_text(),
         covered_text(c),
         feedback_summary(),
         "EVENT TO TELL: " + (json.dumps(idea, ensure_ascii=False) if idea else "choose a famous, surprising real event not covered yet"),
-        format_text(),
+        format_text(length),
         "EXAMPLE OF A FINISHED SCRIPT (the approved pilot; match its storytelling, acting and framing, not its topic):\n" + json.dumps(pilot, ensure_ascii=False),
         voice_acting_example(),
         f"Write episode {number}.",
@@ -726,6 +737,8 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
             raise WriterUnavailable("the daily limit of AI calls was reached")
         script = _call(["--tools", ""], SYSTEM, prompt + feedback, cfg)
         tidy(script)                                                  # drop glances at nothing instead of failing
+        if isinstance(script, dict):
+            script["length"] = length
         similar = None if (idea or {}).get("part") == 2 else too_similar(script, c)          # a part 2 shares its event
         problems = validate(script) + story_problems(script) + ([similar] if similar else [])
         craft = craft_problems(script) + pace_problems(script) if isinstance(script, dict) else []
@@ -782,7 +795,7 @@ def revise_staging(script: dict, notes: list[str], take_budget, cfg: dict) -> di
     keep = {k: v for k, v in script.items() if k.startswith("_") or k in ("number", "idea", "reserve")}
     body = {k: v for k, v in script.items() if k not in keep}
     prompt = "\n\n".join([
-        format_text(),
+        format_text(script.get("length", "long")),
         "THE SCRIPT, ALREADY FACT-CHECKED:\n" + json.dumps(body, ensure_ascii=False)[:16000],
         "A REVIEWER WATCHED THE RENDERED VIDEO AND FOUND:\n- " + "\n- ".join(notes[:10]),
         "Fix these by changing the STAGING only: shots, scenes, props, places, reactions, gestures, prop/item/action/effect beats, "

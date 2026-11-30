@@ -328,11 +328,15 @@ channel was only looked at for shot style (big working machines, egg-head charac
   the people (someone standing behind a desk or counter). Gestures `write` and `dab`; item `page` (a printed page).
 - **Side-by-side comparison**: beat `versus` (`render.draw_versus`): two panels slide in with an icon (quill, press,
   person, clock) and a pile (book, page, coin) that counts up to each number, with a VS badge.
-- **Story and pace** (`writer.FORMAT`, `writer.pace_problems`): 30-45 s (75-115 words; the hard safety limits in
-  `stage.validate` are unchanged so older scripts can still be remade); open on the strangest thing you can SEE; one
-  question; show the problem; reveal the answer through an animated demonstration, step by step; reveal line tone
-  `reveal` + stress + a held pause; wide / close-up / reaction / cutaway shots; the explaining object gets most of the
-  frame; cut on each new action. Re-hooks at most 30 words apart.
+- **Story** (`writer.FORMAT`): open on the strangest thing you can SEE; one question; show the problem; reveal the
+  answer through an animated demonstration, step by step; reveal line tone `reveal` + stress + a held pause; wide /
+  close-up / reaction / cutaway shots; the explaining object gets most of the frame; cut on each new action.
+- **Long vs short test** (Joey, same day: "I want them long but maybe a few can be short till we can see what one does
+  better"): episodes stay LONG (61-72 s, 145-170 words). Every 4th episode number (`[writer] short_every = 4`; 0 = all
+  long) is written SHORT (30-45 s, 75-115 words); the script gets `"length": "long"|"short"` and `writer.pace_problems`
+  checks the matching range. `toon/lengthtest.py` records each packaged episode in `feedback/length-test.json` and keeps
+  `feedback/length-test.md` (average views, and % viewed / seconds watched once YouTube Analytics is connected) for
+  each group, counting only episodes at least 2 days old. Decide after about 4 short and 8 long.
 - **Voice**: sections of at most 2 lines (`voice.GROUP_MAX_LINES`). Before anything is drawn, every line is heard back by
   speech recognition (`voice.take_score`); a section under 0.9 gets up to 2 retakes (numbers are compared as words, so "180" heard = "a hundred and eighty" written) with a different Chatterbox seed and
   the best is kept. Names heard differently are listed (`voice.name_check`). Report: `audio/takes.json` and the

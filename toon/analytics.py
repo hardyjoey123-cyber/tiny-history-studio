@@ -163,8 +163,9 @@ def refresh(now: dt.datetime | None = None, force: bool = False) -> str:
     write_rows(rows)
     paths.write_json(mark, {"at": now.timestamp(), "videos": got})
     try:
-        from . import experiment
+        from . import experiment, lengthtest
         experiment.write_md()
+        lengthtest.write_md()
     except Exception:
         pass
     return f"watch-time numbers for {got} of {len(eps)} Shorts (YouTube's numbers are 1-3 days behind)"
