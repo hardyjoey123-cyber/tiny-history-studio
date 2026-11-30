@@ -8,13 +8,13 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=U9A0GTIO-oA",
   "at": "2026-11-26T18:07:20",
-  "stats_at": 1796012792.290518,
+  "stats_at": 1796057265.3382008,
   "stats": {
-   "views": 208,
+   "views": 210,
    "likes": 5,
    "comments": 0,
-   "engagement_rate": 2.4,
-   "checked": "2026-11-29T22:26"
+   "engagement_rate": 2.38,
+   "checked": "2026-11-30T10:47"
   },
   "snapshots": {
    "48": {
@@ -35,13 +35,13 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=h7MBamEnDYo",
   "at": "2026-11-28T17:02:07",
-  "stats_at": 1796012792.3612716,
+  "stats_at": 1796057265.5340302,
   "stats": {
-   "views": 212,
+   "views": 258,
    "likes": 7,
    "comments": 0,
-   "engagement_rate": 3.3,
-   "checked": "2026-11-29T22:26"
+   "engagement_rate": 2.71,
+   "checked": "2026-11-30T10:47"
   },
   "snapshots": {
    "24": {
@@ -62,13 +62,13 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/Z1I2rBv8RRA",
   "at": "2026-11-29T22:26:31",
-  "stats_at": 1796012792.0807037,
+  "stats_at": 1796057265.0013964,
   "stats": {
-   "views": 0,
-   "likes": 0,
-   "comments": 0,
-   "engagement_rate": 0,
-   "checked": "2026-11-29T22:26"
+   "views": 1016,
+   "likes": 47,
+   "comments": 1,
+   "engagement_rate": 4.72,
+   "checked": "2026-11-30T10:47"
   },
   "snapshots": {}
  },
@@ -92,25 +92,36 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/DNIGgvfyDBA",
   "at": "2026-11-29T11:37:39",
-  "stats_at": 1796012792.2016234,
+  "stats_at": 1796057265.1969976,
   "stats": {
-   "views": 0,
-   "likes": 0,
+   "views": 1348,
+   "likes": 34,
    "comments": 0,
-   "engagement_rate": 0,
-   "checked": "2026-11-29T22:26"
+   "engagement_rate": 2.52,
+   "checked": "2026-11-30T10:47"
   },
   "snapshots": {}
  },
  "10": {
-  "status": "scheduled",
+  "status": "published",
   "day": "2026-11-30",
   "slot": "2026-11-30T11:00",
   "title": "He Had One Last Season. Then Came the Candle. | Tiny History",
   "buffer_id": "6b0b75aa64285fb3374d7460",
   "due_ts": 1796058000.0,
   "next_check": 1796058120.0,
-  "error": ""
+  "error": "",
+  "link": "https://www.youtube.com/shorts/H7iYBVwxdzg",
+  "at": "2026-11-30T11:07:46",
+  "stats_at": 1796058469.3148804,
+  "stats": {
+   "views": 0,
+   "likes": 0,
+   "comments": 0,
+   "engagement_rate": 0,
+   "checked": "2026-11-30T11:07"
+  },
+  "snapshots": {}
  },
  "12": {
   "status": "scheduled",
@@ -130,6 +141,26 @@
   "buffer_id": "6b0c68f6fdca5b4894eea1c4",
   "due_ts": 1796166000.0,
   "next_check": 1796166120.0,
+  "error": ""
+ },
+ "16": {
+  "status": "scheduled",
+  "day": "2026-12-02",
+  "slot": "2026-12-02T11:00",
+  "title": "Napoleon Wasn't Short. A Cartoonist Made Him Tiny",
+  "buffer_id": "6b0dad65c338cfde970d1f89",
+  "due_ts": 1796230800.0,
+  "next_check": 1796230920.0,
+  "error": ""
+ },
+ "17": {
+  "status": "scheduled",
+  "day": "2026-12-02",
+  "slot": "2026-12-02T17:00",
+  "title": "No Viking Horned Helmet Has Ever Been Found",
+  "buffer_id": "6b0db225254107416ddd7eed",
+  "due_ts": 1796252400.0,
+  "next_check": 1796252520.0,
   "error": ""
  }
 }

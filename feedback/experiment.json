@@ -49,6 +49,54 @@
    },
    "review_score": 5,
    "restaged": false
+  },
+  "16": {
+   "title": "Napoleon Wasn't Short. A Cartoonist Made Him Tiny",
+   "series": "history-myths",
+   "made": "2026-11-30T11:07",
+   "used": {
+    "open_with_action": true,
+    "five_hooks": true,
+    "story_arc": true,
+    "second_complication": true,
+    "performed_actions": false,
+    "framing_mix": true,
+    "short_captions": true,
+    "three_titles": true,
+    "payoff": false,
+    "series": true,
+    "sources_checked": true,
+    "video_review": false,
+    "minute_long": true,
+    "rehooks": false,
+    "comic_beat": true
+   },
+   "review_score": 5,
+   "restaged": false
+  },
+  "17": {
+   "title": "No Viking Horned Helmet Has Ever Been Found",
+   "series": "history-myths",
+   "made": "2026-11-30T11:28",
+   "used": {
+    "open_with_action": true,
+    "five_hooks": true,
+    "story_arc": true,
+    "second_complication": true,
+    "performed_actions": true,
+    "framing_mix": true,
+    "short_captions": true,
+    "three_titles": true,
+    "payoff": false,
+    "series": true,
+    "sources_checked": true,
+    "video_review": false,
+    "minute_long": true,
+    "rehooks": true,
+    "comic_beat": true
+   },
+   "review_score": 5,
+   "restaged": false
   }
  },
  "note": "Episodes made after the 2026-11-29 storytelling changes; earlier ones are the baseline."

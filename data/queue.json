@@ -209,6 +209,34 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 16,
+   "day_key": "2026-11-30",
+   "status": "done",
+   "created": "2026-11-30T10:47:45",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-11-30T11:07:46",
+   "output": "Ep 016 - Napoleon Wasn't Short"
+  },
+  {
+   "number": 17,
+   "day_key": "2026-11-30#2",
+   "status": "done",
+   "created": "2026-11-30T11:07:49",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-11-30T11:28:02",
+   "output": "Ep 017 - No Viking Horned Helmet Has Ever Been Found"
   }
  ],
  "paused": false
