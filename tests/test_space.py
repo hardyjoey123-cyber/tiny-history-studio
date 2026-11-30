@@ -78,6 +78,10 @@ class LongerEpisodes(unittest.TestCase):
         s = self._script(14, 14)                                               # 196 words
         self.assertTrue([e for e in stage.validate(s) if "narration is" in e])
 
+    def test_sixteen_lines_are_not_refused(self):                            # the cloud's Ep 14 failed on 15 lines
+        self.assertFalse([e for e in stage.validate(self._script(10, 16)) if "too many narration lines" in e])
+        self.assertTrue([e for e in stage.validate(self._script(8, 19)) if "too many narration lines" in e])
+
     def test_reworded_lines_are_put_back(self):
         old = self._script()
         old["shots"][2]["beats"][0].update(caption="2 words here", key=["2"])

@@ -266,8 +266,8 @@ def validate(script: dict) -> list[str]:
                 errs.append(f"{bt}: unknown beat type {typ!r}")
     if lines < 5:
         errs.append("an episode needs at least 5 narration lines")
-    if lines > 14:
-        errs.append(f"too many narration lines ({lines}); keep to 14 or fewer so it fits in 60 seconds")
+    if lines > 18:                                      # 2026-11-29 pace upgrade: 11-16 lines for 61-72 s (was 14 for 60 s)
+        errs.append(f"too many narration lines ({lines}); keep to 11-16 so it fits in about 61-72 seconds")
     words = sum(len(str(b.get("text", "")).split()) for sh in shots if isinstance(sh, dict) for b in sh.get("beats") or []
                 if isinstance(b, dict) and b.get("type") == "line")
     if words > 190:                                     # 2026-11-29 pace upgrade: episodes aim for 61-72 s (145-170 words)
