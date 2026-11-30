@@ -16,12 +16,14 @@ from .draw import INK, WHITE, clamp, ease_back, ease_in_out, ease_out, fill, fon
 from . import hscenes, things
 from .rigs import CAST, SPEAKER_COLORS
 from .scenes import FLOOR_Y
+from . import machines
 from .stage import H, SAFE, W, camera_at, hand_at, items_at, poses_at, prop_at, shot_at, to_screen
 
 SKIN = (244, 196, 160)
 SLEEVE = (96, 112, 178)
 SERIES_TITLE = "TINY HISTORY"
 SPEAKER_COLORS.setdefault("narrator", (255, 210, 90))
+CAPTION_KEY_COLOR = False      # 2026-11-30 brief: captions are bold white with a dark outline (key words were yellow 11-29 to 11-30)
 
 
 # ================================================================ pieces
@@ -84,6 +86,8 @@ def draw_item(c, kind, x, y, scale=1.0, rot=0.0, flip=1.0):
         shape(c, rrect(-90, -110, 90, 0, 8), (246, 238, 214), w=6)
         c.drawPath(poly([(-90, -110), (0, -50), (90, -110)], close=False), stroke(INK, 6))
         shape(c, oval(0, -52, 16, 16), (210, 60, 60), w=4)
+    elif kind == "page":                                                  # a freshly printed page (2026-11-30)
+        hscenes.press_page(c, 0, 10, 120, 165)                            # held low: the face stays clear
     elif kind == "yarn":
         shape(c, oval(0, -60, 60, 60), (232, 120, 160), w=6)
         for k in range(4):
@@ -284,9 +288,9 @@ def draw_caption(c, tl, t):
     for i, (a, b, word) in enumerate(chunk["words"]):
         ww = f.measureText(word)
         on = a <= t + 0.03
-        if i in keys:                                                     # only the important words are yellow (2026-11-29)
+        if i in keys and CAPTION_KEY_COLOR:                               # key words in yellow (2026-11-29; off since 11-30)
             rgb = col_ if on else (238, 214, 120)
-        else:
+        else:                                                             # bold white with a dark outline (2026-11-30 brief)
             rgb = WHITE if on else (226, 220, 236)
         text(c, word, x, y, f, rgb, INK, 15, align="left", a=255 if on else 215)
         x += ww + space
@@ -362,6 +366,7 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
     ctx["kin"] = kin
     poses = poses_at(tl, sh, t)
     thing_now = things.finish(tl, sh, t, poses)                            # objects follow bodies, hands go onto objects
+    machines.operate(tl, sh, t, poses, ctx)                                # hands on a machine's handle, body in the work
     cam = camera_at(tl, sh, t, poses)
     cx, cy, z = cam
     c.save()
@@ -413,6 +418,7 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
             draw_item(c, it["kind"], ix, iy, it["pop"] * 1.3, flip=flip)
     if not front_done:
         hscenes.front_props(c, spec, t, ctx)
+    hscenes.front_props(c, spec, t, ctx, over=True)
     for tid in held:                                                       # held things in front of the body,
         things.draw(c, thing_now[tid], t)
     for p in order:                                                        # and the hands round them
@@ -502,6 +508,8 @@ def _overlays(c, tl, sh, t, info, overlays, cam, poses):
     for ov in sh.get("overlays") or []:
         if ov["kind"] == "compare" and ov["t"] <= t < ov["t"] + ov["dur"]:
             draw_compare(c, ov, t - ov["t"])
+        elif ov["kind"] == "versus" and ov["t"] <= t < ov["t"] + ov["dur"]:
+            draw_versus(c, ov, t - ov["t"])
     g = tl.get("guess")
     if g:
         g0 = max(g["t"], max(badge_end, 2.2) if tl.get("hook") and not first_screen else 0.0)   # never over the hook words
@@ -613,6 +621,103 @@ def draw_compare(c, ov, u):
         num = f"{round(v['value'] * grow):,} {ov.get('unit', '')}".strip()
         text(c, num, min(x1 - 10, x0 + wbar + 16) if wbar < x1 - x0 - 230 else x0 + wbar - 16, y + 72,
              font("lilita", 46), INK if wbar >= x1 - x0 - 230 else WHITE, align="left" if wbar < x1 - x0 - 230 else "right", a=a)
+
+
+VERSUS_COLORS = {"a": (236, 236, 240), "b": (255, 222, 70)}
+
+
+def _versus_icon(c, kind, x, y, s, u):
+    """Small drawn icons for the versus panels (screen coordinates, standing on y)."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    if kind == "quill":
+        shape(c, poly([(-10, 0), (10, 0), (60, -160), (30, -170)]), (246, 240, 226), w=6)
+        line(c, -2, 0, 44, -150, (180, 170, 150), 4)
+        c.rotate(0)
+    elif kind == "press":
+        for x0 in (-90, 60):
+            shape(c, rrect(x0, -220, x0 + 30, 0, 4), (132, 90, 54), w=6)
+        shape(c, rrect(-110, -240, 110, -210, 4), (132, 90, 54), w=6)
+        shape(c, rrect(-12, -210, 12, -120 + 20 * u, 4), (176, 146, 96), w=5)
+        shape(c, rrect(-60, -120 + 20 * u, 60, -104 + 20 * u, 3), (150, 150, 160), w=5)
+        shape(c, rrect(-90, -70, 90, -56, 3), (100, 70, 44), w=5)
+    elif kind == "person":
+        shape(c, oval(0, -150, 40, 46), (246, 240, 230), w=6)
+        shape(c, rrect(-40, -104, 40, 0, 20), (120, 90, 140), w=6)
+    elif kind == "clock":
+        shape(c, oval(0, -70, 66, 66), WHITE, w=6)
+        line(c, 0, -70, 0, -116, INK, 6)
+        line(c, 0, -70, 40 * math.cos(u * 12), -70 + 40 * math.sin(u * 12), INK, 6)
+    elif kind in ("coin", "page", "book", "ship"):
+        pass
+    c.restore()
+
+
+def _stack_item(c, kind, x, y, s):
+    """One unit counted in a versus panel."""
+    if kind == "page":
+        hscenes.press_page(c, x, y - 40 * s, 60 * s, 80 * s)
+    elif kind == "coin":
+        shape(c, oval(x, y - 16 * s, 22 * s, 16 * s), (240, 196, 70), w=4)
+    else:                                                                    # a book seen from the side: spine out
+        cols = [(150, 46, 46), (60, 80, 130), (120, 84, 40), (70, 110, 70)]
+        k = cols[int(abs(x * 7 + y * 3)) % 4]
+        shape(c, rrect(x - 34 * s, y - 22 * s, x + 34 * s, y, 4 * s), k, w=4)
+        line(c, x - 26 * s, y - 11 * s, x + 26 * s, y - 11 * s, (230, 200, 120), 3)
+
+
+def draw_versus(c, ov, u):
+    """Side-by-side comparison (2026-11-30 brief): two panels, A and B, each with its icon and a pile that counts up to its
+    number, so the difference can be SEEN with the sound off. a/b = {"label", "count", "icon", "unit", "item"}."""
+    dur = ov["dur"]
+    a = 255 * min(1.0, u / 0.25, max(0.0, (dur - u) / 0.35))
+    if a <= 0:
+        return
+    top, bot = 300, 1180
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, W, H), fill((20, 16, 24), 120 * a / 255))
+    if ov.get("title"):
+        f = font("lilita", 66)
+        text(c, ov["title"].upper(), W / 2 - 40, top - 30, f, WHITE, INK, 12, a=a)
+    vmax = max(1.0, max(float(ov["a"]["count"]), float(ov["b"]["count"])))
+    for i, side in enumerate(("a", "b")):
+        v = ov[side]
+        x0 = 70 + i * 450
+        x1 = x0 + 420
+        slide = ease_back(clamp((u - i * 0.2) / 0.4), 1.4)
+        dx = (1 - slide) * (-500 if i == 0 else 500)
+        c.save()
+        c.translate(dx, 0)
+        shape(c, rrect(x0, top, x1, bot, 30), (250, 242, 222) if i == 0 else (255, 246, 208), outline=INK, w=8, a=a)
+        lab = v["label"].upper()
+        f = font("lilita", 54)
+        if f.measureText(lab) > 380:
+            f = font("lilita", 54 * 380 / f.measureText(lab))
+        text(c, lab, (x0 + x1) / 2, top + 84, f, INK, a=a)
+        grow = ease_out(clamp((u - 0.5 - i * 0.35) / 1.4))
+        n_show = float(v["count"]) * grow
+        _versus_icon(c, v.get("icon", "book"), (x0 + x1) / 2, top + 380, 0.9, u)
+        # the pile: one item per unit up to 60, then each drawn item stands for several
+        item = v.get("item", "book")
+        per = max(1.0, vmax / 40.0)
+        units = int(math.ceil(n_show / per - 1e-6)) if n_show > 0 else 0
+        cols, s_ = 5, 0.95
+        for j in range(units):
+            r_, c_ = divmod(j, cols)
+            _stack_item(c, item, x0 + 70 + c_ * 70, bot - 150 - r_ * 30, s_)
+        num = f"{int(round(n_show)):,}"
+        text(c, num, (x0 + x1) / 2, bot - 60, font("lilita", 84), (200, 60, 40) if i == 1 else INK, a=a)
+        if v.get("unit"):
+            text(c, v["unit"], (x0 + x1) / 2, bot - 14, font("lilita", 36), INK, a=a)
+        c.restore()
+    vs = ease_back(clamp((u - 0.35) / 0.3), 2.2)
+    if vs > 0:
+        c.save()
+        c.translate(W / 2 - 40 + 15, (top + bot) / 2 - 140)
+        c.scale(vs, vs)
+        shape(c, oval(0, 0, 58, 58), (230, 70, 70), w=8, a=a)
+        text(c, "VS", 0, 20, font("lilita", 56), WHITE, a=a)
+        c.restore()
 
 
 def _old_end_card(c, tl, t, end):

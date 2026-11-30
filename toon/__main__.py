@@ -115,6 +115,24 @@ def main(argv: list[str]) -> int:
         out = ep.run()
         say("FINISHED:", out)
         return 0
+    if cmd == "redo-line":                   # redo-line <episode number or work folder> <line> [<line>...]: a new take of
+        from . import pipeline              # those narration lines only (next run re-records them, rebuilds the mix)
+        where = argv[1]
+        work = Path(where) if not where.isdigit() else paths.ep_dir(int(where))
+        if not (work / "state.json").exists():
+            say(f"no episode work folder at {work}")
+            return 1
+        st = paths.read_json(work / "state.json", {})
+        tune = st.setdefault("tune", {})
+        takes = {int(k): int(v) for k, v in (tune.get("takes") or {}).items()}
+        for a in argv[2:]:
+            i = int(a) - 1
+            takes[i] = takes.get(i, 0) + 1
+        tune["takes"] = {str(k): v for k, v in takes.items()}
+        st["done"] = [x for x in st.get("done", []) if pipeline.STAGES.index(x) < pipeline.STAGES.index("voices")]
+        paths.write_json(work / "state.json", st)
+        say(f"lines {', '.join(argv[2:])} get a new take next time this episode is made (takes: {tune['takes']})")
+        return 0
     if cmd == "make":
         from . import budget, pipeline
         n = int(argv[1])

@@ -43,8 +43,10 @@ TONES = {
     "excited": (1.07, 0.0, 0.18),
     "calm": (0.95, 0.0, 0.30),
 }
-GROUP_MAX_LINES = 3
-GROUP_MAX_CHARS = 260
+GROUP_MAX_LINES = 2       # short sections (2026-11-30 brief): an awkward line is redone with at most one neighbour
+GROUP_MAX_CHARS = 170
+TAKE_MATCH = 0.9          # a recorded line heard back less well than this gets another take (numbers compared as words)
+MAX_RETAKES = 2           # extra takes per section (Chatterbox, different seed); the best one is kept
 ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
         "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
 TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
@@ -444,7 +446,7 @@ def plan(script: dict) -> list[dict]:
 
 
 def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None, old: dict | None = None,
-           check=None, progress=None) -> list[dict]:
+           check=None, progress=None, takes: dict | None = None) -> list[dict]:
     """Record the narration of a whole episode into d/lineNN_*.wav. Returns one dict per line, like audio.speak
     (dur, env, visemes, wav, words) plus `gap` (seconds of pause the timeline should leave after the line) and
     `pause_before`."""
@@ -453,6 +455,7 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
     lines = plan(script)
     old = old or {}
     redo = redo or set()
+    takes = {int(k): int(v) for k, v in (takes or {}).items()}          # line index -> take number (redo-line asks for a new one)
     groups: dict[int, list[int]] = {}
     for i, ln in enumerate(lines):
         groups.setdefault(ln["group"], []).append(i)
@@ -464,11 +467,17 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
         if voice["engine"] == "chatterbox":
             sp = voice["speed"] * speed_k                    # tone is acted by the voice itself, not by a speed change
             sig = [texts, round(sp, 3), lines[idx[0]]["tone"], cb_ref_id(), {w: cb_say(lex)[w] for w in sorted(cb_say(lex))}, "cb1"]
+            tk = max(takes.get(i, 0) for i in idx)
+            if tk:
+                sig.append(f"take{tk}")
         else:
             sp = lines[idx[0]]["speed"] * voice["speed"] * speed_k
             sig = [texts, sp, voice["blend"], [lines[i]["stress"] for i in idx], {w: lex[w] for w in sorted(lex)}, "v2"]
         key = hashlib.sha1(json.dumps(sig, sort_keys=True).encode()).hexdigest()[:10]
         return sp, texts, [f"line{i:02d}_{key}_{k}.wav" for k, i in enumerate(idx)]
+
+    def group_seed(idx: list[int], extra: int = 0) -> int:
+        return 7 + 1009 * (max(takes.get(i, 0) for i in idx) + extra)
 
     def cached(idx: list[int], names: list[str]) -> bool:
         return all(n in old and (d / n).exists() for n in names) and not (set(idx) & redo)
@@ -477,8 +486,8 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
     if voice["engine"] == "chatterbox":
         todo = [(g, idx) for g, idx in groups.items() if not cached(idx, group_names(idx)[2])]
         if todo:
-            got = cb_batch([(" ".join(lines[i]["text"] for i in idx), lines[idx[0]]["tone"]) for _, idx in todo], lex,
-                           progress=progress)
+            got = cb_batch([(" ".join(lines[i]["text"] for i in idx), lines[idx[0]]["tone"], group_seed(idx)) for _, idx in todo],
+                           lex, progress=progress)
             if got is None:                                  # Chatterbox failed: the whole episode in the Kokoro voice
                 voice["engine"] = "storyteller"
             else:
@@ -498,16 +507,7 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
             parts = _record_group(texts, sp, voice, lex)
         for k, (i, n, x) in enumerate(zip(idx, names, parts)):
             ln = lines[i]
-            words = None
-            if ln["stress"] and voice["engine"] != "chatterbox":     # Chatterbox stresses words by itself
-                tmp = d / ("_" + n)
-                sf.write(str(tmp), x, SR, subtype="PCM_16")
-                words = audio.word_times(tmp)
-                tmp.unlink(missing_ok=True)
-                for w in ln["stress"]:
-                    hit = [v for v in words if _tokens(v[2]) and _tokens(w) and _tokens(v[2])[0] == _tokens(w)[0]]
-                    if hit:
-                        x = accent(x, SR, hit[0][0], hit[0][1])
+            x = stress_words(x, ln, voice["engine"], d / ("_" + n))
             x = fade_edges(level(x), SR, 6)
             d.mkdir(parents=True, exist_ok=True)
             sf.write(str(d / n), x, SR, subtype="PCM_16")
@@ -520,7 +520,160 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
         done += len(idx)
         if progress:
             progress(done / len(lines) * 100, f"line {done} of {len(lines)}")
+    # ---- listen back before anything is drawn (2026-11-30 brief): every line is heard by speech recognition; a section
+    # that comes back mumbled, cut short or with extra words gets up to MAX_RETAKES more takes, and the best one is kept
+    if voice["engine"] == "chatterbox":
+        for g, idx in groups.items():
+            best = min(take_score(res[i]) for i in idx)
+            if best >= TAKE_MATCH:
+                continue
+            sp, texts, names = group_names(idx)
+            for extra in range(1, MAX_RETAKES + 1):
+                if check:
+                    check()
+                if progress:
+                    progress(99, f"retake {extra} of line {idx[0] + 1}")
+                got = cb_batch([(" ".join(texts), lines[idx[0]]["tone"], group_seed(idx, extra))], lex)
+                if not got:
+                    break
+                parts = _record_group_cb(texts, got[0], sp, lines[idx[0]]["tone"], lex)
+                if len(parts) != len(idx):
+                    continue
+                cand = []
+                for i, n, x in zip(idx, names, parts):
+                    x = fade_edges(level(stress_words(x, lines[i], voice["engine"], d / ("_s_" + n))), SR, 6)
+                    tmp = d / ("_take_" + n)
+                    sf.write(str(tmp), x, SR, subtype="PCM_16")
+                    r = dict(res[i]) | audio.analyse(x, SR)
+                    r["words"] = audio.word_times(tmp)
+                    cand.append((i, n, tmp, r))
+                score = min(take_score(c_[3]) for c_ in cand)
+                if score > best:
+                    for i, n, tmp, r in cand:
+                        tmp.replace(d / n)
+                        r["take"] = extra
+                        res[i] = r
+                    best = score
+                else:
+                    for c_ in cand:
+                        c_[2].unlink(missing_ok=True)
+                if best >= TAKE_MATCH:
+                    break
+    report = []
+    for i, r in enumerate(res):
+        if r is None:
+            continue
+        r["match"] = round(take_score(r), 2)
+        r["names"] = name_check(lines[i]["text"], r.get("words") or [], lex)
+        report.append({"line": i + 1, "text": lines[i]["text"], "heard": " ".join(w[2] for w in r.get("words") or []),
+                       "match": r["match"], "take": r.get("take", takes.get(i, 0)), "names": r["names"],
+                       "seconds": round(float(r.get("dur", 0.0)), 2)})
+    paths.write_json(d / "takes.json", report)
     return res  # type: ignore[return-value]
+
+
+def stress_words(x: np.ndarray, ln: dict, engine: str, tmp: Path) -> np.ndarray:
+    """Lean on the line's "stress" words with a natural pitch accent. Kokoro: every stressed line. Chatterbox stresses by
+    itself, so only the reveal gets a gentle extra push on the word that makes the answer click (2026-11-30 brief)."""
+    if not ln.get("stress") or (engine == "chatterbox" and ln.get("tone") != "reveal"):
+        return x
+    sf.write(str(tmp), x, SR, subtype="PCM_16")
+    words = audio.word_times(tmp)
+    tmp.unlink(missing_ok=True)
+    soft = engine == "chatterbox"
+    for w in ln["stress"]:
+        hit = [v for v in words if _tokens(v[2]) and _tokens(w) and _tokens(v[2])[0] == _tokens(w)[0]]
+        if hit:
+            x = accent(x, SR, hit[0][0], hit[0][1], semis=1.4 if soft else 2.2, gain_db=1.5 if soft else 2.0)
+    return x
+
+
+def _num_words(n: int) -> list[str]:
+    if n < 20:
+        return [ONES[n]]
+    if n < 100:
+        tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"][n // 10]
+        return [tens] + ([ONES[n % 10]] if n % 10 else [])
+    if n < 1000:
+        return [ONES[n // 100], "hundred"] + (_num_words(n % 100) if n % 100 else [])
+    if n < 10000 and n % 1000 == 0:
+        return [ONES[n // 1000], "thousand"]
+    return [str(n)]
+
+
+def _comparable(tokens: list[str]) -> list[str]:
+    """Tokens in a form where the script and the speech recogniser agree: digits become words ("180" = "a hundred and
+    eighty", "1500" = "fifteen hundred", "1450s" = "fourteen fifties"), and the little words "a", "and" and a leading
+    "one" before hundred/thousand are dropped (people and recognisers use them freely)."""
+    out = []
+    for t in tokens:
+        m = re.fullmatch(r"(\d{1,4})(s?)", t)
+        if not m:
+            out.append(t)
+            continue
+        n, plural = int(m.group(1)), m.group(2)
+        if 1100 <= n <= 1999 or plural:
+            ws = _tokens(say_year(n)) if 1000 <= n <= 2099 else _num_words(n)
+            if plural:
+                ws[-1] = ws[-1][:-1] + "ies" if ws[-1].endswith("y") else ws[-1] + "s"
+        else:
+            ws = _num_words(n)
+        out += ws
+    keep = []
+    for i, t in enumerate(out):
+        if t in ("a", "and"):
+            continue
+        if t == "one" and i + 1 < len(out) and out[i + 1] in ("hundred", "thousand"):
+            continue
+        keep.append(t)
+    return keep
+
+
+def take_score(r: dict | None) -> float:
+    """How well a recorded line is heard back (0-1): words recognised against the words written, minus a penalty when the
+    recording runs far longer than the text needs (Chatterbox sometimes adds a breathy tail or repeats a word)."""
+    import difflib
+    if not r:
+        return 0.0
+    mine = _comparable(_tokens(r.get("text", "")))
+    heard = _comparable([t for w in r.get("words") or [] for t in _tokens(w[2])])
+    if not mine:
+        return 1.0
+    if not heard:
+        return 0.5                                           # recognition unavailable or silent: cannot judge, do not loop
+    sim = difflib.SequenceMatcher(None, mine, heard, autojunk=False).ratio()
+    need = sum(len(w) for w in mine) / 13.0 + 0.4            # about 13 letters a second for a storyteller
+    if r.get("dur") and r["dur"] > need * 1.9:
+        sim -= 0.15
+    return max(0.0, min(1.0, sim))
+
+
+COMMON = {"then", "they", "there", "this", "that", "with", "when", "what", "where", "which", "while", "every", "some",
+          "most", "still", "just", "about", "around", "after", "before", "once", "even", "each", "here", "only", "nobody",
+          "and", "but", "his", "her", "its", "one", "two", "three", "four", "five", "ten", "now", "today", "so", "imagine",
+          "copying", "within", "instead", "first", "nothing", "everyone", "suddenly", "meanwhile"}
+
+
+def name_check(text: str, words: list, lex: dict) -> list[str]:
+    """Names and hard words that came back differently from the speech recogniser: a hint that the voice said them
+    wrong (the recogniser also mishears some names, so this is a list to listen to, not a verdict). Fix with a respelling
+    in series/say.json (or the script's "pronounce") and `python -m toon redo-line`."""
+    import difflib
+    heard = [t for w in words for t in _tokens(w[2])]
+    if not heard:
+        return []
+    out = []
+    for m in re.finditer(r"\b[A-Z][a-z]{3,}\b", text):
+        w = m.group(0)
+        if w.lower() in COMMON:
+            continue
+        tok = _tokens(w)
+        if not tok or tok[0] in heard:
+            continue
+        best = max(heard, key=lambda h: difflib.SequenceMatcher(None, tok[0], h).ratio())
+        if difflib.SequenceMatcher(None, tok[0], best).ratio() < 0.9:
+            out.append(f"{w} (heard '{best}')")
+    return out
 
 
 def _record_group(texts: list[str], speed: float, voice: dict, lex: dict) -> list[np.ndarray]:
@@ -587,8 +740,8 @@ def cb_text(text: str, lex: dict) -> str:
     return t
 
 
-def cb_batch(items: list[tuple[str, str]], lex: dict, progress=None) -> list[np.ndarray] | None:
-    """Read (text, tone) items with Chatterbox in one run of the worker. None when it cannot."""
+def cb_batch(items: list[tuple], lex: dict, progress=None) -> list[np.ndarray] | None:
+    """Read (text, tone[, seed]) items with Chatterbox in one run of the worker. None when it cannot."""
     import os
     import subprocess
     import tempfile
@@ -598,9 +751,11 @@ def cb_batch(items: list[tuple[str, str]], lex: dict, progress=None) -> list[np.
     with tempfile.TemporaryDirectory(dir=paths.ROOT / "data") as tmp:
         tmp = Path(tmp)
         job = {"ref": str(paths.ROOT / CB_REF), "seed": 7, "items": []}
-        for k, (text, tone) in enumerate(items):
+        for k, it in enumerate(items):
+            text, tone = it[0], it[1]
             ex, cfg = CB_TONES.get(tone, CB_TONES["warm"])
-            job["items"].append({"text": cb_text(text, lex), "exaggeration": ex, "cfg": cfg, "out": str(tmp / f"{k:03d}.wav")})
+            job["items"].append({"text": cb_text(text, lex), "exaggeration": ex, "cfg": cfg, "out": str(tmp / f"{k:03d}.wav"),
+                                 "seed": int(it[2]) if len(it) > 2 else 7})
         (tmp / "job.json").write_text(json.dumps(job), encoding="utf-8")
         env = dict(os.environ, PYTHONIOENCODING="utf-8", TQDM_DISABLE="1")
         try:

@@ -25,7 +25,7 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 17     # 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 18     # 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
@@ -44,20 +44,23 @@ GAITS = {"walk": (130, 0.56, 22, 6, 2, 4, 3, 0.8, 260), "run": (200, 0.36, 36, 1
 ACTIONS = MOVES | set(ONESHOTS)
 EMOTES = {"!", "?", "...", "note", "heart", "anger", "sparkle", "zzz", "sweat_burst", "steam", "dizzy", "idea"}   # last 4: 2026-11-29
 from . import things as THINGS
+from . import machines
 LOOKS = {"camera", "up", "down", "left", "right", "away", "hand"}
-ITEMS = {"ticket", "coin", "key", "button", "envelope", "yarn"}
+ITEMS = {"ticket", "coin", "key", "button", "envelope", "yarn", "page"}
 HAND_DO = {"lower", "raise", "release", "grab"}
 CAM_EASE = {"cut": 0.0, "snap": 0.3, "smooth": 0.9, "slow": 2.2}
 MOODS = {"bouncy", "sneaky", "tense", "sad", "epic", "mystery", "stop"}
 SFX = {"ding", "boing", "pop", "whoosh", "thud", "ring", "tick", "sparkle", "slide_up", "slide_down", "sting", "rimshot",
        "crickets", "wah_wah", "heartbeat", "zip", "steps", "scratch", "gasp_hit", "drumroll", "tada",
-       "boom", "crackle", "bell_toll", "waves", "wind", "thunder", "splash", "cheer", "quill", "hoofs", "creak",
+       "boom", "crackle", "bell_toll", "waves", "wind", "thunder", "splash", "cheer", "quill", "hoofs", "creak", "press", "paper",
        "engine", "click", "crunch", "hammer", "coin", "dig", "step", "scrape", "stone_crack", "car_start", "car_door", "strain", "alarm"}
 EASES = {"linear": lambda u: clamp(u), "in": ease_in, "out": ease_out, "in_out": ease_in_out, "back": ease_back, "bounce": bounce_out}
 PROP_BOX = {"wright_flyer": (430, 440), "rail": (640, 40), "box_camera": (90, 330), "chest": (110, 150), "ship": (420, 700),
             "boat": (200, 200), "plane": (250, 260), "rocket": (140, 760), "cannon": (160, 160), "wagon": (220, 260), "barrel": (60, 120),
-            "shed": (300, 420), "car": (500, 390), "coronation_chair": (190, 560), "altar": (300, 160)}
+            "shed": (300, 420), "car": (500, 390), "coronation_chair": (190, 560), "altar": (300, 160),
+            "printing_press": (330, 680), "type_line": (360, 420), "type_case": (240, 470), "scribe_desk": (200, 300), "lever": (120, 330)}
 ITEM_DO = ("drop", "place", "remove", "give", "toss")
+VERSUS_ICONS = {"quill", "press", "book", "page", "person", "coin", "ship", "clock"}
 SAFE = (70, 230, 950, 1520)             # captions must stay inside this box (clear of app buttons and text)
 CAPTION_Y = 1460                        # caption baseline
 FEET_Y = 1430                           # where feet sit on screen in a normal shot (low and big, like the reference)
@@ -227,8 +230,14 @@ def validate(script: dict) -> list[str]:
                 if b.get("id") not in props_here:
                     errs.append(f"{bt}: prop beat needs 'id' of a prop in this scene that has an id ({sorted(props_here) or 'none'})")
                 to = b.get("to") or {}
-                if not isinstance(to, dict) or any(k not in ("x", "air", "rot") for k in to):
-                    errs.append(f"{bt}: prop 'to' takes x (0-1), air (pixels above the ground) and rot (degrees)")
+                ctl = machines.CONTROLS.get(props_here.get(b.get("id")), set())
+                if not isinstance(to, dict) or any(k not in ("x", "air", "rot") and k not in ctl for k in to):
+                    errs.append(f"{bt}: prop 'to' takes x (0-1), air (pixels above the ground) and rot (degrees)"
+                                + (f", and for this machine {sorted(ctl)} (0-1)" if ctl else ""))
+                elif any(k in ctl and not isinstance(to[k], (int, float)) for k in to):
+                    errs.append(f"{bt}: machine controls {sorted(ctl)} take a number from 0 to 1")
+                if b.get("by") and b["by"] not in onstage:
+                    errs.append(f"{bt}: prop 'by' must be a person on stage (whose hands work the machine)")
                 elif "x" in to and not isinstance(to["x"], (int, float)):
                     errs.append(f"{bt}: prop to.x must be a number from 0 to 1")
                 if not to and not b.get("set"):
@@ -254,6 +263,13 @@ def validate(script: dict) -> list[str]:
                     v = b.get(side) or {}
                     if not (isinstance(v, dict) and v.get("label") and isinstance(v.get("value"), (int, float)) and v["value"] > 0):
                         errs.append(f"{bt}: compare needs '{side}': {{\"label\": ..., \"value\": number}}")
+            elif typ == "versus":
+                for side in ("a", "b"):
+                    v = b.get(side) or {}
+                    if not (isinstance(v, dict) and v.get("label") and isinstance(v.get("count"), (int, float)) and v["count"] >= 0):
+                        errs.append(f"{bt}: versus needs '{side}': {{\"label\": ..., \"count\": number, \"icon\": ...}}")
+                    elif v.get("icon", "book") not in VERSUS_ICONS:
+                        errs.append(f"{bt}: versus icon must be one of {sorted(VERSUS_ICONS)}")
             elif typ == "shake":
                 pass
             elif typ == "effect":
@@ -266,12 +282,12 @@ def validate(script: dict) -> list[str]:
                 errs.append(f"{bt}: unknown beat type {typ!r}")
     if lines < 5:
         errs.append("an episode needs at least 5 narration lines")
-    if lines > 18:                                      # 2026-11-29 pace upgrade: 11-16 lines for 61-72 s (was 14 for 60 s)
-        errs.append(f"too many narration lines ({lines}); keep to 11-16 so it fits in about 61-72 seconds")
+    if lines > 18:                                      # hard safety limit only; the writer aims for 7-11 lines / 30-45 s since 2026-11-30
+        errs.append(f"too many narration lines ({lines}); keep to 7-11 so it fits in about 30-45 seconds")
     words = sum(len(str(b.get("text", "")).split()) for sh in shots if isinstance(sh, dict) for b in sh.get("beats") or []
                 if isinstance(b, dict) and b.get("type") == "line")
-    if words > 190:                                     # 2026-11-29 pace upgrade: episodes aim for 61-72 s (145-170 words)
-        errs.append(f"narration is {words} words; keep it to 145-170 so the episode stays around 61-72 seconds")
+    if words > 190:                                     # hard safety limit (old scripts can still be remade); target 75-115 words
+        errs.append(f"narration is {words} words; keep it to 75-115 so the episode stays around 30-45 seconds")
     return errs
 
 
@@ -522,7 +538,8 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
             for p in scene.get("props") or []:
                 if p.get("id"):
                     px, _, _, _ = hscenes.prop_pos(p, indoor)
-                    pstate[p["id"]] = {"x": px, "air": float(p.get("air", 0)), "rot": float(p.get("rot", 0)), "set": {}}
+                    pstate[p["id"]] = {"x": px, "air": float(p.get("air", 0)), "rot": float(p.get("rot", 0)), "set": {},
+                                       "n": {c_: float(p.get(c_, machines.DEFAULTS.get(c_, 0.0))) for c_ in machines.CONTROLS.get(p["kind"], ())}}
         spots = layout(shot.get("place") or [])
         for w, xw in spots.items():
             st(w)["x"] = xw
@@ -888,12 +905,19 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                 if "rot" in to:
                     pk["r0"], pk["r1"] = ps["rot"], float(to["rot"])
                     ps["rot"] = pk["r1"]
+                for c_ in to:                                            # a machine's own controls (pull, bed, printed...)
+                    if c_ in ps.get("n", {}):
+                        pk.setdefault("n", {})[c_] = (ps["n"][c_], float(to[c_]))
+                        ps["n"][c_] = float(to[c_])
+                if b.get("by"):                                          # someone's hands work it (machines.operate)
+                    sh.setdefault("operate", []).append({"who": b["by"], "id": pid, "t0": tk, "t1": round(tk + dur, 3)})
                 if b.get("set"):
                     pk["set"] = dict(b["set"])
                     ps["set"].update(b["set"])
                 sh["props"][pid]["keys"].append(pk)
                 if b.get("sfx"):
-                    sfx.append([tk, b["sfx"], float(b.get("gain", 0.8))] + ([float(b["sfx_dur"])] if b.get("sfx_dur") else []))
+                    sd = b.get("sfx_dur") or (dur if b["sfx"] in ("press", "creak", "engine") and dur > 0 else None)
+                    sfx.append([tk, b["sfx"], float(b.get("gain", 0.8))] + ([float(sd)] if sd else []))   # a press bites when the pull ends
                 if b.get("land"):                                        # touches down at the end: dust and a bump
                     sh["effects"].append([round(tk + dur, 3), "dust", ps["x"]])
                     sh["shakes"].append([round(tk + dur, 3), float(b.get("land", 0.6))])
@@ -933,6 +957,12 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                 sh["overlays"].append({"kind": "compare", "t": round(t, 3), "dur": float(b.get("dur", 3.5)),
                                        "a": b["a"], "b": b["b"], "unit": b.get("unit", "")})
                 sfx.append([t, "whoosh", 0.4])
+            elif typ == "versus":                                        # side-by-side panels: A next to B, counting up
+                sh["overlays"].append({"kind": "versus", "t": round(t, 3), "dur": float(b.get("dur", 3.8)),
+                                       "a": b["a"], "b": b["b"], "title": b.get("title", "")})
+                sfx.append([t, "whoosh", 0.4])
+                sfx.append([t + 0.55, "pop", 0.5])
+                sfx.append([t + 1.2, "tick", 0.5])
             elif typ == "shake":
                 sh["shakes"].append([round(t, 3), float(b.get("amount", 1.0))])
             elif typ == "bell":
@@ -1777,7 +1807,7 @@ def prop_at(sh: dict, pid: str, t: float) -> dict | None:
     if pr is None:
         return None
     s = dict(pr["init"])
-    flags = dict(s.get("set") or {})
+    flags = {**(s.get("n") or {}), **(s.get("set") or {})}
     for k in pr["keys"]:
         if k["t"] > t:
             break
@@ -1791,6 +1821,8 @@ def prop_at(sh: dict, pid: str, t: float) -> dict | None:
             s["rot"] = lerp(k["r0"], k["r1"], EASES.get(k.get("ease_rot") or k.get("ease") or "in_out", ease_in_out)(u))
         if k.get("set"):
             flags.update(k["set"])
+        if k.get("n"):
+            machines.lerp_controls(k, s, flags, EASES.get(k.get("ease") or "in_out", ease_in_out)(u))
     s["set"] = flags
     return s
 

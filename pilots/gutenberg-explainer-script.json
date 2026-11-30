@@ -1,0 +1,767 @@
+{
+ "number": 901,
+ "title": "Why Gutenberg's Letters Were Backwards",
+ "yt_title": "Why Gutenberg Cast Every Letter Backwards",
+ "title_options": [
+  "Why Gutenberg Cast Every Letter Backwards",
+  "How One Press Beat a Year of Handwriting",
+  "The Backwards Letters That Made Books Cheap"
+ ],
+ "title_reason": "It starts from the strange thing on screen (backwards letters) and promises the reason.",
+ "event": "Gutenberg's printing press",
+ "date": "around 1450-1455",
+ "place": "Mainz, Germany",
+ "era": "medieval",
+ "series": "strange-solutions",
+ "question": "How could one workshop make about 180 Bibles when a scribe needed about a year for one?",
+ "story": {
+  "want": "Gutenberg wants to make books fast",
+  "problem": "copying one Bible by hand takes a scribe about a year",
+  "attempt": "metal letters, ink and a screw press",
+  "turn": "the backwards letters print the right way round",
+  "second_complication": "",
+  "result": "about 180 Bibles, and presses spread across Europe"
+ },
+ "payoff": "The backwards letters from line 1 are the answer: they print the right way round, over and over.",
+ "hooks": [
+  "Every letter in this line is backwards. On purpose.",
+  "This man spent a year copying one book.",
+  "These tiny metal letters made books cheap.",
+  "A goldsmith built a machine for words.",
+  "One pull of this bar changed reading forever."
+ ],
+ "hook_line": "Every letter in this line is backwards. On purpose.",
+ "hook_reason": "It is the strangest thing the viewer can SEE in the first second, and it is the key to the answer.",
+ "hook": "IT'S ALL BACKWARDS",
+ "rehooks": [
+  2,
+  4,
+  7,
+  9
+ ],
+ "comic_beat": "line 8: the scribe sees the 180-Bible pile and his jaw drops",
+ "guess": {},
+ "mascot": {},
+ "end_question": "SCRIBE OR PRESSMAN?",
+ "comment_question": "Would you rather have been the scribe or the pressman?",
+ "premise": "Gutenberg's type had every letter cast backwards. The episode shows why: the screw press stamps it onto paper the right way round, again and again.",
+ "logline": "Why every letter on Gutenberg's type was backwards, and how it beat a year of handwriting.",
+ "summary": "Around 1450 in Mainz, Gutenberg cast letters as separate mirror-image metal blocks, inked them and pressed paper onto them with a screw press. His workshop printed about 180 Bibles; a scribe needed about a year for one.",
+ "facts": [
+  "Metal type (sorts) carries each letter as a mirror image, so it prints the right way round.",
+  "Before printing in Europe, copying one Bible by hand could take a scribe nearly a year.",
+  "Johannes Gutenberg worked in Mainz, Germany, and developed printing with movable metal type around 1450.",
+  "Each letter was cast as its own small block of metal (a lead-based alloy) and could be reused.",
+  "Gutenberg's press was a wooden screw press, adapted from presses already used for wine and other goods.",
+  "He used an oil-based ink that stuck to metal type.",
+  "The type was inked with leather ink balls before each impression.",
+  "Pulling the bar turns the screw, which presses the platen down on the paper over the inked type.",
+  "About 180 copies of the Gutenberg Bible were printed, finished by about 1455.",
+  "By 1500, printing presses were working in over 200 European towns and cities.",
+  "About 49 copies of the Gutenberg Bible survive today, complete or partial."
+ ],
+ "sources": [
+  {
+   "claim": "A scribe could take nearly a year to copy one Bible by hand; the Gutenberg Bible",
+   "source": "The Morgan Library & Museum, Stop 40: The Gutenberg Bible",
+   "url": "https://themorgan.org/node/1377816"
+  },
+  {
+   "claim": "About 180 copies; 145 on paper and 35 on vellum",
+   "source": "Library of Congress, The Gutenberg Bible",
+   "url": "https://www.loc.gov/exhibits/bibles/interactives/gutenberg/index.html"
+  },
+  {
+   "claim": "Movable metal type, screw press, oil-based ink, Mainz",
+   "source": "Encyclopaedia Britannica, Johannes Gutenberg",
+   "url": "https://www.britannica.com/biography/Johannes-Gutenberg"
+  },
+  {
+   "claim": "Printing spread to over 200 cities by 1500",
+   "source": "Deutsche Nationalbibliothek, German Museum of Books and Writing: Spread of printing",
+   "url": "https://mediengeschichte.dnb.de/DBSMZBN/Content/EN/Printing/04-ausbreitung-des-buchdrucks-en.html"
+  },
+  {
+   "claim": "Presses in about 260 places in Europe by 1500",
+   "source": "City of Mainz, Gutenberg: from Mainz to the world",
+   "url": "https://www.mainz.de/en/microsite/gutenberg/erfindung/von_mainz_in_die_welt"
+  }
+ ],
+ "reconstructed": [
+  "Gutenberg doing every step himself (his workshop had several workers)",
+  "the words on the type line (IN PRINCIPIO, the Bible's first words, used as an example)",
+  "the scribe watching the comparison and his jaw dropping",
+  "the workshop layout, clothes and gestures"
+ ],
+ "music": "mystery",
+ "hashtags": [
+  "#gutenberg",
+  "#printingpress",
+  "#medievalhistory"
+ ],
+ "pronounce": {},
+ "cast": {
+  "gutenberg": {
+   "name": "Johannes Gutenberg, goldsmith and printer",
+   "skin": "fair",
+   "hair": "long",
+   "hair_color": "brown",
+   "beard": "beard",
+   "hat": "cap",
+   "outfit": "coat",
+   "color": "maroon",
+   "accent": "gold",
+   "prop": "none"
+  },
+  "scribe": {
+   "name": "a monk copying a Bible by hand",
+   "skin": "tan",
+   "hair": "bald",
+   "hair_color": "brown",
+   "beard": "none",
+   "hat": "hood",
+   "outfit": "robe",
+   "color": "brown",
+   "accent": "cream",
+   "prop": "quill"
+  }
+ },
+ "shots": [
+  {
+   "id": "backwards",
+   "does": "Close on a line of metal type: every letter is backwards. Gutenberg leans in and taps the last one into place.",
+   "scene": {
+    "type": "indoor",
+    "style": "print_shop",
+    "floor": "wood",
+    "props": [
+     {
+      "kind": "type_line",
+      "id": "type",
+      "x": 0.42,
+      "depth": "near",
+      "text": "IN PRINCIPIO",
+      "scale": 1.25
+     },
+     {
+      "kind": "printing_press",
+      "x": 0.85
+     }
+    ]
+   },
+   "label": {
+    "text": "Mainz, Germany",
+    "sub": "around 1450"
+   },
+   "place": [
+    {
+     "who": "gutenberg",
+     "x": 0.8,
+     "facing": "left",
+     "expr": "determined",
+     "look": "@type",
+     "gesture": "point_down"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@type",
+     "gutenberg"
+    ],
+    "zoom": 1.3,
+    "move": "push"
+   },
+   "music": "mystery",
+   "beats": [
+    {
+     "type": "action",
+     "who": "gutenberg",
+     "do": "lean_close",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "hook",
+     "text": "Every letter in this line is backwards.",
+     "stress": [
+      "backwards"
+     ],
+     "flow": true,
+     "react": [
+      {
+       "who": "gutenberg",
+       "gesture": "point_down",
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "wry",
+     "text": "On purpose.",
+     "react": [
+      {
+       "who": "gutenberg",
+       "look": "camera",
+       "expr": "smug",
+       "at": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scribe",
+   "does": "A monk stands at a sloped desk writing slowly by candlelight; the page fills a line at a time.",
+   "scene": {
+    "type": "indoor",
+    "style": "scriptorium",
+    "floor": "stone",
+    "props": [
+     {
+      "kind": "scribe_desk",
+      "id": "desk",
+      "x": 0.5,
+      "depth": "near",
+      "written": 0.1,
+      "front": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "scribe",
+     "x": 0.47,
+     "facing": "right",
+     "expr": "sleepy",
+     "look": "@desk"
+    }
+   ],
+   "cam": {
+    "on": [
+     "scribe",
+     "@desk"
+    ],
+    "zoom": 1.55
+   },
+   "music": "sad",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "desk",
+     "to": {
+      "written": 0.7
+     },
+     "dur": 4.6,
+     "by": "scribe",
+     "ease": "linear",
+     "sfx": "quill",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "curious",
+     "text": "In the fourteen-fifties, copying one Bible by hand took a scribe about a year.",
+     "stress": [
+      "year"
+     ],
+     "react": [
+      {
+       "who": "scribe",
+       "expr": "worried",
+       "at": 0.75
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "does": "Reaction: the scribe slumps, sweat bursts, and stares at the barely started book.",
+   "cam": {
+    "on": [
+     "scribe"
+    ],
+    "frame": "face",
+    "zoom": 2.4,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "So how did Gutenberg's workshop make about a hundred and eighty?",
+     "stress": [
+      "hundred"
+     ],
+     "react": [
+      {
+       "who": "scribe",
+       "do": "slump",
+       "expr": "sad",
+       "emote": "sweat_burst",
+       "at": 0.15
+      }
+     ]
+    }
+   ],
+   "place": [
+    {
+     "who": "scribe",
+     "x": 0.25,
+     "facing": "right",
+     "expr": "sleepy",
+     "look": "camera"
+    }
+   ]
+  },
+  {
+   "id": "letters",
+   "does": "Gutenberg picks metal letters out of the type case and sets them in a row.",
+   "scene": {
+    "type": "indoor",
+    "style": "print_shop",
+    "floor": "wood",
+    "take": 2,
+    "props": [
+     {
+      "kind": "type_case",
+      "x": 0.4,
+      "depth": "near",
+      "id": "case"
+     },
+     {
+      "kind": "printing_press",
+      "x": 0.9
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "gutenberg",
+     "x": 0.6,
+     "facing": "left",
+     "expr": "determined",
+     "look": "down"
+    }
+   ],
+   "cam": {
+    "on": [
+     "gutenberg",
+     "@case"
+    ],
+    "zoom": 1.45
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "action",
+     "who": "gutenberg",
+     "do": "reach",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "He cast every letter as its own little metal block.",
+     "stress": [
+      "every"
+     ],
+     "react": [
+      {
+       "who": "gutenberg",
+       "gesture": "squeeze",
+       "at": 0.3
+      },
+      {
+       "who": "gutenberg",
+       "do": "nod",
+       "expr": "happy",
+       "at": 0.85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ink",
+   "does": "At the press the carriage is slid out to the left; Gutenberg dabs ink on the type, lays a sheet on and pushes the carriage in.",
+   "scene": {
+    "type": "indoor",
+    "style": "print_shop",
+    "floor": "wood",
+    "take": 3,
+    "props": [
+     {
+      "kind": "printing_press",
+      "id": "press",
+      "x": 0.45,
+      "depth": "near",
+      "bed": 0
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "gutenberg",
+     "x": 0.06,
+     "facing": "right",
+     "expr": "determined",
+     "look": "@press"
+    }
+   ],
+   "cam": {
+    "on": [
+     "gutenberg"
+    ],
+    "zoom": 1.6
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "press",
+     "to": {
+      "ink": 1
+     },
+     "dur": 1.1,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "warm",
+     "text": "Ink the letters, lay paper on top,",
+     "flow": true,
+     "react": [
+      {
+       "who": "gutenberg",
+       "gesture": "dab",
+       "at": 0.0
+      },
+      {
+       "who": "gutenberg",
+       "gesture": "push",
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "type": "prop",
+     "id": "press",
+     "set": {
+      "paper": true
+     },
+     "sfx": "paper",
+     "wait": false
+    },
+    {
+     "type": "prop",
+     "id": "press",
+     "to": {
+      "bed": 1
+     },
+     "dur": 0.5,
+     "sfx": "scrape",
+     "delay": 0.0,
+     "wait": false
+    }
+   ],
+   "hold": 0.05
+  },
+  {
+   "id": "pull",
+   "does": "The press fills the frame: Gutenberg grips the bar and hauls it; the screw turns and the platen bites down.",
+   "cam": {
+    "on": [
+     "@press",
+     "gutenberg"
+    ],
+    "zoom": 1.85,
+    "ease": "cut",
+    "move": "push"
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "press",
+     "to": {
+      "pull": 1
+     },
+     "dur": 1.3,
+     "by": "gutenberg",
+     "sfx": "press",
+     "ease": "in_out",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "and pull the bar. The screw presses the paper down onto the type.",
+     "stress": [
+      "pull"
+     ],
+     "react": [
+      {
+       "who": "gutenberg",
+       "expr": "strain",
+       "at": 0.1
+      },
+      {
+       "who": "gutenberg",
+       "expr": "determined",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "prop",
+     "id": "press",
+     "to": {
+      "pull": 0
+     },
+     "dur": 0.6,
+     "by": "gutenberg",
+     "sfx": "creak"
+    }
+   ],
+   "place": [
+    {
+     "who": "gutenberg",
+     "x": 0.82,
+     "facing": "left",
+     "expr": "determined",
+     "look": "@press"
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "does": "The carriage slides out, Gutenberg peels up the sheet and holds up a printed page: the letters read the right way.",
+   "cam": {
+    "on": [
+     "gutenberg",
+     "@press"
+    ],
+    "zoom": 1.7,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "press",
+     "to": {
+      "bed": 0,
+      "printed": 1
+     },
+     "dur": 0.6,
+     "sfx": "scrape"
+    },
+    {
+     "type": "item",
+     "id": "page",
+     "kind": "page",
+     "do": "give",
+     "who": "gutenberg"
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "text": "Backwards letters... print the right way round.",
+     "stress": [
+      "right"
+     ],
+     "pause_before": 0.3,
+     "react": [
+      {
+       "who": "gutenberg",
+       "expr": "excited",
+       "gesture": "present",
+       "emote": "sparkle",
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 1.3,
+     "react": [
+      {
+       "who": "gutenberg",
+       "look": "camera",
+       "expr": "happy",
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "place": [
+    {
+     "who": "gutenberg",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "determined",
+     "look": "@press"
+    }
+   ]
+  },
+  {
+   "id": "versus",
+   "does": "Side by side: the scribe's single Bible against the workshop's pile of 180; the scribe's jaw drops.",
+   "scene": {
+    "type": "indoor",
+    "style": "scriptorium",
+    "floor": "stone",
+    "take": 2,
+    "props": [
+     {
+      "kind": "scribe_desk",
+      "x": 0.42,
+      "depth": "near",
+      "written": 0.7,
+      "front": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "scribe",
+     "x": 0.4,
+     "facing": "right",
+     "expr": "sleepy"
+    }
+   ],
+   "cam": {
+    "on": [
+     "scribe"
+    ],
+    "zoom": 1.3
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "versus",
+     "title": "",
+     "a": {
+      "label": "One scribe",
+      "count": 1,
+      "icon": "quill",
+      "unit": "Bible, about a year"
+     },
+     "b": {
+      "label": "Gutenberg's shop",
+      "count": 180,
+      "icon": "press",
+      "unit": "Bibles"
+     },
+     "dur": 3.2,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "excited",
+     "text": "Again and again, the same page, until the pile reached about a hundred and eighty Bibles.",
+     "stress": [
+      "again"
+     ],
+     "react": [
+      {
+       "who": "scribe",
+       "expr": "jaw_drop",
+       "do": "double_take",
+       "at": 0.85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spread",
+   "does": "The press works on and on, sheets piling up beside it as the camera pulls back.",
+   "scene": {
+    "type": "indoor",
+    "style": "print_shop",
+    "floor": "wood",
+    "take": 4,
+    "props": [
+     {
+      "kind": "printing_press",
+      "id": "press2",
+      "x": 0.42,
+      "depth": "near",
+      "ink": 1,
+      "paper": true
+     },
+     {
+      "kind": "type_case",
+      "x": 0.85
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "gutenberg",
+     "x": 0.62,
+     "facing": "left",
+     "expr": "happy",
+     "look": "@press2"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@press2",
+     "gutenberg"
+    ],
+    "zoom": 1.2,
+    "move": "pull"
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "press2",
+     "to": {
+      "pull": 1
+     },
+     "dur": 0.9,
+     "by": "gutenberg",
+     "sfx": "press",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "calm",
+     "text": "By fifteen hundred, presses were printing in over two hundred European cities.",
+     "stress": [
+      "two"
+     ],
+     "react": [
+      {
+       "who": "gutenberg",
+       "expr": "happy",
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "type": "prop",
+     "id": "press2",
+     "to": {
+      "pull": 0
+     },
+     "dur": 0.6,
+     "by": "gutenberg"
+    }
+   ]
+  }
+ ]
+}

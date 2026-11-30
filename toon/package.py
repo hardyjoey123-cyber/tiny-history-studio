@@ -261,6 +261,14 @@ def report(ep, video: Path) -> str:
         lines.append(f"Speech recognition NOT done: {sp.get('reason', 'unknown')}. Instead: {sp.get('method', 'nothing')}.")
         for p in sp.get("levels", []):
             lines.append(f"- line {p['line']} {p['who']}: {p['level_db']} dB")
+    tk = paths.read_json(ep.dir / "audio" / "takes.json", []) or []
+    if tk:                                                       # the listen-back before rendering (2026-11-30)
+        lines += ["", "## Voice takes (checked before rendering)", "",
+                  "Each section was heard back by speech recognition; sections under 0.9 got up to 2 retakes, the best kept. "
+                  "Names listed were heard differently (check by ear; redo with `python -m toon redo-line <ep> <line>`)."]
+        for p in tk:
+            extra = (f", take {p['take'] + 1}" if p.get("take") else "") + (f", names to check: {'; '.join(p['names'])}" if p.get("names") else "")
+            lines.append(f"- line {p['line']}: match {p['match']}{extra}")
     lines += ["", "## Storytelling checklist (the finished video)", ""] + storytelling_md(ep)
     lines += ["", "## Review and repairs", ""]
     for r in st.get("reviews", []):

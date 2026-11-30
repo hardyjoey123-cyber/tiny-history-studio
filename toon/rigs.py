@@ -95,6 +95,9 @@ GESTURES = {
     "sneak": (("p", 62, 0.62, 3, 1.4, 0), ("p", 74, 0.66, 3, 1.4, 1.2)),      # hands up and close, creeping
     "wipe_brow": (_REST, ("a", "eyes", 6, -66, 6)),                           # back of the hand across the forehead
     "wring": (("a", "chest", 22, 26, 6), ("a", "chest", -22, 26, 6)),         # hands twisting together: nerves
+    # 2026-11-30: work at a desk or a press
+    "write": (("p", 64, 0.72, 2, 0.6, 0), ("p", 58, 0.78, 5, 9.0, 0)),        # back hand steadies the page, front hand scribbles
+    "dab": (("p", 66, 0.9, 16, 4.2, 0), ("p", 70, 0.95, 16, 4.2, 0)),         # both hands dab ink balls onto the type
 }
 
 

@@ -12,11 +12,13 @@ from toon import paths, pipeline  # noqa: E402
 
 
 def main():
-    NAME = "stone-1950"
+    # make_preview.py [step] [script.json name]   (default: the Stone of Destiny preview; 2026-11-30: any script)
     step = sys.argv[1] if len(sys.argv) > 1 else "all"
+    NAME = sys.argv[3] if len(sys.argv) > 3 else "stone-1950"
+    src = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "pilots" / "stone-1950-script.json"
     work = ROOT / "pilots" / NAME
     work.mkdir(parents=True, exist_ok=True)
-    s = json.loads((ROOT / "pilots" / "stone-1950-script.json").read_text(encoding="utf-8"))
+    s = json.loads(src.read_text(encoding="utf-8"))
     s.setdefault("_writer", "given script (preview)")
     paths.write_json(work / "script.json", s)
     ep = pipeline.Episode(int(s["number"]), progress=lambda st, pct, msg="": print(f"[{st} {pct:5.1f}%] {msg}", flush=True),

@@ -580,6 +580,21 @@ def sfx(name: str, dur: float = 0.0) -> np.ndarray:
             put(out, kick(0.06) * 0.7 + 0, k * 0.12 + (0.04 if k % 2 else 0), 0.35)
             k += 1
         return out
+    if name == "press":                                   # a wooden screw press: the screw groans as it turns, then the platen bites
+        d = max(0.8, dur or 1.2)
+        out = np.zeros(int((d + 0.5) * SR), dtype=np.float32)
+        t = _t(d)
+        f = 70 + 40 * t / d + 18 * np.sin(2 * np.pi * 2.6 * t)
+        groan = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * _lp(np.abs(_noise(d, 61)), 3)
+        put(out, (_lp(groan, 4) * 0.22 * np.sin(np.pi * t / d) ** 0.5).astype(np.float32), 0.0)
+        hit = sample("impactWood_heavy", 2)
+        put(out, hit if hit is not None else sfx("thud"), d - 0.05, 0.9)
+        return out
+    if name == "paper":                                   # a sheet peeled off the type / lifted up
+        d = 0.5
+        t = _t(d)
+        y = _hp(_noise(d, 62)) * (np.sin(np.pi * t / d) ** 2) * (0.6 + 0.4 * np.sin(2 * np.pi * 23 * t))
+        return (y * 0.25).astype(np.float32)
     if name == "creak":
         t = _t(0.9)
         f = 120 + 60 * np.sin(2 * np.pi * 1.2 * t)
@@ -700,7 +715,7 @@ def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
     for s in timeline["sfx"]:
         t0, name, gain = s[0], s[1], s[2] if len(s) > 2 else 0.8
         put(fx, sfx(name, s[3] if len(s) > 3 else 0.0), t0, gain * FX_LEVEL)
-    mus = music_track(timeline, seed) * 0.42
+    mus = music_track(timeline, seed) * 0.3        # 0.42 until 2026-11-30 (brief: keep music quiet)
     # ducking: music drops while anyone is speaking (fast down, slow back up)
     speech = np.zeros(n, dtype=np.float32)
     for ln in timeline["lines"]:

@@ -78,7 +78,17 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
                "id": "name" (gives the prop a name so prop beats can MOVE it and the camera can follow it as "@name"),
                "pilot": cast id (wright_flyer: drawn lying on the wing), "open": 0-1 (chest lid), "broken": true, "dolly": true,
                "dry": true (a ship on show indoors, no water), "saltire": true (flag: Scotland's white X on blue),
-               "alarm": true (control_panel: its master-alarm light flashes, "code": "1202" shown), "screen": true (control_panel: a monitor on top)}}
+               "alarm": true (control_panel: its master-alarm light flashes, "code": "1202" shown), "screen": true (control_panel: a monitor on top),
+               "front": true (drawn in FRONT of the people: a counter or desk someone stands behind)}}
+      MACHINES (props that WORK, give them an "id"): "printing_press" (controls "pull" 0-1 = the bar turns the screw and the platen
+      comes down; "bed" 0-1 = 0 carriage with the type slid out to the right, 1 under the platen (default); "ink" 0-1 = type
+      inked black; "printed" 0-1 = the printed page shows; "paper": true = a sheet on the type), "scribe_desk" ("written" 0-1:
+      the right-hand page fills with writing), "lever" ("pull" 0-1), "type_line" (close-up of set metal type on a bench, letters
+      cast backwards; "text": the letters, "ink" 0-1), plus "type_case" (a case of metal letters). Animate a
+      control with a prop beat {{"type":"prop","id":"press","to":{{"pull":1}},"dur":1.2,"by":"peter","sfx":"press"}}: "by" puts
+      that person's hands on the handle (they step in, grip, lean into it, let go after). A pressman stands about 0.2 to
+      the RIGHT of the press, facing left. A scribe stands about 0.15 LEFT of the scribe_desk facing right, and "by" on the
+      "written" move puts his pen hand on the line being written.
       SPACE: inside a spacecraft use indoor "style": "spacecraft" ("outside": "moon"|"earth"|"space" is what the windows show)
       with a "control_panel" prop (also in an "office" for mission control, with "screen": true); flash an alarm with a prop beat
       "set": {{"alarm": true}} and/or the effect "alarm" (red light pulsing + beeping). On the Moon: ground "moon", sky "space",
@@ -124,6 +134,10 @@ BEATS
 - {{"type":"photo","caption":"Dec. 17, 1903"}}   the shutter clicks and the shot freezes into an old photograph (only for real photographs)
 - {{"type":"compare","a":{{"label":"First flight","value":120}},"b":{{"label":"A jumbo jet's wings","value":195}},"unit":"ft","dur":3.5}}
      two growing bars: a number from the story next to something everyone knows
+- {{"type":"versus","title":"one year of work","a":{{"label":"By hand","count":1,"icon":"quill","unit":"Bible","item":"book"}},
+    "b":{{"label":"Printing press","count":180,"icon":"press","unit":"Bibles"}},"dur":4,"wait":false}}
+     SIDE-BY-SIDE panels: A and B slide in, each pile counts up to its number. Icons: quill, press, person, clock (or none);
+     items: book, page, coin. Use it when a comparison is the point (before vs after, by hand vs by machine).
 - {{"type":"pause","dur":0.3-2.0,"react":[...]}}   {{"type":"sfx","name":s,"dur":seconds (for long sounds)}}   {{"type":"music","mood":mood}}
 - {{"type":"effect","kind":one of {hscenes.EFFECTS},"x":0-1,"wait":true,"dur":0.8}}   {{"type":"shake","amount":0.5-1.5}}
 expr: {sorted(EXPRESSIONS)}
@@ -137,16 +151,21 @@ RULES
 STORY: build the episode around "question" and fill "story": someone WANTS something, a PROBLEM gets in the way, they TRY
 something, it goes wrong or CHANGES (when the history has one, a second complication after the first fix), and the RESULT.
 Every line is cause and effect ("so", "but", "then"), never a list of facts. Plain, conversational words, like telling a friend.
-Keep background only when it helps the viewer understand the story. LENGTH: aim for 61-72 seconds: 11-16 narration lines,
-145-170 words (Shorts of a minute or more do much better than short ones; the example pilot below is shorter than this). Fill the
-minute with MORE STORY (a second complication, a consequence, a surprising detail, a comparison), never with filler or slow talk.
+Keep background only when it helps the viewer understand the story. LENGTH (2026-11-30): aim for 30-45 seconds: 7-11
+narration lines, 75-115 words. Short and tight: cut background, keep the question, the problem and the answer you can SEE.
+SHAPE (2026-11-30, explainer style): open in the first second on the STRANGEST THING THE VIEWER CAN SEE (not a date, not a face
+talking). Ask ONE question (in "question", and out loud early). Show the PROBLEM so it can be seen (a scribe still on page one
+after months). Then REVEAL THE ANSWER THROUGH AN ANIMATED DEMONSTRATION: the machine works, step by step, each step its own
+beat (ink the type -> slide the bed in -> pull the bar -> the platen comes down -> peel off the page). Give the reveal line tone
+"reveal" with a "stress" on the word that makes it click, and HOLD THE REVEAL: a "pause" of 1.0-1.6 s (or "gap") right after
+it, on a close-up of the result, before the next line.
 FACTS (Joey 2026-11-29: "more facts that keep people actually interested"): pack the story with TRUE, SPECIFIC, SURPRISING
 details woven into the action, never a dry list. Most lines carry one concrete thing: a number ("152 kilograms"), a name,
 a date, a real object or place, or a comparison everyone can picture ("as heavy as two grown men"). Include at least three
 "most people don't know this" facts (the odd detail, the unexpected consequence, what happened next and is still true
 today) and end on the most surprising true fact you have. Prefer one vivid exact detail over a vague summary ("they hid it
 in a Ford Anglia" beats "they hid it"). At least 10 items in "facts", every one checkable and sourced.
-RE-HOOKS: about every 10 seconds (every 2-3 lines, never more than 35 words apart) give the viewer a new reason to stay: a twist
+RE-HOOKS: about every 10 seconds (every 2-3 lines, never more than 30 words apart) give the viewer a new reason to stay: a twist
 ("but..."), a surprising number, a reversal or a new open question. List those line numbers in "rehooks".
 DELIVERY: read it like a person telling a friend a great story, not like an announcer. EVERY line gets a "tone" that fits its job
 (the hook "hook", background "quick", the problem "tense", the twist "reveal", an aside "wry"); never more than two lines in a
@@ -197,6 +216,12 @@ Never show a verb the history does not support; staged actions go in "reconstruc
 FRAMING: vertical phone screen. The important person, face, hand or object is big enough to read at once; little empty sky or
 floor. Mix establishing (wide), medium, close-up and object shots ("on": ["@prop"]); change the shot when the information changes
 (a new shot, not just a zoom), and never use the same framing more than three shots in a row. Give each action time to read.
+SHOTS (2026-11-30): a WIDE shot establishes the place (zoom 0.9-1.1); a CLOSE-UP shows the important detail ("frame": "thing"
+or "on": ["@prop"], zoom 1.7-2.2); a REACTION shot (a "face" close-up, "shocked"/"jaw_drop"/"laugh") when it adds humour or
+lands the story; a CUTAWAY (a close shot of the mechanism alone) or a "versus" when it makes the explanation easier to see.
+When an OBJECT explains the story, it gets MOST OF THE FRAME (cam "on": ["@press"], zoom 1.5-2.0) with the person at the edge.
+CUT ON ACTION: start a new shot at each new action or new piece of information, never in the middle of one. Shots are short
+(about 2-5 s); the reveal shot is the longest.
 CAPTIONS: they are cut into 2-4 word phrases automatically and timed to the voice. Mark at most 1-2 "key" words per line.
 ENDING: the last line pays off "question" (see "payoff"): a reveal, consequence or callback to the opening. At most one short
 follow line, no closing card (a small logo appears by itself).
@@ -485,6 +510,9 @@ def moment_problems(script: dict, n_lines: int) -> list[str]:
     return errs
 
 
+WORDS = (70, 120)          # 2026-11-30 brief: 30-45 s (75-115 words); 140-185 (61-72 s) from 2026-11-29 to 11-30
+
+
 def pace_problems(script: dict) -> list[str]:
     """Length and re-hooks (Joey's request 2026-11-29, from a video on viral animated Shorts: about-a-minute Shorts beat
     30-second ones, and the viewer gets a new reason to stay about every 10 seconds). Sent back once like craft_problems."""
@@ -494,11 +522,12 @@ def pace_problems(script: dict) -> list[str]:
         return []
     words = [len(str(b.get("text", "")).split()) for b in lines]
     errs = []
-    if sum(words) < 140:
-        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.3:.0f} s): aim for 145-170 words (61-72 s) by "
-                    "telling more of the story (a second complication, a consequence, a surprising detail), never filler")
-    elif sum(words) > 185:
-        errs.append(f"the narration is {sum(words)} words: keep it to 145-170 (61-72 s)")
+    if sum(words) < WORDS[0]:
+        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.4:.0f} s): aim for 75-115 words (30-45 s): "
+                    "show the problem and the answer more clearly, never filler")
+    elif sum(words) > WORDS[1]:
+        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.4:.0f} s): keep it to 75-115 (30-45 s): "
+                    "cut background, keep the question, the problem and the demonstrated answer")
     marks = sorted({int(x) for x in script.get("rehooks") or [] if str(x).strip().isdigit() and 1 <= int(x) <= len(lines)})
     if not marks:
         errs.append("add 'rehooks': the line numbers where a twist, surprising number or new question re-hooks the viewer "
@@ -507,8 +536,8 @@ def pace_problems(script: dict) -> list[str]:
     starts = [sum(words[:i]) for i in range(len(lines))] + [sum(words)]
     points = sorted({1, *marks})
     for a, b in zip(points, points[1:] + [len(lines) + 1]):
-        if starts[b - 1] - starts[a - 1] > 35:
-            errs.append(f"lines {a}-{b - 1} run {starts[b - 1] - starts[a - 1]} words (over 15 s) without a re-hook: "
+        if starts[b - 1] - starts[a - 1] > 30:
+            errs.append(f"lines {a}-{b - 1} run {starts[b - 1] - starts[a - 1]} words (over 12 s) without a re-hook: "
                         "add a twist, surprising number or new question in between and list it in 'rehooks'")
             break
     return errs

@@ -194,24 +194,28 @@ class Pace(unittest.TestCase):
             b["text"] = b["text"] + " And that changed what happened next."     # trimmed to at most 170 words below
         return s, lines
 
-    def test_short_narration_is_sent_back(self):
-        errs = " | ".join(writer.pace_problems(vasa()))                     # the Vasa preview is 107 words
-        self.assertIn("aim for 145-170 words", errs)
+    def test_short_narration_is_sent_back(self):                          # 2026-11-30: the target is 30-45 s (75-115 words)
+        self.assertNotIn("words", " | ".join(writer.pace_problems(vasa())))  # the Vasa preview is 107 words: fine now
+        s, lines = self._long()
+        self.assertIn("keep it to 75-115", " | ".join(writer.pace_problems(s)))
+        s = vasa()
+        for b in [b for sh in s["shots"] for b in sh["beats"] if b.get("type") == "line"][3:]:
+            b["text"] = "So."
+        self.assertIn("aim for 75-115 words", " | ".join(writer.pace_problems(s)))
 
     def test_missing_or_sparse_rehooks_are_found(self):
-        s, lines = self._long()
-        while sum(len(b["text"].split()) for b in lines) > 170:
-            lines[-1]["text"] = " ".join(lines[-1]["text"].split()[:-1])
+        s = vasa()                                                           # 107 words: inside the 2026-11-30 target
+        lines = [b for sh in s["shots"] for b in sh["beats"] if b.get("type") == "line"]
         s["rehooks"] = []
         self.assertIn("add 'rehooks'", " | ".join(writer.pace_problems(s)))
-        s["rehooks"] = [11]
+        s["rehooks"] = [len(lines)]
         self.assertIn("without a re-hook", " | ".join(writer.pace_problems(s)))
         s["rehooks"] = list(range(2, len(lines) + 1, 2))
         self.assertEqual(writer.pace_problems(s), [])
 
     def test_the_prompt_asks_for_a_minute_and_rehooks(self):
         txt = writer.FORMAT
-        for word in ("61-72 seconds", "RE-HOOKS", "rehooks", "comic_beat", "Never laugh"):
+        for word in ("30-45 seconds", "RE-HOOKS", "rehooks", "comic_beat", "Never laugh", "HOLD THE REVEAL", "versus"):
             self.assertIn(word, txt)
 
     def test_the_length_limit_allows_a_minute_plus(self):

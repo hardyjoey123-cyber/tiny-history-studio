@@ -103,7 +103,8 @@ class Episode:
         lines = [b for sh in s["shots"] for b in sh["beats"] if b.get("type") == "line"]
         if voice.settings()["engine"] != "legacy":                 # the storyteller narrator (2026-11-29)
             out = voice.record(s, d, speed, redo, old, check=self.check,
-                               progress=lambda pc, msg: self.progress("voices", pc, msg))
+                               progress=lambda pc, msg: self.progress("voices", pc, msg),
+                               takes=self.state["tune"].get("takes"))
             lines = []
         for i, b in enumerate(lines):
             self.check()

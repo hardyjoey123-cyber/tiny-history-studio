@@ -40,6 +40,12 @@ def geometry(tl: dict, t: float) -> dict:
 CAPTION_SPOTS = (CAPTION_Y, 1300, 1140, 760)    # baselines to try, best first: low (under the feet), then higher up
 
 
+# where the action is on a prop, as shares of its height from the top (default: the bottom, where a hull or wheels touch
+# down). Machines work higher up (2026-11-30): the letters on set type, the platen and bed of a press, the page on a desk.
+FOCUS = {"type_line": (0.0, 0.35), "printing_press": (0.55, 0.9), "scribe_desk": (0.0, 0.45), "lever": (0.0, 0.8),
+         "control_panel": (0.2, 0.7)}
+
+
 def protected(tl: dict, t: float, g: dict | None = None) -> list[tuple[tuple, float]]:
     """Screen boxes a caption must not cover at time t, with a weight: every face (3), an item in the air or in a hand that
     is just being used (2), a prop that is moving or that the camera is on (1), and the hook / label / comparison overlays (2)."""
@@ -76,9 +82,11 @@ def protected(tl: dict, t: float, g: dict | None = None) -> list[tuple[tuple, fl
         hw, ht = PROP_BOX.get(spec["kind"], (150, 300))
         x0, y0 = to_screen(cam, ps["x"] - hw * sc, gy - ps["air"] - ht * sc)
         x1, y1 = to_screen(cam, ps["x"] + hw * sc, gy - ps["air"])
-        split = y0 + (y1 - y0) * 0.62                                    # the bottom (hull, wheels, waterline) is where
-        out.append(((x0, y0, x1, split), 0.5))                           # contact happens: keep captions off it first
-        out.append(((x0, split, x1, y1), 2.5))
+        fa, fb = FOCUS.get(spec["kind"], (0.62, 1.0))                    # the part that explains the story
+        fy0, fy1 = y0 + (y1 - y0) * fa, y0 + (y1 - y0) * fb
+        if spec["kind"] not in FOCUS:                                    # a machine's legs and bench may carry a caption
+            out.append(((x0, y0, x1, y1), 0.5))
+        out.append(((x0, fy0, x1, fy1), 2.0))
     if t < 2.4 and tl.get("hook"):
         out.append(((80, 280, 1000, 580), 2.0))
     if sh.get("label") and t - sh["t0"] < 2.8:

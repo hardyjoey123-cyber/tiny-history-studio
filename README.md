@@ -307,6 +307,43 @@ props in the hand); weight shifts are for standing people only (walks already dr
 cloth or for hands gripping; Kenney's site gives the zip only to a browser session, so a re-download must go through the
 page's own button.
 
+### Explainer upgrade (2026-11-30, Joey's brief; visual reference: the Shorts channel Timeless Momentz)
+
+Sample (never posted): **`output/Pilots/gutenberg-explainer/`** — "Why Gutenberg Cast Every Letter Backwards" (Ep 7's
+topic, remade). Script `pilots/gutenberg-explainer-script.json`; remake with
+`.venv\Scripts\python.exe pilots\make_preview.py all pilots\gutenberg-explainer-script.json gutenberg-explainer` (no AI calls).
+`RENDER_VERSION` 18. Tests: `tests/test_explainer.py`. Everything is our own drawing, script and voice; the reference
+channel was only looked at for shot style (big working machines, egg-head characters, short white captions).
+
+- **Machines that work** (`toon/machines.py`): props with numeric controls a prop beat tweens like x/air/rot:
+  `printing_press` (`pull` turns the bar, the screw scrolls, the platen comes down; `bed` slides the carriage out to the
+  left / under the platen; `ink`; `printed`; `paper`), `scribe_desk` (`written` fills the page), `lever` (`pull`),
+  `type_line` (close-up of set type, letters cast backwards; `ink`). `"by": "<person>"` on the beat puts that person's
+  hands on the handle (they reach in 0.3 s before, step to a working distance, lean into the effort, let go after);
+  on a scribe_desk the pen hand follows the line being written. A `press` sound groans while the screw turns and bites
+  when the pull ends; `paper` rustles.
+- **Sets with depth**: indoor styles `print_shop` (half-timbered walls, leaded windows with light shafts, drying lines of
+  printed sheets, paper shelf) and `scriptorium` (stone blocks, arched windows, book niche); new `type_case`. Every
+  floor-standing prop now casts a soft contact shadow (`hscenes.SHADOW_W`). A prop with `"front": true` is drawn over
+  the people (someone standing behind a desk or counter). Gestures `write` and `dab`; item `page` (a printed page).
+- **Side-by-side comparison**: beat `versus` (`render.draw_versus`): two panels slide in with an icon (quill, press,
+  person, clock) and a pile (book, page, coin) that counts up to each number, with a VS badge.
+- **Story and pace** (`writer.FORMAT`, `writer.pace_problems`): 30-45 s (75-115 words; the hard safety limits in
+  `stage.validate` are unchanged so older scripts can still be remade); open on the strangest thing you can SEE; one
+  question; show the problem; reveal the answer through an animated demonstration, step by step; reveal line tone
+  `reveal` + stress + a held pause; wide / close-up / reaction / cutaway shots; the explaining object gets most of the
+  frame; cut on each new action. Re-hooks at most 30 words apart.
+- **Voice**: sections of at most 2 lines (`voice.GROUP_MAX_LINES`). Before anything is drawn, every line is heard back by
+  speech recognition (`voice.take_score`); a section under 0.9 gets up to 2 retakes (numbers are compared as words, so "180" heard = "a hundred and eighty" written) with a different Chatterbox seed and
+  the best is kept. Names heard differently are listed (`voice.name_check`). Report: `audio/takes.json` and the
+  quality report's "Voice takes" section. Redo single lines by hand: `python -m toon redo-line <ep number or work
+  folder> <line> [...]` (a new take seed for just those lines; the next make re-records only them). Chatterbox now
+  gives the reveal line's stressed word a gentle pitch accent.
+- **Sound and captions**: music 3 dB quieter (`audio.mix`, 0.3, was 0.42). Captions are bold white with a dark outline
+  only (`render.CAPTION_KEY_COLOR = False`; key words were yellow 11-29 to 11-30), still 2-4 word phrases timed to the
+  voice and kept inside `stage.SAFE` (clear of the Shorts buttons and title).
+- The cloud makes episodes from the GitHub copy: these changes reach it only after a `git push`.
+
 ## Folders
 
 ```

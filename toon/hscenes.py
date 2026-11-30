@@ -30,20 +30,26 @@ GROUNDS = {"grass": (110, 160, 80), "sand": (226, 196, 140), "snow": (236, 240, 
 WEATHERS = ["none", "rain", "snow", "fog", "smoke", "embers"]
 STYLES = {"palace": (150, 60, 70), "hall": (120, 104, 90), "room": (190, 160, 120), "workshop": (140, 110, 80), "church": (170, 166, 150),
           "cabin": (130, 90, 60), "office": (176, 180, 170), "lab": (200, 210, 214), "bakery": (196, 150, 104), "cell": (110, 110, 116),
-          "abbey": (120, 116, 128), "spacecraft": (150, 156, 166)}
+          "abbey": (120, 116, 128), "spacecraft": (150, 156, 166), "print_shop": (226, 212, 180), "scriptorium": (168, 158, 140)}
 FLOORS = {"wood": (150, 104, 64), "stone": (130, 128, 124), "tile": (200, 190, 170), "carpet": (150, 50, 60), "metal": (104, 108, 118)}
 PROPS = ["castle", "house_old", "house", "cottage", "tent", "pyramid", "temple", "tree", "pine", "palm", "factory", "wall", "tower",
          "cannon", "wagon", "statue", "rocket", "plane", "train", "lighthouse", "windmill", "bridge", "oven", "bed", "table", "throne",
          "desk", "bookshelf", "barrel", "column", "window", "banner", "ruins", "cathedral", "church", "ship", "crowd", "campfire",
          "fire", "flag", "well", "fence", "gunpowder", "door", "lamp", "printing_press", "boat", "moon_lander", "telescope_big", "stall", "bicycle",
          "wright_flyer", "rail", "box_camera", "shed", "chest", "dune", "car", "coronation_chair", "altar",
-         "control_panel", "crater", "boulder"]
+         "control_panel", "crater", "boulder", "type_case", "type_line", "scribe_desk", "lever"]
 ANIMATED = {"ship", "boat", "windmill", "fire", "campfire", "crowd", "flag", "factory", "lighthouse", "oven", "rocket", "lamp",
-            "control_panel"}
+            "control_panel", "scribe_desk"}
 BIG = {"castle", "pyramid", "temple", "factory", "tower", "lighthouse", "windmill", "cathedral", "church", "ship", "bridge", "ruins", "dune"}
 EFFECTS = ["explosion", "fireworks", "flash", "smoke_puff", "splash", "sparkle", "dust", "lightning", "gust", "ash", "sand", "alarm"]
-PROP_H = {"car": 390, "coronation_chair": 560, "altar": 160, "wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
+PROP_H = {"printing_press": 680, "type_line": 420, "type_case": 470, "scribe_desk": 300, "lever": 330, "car": 390, "coronation_chair": 560, "altar": 160, "wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
           "cannon": 160, "wagon": 260, "barrel": 120, "shed": 420, "control_panel": 430, "crater": 60, "boulder": 150}
+# half-width of the soft shadow under props that stand on the floor (2026-11-30: depth, things sit on the ground)
+SHADOW_W = {"printing_press": 300, "type_line": 340, "type_case": 240, "scribe_desk": 200, "lever": 90, "table": 220, "desk": 200, "bookshelf": 200,
+            "throne": 150, "chest": 120, "barrel": 60, "cannon": 160, "wagon": 220, "cart": 200, "statue": 120, "coronation_chair": 180,
+            "altar": 190, "car": 260, "control_panel": 260, "oven": 200, "bed": 250, "box_camera": 80, "well": 120, "stall": 200,
+            "bicycle": 120, "boulder": 130, "moon_lander": 200, "telescope_big": 140, "house_old": 250, "house": 250, "cottage": 230,
+            "tent": 200, "tree": 110, "pine": 90, "palm": 80, "shed": 220, "wright_flyer": 400}
 PIVOT = {"wright_flyer": 0.45, "rail": 0.0, "car": 0.15}
 FRONT_LAYER = {"car"}                                   # drawn twice: inside behind the people, bodywork in front of them            # where a turning prop turns (share of its height above the ground)
 
@@ -352,6 +358,10 @@ def _indoor(c, spec):
         line(c, 0, FLOOR_Y - INDOOR_DEPTH - 320, WORLD_W, FLOOR_Y - INDOOR_DEPTH - 320, shade(k, 0.6), 8)
     elif style == "spacecraft":
         _spacecraft_walls(c, spec, k)
+    elif style == "print_shop":
+        _print_shop_walls(c, spec, k)
+    elif style == "scriptorium":
+        _scriptorium_walls(c, spec, k)
     elif style == "cell":
         for y in range(100, FLOOR_Y, 90):
             for x in range(0 if (y // 90) % 2 else -60, WORLD_W, 120):
@@ -434,6 +444,8 @@ def prop_pos(p: dict, indoor: bool) -> tuple[float, float, float, float]:
     far = p.get("depth", "far" if (kind in BIG and not indoor) else "near") == "far"
     x = 100 + float(p.get("x", 0.5)) * (WORLD_W - 200)
     s = float(p.get("scale", 1.0)) * (1.0 if (far or indoor) else NEAR_SCALE.get(kind, 1.0))
+    if p.get("front") and p.get("depth", "near") == "near":               # in front of the people: nearer, so lower and bigger
+        return x, FLOOR_Y + 40, s * 1.08, 0.0
     if indoor and p.get("depth") == "near":                               # standing in the room with the people
         return x, FLOOR_Y - 70, s, 0.0
     if indoor:
@@ -473,6 +485,8 @@ def _props(c, spec, t, which: str = "all", ctx: dict | None = None):
     items = sorted(spec.get("props") or [], key=lambda p: (bool(p.get("id")), prop_pos(p, indoor)[1]))   # moving props in front
     moving = (ctx or {}).get("props") or {}
     for p in items:
+        if p.get("front"):                                                  # drawn over the people instead (front_props)
+            continue
         animated = p["kind"] in ANIMATED or (p["kind"] == "rocket" and p.get("lit")) or bool(p.get("fly")) or bool(p.get("id")) \
             or p["kind"] in FRONT_LAYER
         if (t is None) == animated:
@@ -498,6 +512,11 @@ def _props(c, spec, t, which: str = "all", ctx: dict | None = None):
             continue
         if fade > 0:
             c.saveLayer(None, None)                                         # distant things get a little sky-coloured haze
+        sw = SHADOW_W.get(p["kind"])
+        if sw and fade == 0 and not p.get("fly"):                          # soft contact shadow: props sit ON the floor
+            base = prop_pos(p, indoor)[1]
+            k_ = 1 / (1 + max(0.0, base - y) / 160)
+            c.drawOval(skia.Rect.MakeXYWH(x - sw * s * 1.08, base - 16 * s, sw * s * 2.16, 38 * s), fill(INK, 78 * k_))
         c.save()
         water = p["kind"] in ("ship", "boat") and st is not None and (st["air"] < 0 or p.get("waterline"))
         if water:                                                           # sinking: the sea hides what is below the waterline
@@ -1053,16 +1072,6 @@ def _lamp(c, p, t):
     shape(c, rrect(-34, -580, 34, -500, 8), (255, 220, 130), w=6)
 
 
-def _printing_press(c, p, t):
-    shape(c, rrect(-160, -200, 160, -160, 4), (120, 84, 54), w=6)
-    for x in (-150, 130):
-        shape(c, rrect(x, -520, x + 20, 0, 4), (120, 84, 54), w=6)
-    shape(c, rrect(-160, -540, 160, -500, 4), (120, 84, 54), w=6)
-    line(c, 0, -500, 0, -300, INK, 14)
-    shape(c, rrect(-100, -310, 100, -270, 4), (90, 90, 100), w=5)
-    line(c, 0, -440, 140, -400, INK, 10)
-
-
 def _moon_lander(c, p, t):
     shape(c, poly([(-120, -160), (120, -160), (90, -320), (-90, -320)]), (220, 190, 80), w=6)
     shape(c, rrect(-80, -420, 80, -320, 20), (200, 200, 210), w=6)
@@ -1432,7 +1441,301 @@ def _altar(c, p, t):
         line(c, x, -130, x, -10, shade(k, 0.8), 5)
 
 
-PROP_DRAW = {"control_panel": _control_panel, "crater": _crater, "boulder": _boulder, "car": _car, "coronation_chair": _coronation_chair, "altar": _altar, "wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_camera, "shed": _shed, "chest": _chest, "dune": _dune,
+# ================================================================ working machines and workshop sets (2026-11-30)
+OAK = (132, 90, 54)
+
+
+def _grain(c, x0, y0, x1, y1, k, seed=0, n=3):
+    """A few wood-grain strokes inside a beam, so big wooden machines read as wood at close range."""
+    r = random.Random(seed)
+    vertical = (y1 - y0) > (x1 - x0)
+    for i in range(n):
+        f = (i + 0.5 + r.uniform(-0.2, 0.2)) / n
+        if vertical:
+            x = x0 + (x1 - x0) * f
+            line(c, x, y0 + 10, x + r.uniform(-4, 4), y1 - 10, shade(k, 0.82), 3, 160)
+        else:
+            y = y0 + (y1 - y0) * f
+            line(c, x0 + 10, y, x1 - 10, y + r.uniform(-3, 3), shade(k, 0.82), 3, 160)
+
+
+def _beam(c, x0, y0, x1, y1, k=OAK, seed=0, r=5):
+    shape(c, rrect(x0, y0, x1, y1, r), k, w=7)
+    c.drawRect(skia.Rect.MakeLTRB(x0 + 4, y0 + 4, x0 + max(8, (x1 - x0) * 0.18), y1 - 4), fill(shade(k, 1.18), 120))   # lit edge
+    _grain(c, x0, y0, x1, y1, k, seed)
+
+
+def _printing_press(c, p, t):
+    """Gutenberg's wooden screw press, built so it can be WORKED (machines.py): controls pull (the bar turns the screw,
+    the platen comes down), bed (0 = the carriage with the type slid out to the left, 1 = under the platen), ink (the
+    type is inked: black and glossy), printed (the printed page shows on the sheet), paper (a sheet lies on the type)."""
+    from .machines import BAR_Y, bar_end
+    pull = clamp(float(p.get("pull", 0.0)))
+    bed = clamp(float(p.get("bed", 1.0)))
+    ink = clamp(float(p.get("ink", 0.0)))
+    printed = clamp(float(p.get("printed", 0.0)))
+    k = colr(p, OAK)
+    d = shade(k, 0.72)
+    drop = 34 * pull                                                         # how far the platen comes down
+    # far side: rails of the carriage track and a table leg out front
+    shape(c, rrect(-600, -150, 250, -128, 4), d, w=6)
+    _beam(c, -574, -150, -540, 0, d, 11)
+    # the two big uprights (cheeks) with feet
+    for i, (x0, x1) in enumerate(((-250, -196), (196, 250))):
+        _beam(c, x0, -640, x1, 0, k, 3 + i)
+        shape(c, rrect(x0 - 26, -34, x1 + 26, 0, 6), d, w=6)
+    _beam(c, -290, -680, 290, -612, k, 7)                                     # the head
+    _beam(c, -290, -470, 290, -440, d, 8)                                     # the shelf the screw passes through
+    for x in (-270, 270):                                                     # wooden pegs
+        c.drawCircle(x, -646, 9, fill(shade(k, 0.55)))
+    # the screw: threads scroll as the bar turns it
+    sx0, sx1 = -24, 24
+    sy0, sy1 = -612, BAR_Y - 22 + drop * 0.6
+    shape(c, rrect(sx0, sy0, sx1, sy1, 8), (176, 146, 96), w=6)
+    c.save()
+    c.clipRect(skia.Rect.MakeLTRB(sx0 + 3, sy0, sx1 - 3, sy1))
+    ph = (pull * 3.2) % 1.0
+    yy = sy0 - 40 + ph * 26
+    while yy < sy1 + 30:
+        line(c, sx0, yy + 12, sx1, yy, (110, 84, 50), 5)
+        yy += 26
+    c.restore()
+    # the sleeve (hose) the bar is fixed into, and the platen hanging under it
+    hy = BAR_Y + drop * 0.6
+    for x in (-110, 110):
+        line(c, x * 0.4, hy + 30, x, -214 + drop, (80, 80, 88), 5)
+    shape(c, rrect(-46, hy - 26, 46, hy + 30, 8), shade(k, 0.9), w=6)
+    shape(c, rrect(-150, -216 + drop, 150, -186 + drop, 5), (150, 150, 160), w=6)   # platen (iron-faced)
+    line(c, -138, -210 + drop, 138, -210 + drop, (200, 200, 210), 3)
+    # the carriage (coffin) with the forme of type, sliding on the rails
+    cx = -(1 - bed) * 340
+    shape(c, rrect(cx - 170, -150, cx + 170, -124, 5), shade(k, 0.85), w=6)
+    tcol = mix((150, 150, 160), (24, 24, 30), ink)
+    shape(c, rrect(cx - 140, -168, cx + 140, -148, 3), tcol, w=5)
+    for i in range(14):                                                       # the rows of little metal letters
+        x = cx - 132 + i * 19
+        line(c, x, -166, x, -150, mix((120, 120, 130), (60, 60, 70), ink), 2)
+    if ink > 0.5:                                                             # wet ink shine
+        line(c, cx - 120, -164, cx - 40, -164, (230, 230, 240), 3, 150 * (ink - 0.5) * 2)
+    if p.get("paper") or printed > 0:
+        shape(c, rrect(cx - 128, -186, cx + 128, -168, 2), (250, 246, 232), w=4)
+        if printed > 0:
+            for i in range(9):
+                line(c, cx - 112 + i * 25, -177, cx - 96 + i * 25, -177, (40, 36, 36), 3, 255 * printed)
+    # the bar: turns round the screw, its end swings toward the viewer
+    bx, by, near = bar_end(pull)
+    by += drop * 0.6
+    wbar = 14 + 6 * near
+    line(c, 30, hy, bx, by, INK, wbar + 10)
+    line(c, 30, hy, bx, by, (70, 48, 30), wbar)
+    shape(c, oval(bx, by, 18 + 10 * near, 18 + 10 * near), (96, 64, 38), w=6)
+    # ink balls hanging on the left cheek
+    for j, x in enumerate((-310, -264)):
+        line(c, x, -580, x, -520, (80, 60, 40), 4)
+        shape(c, oval(x, -506 + j * 6, 22, 17), (60, 50, 46), w=5)
+
+
+def _type_line(c, p, t):
+    """Close-up of set type on a bench (2026-11-30): a row of metal letters (sorts), each letter cast BACKWARDS so it prints
+    the right way round. "text" = the letters (default IN PRINCIPIO), control "ink" 0-1 blackens the faces."""
+    ink = clamp(float(p.get("ink", 0.0)))
+    k = colr(p, OAK)
+    _beam(c, -360, -300, 360, -270, k, 51)                                    # the bench
+    for x in (-330, 300):
+        _beam(c, x, -270, x + 30, 0, shade(k, 0.72), 52)
+    word = str(p.get("text", "IN PRINCIPIO")).upper()[:14]
+    n = len(word)
+    bw = min(60.0, 660.0 / max(1, n))
+    x0 = -bw * n / 2
+    f = font("lilita", bw * 1.35)                                             # big faces: they must read on a phone
+    for i, ch in enumerate(word):
+        x = x0 + i * bw
+        if ch == " ":
+            shape(c, rrect(x + 2, -330, x + bw - 2, -300, 3), (120, 120, 130), w=4)     # a low spacer
+            continue
+        shape(c, rrect(x + 2, -372, x + bw - 2, -300, 4), (150, 150, 162), w=5)         # the metal body
+        line(c, x + 8, -366, x + 8, -306, (200, 200, 210), 3)
+        c.save()                                                                         # the raised face, mirrored
+        c.translate(x + bw / 2, -380)
+        c.scale(-1, 1)
+        text(c, ch, 0, 0, f, mix((206, 206, 216), (24, 24, 30), ink), INK, 5)
+        c.restore()
+    if ink > 0.6:
+        line(c, x0 + 6, -420, x0 + bw * n * 0.6, -420, (240, 240, 250), 3, 200 * (ink - 0.6) / 0.4)
+
+
+
+
+def press_page(c, x, y, w, h, u=1.0, a=255):
+    """A printed Gutenberg-style page: two columns of black text and a red initial (u = how much is printed)."""
+    shape(c, rrect(x - w / 2, y - h / 2, x + w / 2, y + h / 2, 4), (250, 244, 226), outline=(120, 100, 80), w=4, a=a)
+    if u <= 0:
+        return
+    r = random.Random(42)
+    col_w = (w - w * 0.22) / 2
+    for ci in range(2):
+        x0 = x - w / 2 + w * 0.08 + ci * (col_w + w * 0.06)
+        yy = y - h / 2 + h * 0.1
+        while yy < y + h / 2 - h * 0.08:
+            ww = col_w * (0.75 + 0.25 * r.random())
+            line(c, x0, yy, x0 + ww, yy, (34, 30, 30), max(2.0, h * 0.012), a * u)
+            yy += h * 0.035
+    c.drawRect(skia.Rect.MakeXYWH(x - w / 2 + w * 0.08, y - h / 2 + h * 0.07, w * 0.09, w * 0.09), fill((190, 40, 40), a * u))
+
+
+def _type_case(c, p, t):
+    """A slanted wooden case of metal letters (sorts) on legs: many little compartments, some with letters in them."""
+    k = colr(p, OAK)
+    d = shade(k, 0.72)
+    for x in (-180, 160):
+        _beam(c, x, -300, x + 22, 0, d, 21)
+    top = poly([(-230, -300), (230, -300), (230, -430), (-230, -470)])
+    shape(c, top, k, w=7)
+    c.save()
+    c.clipPath(top, True)
+    for i in range(1, 12):
+        x = -230 + i * 460 / 12
+        line(c, x, -480, x, -300, d, 4)
+    for j in range(1, 5):
+        y0 = -300 - j * 34
+        line(c, -230, y0 - 8, 230, y0 + 2, d, 4)
+    r = random.Random(5)
+    for i in range(12):
+        for j in range(4):
+            x = -230 + (i + 0.5) * 460 / 12
+            y = -317 - j * 34 - (230 - x) / 460 * 6
+            for _ in range(r.randint(1, 3)):
+                c.drawRect(skia.Rect.MakeXYWH(x - 9 + r.uniform(-4, 4), y - 5 + r.uniform(-3, 3), 7, 9), fill((150, 150, 160)))
+    c.restore()
+    c.drawPath(top, stroke(INK, 7))
+
+
+def _scribe_desk(c, p, t):
+    """A monk's sloped writing desk with a big open book, an ink horn and a candle. "written" (0-1) fills the right page."""
+    k = colr(p, OAK)
+    d = shade(k, 0.72)
+    c.save()
+    c.scale(DESK_K, DESK_K)                                                   # chest height of a big-headed cartoon scribe
+    for x in (-150, 130):
+        _beam(c, x, -300, x + 20, 0, d, 31)
+    shape(c, poly([(-190, -300), (190, -300), (170, -380), (-170, -420)]), k, w=7)
+    pages = [poly([(-150, -322), (0, -318), (0, -398), (-140, -408)]), poly([(0, -318), (150, -322), (140, -392), (0, -398)])]
+    for pg in pages:
+        shape(c, pg, (248, 240, 214), w=5)
+    for i in range(8):
+        y = -394 + i * 9
+        line(c, -132, y, -14, y + 2, (60, 50, 50), 3, 200)
+    w_ = clamp(float(p.get("written", 0.0)))
+    n = int(8 * w_)
+    for i in range(min(8, n + 1)):
+        y = -389 + i * 8.5
+        part = 1.0 if i < n else (8 * w_ - n)
+        if part > 0.02:
+            line(c, 14, y, 14 + 114 * part, y - 1, (60, 50, 50), 3, 220)
+    c.drawRect(skia.Rect.MakeXYWH(-130, -404, 16, 16), fill((190, 40, 40)))
+    shape(c, poly([(160, -386), (176, -386), (186, -430), (150, -430)]), (60, 40, 30), w=4)   # ink horn
+    shape(c, rrect(-200, -470, -180, -410, 4), (240, 230, 200), w=4)                           # candle
+    fl = 1 + 0.08 * math.sin(t * 13)
+    c.drawCircle(-190, -486, 60, radial((-190, -486), 60, [(255, 220, 130, 110), (255, 220, 130, 0)]))
+    shape(c, oval(-190, -484, 7 * fl, 15 * fl), (255, 210, 90), outline=None)
+    c.restore()
+
+
+DESK_K = 0.48
+
+
+def _lever(c, p, t):
+    """A floor lever in a wooden block; "pull" 0-1 swings it from back to front."""
+    from .machines import handle
+    _beam(c, -80, -70, 80, 0, colr(p, OAK), 41)
+    hx, hy = handle("lever", p)
+    line(c, 0, -60, hx, hy, INK, 22)
+    line(c, 0, -60, hx, hy, (120, 120, 130), 12)
+    shape(c, oval(hx, hy, 20, 20), (190, 50, 50), w=6)
+    c.drawCircle(0, -60, 14, fill(INK))
+
+
+def _timber_walls(c, plaster=(226, 212, 180)):
+    """Half-timbered workshop walls: plaster panels between dark oak posts, rails and braces."""
+    seam = FLOOR_Y - INDOOR_DEPTH
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, seam), linear((0, 0), (0, seam), [shade(plaster, 0.72), plaster]))
+    r = random.Random(3)
+    for _ in range(90):                                                       # patches in the plaster
+        x, y = r.uniform(0, WORLD_W), r.uniform(0, seam)
+        c.drawPath(oval(x, y, r.uniform(20, 60), r.uniform(8, 20)), fill(shade(plaster, 0.92), 90))
+    beam = (88, 58, 38)
+    for x in range(0, WORLD_W + 400, 400):
+        shape(c, poly([(x + 26, seam - 40), (x + 56, seam - 40), (x + 374, 580), (x + 374, 540)]), beam, w=6)
+        c.drawRect(skia.Rect.MakeLTRB(x - 26, 0, x + 26, seam), fill(beam))
+        c.drawRect(skia.Rect.MakeLTRB(x - 26, 0, x - 14, seam), fill(shade(beam, 1.25)))
+        line(c, x - 26, 0, x - 26, seam, INK, 6)
+        line(c, x + 26, 0, x + 26, seam, INK, 6)
+    for y in (150, 560):
+        c.drawRect(skia.Rect.MakeLTRB(0, y - 22, WORLD_W, y + 22), fill(beam))
+        line(c, 0, y - 22, WORLD_W, y - 22, INK, 6)
+        line(c, 0, y + 22, WORLD_W, y + 22, INK, 6)
+
+
+def _window_light(c, wx, wy, ww, wh, arch=False, light=(255, 236, 180)):
+    """A small leaded window with daylight pouring in a shaft onto the floor (the main light of the room)."""
+    beam = poly([(wx, wy + wh * 0.2), (wx + ww, wy + wh * 0.2), (wx + ww + 420, FLOOR_Y + 80), (wx + 140, FLOOR_Y + 80)])
+    c.drawPath(beam, linear((wx, wy), (wx + 300, FLOOR_Y), [(*light, 64), (*light, 14)]))
+    c.drawPath(oval(wx + ww / 2 + 300, FLOOR_Y + 40, 330, 70), fill(light, 40))
+    if arch:
+        win = poly([(wx, wy + wh)] + [(wx + ww / 2 - ww / 2 * math.cos(i * math.pi / 12), wy + ww / 2 - ww / 2 * math.sin(i * math.pi / 12))
+                                      for i in range(13)] + [(wx + ww, wy + wh)])
+    else:
+        win = rrect(wx, wy, wx + ww, wy + wh, 6)
+    c.drawPath(win, linear((0, wy), (0, wy + wh), [(214, 234, 246), (170, 200, 230)]))
+    c.save()
+    c.clipPath(win, True)
+    for i in range(-10, 20):
+        line(c, wx + i * 46, wy, wx + i * 46 + wh, wy + wh, (90, 90, 100), 3)
+        line(c, wx + i * 46, wy + wh, wx + i * 46 + wh, wy, (90, 90, 100), 3)
+    c.restore()
+    c.drawPath(win, stroke(INK, 9))
+    shape(c, rrect(wx - 20, wy + wh, wx + ww + 20, wy + wh + 24, 4), (120, 90, 60), w=6)
+
+
+def _print_shop_walls(c, spec, k):
+    _timber_walls(c)
+    seam = FLOOR_Y - INDOOR_DEPTH
+    for wx in (470, 1670):
+        _window_light(c, wx, 250, 220, 240)
+    for x0 in (60, 860, 1460):                                                # drying lines with fresh sheets pegged up
+        line(c, x0, 650, x0 + 560, 668, (60, 50, 40), 4)
+        for i in range(4):
+            c.save()
+            c.translate(x0 + 60 + i * 130, 656 + i * 4)
+            c.rotate(-3 + 2 * (i % 2))
+            press_page(c, 0, 76, 100, 140)
+            c.restore()
+    for x0 in (1060,):                                                        # a shelf of paper stacks
+        shape(c, rrect(x0, seam - 330, x0 + 300, seam - 310, 4), (110, 76, 48), w=6)
+        for j in range(5):
+            shape(c, rrect(x0 + 20 + j * 56, seam - 350 - j % 2 * 14, x0 + 66 + j * 56, seam - 330, 2), (244, 236, 214), w=4)
+
+
+def _scriptorium_walls(c, spec, k):
+    seam = FLOOR_Y - INDOOR_DEPTH
+    stone = (168, 158, 140)
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, seam), fill(shade(stone, 0.6)))
+    r = random.Random(9)
+    for row, y in enumerate(range(0, seam, 90)):
+        off = 0 if row % 2 else -80
+        for x in range(off, WORLD_W, 160):
+            c.drawPath(rrect(x + 4, y + 4, x + 156, y + 86, 10), fill(shade(stone, r.uniform(0.72, 0.95) * (0.75 + 0.25 * y / seam))))
+            c.drawPath(rrect(x + 4, y + 4, x + 156, y + 86, 10), stroke(shade(stone, 0.5), 3))
+    for wx in (520, 1720):
+        _window_light(c, wx, 300, 180, 330, arch=True, light=(255, 226, 170))
+    x = 1080                                                                  # a niche of books
+    shape(c, rrect(x, seam - 520, x + 260, seam - 220, 16), shade(stone, 0.4), w=7)
+    for j in range(6):
+        shape(c, rrect(x + 22 + j * 38, seam - 470 + j % 2 * 12, x + 54 + j * 38, seam - 240, 3),
+              [(120, 40, 40), (60, 80, 120), (110, 80, 40)][j % 3], w=4)
+
+
+PROP_DRAW = {"type_line": _type_line, "type_case": _type_case, "scribe_desk": _scribe_desk, "lever": _lever, "control_panel": _control_panel, "crater": _crater, "boulder": _boulder, "car": _car, "coronation_chair": _coronation_chair, "altar": _altar, "wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_camera, "shed": _shed, "chest": _chest, "dune": _dune,
              "bicycle": _bicycle, "castle": _castle, "house_old": _house_old, "house": _house, "cottage": _cottage, "tent": _tent, "pyramid": _pyramid,
              "temple": _temple, "tree": _tree, "pine": _pine, "palm": _palm, "factory": _factory, "wall": _wall, "tower": _tower,
              "cannon": _cannon, "wagon": _wagon, "statue": _statue, "rocket": _rocket, "plane": _plane, "train": _train,
@@ -1444,16 +1747,20 @@ PROP_DRAW = {"control_panel": _control_panel, "crater": _crater, "boulder": _bou
              "telescope_big": _telescope_big, "stall": _stall}
 
 
-def front_props(c, spec, t, ctx):
-    """The front layer of props people can sit inside (a car's bodywork over its driver)."""
+def front_props(c, spec, t, ctx, over: bool = False):
+    """The front layer of props people can sit inside (a car's bodywork over its driver); with over=True the props marked
+    "front": true, drawn over everyone (a desk or counter someone stands behind, 2026-11-30)."""
     if spec.get("type") not in ("outdoor", "indoor"):
         return
     indoor = spec.get("type") == "indoor"
     moving = (ctx or {}).get("props") or {}
     for p in spec.get("props") or []:
-        if p["kind"] not in FRONT_LAYER:
+        if (bool(p.get("front")) != over) or (not over and p["kind"] not in FRONT_LAYER):
             continue
         x, y, s_, fade = prop_pos(p, indoor)
+        sw = SHADOW_W.get(p["kind"])
+        if p.get("front") and sw:
+            c.drawOval(skia.Rect.MakeXYWH(x - sw * s_ * 1.08, y - 16 * s_, sw * s_ * 2.16, 38 * s_), fill(INK, 78))
         y -= float(p.get("air", 0))
         rot = 0.0
         st = moving.get(p.get("id")) if p.get("id") else None
