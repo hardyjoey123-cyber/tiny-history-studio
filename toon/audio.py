@@ -344,8 +344,80 @@ def music_track(timeline: dict, seed: int) -> np.ndarray:
     return out
 
 
+# ================================================================ recorded sounds (Kenney Impact Sounds, CC0; assets/sfx/SOURCES.md)
+KENNEY = paths.ROOT / "assets" / "sfx" / "kenney"
+STEP_SAMPLE = {"concrete": "footstep_concrete", "wood": "footstep_wood", "grass": "footstep_grass", "snow": "footstep_snow",
+               "carpet": "footstep_carpet", "dirt": "footstep_grass"}
+# thing kind -> (sample when it is dropped or falls, sample when it is put down gently, low synth thud under it 0-1)
+THING_HIT = {"stone": ("impactMining", "impactPlate_heavy", 1.0), "stone_big": ("impactMining", "impactPlate_heavy", 0.9),
+             "stone_small": ("impactMining", "impactWood_light", 0.3), "crate": ("impactWood_heavy", "impactWood_medium", 0.5),
+             "chest_box": ("impactWood_heavy", "impactWood_medium", 0.6), "log": ("impactWood_heavy", "impactPlank_medium", 0.6),
+             "sack": ("impactSoft_heavy", "impactSoft_medium", 0.4), "bucket": ("impactTin_medium", "impactMetal_light", 0.0),
+             "suitcase": ("impactSoft_medium", "impactWood_light", 0.2)}
+_sample_cache: dict = {}
+
+
+def sample(group: str, n: int = 0) -> np.ndarray | None:
+    """One of the 5 takes of a recorded sound (n picks the take, so repeated steps never sound copy-pasted)."""
+    key = (group, n % 5)
+    if key not in _sample_cache:
+        f = KENNEY / f"{group}_{n % 5:03d}.wav"
+        x = None
+        if f.exists():
+            x, sr = sf.read(str(f), dtype="float32")
+            x = x.mean(axis=1) if x.ndim > 1 else x
+            if sr != SR:
+                x = resample(x, SR / sr)
+        _sample_cache[key] = x
+    return _sample_cache[key]
+
+
+def _shorten(x: np.ndarray, d: float) -> np.ndarray:
+    n = min(len(x), int(d * SR))
+    y = x[:n].copy()
+    f = min(n, int(0.06 * SR))
+    if f:
+        y[-f:] *= np.linspace(1, 0, f)
+    return y
+
+
+def recorded(name: str) -> np.ndarray | None:
+    """step:<surface>:<n>, hit:<kind>:<n>, set:<kind>:<n> -> a recorded sound, or None (then the synth one is used)."""
+    parts = name.split(":")
+    if len(parts) < 2:
+        return None
+    what, arg = parts[0], parts[1]
+    n = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
+    if what == "step":
+        grp = STEP_SAMPLE.get(arg)
+        x = sample(grp, n) if grp else None
+        if x is None:
+            return None
+        if arg == "dirt":                                    # the grass take minus its long rustle: a soft dry step
+            x = _lp(_shorten(x, 0.22), 2)
+        elif arg == "grass":
+            x = _shorten(x, 0.35)
+        return (x * 0.9).astype(np.float32)
+    if what in ("hit", "set"):
+        hit, soft, low = THING_HIT.get(arg, ("impactGeneric_light", "impactGeneric_light", 0.3))
+        x = sample(hit if what == "hit" else soft, n)
+        if x is None:
+            return None
+        out = np.zeros(len(x) + int(0.3 * SR), dtype=np.float32)
+        put(out, x, 0.0, 1.0 if what == "hit" else 0.7)
+        if low:                                              # weight you feel more than hear
+            put(out, sfx("thud"), 0.0, low * (0.8 if what == "hit" else 0.45))
+        return out
+    return None
+
+
 # ================================================================ sound effects
 def sfx(name: str, dur: float = 0.0) -> np.ndarray:
+    if ":" in name:
+        rec = recorded(name)
+        if rec is not None:
+            return rec
+        name = {"step": "step", "hit": "thud", "set": "thud"}.get(name.split(":")[0], "thud")
     if name == "ding":
         t = _t(2.2)
         y = sum(a * np.sin(2 * np.pi * 1318 * p * t) * np.exp(-t * dcy) for a, p, dcy in ((1, 1, 1.6), (0.5, 2.0, 3), (0.3, 2.76, 5), (0.15, 5.4, 9)))
@@ -570,6 +642,10 @@ def sfx(name: str, dur: float = 0.0) -> np.ndarray:
     if name == "stone_crack":                              # a heavy stone hits the floor and splits
         out = np.zeros(int(1.4 * SR), dtype=np.float32)
         put(out, sfx("thud") * 1.2, 0)
+        for k, g in ((0, 0.9), (3, 0.5)):                   # recorded stone knocks (Kenney) under the synth crack
+            x = sample("impactMining", k)
+            if x is not None:
+                put(out, x, 0.012 * k, g)
         t = _t(0.25)
         put(out, (_hp(_noise(0.25, 64)) * np.exp(-t * 30) * 0.9).astype(np.float32), 0.0)
         for k, at in enumerate((0.02, 0.05, 0.09, 0.16)):

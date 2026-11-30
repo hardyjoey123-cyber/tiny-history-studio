@@ -25,7 +25,7 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 15     # 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 16     # 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
@@ -689,7 +689,7 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                         s_["visible"] = True
                         mode = {"walk_to": "walk", "run_to": "run", "hop_to": "hop", "slide_to": "slide", "sneak_to": "sneak",
                                 "drag_to": "drag", "back_to": "back"}[do]
-                        if s_.get("holding") and mode in ("walk", "run"):
+                        if s_.get("holding") and mode in ("walk", "run") and                                 THINGS.weight(tstate.get(s_["holding"], {}).get("kind")) >= 0.45:
                             mode = "carry"                             # a heavy thing in the arms: short, careful steps
                         if CAST[who].hip is None and mode in ("walk", "run", "sneak", "carry", "drag", "back"):
                             mode = "hop"
@@ -715,7 +715,8 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                     elif mode in GAITS:                                # a step sound on every footfall
                         stride = GAITS[mode][0] * CAST[who].scale
                         for tf in footfalls(x0, x1, dur, stride):
-                            sfx.append([t + tf, "step", {"run": 0.75, "sneak": 0.22, "carry": 0.6, "drag": 0.45}.get(mode, 0.5)])
+                            sfx.append([t + tf, f"step:{surface(sh['scene'])}:{len(sfx) % 5}",
+                                        {"run": 0.75, "sneak": 0.22, "carry": 0.6, "drag": 0.45}.get(mode, 0.5)])
                         if mode == "drag" and b.get("thing") in sh["things"]:
                             sh["things"][b["thing"]]["keys"].append({"t": round(t, 3), "do": "drag", "who": who,
                                                                     "gap": float(b.get("gap", 150))})
@@ -730,10 +731,12 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                         key(who, t + dur, k="vis", v=False)
                         s_["visible"] = False
                 else:
-                    dur = float(b.get("dur") or ONESHOTS[do])
-                    key(who, t, k="do", v=do, dur=dur, **({"thing": b["thing"]} if b.get("thing") else {}))
-                    _do_sfx(do, t, sfx, sh)
                     tid = b.get("thing")
+                    wt = THINGS.weight(tstate[tid]["kind"]) if tid in tstate else 1.0
+                    dflt = ONESHOTS[do] * ((0.55 + 0.45 * wt) if do in ("lift", "put_down", "pull") else 1.0)
+                    dur = float(b.get("dur") or dflt)              # light things go up quickly, heavy ones slowly
+                    key(who, t, k="do", v=do, dur=dur, **({"thing": b["thing"], "w": round(wt, 2)} if b.get("thing") else {}))
+                    _do_sfx(do, t, sfx, sh)
                     if do in THING_PERFS and tid in sh["things"]:
                         tk_ = {"t": round(t, 3), "do": do, "who": who, "dur": dur}
                         ts_ = tstate[tid]
@@ -745,21 +748,22 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                         if do == "drop":
                             tk_["break"] = bool(b.get("break"))
                             imp = t + 0.3
-                            sfx.append([imp, "stone_crack" if tk_["break"] else "thud", 1.0])
-                            sh["shakes"].append([round(imp, 3), 0.9 if tk_["break"] else 0.5])
+                            sfx.append([imp, "stone_crack" if tk_["break"] else f"hit:{ts_['kind']}:0", 1.0])
+                            sh["shakes"].append([round(imp, 3), 0.9 if tk_["break"] else 0.5 * (0.4 + 0.6 * wt)])
                             sh["effects"].append([round(imp, 3), "dust", ts_["x"]])
                             key(who, t, k="holding", v=None)
                             s_["holding"] = None
                         if do == "lift":
                             key(who, t + dur * 0.4, k="holding", v=tid)
                             s_["holding"] = tid
-                            sfx.append([t + dur * 0.42, "strain", 0.5, round(dur * 0.4, 2)])
+                            if wt >= 0.5:                              # only heavy things make the wood creak
+                                sfx.append([t + dur * 0.42, "strain", 0.5 * wt, round(dur * 0.4, 2)])
                         if do == "put_down":
                             key(who, t + dur * 0.8, k="holding", v=None)
                             s_["holding"] = None
                             tk_["air"] = float(b.get("air", 0.0))
                             ts_["air"] = tk_["air"]
-                            sfx.append([t + dur * 0.72, "thud", 0.8])
+                            sfx.append([t + dur * 0.72, f"set:{ts_['kind']}:1", 0.5 + 0.4 * wt])
                         sh["things"][tid]["keys"].append(tk_)
                         for h_ in b.get("with") or []:
                             sh["things"][tid]["helpers"][h_] = (round(t, 3), round(t + dur, 3))
@@ -870,7 +874,7 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                     tk_.update(vx=float(b.get("vx", 0.0)), vy=float(b.get("vy", 0.0)), spin=float(b.get("spin", 0.0)),
                                **{"break": bool(b.get("break"))})
                     imp = t + math.sqrt(max(0.0, 2 * ts_["air"] / THINGS.G))
-                    sfx.append([imp, "stone_crack" if b.get("break") else "thud", 1.0])
+                    sfx.append([imp, "stone_crack" if b.get("break") else f"hit:{ts_['kind']}:2", 1.0])
                     sh["shakes"].append([round(imp, 3), 1.0 if b.get("break") else 0.6])
                     sh["effects"].append([round(imp, 3), "dust", ts_["x"]])
                     for r in b.get("react") or []:                       # people react to the crash, not to the push
@@ -945,6 +949,15 @@ def footfalls(x0: float, x1: float, dur: float, stride: float) -> list[float]:
     return out
 
 
+def surface(scene: dict) -> str:
+    """What the feet land on, for the footstep sound: concrete, wood, grass, snow, carpet, dirt or 'moon' (synth)."""
+    if scene.get("type") == "indoor":
+        return {"wood": "wood", "carpet": "carpet"}.get(scene.get("floor", "wood"), "concrete")
+    g = scene.get("ground", "grass")
+    return {"grass": "grass", "snow": "snow", "deck": "wood", "cobbles": "concrete", "ice": "concrete",
+            "dirt": "dirt", "mud": "dirt", "sand": "dirt"}.get(g, "moon")
+
+
 def _do_sfx(do: str, t: float, sfx: list, sh: dict) -> None:
     if do == "jump":
         sfx.append([t + 0.1, "boing", 0.55])
@@ -964,7 +977,7 @@ def _do_sfx(do: str, t: float, sfx: list, sh: dict) -> None:
         sfx.append([t + 0.12, "whoosh", 0.35])
     elif do == "stumble":
         sfx.append([t + 0.05, "scratch", 0.35])
-        sfx.append([t + 0.42, "step", 0.8])
+        sfx.append([t + 0.42, f"step:{surface(sh['scene'])}:3", 0.8])
 
 
 def min_gap(a: str, b: str) -> float:
@@ -1091,7 +1104,26 @@ def _gait(mode: str, rig, d0: float, d1: float, dirsign: int, t: float) -> dict:
             "bend": bend * amt, "lean": lean * amt, "ph": ph, "amt": amt}
 
 
-def _perf(v: str, u: float, dur: float, t: float, f: int) -> dict:
+def _perf(v: str, u: float, dur: float, t: float, f: int, w: float = 1.0) -> dict:
+    """_perf_body, scaled by how heavy the thing is (things.WEIGHT, 1 = the Stone of Destiny): a light thing is picked up
+    with a shallow dip and no strain; a heavy one with a deep squat, a shaking effort and a slow rise (2026-11-29)."""
+    o = _perf_body(v, u, dur, t, f)
+    if v in ("lift", "pull", "put_down") and w < 0.999:
+        k = 0.5 + 0.5 * w
+        for n in ("crouch", "stance"):
+            if n in o:
+                o[n] *= k
+        if "bend" in o:
+            o["bend"] *= 0.6 + 0.4 * w
+        if "dx" in o:
+            o["dx"] *= k
+        o["tremble"] = o.get("tremble", 0.0) * max(0.0, (w - 0.3) / 0.7) ** 1.5
+        if o.get("expr") == "strain" and w < 0.55:
+            o["expr"] = None                                   # no gritted teeth for a bucket
+    return o
+
+
+def _perf_body(v: str, u: float, dur: float, t: float, f: int) -> dict:
     """The body of a physical action at progress u (0-1): anticipation, the effort itself, and the follow-through."""
     o: dict = {}
     if v == "lift":
@@ -1205,7 +1237,76 @@ def _perf(v: str, u: float, dur: float, t: float, f: int) -> dict:
     return o
 
 
-def pose_at(tl: dict, sh: dict, who: str, t: float) -> dict | None:
+# ---- follow-through (2026-11-29): loose things (hat, long hair, a coat's hem) trail the head and settle afterwards.
+# A damped spring is driven by how the head accelerates; it is run forward from the start of the shot at 60 Hz, so
+# every frame gets the same answer whichever process draws it.
+DRAG_HZ, DRAG_ZETA, DRAG_GAIN, DRAG_MAX = 2.4, 0.32, 0.0026, 10.0      # wobble speed, damping, degrees per px/s2, limit
+_drag_cache: dict = {}
+
+
+def _drag_at(tl: dict, sh: dict, who: str, t: float) -> tuple[float, float]:
+    """(angle in degrees the loose parts trail by, in world terms; small vertical bounce in px) at time t."""
+    key = (tl.get("number"), sh.get("index"), sh.get("hash"), who)
+    st = _drag_cache.get(key)
+    if st is None:
+        if len(_drag_cache) > 64:
+            _drag_cache.clear()
+        st = _drag_cache[key] = {"n": 0, "out": [(0.0, 0.0)], "hist": [], "th": 0.0, "w": 0.0, "y": 0.0, "v": 0.0}
+    dt = 1 / 60
+    t0 = float(sh.get("t0", 0.0))
+    need = int(max(0.0, t - t0) / dt) + 1
+    om = 2 * math.pi * DRAG_HZ
+    rig = CAST[who]
+    while st["n"] < need:
+        tt = t0 + st["n"] * dt
+        p = pose_at(tl, sh, who, tt, _inner=True)
+        if p is not None:                       # whole-body moves (and a third of the head's), not nods or shakes
+            bx, by = p["x"], p["y"] - p.get("lift", 0.0) + p.get("crouch", 0.0) * p["scale"]
+            qx, qy = rig.head_world(p)
+            hx, hy = bx + (qx - bx) * 0.3, by + (qy - by) * 0.3
+        else:                                    # off stage: nothing to follow; start fresh when they appear
+            st["hist"].clear()
+            st["th"] = st["w"] = st["y"] = st["v"] = 0.0
+            st["out"].append((0.0, 0.0))
+            st["n"] += 1
+            continue
+        # the head position is smoothed first (about 0.1 s), so effort shakes, talking and nods don't rattle the hat:
+        # only real moves of the whole body (steps, jumps, startles, bending to lift) do
+        if not st["hist"]:
+            st["sx"], st["sy"] = hx, hy
+        st["sx"] += (hx - st["sx"]) * 0.28
+        st["sy"] += (hy - st["sy"]) * 0.28
+        st["hist"].append((st["sx"], st["sy"]))
+        h = st["hist"]
+        ax = ay = 0.0
+        if len(h) >= 3:
+            ax = (h[-1][0] - 2 * h[-2][0] + h[-3][0]) / (dt * dt)
+            ay = (h[-1][1] - 2 * h[-2][1] + h[-3][1]) / (dt * dt)
+            ax, ay = clamp(ax, -4000, 4000), clamp(ay, -4000, 4000)
+        # angle: pushed against the acceleration (the hat is left behind), pulled back to rest by the spring
+        st["w"] += dt * (-om * om * st["th"] - 2 * DRAG_ZETA * om * st["w"] - DRAG_GAIN * om * om * ax)
+        st["th"] += dt * st["w"]
+        st["v"] += dt * (-om * om * st["y"] - 2 * DRAG_ZETA * om * st["v"] - 0.0011 * om * om * ay)
+        st["y"] += dt * st["v"]
+        st["out"].append((clamp(st["th"], -DRAG_MAX, DRAG_MAX), clamp(st["y"], -8.0, 8.0)))
+        st["n"] += 1
+        if len(h) > 4:
+            del h[0]
+    i = min(len(st["out"]) - 1, max(0, int((t - t0) / dt)))
+    return st["out"][i]
+
+
+def _weight_shift(who: str, t: float) -> float:
+    """-1..1: which leg a standing person rests on. Changes every few seconds, eased (contrapposto)."""
+    seed = (sum(map(ord, who)) % 23) * 0.53
+    period = 3.6 + (sum(map(ord, who)) % 5) * 0.45
+    k = math.floor((t + seed) / period)
+    side = lambda n: 1.0 if math.sin(n * 7.13 + seed) >= 0 else -1.0
+    u = clamp(((t + seed) - k * period) / 0.7)
+    return lerp(side(k - 1), side(k), _smooth(u))
+
+
+def pose_at(tl: dict, sh: dict, who: str, t: float, _inner: bool = False) -> dict | None:
     """Everything the rig needs to draw `who` at time t, or None when they are not on stage."""
     ch = sh["chars"].get(who)
     if ch is None:
@@ -1368,7 +1469,7 @@ def pose_at(tl: dict, sh: dict, who: str, t: float) -> dict | None:
                 elif v == "turn":
                     pass
                 elif v in PERFS:
-                    pf = _perf(v, u, k["dur"], t, f_b)
+                    pf = _perf(v, u, k["dur"], t, f_b, k.get("w", 1.0))
                     crouch += pf.get("crouch", 0.0)
                     bend += pf.get("bend", 0.0)
                     lean += pf.get("lean", 0.0)
@@ -1387,13 +1488,14 @@ def pose_at(tl: dict, sh: dict, who: str, t: float) -> dict | None:
     # ---- holding something heavy: knees bent under the weight, feet apart, a little effort shake
     if holding and t >= t_hold:
         h_in = clamp((t - t_hold) / 0.4)
+        hw = THINGS.weight(((sh.get("things") or {}).get(holding) or {}).get("init", {}).get("kind"))
         if feet is None:
-            crouch += 10 * h_in
-            bend -= 2 * h_in
-            stance = max(stance, 14 * h_in)
-            crouch += math.sin(t * 2.4 + 0.3) * 1.5
+            crouch += 10 * h_in * (0.3 + 0.7 * hw)
+            bend -= 2 * h_in * hw
+            stance = max(stance, 14 * h_in * (0.4 + 0.6 * hw))
+            crouch += math.sin(t * 2.4 + 0.3) * 1.5 * hw
         grip_k = max(grip_k, 1.0)
-        tremble = max(tremble, 0.25)
+        tremble = max(tremble, 0.25 * max(0.0, (hw - 0.3) / 0.7))
     if tremble:
         dx += math.sin(t * 57) * 2.2 * tremble
         face_dx += math.sin(t * 61 + 1) * 1.5 * tremble
@@ -1513,7 +1615,16 @@ def pose_at(tl: dict, sh: dict, who: str, t: float) -> dict | None:
     if seated:
         y_base = y_seat
         crouch = 0.0
-    return {"who": who, "x": x + (dx if not seated else 0.0), "y": y_base, "lift": lift, "flip": flip * spin, "facing": facing, "turn": turn,
+    # ---- weight shift while standing: hips slide over the resting leg, shoulders tilt the other way, feet stay put
+    feet_dx = 0.0
+    if feet is None and not seated and not carried and not holding and stance < 1 and rig.hip is not None and abs(lift) < 1:
+        ws = _weight_shift(who, t) * (1.0 - min(1.0, env * 2))           # steadier while the voice is loud
+        dx += 5.0 * ws * rig.scale
+        feet_dx = -5.0 * ws * f_b                                        # body space is mirrored when facing left
+        lean += 0.9 * ws * f_b
+        bend -= 1.4 * ws * f_b
+    drag = (0.0, 0.0) if _inner or seated or carried else _drag_at(tl, sh, who, t)
+    return {"drag": drag, "feet_dx": feet_dx,"who": who, "x": x + (dx if not seated else 0.0), "y": y_base, "lift": lift, "flip": flip * spin, "facing": facing, "turn": turn,
             "crouch": crouch, "bend": bend, "stance": stance, "feet": feet, "swing": swing, "grip_k": grip_k, "holding": holding,
             "seated": seated,
             "expr": expr, "look": (lx, ly), "blink": blink, "talk": talk, "env": env, "ga": ga, "gb": gb, "gmix": gmix, "t": t,

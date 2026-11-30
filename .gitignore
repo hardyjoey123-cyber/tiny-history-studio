@@ -1,5 +1,6 @@
 ﻿# big or private working files stay on this computer; GitHub keeps finished episodes as releases
 .venv/
+.venv-tts/
 .tools/
 __pycache__/
 *.pyc
@@ -25,3 +26,4 @@ data/spend.json
 keys.env
 data/weekly-made.json
 # data/weekly.json is NOT ignored: it is the weekly video memory, and the workflow's git add needs it
+data/tmp*/

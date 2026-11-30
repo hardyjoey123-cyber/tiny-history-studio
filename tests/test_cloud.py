@@ -22,6 +22,10 @@ class Cloud(unittest.TestCase):
 
     def test_next_number_never_reuses_one(self):
         paths.write_json(paths.DATA / "posts.json", {"5": {}, "11": {}})
+        cont = paths.SERIES / "continuity.json"                    # the copied series may already list newer episodes
+        before = cont.read_text(encoding="utf-8") if cont.exists() else None
+        paths.write_json(cont, {"episodes": [{"number": 9}]})
+        self.addCleanup(lambda: cont.write_text(before, encoding="utf-8") if before is not None else cont.unlink(missing_ok=True))
         q = {"jobs": [{"number": 8}], "paused": False}
         self.assertEqual(cloud.next_number(q), 12)
         (paths.DATA / "posts.json").unlink()

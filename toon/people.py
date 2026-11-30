@@ -129,7 +129,8 @@ class Person(Rig):
         if pose.get("feet"):
             return pose["feet"]
         wide = pose.get("stance", 0.0)
-        return [(-self.hip[0] - wide * 0.8, 0.0), (self.hip[0] + wide, 0.0)]
+        fd = pose.get("feet_dx", 0.0)                                   # a weight shift moves the hips, not the feet
+        return [(-self.hip[0] - wide * 0.8 + fd, 0.0), (self.hip[0] + wide + fd, 0.0)]
 
     def _legs(self, c, pose):
         if pose.get("seated"):                                          # sitting: the legs are under the seat
@@ -176,6 +177,12 @@ class Person(Rig):
                 shape(c, rrect(-24, -18, 36, 14, 14), (60, 46, 40) if self.outfit != "spacesuit" else (220, 220, 226), w=5)
                 c.restore()
 
+    @staticmethod
+    def _drag(pose) -> tuple[float, float]:
+        """Follow-through in the body's own space: (angle, bounce). The body is mirrored when facing left."""
+        a, b = pose.get("drag") or (0.0, 0.0)
+        return a * (1.0 if pose.get("flip", 1.0) >= 0 else -1.0), b
+
     def _head_path(self, hx, hy, r) -> skia.Path:
         """Egg-shaped head, fuller at the jaw."""
         p = skia.Path()
@@ -192,6 +199,11 @@ class Person(Rig):
     def _before_body(self, c, pose):
         hx, hy, r = self.HEAD
         h = self.hair_rgb
+        ang, _ = self._drag(pose)
+        c.save()
+        c.translate(hx, hy - 30)
+        c.rotate(-ang * 0.8)                                            # hanging hair trails the other way to a hat
+        c.translate(-hx, -(hy - 30))
         if self.hair == "long":
             shape(c, rrect(hx - r - 8, hy - 40, hx + r - 20, hy + 150, 60), h, w=6)
         elif self.hair in ("curly", "wig"):
@@ -208,6 +220,7 @@ class Person(Rig):
         if self.hat in ("headscarf", "hood"):
             col = self.accent if self.hat == "headscarf" else shade(self.color, 0.85)
             shape(c, rrect(hx - r - 18, hy - r - 16, hx + r - 10, hy + 120, 70), col, w=6)
+        c.restore()
 
     # ---------------------------------------------------------------- clothes and head
     def _body(self, c, pose):
@@ -216,11 +229,13 @@ class Person(Rig):
         long_ = o in ("robe", "dress", "toga", "nightgown")
         hem = -26 if long_ else (-58 if o == "coat" else -74)
         flare = 100 if o in ("dress", "nightgown") else (92 if long_ else (84 if o == "coat" else 76))
+        ang, _ = self._drag(pose)
+        sway = ang * (1.4 if long_ or o == "coat" else 0.5)              # the hem trails a little, then settles
         torso = skia.Path()
         torso.moveTo(-54, -262)
-        torso.cubicTo(-70, -250, -74, -200, -flare, hem)
-        torso.lineTo(flare, hem)
-        torso.cubicTo(74, -200, 70, -250, 54, -262)
+        torso.cubicTo(-70, -250, -74 + sway * 0.3, -200, -flare + sway, hem)
+        torso.lineTo(flare + sway, hem)
+        torso.cubicTo(74 + sway * 0.3, -200, 70, -250, 54, -262)
         torso.close()
         base = (238, 238, 242) if o == "spacesuit" else ((168, 174, 186) if o == "armor" else (WHITE if o == "toga" else col))
         if o in ("apron", "overalls"):
@@ -341,6 +356,14 @@ class Person(Rig):
             c.restore()
         top = hy - r
         a, k = self.accent, self.color
+        ang, bob = self._drag(pose)
+        loose = {"tophat": 1.0, "wide": 0.8, "cowboy": 0.8, "tricorn": 0.8, "bicorne": 0.8, "baker": 1.1, "nightcap": 1.2,
+                 "fez": 0.9, "crown": 0.6, "cap": 0.5, "kepi": 0.5, "bobby": 0.6, "bonnet": 0.5}.get(hat, 0.0)
+        c.save()
+        if loose:
+            c.translate(hx, top + 22)
+            c.rotate(ang * loose)
+            c.translate(-hx, -(top + 22) + min(0.0, bob) * loose)
         if hat == "crown":
             cr = poly([(hx - 62, top + 26), (hx - 66, top - 34), (hx - 34, top - 6), (hx, top - 46), (hx + 34, top - 6), (hx + 66, top - 34), (hx + 62, top + 26)])
             shape(c, cr, (236, 186, 60), w=6)
@@ -463,6 +486,7 @@ class Person(Rig):
             hl.moveTo(hx - 60, hy - 80)
             hl.quadTo(hx - 30, hy - 110, hx + 10, hy - 112)
             c.drawPath(hl, stroke(WHITE, 10, 200))
+        c.restore()
 
     # ---------------------------------------------------------------- something in the hand
     def _hold(self, c, pose, x, y):

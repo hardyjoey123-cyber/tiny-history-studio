@@ -75,6 +75,8 @@ models_dir = "../videos/tts-models"   # Kokoro voice model (already on this comp
 [voice]
 # The narrator (2026-11-29). "storyteller" = the new delivery (lines of one thought recorded together, tones, stressed
 # words, fixed pronunciations, cleaner sound); "legacy" = the old voice, one line at a time (am_michael).
-engine = "storyteller"
+# "chatterbox" (Joey's choice, 2026-11-29) = the storyteller delivery read by Chatterbox copying the channel's voice
+# (series/narrator-voice.wav): more human. Needs .venv-tts; falls back to "storyteller" by itself if it fails.
+engine = "chatterbox"
 blend = { am_michael = 0.5, am_puck = 0.5 }   # Kokoro voices mixed into one narrator; am_michael alone = the old timbre
 speed = 1.0

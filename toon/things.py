@@ -37,6 +37,14 @@ KINDS = {
     "suitcase": (110, 80, (120, 70, 50), None),
 }
 THING_DO = ("fall", "move", "hide", "show")
+# How heavy each thing reads (0 light - 1 very heavy). Sets how long lifting and putting down take, how deep the squat
+# and how hard the strain is, whether carrying it slows the walk, and how loud it lands (2026-11-29).
+WEIGHT = {"stone": 1.0, "stone_big": 0.85, "stone_small": 0.35, "crate": 0.6, "sack": 0.5, "chest_box": 0.75,
+          "bucket": 0.25, "log": 0.65, "suitcase": 0.35}
+
+
+def weight(kind: str | None) -> float:
+    return WEIGHT.get(kind or "", 0.6)
 
 
 def validate(things, tag: str) -> list[str]:

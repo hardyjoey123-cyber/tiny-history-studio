@@ -60,7 +60,23 @@ jobs:
           path: |
             .models
             ~/.cache/huggingface
-          key: models-kokoro-v1.0-whisper-base-en
+          key: models-kokoro-v1.0-whisper-base-en-chatterbox-0.1.7
+
+      - name: The narrator's own Python (Chatterbox, kept between runs)
+        uses: actions/cache@v4
+        with:
+          path: .venv-tts
+          key: venv-tts-${{ runner.os }}-py312-${{ hashFiles('requirements-tts.txt') }}
+
+      - name: Install the narrator voice if it is not cached
+        run: |
+          if [ ! -x .venv-tts/bin/python ]; then
+            python -m venv .venv-tts
+            .venv-tts/bin/pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+            .venv-tts/bin/pip install -q -r requirements-tts.txt
+          fi
+          .venv-tts/bin/python -c "import chatterbox; print('chatterbox ok')"
+          echo "TOON_CB_PYTHON=$GITHUB_WORKSPACE/.venv-tts/bin/python" >> "$GITHUB_ENV"
 
       - name: Download the voice model if it is not cached
         run: |

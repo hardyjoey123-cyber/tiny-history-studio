@@ -16,6 +16,8 @@ import re
 from . import hscenes, paths, people, review
 from .rigs import EXPRESSIONS, GESTURES
 from .stage import ACTIONS, CAM_EASE, EASES, EMOTES, ITEMS, LOOKS, MOODS, ONESHOTS, SFX, validate
+from .things import KINDS as THING_KINDS
+from .voice import TONES
 
 
 class WriterUnavailable(Exception):
@@ -51,6 +53,8 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
  "era": one of ["ancient", "medieval", "early-modern", "modern"] (ancient = before AD 500, medieval = 500-1500, early-modern = 1500-1800),
  "music": one of {sorted(MOODS - {'stop'})},
  "hashtags": ["#up to 3 topical tags"],
+ "pronounce": {{"Hard name": "a plain respelling the voice reads right, e.g. Scone -> skoon"}} (only names an
+   English reader could get wrong; leave {{}} when none),
  "cast": {{ "<id>": {{"name": "who they are", "skin": one of {sorted(people.SKINS)}, "hair": one of {people.HAIRS},
             "hair_color": one of {sorted(people.HAIR_COLORS)}, "beard": one of {people.BEARDS}, "hat": one of {people.HATS},
             "outfit": one of {people.OUTFITS}, "color": main colour, "accent": second colour, "prop": one of {people.PROPS},
@@ -80,7 +84,11 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
    "transition": "cut" (default) | "fade" | "flash"   use fade/flash only for a real jump in time
    "place": [{{"who": cast id, "x": 0-1, "facing": "left"|"right", "expr": ..., "gesture": ..., "look": ..., "hold": PROP}}]
             keep people at least 0.3 apart; map scenes have no people
-   "cam": {{"on": "all" or [cast ids and/or "@prop"], "zoom": 0.8-2.2, "ease": {sorted(CAM_EASE)}, "move": "none"|"push"|"pull"}},
+   "things": [{{"id": "stone", "kind": one of {sorted(THING_KINDS)}, "x": 0-1, "air": height above ground (90 = on a table/altar)}}]
+            heavy objects people handle with their whole body: lift, pull, put_down, drop and reach act on one ("thing": id);
+            hands grip its handles, it follows the body, and when dropped it falls, bounces, and can break
+   "cam": {{"on": "all" or [cast ids, "@prop" and/or "@thing"], "zoom": 0.8-2.2, "ease": {sorted(CAM_EASE)}, "move": "none"|"push"|"pull",
+           "frame": "body" (default) | "face" (close-up on a face, zoom 2.2-3.0) | "hands" (what the hands are doing) | "thing" (on an object)}},
           framing: wide 0.8-1.1 (where we are), medium 1.2-1.6 (who is doing what), close-up 1.7-2.2 (a face or one object)
    "music": optional mood change,
    "beats": [ ... in order ... ]
@@ -89,12 +97,23 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
 BEATS
 - {{"type":"line","who":"narrator","text":"what the narrator says (under 150 characters)","caption":"optional on-screen version (digits allowed)",
     "key": ["1-2 words of the caption to highlight in yellow: a number, a name or the surprising word (optional; most words stay white)"],
-    "speed": 0.85-1.15 (slower for weight, faster for excitement), "gap": seconds of silence after it (a dramatic pause),
+    "tone": one of {sorted(TONES)} (HOW the narrator says it: hook = straight in; curious = a question in the voice; tense =
+       slower, a breath before; reveal = a beat of silence, then slower; quick = connecting info, keep moving; warm = plain
+       telling; wry = a dry aside after a tiny beat; excited = faster; calm = settled, after the storm),
+    "stress": ["the 1-2 words a storyteller would lean on: the surprise, the number, the contrast (exact words from text)"],
+    "flow": true (this line runs straight on into the next, read in one breath: "They ran," + "but the door was locked."),
+    "pause_before": seconds of silence before the line (0.2-0.6, only for a big moment),
+    "speed": 0.85-1.15 (extra on top of tone, rarely needed), "gap": seconds of silence after it (a dramatic pause),
     "react":[{{"who": cast id, "expr":..., "gesture":..., "look":..., "do": one-shot, "emote":..., "hold": PROP, "at": 0-1 (when during the line)}}],
     "cam": {{...}}, "sfx": name}}
    ONLY the narrator speaks. People never talk; they act while the narrator talks (use react on every line).
-- {{"type":"action","who":id,"do":one of {sorted(ACTIONS)},"to":x (walk_to/run_to/hop_to/slide_to/enter),"from":"left"|"right" (enter),
+- {{"type":"action","who":id,"do":one of {sorted(ACTIONS)},"to":x (walk_to/run_to/sneak_to/back_to/drag_to/hop_to/slide_to/enter),
+    "from":"left"|"right" (enter), "thing": thing id (lift/pull/put_down/drop/reach), "air": height (put_down onto something),
     "dur": seconds, "wait": false (happens during the next line instead of before it)}}
+   gaits: walk_to (feet planted, arms swing), run_to, sneak_to (crouched tiptoe), back_to (walking backwards), drag_to
+   (backwards, pulling a thing); walking while holding a thing becomes a heavy carry.
+   body acting with anticipation, effort and follow-through: lift, pull (in tugs), put_down, drop, reach, startle, stumble,
+   relief, peek, brace, lean_close, wipe_brow. Prefer these over a static gesture whenever the story has physical work.
 - {{"type":"prop","id":prop id,"to":{{"x":0-1,"air":pixels,"rot":degrees (negative = nose up)}},"dur":s,"delay":s (after this point),
     "ease": one of {sorted(EASES)},"set":{{"lit":true,"broken":true,"open":1,...}},"land":0.5-1.5 (dust and a bump when it lands),
     "sfx":name,"wait":false (runs while the next line is spoken)}}   OBJECTS MOVE: ships sail, planes take off, lids open, carts roll
@@ -120,8 +139,11 @@ Keep background only when it helps the viewer understand the story. LENGTH: aim 
 minute with MORE STORY (a second complication, a consequence, a surprising detail, a comparison), never with filler or slow talk.
 RE-HOOKS: about every 10 seconds (every 2-3 lines, never more than 35 words apart) give the viewer a new reason to stay: a twist
 ("but..."), a surprising number, a reversal or a new open question. List those line numbers in "rehooks".
-DELIVERY: vary it like a storyteller: "speed" slower on heavy lines, faster on excited ones, a "gap" before a reveal; never every
-line the same.
+DELIVERY: read it like a person telling a friend a great story, not like an announcer. EVERY line gets a "tone" that fits its job
+(the hook "hook", background "quick", the problem "tense", the twist "reveal", an aside "wry"); never more than two lines in a
+row with the same tone. Give most lines one "stress" word. Join a setup and its punch with "flow" so they are read in one
+breath. Write for the ear: short sentences, contractions ("they'd", "it's"), commas where a speaker breathes, "..." before a
+punchline. Avoid tongue-twisters, strings of numbers, brackets and abbreviations; spell hard names in "pronounce".
 FUN: when the event allows it, one light comic moment that is true to the spirit of the record: an exaggerated cartoon reaction
 (jaw drops, someone falls over laughing, a hat flies off), shown physically and listed in "reconstructed" if staged. Never laugh
 at victims, deaths or suffering; for a sad event leave "comic_beat" empty.
@@ -133,6 +155,25 @@ ACTING: whenever the narrator describes an action, a character or object PERFORM
 (gesture + prop beat or item), contact, and a visible result (dust, splash, a broken prop, a reaction). Eyes look at what matters
 ("look": "@prop" or the other person). Camera zooms, pushes and sliding people across the floor ("slide_to") are NOT acting:
 every narration line needs a gesture, a one-shot "do", a "hold", an item, a prop beat, a walk/run/hop or an effect.
+MATCH THE VERB: when the narrator says a physical verb, use the body action that IS that verb, put the object in the
+shot's "things" and keep it and the hands in frame (cam "on": [the person, "@thing"]). Place it BEFORE the line with
+"wait": false so it plays while the words are spoken. Heavy things (stone, chest_box, log) take longer and strain; light
+ones (bucket, suitcase, stone_small) are quick. Examples (ids are placeholders):
+  "they heave it up" / "lift" / "hoist"   -> {{"type":"action","who":"ian","do":"lift","thing":"stone","wait":false}}
+  "carry it to the car"                   -> after a lift: {{"type":"action","who":"ian","do":"walk_to","to":0.8}} (becomes a heavy carry)
+  "drag it out" / "haul"                  -> {{"type":"action","who":"gavin","do":"drag_to","thing":"stone","to":0.2,"wait":false}}
+  "yank" / "pull" / "tug"                 -> {{"type":"action","who":"gavin","do":"pull","thing":"crate","to":0.4}}
+  "set it down" / "put it on the altar"   -> {{"type":"action","who":"ian","do":"put_down","thing":"stone","air":90}}
+  "it slips" / "drops it"                 -> {{"type":"action","who":"ian","do":"drop","thing":"stone"}} (+ react: startle)
+  "reach for" / "grab"                    -> {{"type":"action","who":"kay","do":"reach","thing":"suitcase"}}
+  "sneak" / "creep" / "tiptoe"            -> {{"type":"action","who":"ian","do":"sneak_to","to":0.6,"wait":false}}
+  "trips" / "staggers"                    -> {{"type":"action","who":"alan","do":"stumble"}}
+  "jumps back" / "is startled"            -> {{"type":"action","who":"alan","do":"startle"}}
+  "braces" / "digs in" / "holds the door" -> {{"type":"action","who":"alan","do":"brace","dur":2.0,"wait":false}}
+  "peeks" / "looks around the corner"     -> {{"type":"action","who":"kay","do":"peek"}}
+  "phew" / "relieved"                     -> {{"type":"action","who":"ian","do":"relief"}} or do "wipe_brow"
+  "whispers to" / "leans in"              -> {{"type":"action","who":"kay","do":"lean_close"}} next to the other person
+Never show a verb the history does not support; staged actions go in "reconstructed".
 FRAMING: vertical phone screen. The important person, face, hand or object is big enough to read at once; little empty sky or
 floor. Mix establishing (wide), medium, close-up and object shots ("on": ["@prop"]); change the shot when the information changes
 (a new shot, not just a zoom), and never use the same framing more than three shots in a row. Give each action time to read.
@@ -192,6 +233,17 @@ def series_name(sid: str | None) -> str:
     return next((s.get("name", "") for s in series_list() if s.get("id") == sid), "")
 
 
+def voice_acting_example() -> str:
+    """Shots from the 2026-11-29 preview (Stone of Destiny). The approved pilot predates the narrator's tones and the body
+    acting, so this shows the writer how tone, stress, flow, things, lift/pull and close-ups are used."""
+    ex = paths.read_json(paths.ROOT / "pilots" / "stone-1950-script.json", {}) or {}
+    shots = ex.get("shots") or []
+    if not shots:
+        return ""
+    return ("EXAMPLE OF THE NARRATOR'S DELIVERY AND BODY ACTING (shots from another preview; copy how it uses tone, stress, flow, "
+            "pause_before, things, lift/pull/brace and frame close-ups, not its topic):\n" + json.dumps(shots, ensure_ascii=False))
+
+
 def format_text() -> str:
     opts = ", ".join(f'"{s["id"]}"' + (f' ({s["name"]}: {s.get("for", "")})' if s.get("name") else " (none fits)") for s in series_list())
     return FORMAT.replace("__SERIES__", "[" + opts + "]")
@@ -230,6 +282,57 @@ def _cam_size(cam: dict) -> str:
         return "auto"                                                # fitted to who is on screen: size unknown here
     z = float(cam["zoom"])
     return "close" if z >= 1.7 else ("medium" if z >= 1.2 else "wide")
+
+
+# narrated physical verbs -> the body actions that show them (2026-11-29: "match the action to what the narrator says")
+VERB_ACTIONS = [
+    (re.compile(r"\b(lift|lifts|lifted|heave|heaves|heaved|hoist|hoists|hoisted|pick(?:s|ed)? up)\b", re.I), {"lift", "pull"}),
+    (re.compile(r"\b(drag|drags|dragged|haul|hauls|hauled)\b", re.I), {"drag_to", "pull"}),
+    (re.compile(r"\b(pull|pulls|pulled|yank|yanks|yanked|tug|tugs|tugged)\b", re.I), {"pull", "drag_to"}),
+    (re.compile(r"\b(carr(?:y|ies|ied)|lug|lugs|lugged)\b", re.I), {"lift", "walk_to", "run_to", "drag_to"}),
+    (re.compile(r"\b(drop|drops|dropped|slip|slips|slipped)\b", re.I), {"drop"}),
+    (re.compile(r"\b(set|sets|put|puts|place|places|placed|lower|lowers|lowered)\b[^.]{0,20}\b(down|on|onto)\b", re.I), {"put_down"}),
+    (re.compile(r"\b(sneak|sneaks|snuck|creep|creeps|crept|tiptoe|tiptoes|tiptoed)\b", re.I), {"sneak_to"}),
+    (re.compile(r"\b(trip|trips|tripped|stumble|stumbles|stumbled|stagger|staggers|staggered)\b", re.I), {"stumble"}),
+]
+
+
+def verb_problems(shots: list) -> list[str]:
+    """A narrated physical verb with no body action that shows it in the same shot."""
+    out = []
+    for si, sh in enumerate(shots):
+        dos = set()
+        moved = False                                          # an object that moves by itself shows it too (a plane's nose)
+        for b in sh.get("beats") or []:
+            if isinstance(b, dict):
+                moved = moved or b.get("type") in ("prop", "thing")
+                if b.get("type") == "action":
+                    dos.add(b.get("do"))
+                for r in b.get("react") or []:
+                    if isinstance(r, dict) and r.get("do"):
+                        dos.add(r["do"])
+        for b in sh.get("beats") or []:
+            if isinstance(b, dict) and b.get("type") == "line":
+                for pat, acts in VERB_ACTIONS:
+                    m = pat.search(str(b.get("text", "")))
+                    if m and not (dos & acts) and not (moved and not acts & {"sneak_to", "stumble"}):
+                        out.append(f"shot {si + 1}: the narrator says '{m.group(0)}' but nobody does it; add an action with do "
+                                   f"{' or '.join(sorted(acts))} (and the thing in 'things') during that line")
+                        break
+    return out[:4]
+
+
+def delivery_problems(shots: list) -> list[str]:
+    """Flat narration: lines without a tone, or the same tone three times running."""
+    tones = [b.get("tone") for sh in shots for b in sh.get("beats") or [] if isinstance(b, dict) and b.get("type") == "line"]
+    out = []
+    if tones and sum(1 for t in tones if t) < len(tones) * 0.8:
+        out.append("give every narration line a 'tone' (hook, quick, tense, reveal, wry, warm, curious, excited, calm)")
+    for i in range(len(tones) - 2):
+        if tones[i] and tones[i] == tones[i + 1] == tones[i + 2]:
+            out.append(f"lines {i + 1}-{i + 3} all have tone '{tones[i]}': vary the delivery like a storyteller")
+            break
+    return out
 
 
 def craft_problems(script: dict) -> list[str]:
@@ -282,6 +385,7 @@ def craft_problems(script: dict) -> list[str]:
                     first_acted = not screen and (early_react or lead_in)
                 if not acted:
                     unacted.append(f"line {li} ('{str(b.get('text', ''))[:40]}')")
+    errs += verb_problems(shots) + delivery_problems(shots)
     if first_acted is False:
         errs.append("the first second must show action: in shot 1, a prop beat, item or action before line 1, or a react with a "
                     "gesture/do at 'at' <= 0.3, performing what line 1 says")
@@ -481,6 +585,7 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
         "EVENT TO TELL: " + (json.dumps(idea, ensure_ascii=False) if idea else "choose a famous, surprising real event not covered yet"),
         format_text(),
         "EXAMPLE OF A FINISHED SCRIPT (the approved pilot; match its storytelling, acting and framing, not its topic):\n" + json.dumps(pilot, ensure_ascii=False),
+        voice_acting_example(),
         f"Write episode {number}.",
     ])
     feedback, problems, craft = "", [], []

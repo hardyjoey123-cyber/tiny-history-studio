@@ -1,0 +1,4 @@
+# The narrator voice (Chatterbox by Resemble AI, MIT licence), in its own Python folder (.venv-tts) because it needs
+# older numpy than the studio. Install torch from the CPU index first:
+#   pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+chatterbox-tts==0.1.7

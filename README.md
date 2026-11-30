@@ -244,8 +244,64 @@ and the comparison with `pilots\voice_comparison.py`.
   `"depth": "near"`; hat `bobby`. New sounds: step, scrape, stone_crack, car_start, car_door, strain.
 - Checks: `tests/test_acting_voice.py` (feet stay planted, hands reach what they hold, the stone breaks, years, grouping).
 
-Not done yet: the writer's prompt (`writer.FORMAT`) does not teach these new words, so automatic episodes only use them
-once FORMAT is updated; and the cloud gets all of this only after a `git push`.
+**Chatterbox narrator (2026-11-29, Joey's choice):** Joey heard the same passage read 3 ways (`output/Pilots/voice-test/`:
+Kokoro now, Chatterbox's own voice, Chatterbox copying the channel voice) and picked **Chatterbox copying the channel
+voice**. `[voice] engine = "chatterbox"`: the storyteller plan (groups, tones, pauses) stays, but each group is read by
+Chatterbox (Resemble AI, MIT, free, CPU) copying `series/narrator-voice.wav` (12 s of the Kokoro storyteller), with the
+tone setting its expressiveness (`voice.CB_TONES`). It runs in its own Python, `.venv-tts` (`requirements-tts.txt`; it
+needs an older numpy than the studio), through `toon/cb_worker.py`; about 3-4 min per episode on this PC. Name spellings
+for it: `series/say.json` (plain respellings; `pronounce.json` IPA is Kokoro-only). If Chatterbox fails the whole episode
+is read by Kokoro instead (error in `data/chatterbox-error.txt`). The cloud workflow installs and caches `.venv-tts`.
+Test: `tests/test_chatterbox.py`. Back to Kokoro: `engine = "storyteller"`.
+
+Done later the same day (Joey: "animations look better, voice less AI, read the words better"): the writer's prompt now
+teaches `tone`, `stress`, `flow`, `pause_before`, `pronounce`, `things`, the new gaits/body acting and `frame` close-ups,
+with stricter DELIVERY rules (a tone on every line, never 3 the same in a row), and it gets the Stone of Destiny shots as a
+second example (`writer.voice_acting_example`), because the approved Wright pilot has no tones. Before this, every automatic
+episode was read as "hook" then all "warm". Also fixed: a year followed by a comma ("morning, 1950, and") was not turned
+into words. The cloud gets this only after a `git push`.
+
+### Motion and sound upgrade (2026-11-29, Joey's brief: research + improve acting, timing, follow-through, sound)
+
+Preview (never posted): **`output/Pilots/motion-preview/`** (the Stone of Destiny script, Chatterbox voice).
+`RENDER_VERSION` 16. Tests: `tests/test_motion_sound.py`.
+
+- **Writer matches verbs to actions** (`writer.py`): a "MATCH THE VERB" table in the prompt (heave → `lift`, drag/haul →
+  `drag_to`, set down → `put_down`, slips → `drop`, sneak → `sneak_to`, trips → `stumble`, braces → `brace`, peeks →
+  `peek`...) with exact beat formats. Two new checks send a script back: `verb_problems` (the narrator says a physical
+  verb and nobody does it in that shot; a moving prop also counts) and `delivery_problems` (lines without a `tone`, or
+  three lines in a row with the same one).
+- **Weight per thing** (`things.WEIGHT`, stone 1.0 ... bucket 0.25): lift / pull / put_down take `0.55 + 0.45 × weight`
+  of their normal time; the squat, bend and stance scale with it; strain face and effort shake only for heavy things;
+  walking with a light thing is a normal walk, a heavy one the slow carry; the wood creak only plays for heavy lifts.
+- **Weight shifts while standing** (`stage._weight_shift`): every 3.6-5.4 s (per character) the hips slide 5 px over the
+  resting leg and the shoulders tilt back the other way; the feet stay planted (`pose["feet_dx"]`). Off while walking,
+  holding, carrying, seated, or mid-action.
+- **Follow-through** (`stage._drag_at`, drawn in `people.py`): a damped spring (2.4 Hz, damping 0.32, max 10°) driven by
+  the body's acceleration, run from the start of each shot at 60 Hz, so every render process gets the same frames.
+  Hats tip back about the brim and bounce (looser for top hats, nightcaps, bakers' hats), long hair / curls / braids /
+  hoods swing the other way, and coat, robe and dress hems trail. Driven by whole-body moves (steps, startles, squats),
+  not by nods, talking or the effort shake. Measured on the preview: ~0-1° standing, 2-5° on walks and tugs, up to ~9° on
+  a fast entrance.
+- **Recorded sound effects** (Kenney "Impact Sounds", CC0, `assets/sfx/kenney/`, sources in `assets/sfx/SOURCES.md`):
+  footsteps match the floor (`stage.surface`: stone/tile/cobbles → concrete, wood/deck → wood, grass, snow, carpet;
+  dirt/mud/sand → a short dry grass take; the Moon keeps the soft synth step), 5 takes rotate so steps never repeat;
+  things landing use their own material (`audio.THING_HIT`: stone → stone knock + low thud, crate/chest/log → heavy wood,
+  sack → soft, bucket → tin), put-downs use a lighter take; the stone crack has real stone knocks under it. Without the
+  files the old synthesized sounds are used. Effects still dip under the narrator (`fx_duck`), so words stay clear.
+  Audition: all 26 groups measured (length, peak, loudness, brightness, onset: every take starts within 25 ms, so they
+  land on the drawn contact frame).
+
+Research used: Kenney Impact Sounds (https://kenney.nl/assets/impact-sounds, CC0 1.0, 130 files);
+follow-through and overlapping action (https://en.wikipedia.org/wiki/Follow_through_and_overlapping_action,
+https://education.siggraph.hosting.acm.org/static/HyperGraph/animation/character_animation/principles/follow_through.htm,
+https://www.animationmentor.com/?p=87279).
+
+Still not done: hands and held objects are kept in frame only by the writer's instructions and the existing review
+(no automatic "hands visible" check yet); follow-through is only on hats, hair and hems (no capes, sashes, feathers or
+props in the hand); weight shifts are for standing people only (walks already drop weight onto each step); no sound for
+cloth or for hands gripping; Kenney's site gives the zip only to a browser session, so a re-download must go through the
+page's own button.
 
 ## Folders
 

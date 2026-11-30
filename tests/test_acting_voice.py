@@ -30,6 +30,8 @@ class SpokenText(unittest.TestCase):
     def test_years_read_like_people_say_them(self):
         self.assertIn("nineteen fifty", voice.spoken("Christmas morning, 1950."))
         self.assertIn("twelve ninety-six", voice.spoken("in 1296"))
+        self.assertIn("morning, nineteen fifty, and", voice.spoken("Christmas morning, 1950, and"))   # a comma after a year
+        self.assertIn("nineteen thirty-two, Australia", voice.spoken("In 1932, Australia"))
         self.assertIn("nineteen oh five", voice.spoken("in 1905"))
         self.assertIn("two thousand eight", voice.spoken("in 2008"))
         self.assertIn("four seventy-six A D", voice.spoken("in 476 AD"))

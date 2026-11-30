@@ -75,7 +75,8 @@ def spoken(text: str) -> str:
     t = re.sub(r"\b(\d{1,4})\s*(AD|BC|BCE|CE)\b", lambda m: say_year(int(m.group(1))) + " " + " ".join(m.group(2).upper()), t,
                flags=re.I)
     # years: four digits, not followed by a unit that makes it a quantity
-    t = re.sub(r"(?<![\d,])\b(1[0-9]{3}|20[0-9]{2})\b(?![\d,])(?!\s*(?:pounds|kg|kilos|feet|foot|metres|meters|miles|people|men|tons|tonnes|years|km|%))",
+    # (a comma counts as part of the number only with a digit right after it: "1,950" is a quantity, "1950, and" a year)
+    t = re.sub(r"(?<!\d)(?<!\d,)\b(1[0-9]{3}|20[0-9]{2})\b(?!\d)(?!,\d)(?!\s*(?:pounds|kg|kilos|feet|foot|metres|meters|miles|people|men|tons|tonnes|years|km|%))",
                lambda m: say_year(int(m.group(1))), t)
     t = re.sub(r"\b(\d{1,2})\s*a\.m\.", lambda m: m.group(1) + " A M", t)
     t = re.sub(r"\b(\d{1,2})\s*p\.m\.", lambda m: m.group(1) + " P M", t)
@@ -457,24 +458,48 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
         groups.setdefault(ln["group"], []).append(i)
     res: list[dict | None] = [None] * len(lines)
     done = 0
+
+    def group_names(idx: list[int]) -> tuple[float, list[str], list[str]]:
+        texts = [lines[i]["text"] for i in idx]
+        if voice["engine"] == "chatterbox":
+            sp = voice["speed"] * speed_k                    # tone is acted by the voice itself, not by a speed change
+            sig = [texts, round(sp, 3), lines[idx[0]]["tone"], cb_ref_id(), {w: cb_say(lex)[w] for w in sorted(cb_say(lex))}, "cb1"]
+        else:
+            sp = lines[idx[0]]["speed"] * voice["speed"] * speed_k
+            sig = [texts, sp, voice["blend"], [lines[i]["stress"] for i in idx], {w: lex[w] for w in sorted(lex)}, "v2"]
+        key = hashlib.sha1(json.dumps(sig, sort_keys=True).encode()).hexdigest()[:10]
+        return sp, texts, [f"line{i:02d}_{key}_{k}.wav" for k, i in enumerate(idx)]
+
+    def cached(idx: list[int], names: list[str]) -> bool:
+        return all(n in old and (d / n).exists() for n in names) and not (set(idx) & redo)
+
+    raws: dict[int, np.ndarray] = {}
+    if voice["engine"] == "chatterbox":
+        todo = [(g, idx) for g, idx in groups.items() if not cached(idx, group_names(idx)[2])]
+        if todo:
+            got = cb_batch([(" ".join(lines[i]["text"] for i in idx), lines[idx[0]]["tone"]) for _, idx in todo], lex,
+                           progress=progress)
+            if got is None:                                  # Chatterbox failed: the whole episode in the Kokoro voice
+                voice["engine"] = "storyteller"
+            else:
+                raws = {g: x for (g, _), x in zip(todo, got)}
     for g, idx in groups.items():
         if check:
             check()
-        sp = lines[idx[0]]["speed"] * voice["speed"] * speed_k
-        texts = [lines[i]["text"] for i in idx]
-        sig = [texts, sp, voice["blend"], [lines[i]["stress"] for i in idx], {w: lex[w] for w in sorted(lex)}, "v2"]
-        key = hashlib.sha1(json.dumps(sig, sort_keys=True).encode()).hexdigest()[:10]
-        names = [f"line{i:02d}_{key}_{k}.wav" for k, i in enumerate(idx)]
-        if all(n in old and (d / n).exists() for n in names) and not (set(idx) & redo):
+        sp, texts, names = group_names(idx)
+        if cached(idx, names):
             for i, n in zip(idx, names):
                 res[i] = old[n]
             done += len(idx)
             continue
-        parts = _record_group(texts, sp, voice, lex)
+        if voice["engine"] == "chatterbox":
+            parts = _record_group_cb(texts, raws[g], sp, lines[idx[0]]["tone"], lex)
+        else:
+            parts = _record_group(texts, sp, voice, lex)
         for k, (i, n, x) in enumerate(zip(idx, names, parts)):
             ln = lines[i]
             words = None
-            if ln["stress"]:
+            if ln["stress"] and voice["engine"] != "chatterbox":     # Chatterbox stresses words by itself
                 tmp = d / ("_" + n)
                 sf.write(str(tmp), x, SR, subtype="PCM_16")
                 words = audio.word_times(tmp)
@@ -517,6 +542,126 @@ def _record_group(texts: list[str], speed: float, voice: dict, lex: dict) -> lis
             parts[-1] = trim_soft(parts[-1], SR, keep_head=10.0)
             return parts
     return [trim_soft(polish(synth(phonemes(t, lex), speed, voice)), SR) for t in texts]
+
+
+# ================================================================ Chatterbox (engine = "chatterbox", 2026-11-29)
+# Joey listened to three readings of the Stone of Destiny passage and chose Chatterbox copying the channel's voice:
+# a more human reading (breath, natural stress) in the narrator's own timbre. It runs in its own Python (.venv-tts),
+# through toon/cb_worker.py. If it fails, the whole episode is read by the Kokoro storyteller instead.
+CB_REF = "series/narrator-voice.wav"      # 12 s of the Kokoro storyteller voice: the timbre Chatterbox copies
+# tone -> (exaggeration, cfg weight): more exaggeration = more expressive; a lower cfg lets an expressive read breathe
+CB_TONES = {"hook": (0.6, 0.35), "tense": (0.6, 0.35), "reveal": (0.65, 0.35), "excited": (0.7, 0.35), "wry": (0.5, 0.5),
+            "quick": (0.45, 0.5), "warm": (0.5, 0.5), "calm": (0.4, 0.5), "curious": (0.55, 0.5)}
+
+
+def cb_python() -> Path | None:
+    import os
+    if os.environ.get("TOON_CB_PYTHON"):
+        p = Path(os.environ["TOON_CB_PYTHON"])
+    else:
+        v = paths.ROOT / ".venv-tts"
+        p = v / "Scripts" / "python.exe" if (v / "Scripts").exists() else v / "bin" / "python"
+    return p if p.exists() else None
+
+
+def cb_ref_id() -> str:
+    f = paths.ROOT / CB_REF
+    return hashlib.sha1(f.read_bytes()).hexdigest()[:8] if f.exists() else "none"
+
+
+def cb_say(lex: dict) -> dict:
+    """Spellings Chatterbox reads right (it reads text, not phonemes): series/say.json + plain respellings in the lexicon."""
+    say = {k: v for k, v in (paths.read_json(paths.ROOT / "series" / "say.json", {}) or {}).items() if not k.startswith("_")}
+    for k, v in lex.items():
+        if "ˈ" not in v and "ˌ" not in v:
+            say.setdefault(k, v)
+    return say
+
+
+def cb_text(text: str, lex: dict) -> str:
+    t = spoken(text)
+    say = cb_say(lex)
+    if say:
+        pat = re.compile(r"\b(" + "|".join(re.escape(w) for w in sorted(say, key=len, reverse=True)) + r")\b", re.I)
+        t = pat.sub(lambda m: next(v for k, v in say.items() if k.lower() == m.group(1).lower()), t)
+    return t
+
+
+def cb_batch(items: list[tuple[str, str]], lex: dict, progress=None) -> list[np.ndarray] | None:
+    """Read (text, tone) items with Chatterbox in one run of the worker. None when it cannot."""
+    import os
+    import subprocess
+    import tempfile
+    py = cb_python()
+    if py is None or not (paths.ROOT / CB_REF).exists():
+        return None
+    with tempfile.TemporaryDirectory(dir=paths.ROOT / "data") as tmp:
+        tmp = Path(tmp)
+        job = {"ref": str(paths.ROOT / CB_REF), "seed": 7, "items": []}
+        for k, (text, tone) in enumerate(items):
+            ex, cfg = CB_TONES.get(tone, CB_TONES["warm"])
+            job["items"].append({"text": cb_text(text, lex), "exaggeration": ex, "cfg": cfg, "out": str(tmp / f"{k:03d}.wav")})
+        (tmp / "job.json").write_text(json.dumps(job), encoding="utf-8")
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+        try:
+            p = subprocess.Popen([str(py), str(Path(__file__).with_name("cb_worker.py")), str(tmp / "job.json")],
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+                                 env=env, creationflags=getattr(paths, "NO_WINDOW", 0))
+            n = 0
+            for line in p.stdout:
+                if not line.startswith("model"):
+                    n += 1
+                    if progress:
+                        progress(n / len(items) * 100, f"voice: part {n} of {len(items)}")
+            err = p.stderr.read()
+            if p.wait(timeout=3600) != 0:
+                (paths.ROOT / "data").mkdir(exist_ok=True)
+                (paths.ROOT / "data" / "chatterbox-error.txt").write_text(err[-4000:], encoding="utf-8")
+                return None
+            out = []
+            for it in job["items"]:
+                x, sr = sf.read(it["out"], dtype="float32")
+                if sr != TTS_SR or not len(x):
+                    return None
+                out.append(x)
+            return out
+        except Exception as e:
+            (paths.ROOT / "data" / "chatterbox-error.txt").write_text(repr(e), encoding="utf-8")
+            return None
+
+
+def tempo(x: np.ndarray, sr: int, f: float) -> np.ndarray:
+    """Speed speech up or down without changing its pitch (ffmpeg atempo); used only when the review asks for it."""
+    if abs(f - 1.0) < 0.02:
+        return x
+    import subprocess
+    p = subprocess.run([str(paths.ffmpeg()), "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
+                        "-af", f"atempo={min(2.0, max(0.5, f)):.4f}", "-f", "f32le", "-"],
+                       input=x.astype(np.float32).tobytes(), capture_output=True, creationflags=getattr(paths, "NO_WINDOW", 0))
+    return np.frombuffer(p.stdout, dtype=np.float32).copy() if p.returncode == 0 and p.stdout else x
+
+
+def _record_group_cb(texts: list[str], raw: np.ndarray, speed: float, tone: str, lex: dict) -> list[np.ndarray]:
+    """Like _record_group, for a Chatterbox recording of the whole group: cut it apart in the pauses."""
+    x = polish(tempo(raw, TTS_SR, speed))
+    if len(texts) > 1:
+        tmp = paths.ROOT / "data" / "_group.wav"
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        sf.write(str(tmp), x, SR, subtype="PCM_16")
+        words = audio.word_times(tmp)
+        tmp.unlink(missing_ok=True)
+        cuts = split_points(x, SR, texts, words) if words else None
+        if cuts:
+            bounds = [0] + cuts + [len(x)]
+            parts = [x[a:b] for a, b in zip(bounds, bounds[1:])]
+            parts[0] = trim_soft(parts[0], SR, keep_tail=10.0)
+            parts[-1] = trim_soft(parts[-1], SR, keep_head=10.0)
+            return parts
+        single = cb_batch([(t, tone) for t in texts], lex)
+        if single:
+            return [trim_soft(polish(tempo(s, TTS_SR, speed)), SR) for s in single]
+        return [trim_soft(polish(synth(phonemes(t, lex), speed, settings())), SR) for t in texts]
+    return [trim_soft(x, SR)]
 
 
 # ================================================================ the old voice, for comparisons
