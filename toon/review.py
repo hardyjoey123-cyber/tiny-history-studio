@@ -92,8 +92,15 @@ def protected(tl: dict, t: float, g: dict | None = None) -> list[tuple[tuple, fl
     if sh.get("label") and t - sh["t0"] < 2.8:
         out.append(((140, 405, 940, 510), 2.0))
     for ov in sh.get("overlays") or []:
-        if ov["t"] <= t < ov["t"] + ov["dur"]:
-            out.append(((80, 255, 960, 635), 2.0))
+        if ov["kind"] == "document":                                      # a full-screen close-up: nothing to dodge
+            continue
+        end = ov.get("until") if ov.get("until") is not None else ov["t"] + ov.get("dur", 2.5)
+        if ov["t"] <= t < end:
+            if ov["kind"] == "callout":                                  # a price or year sits where the script put it
+                y = float(ov.get("y", 600 if ov.get("style", "price") == "price" else 330))
+                out.append(((80, y - 160, 960, y + 190), 2.0))
+            else:
+                out.append(((80, 255, 960, 635), 2.0))
     return out
 
 

@@ -1,0 +1,1096 @@
+{
+ "number": 0,
+ "format": "map",
+ "title": "The Louisiana Purchase",
+ "yt_title": "They Went to Buy One City. France Offered THIS",
+ "title_options": [
+  "They Went to Buy One City. France Offered THIS",
+  "The Best Real Estate Deal in History",
+  "How America Doubled in Size for 4 Cents an Acre"
+ ],
+ "title_reason": "The first title is the twist in one line: a small ask, a huge answer.",
+ "event": "The Louisiana Purchase",
+ "date": "1803",
+ "place": "Paris and North America",
+ "era": "modern",
+ "series": "One Decision That Changed History",
+ "question": "How did an offer for one city turn into half the map?",
+ "story": {
+  "want": "America wants New Orleans so western farmers can ship their crops to the sea.",
+  "problem": "Every load from the West has to pass through New Orleans, a port America does not own (in 1802 it even stopped letting Americans store cargo there).",
+  "attempt": "Jefferson sends James Monroe to France with up to ten million dollars.",
+  "turn": "Before Monroe reaches Paris, France asks if America wants the whole of Louisiana.",
+  "second_complication": "Napoleon's army is dying of yellow fever and war with Britain is coming, so he wants to sell.",
+  "result": "The Americans agree: fifteen million dollars, about four cents an acre."
+ },
+ "payoff": "Same map, before and after: the country doubles. Today's state of Louisiana is only a small corner of what was bought.",
+ "hooks": [
+  "America went to buy New Orleans. France offered a whole territory instead.",
+  "They asked for one city and got a territory the size of the whole country.",
+  "Four cents an acre.",
+  "The biggest bargain in American history started with a closed warehouse.",
+  "France offered something nobody asked for."
+ ],
+ "hook_line": 1,
+ "hook_reason": "The small ask and the huge answer are the whole story in two lines, and the map shows both at once.",
+ "hook": "ONE CITY... OR ALL THIS?",
+ "rehooks": [
+  2,
+  4,
+  5,
+  7,
+  10
+ ],
+ "comic_beat": "The farmer gives a cheerful thumbs-up to his own cargo boat; Livingston's jaw drops at the offer.",
+ "premise": "In 1803 the United States tried to buy New Orleans and was offered all of Louisiana.",
+ "logline": "America went shopping for a port city and came home with a territory that doubled the country.",
+ "summary": "Western farmers depend on New Orleans; when the port shuts them out in 1802, Jefferson sends Monroe to buy it. Before Monroe even reaches Paris, Talleyrand asks Livingston if America wants the whole of Louisiana. With his army dying of yellow fever in Saint-Domingue and war with Britain coming, Napoleon sells: fifteen million dollars, about four cents an acre, doubling the United States.",
+ "facts": [
+  "Western produce went down the Mississippi and through New Orleans to reach ocean ships (Office of the Historian).",
+  "On 16 October 1802 the Spanish intendant at New Orleans, Juan Ventura Morales, ended the American right of deposit: Americans could no longer store goods there duty-free (Papers of Thomas Jefferson).",
+  "Monroe sailed from New York aboard the Richmond and reached Le Havre on 8 April 1803 after 29 days at sea (Monroe to Madison, 9 April 1803).",
+  "Livingston and Monroe were authorized to pay up to $10 million for New Orleans and the Floridas (National Archives; Office of the Historian).",
+  "On 11 April 1803 Talleyrand asked Livingston whether the United States wished to have the whole of Louisiana (Livingston to Madison, 11 April 1803). Monroe reached Paris on 12 April.",
+  "France's army in Saint-Domingue was being decimated by yellow fever, and war with Britain still threatened (Office of the Historian).",
+  "The treaty is dated 30 April 1803 in Paris; it was signed by Livingston, Monroe and Barbe-Marbois (National Archives).",
+  "Price: 60 million francs ($11,250,000) plus up to 20 million francs ($3,750,000) of American claims, about $15 million in all (National Archives).",
+  "About 828,000 square miles for roughly 4 cents an acre; it doubled the size of the United States (National Archives).",
+  "The purchase made up all or part of fifteen modern U.S. states (Office of the Historian)."
+ ],
+ "sources": [
+  {
+   "title": "Louisiana Purchase Treaty (1803), Milestone Documents",
+   "publisher": "U.S. National Archives",
+   "url": "https://www.archives.gov/milestone-documents/louisiana-purchase-treaty"
+  },
+  {
+   "title": "Louisiana Purchase, 1803",
+   "publisher": "Office of the Historian, U.S. Department of State",
+   "url": "https://history.state.gov/milestones/1801-1829/louisiana-purchase"
+  },
+  {
+   "title": "Louisiana Purchase",
+   "publisher": "National Park Service",
+   "url": "https://www.nps.gov/articles/louisiana-purchase.htm"
+  },
+  {
+   "title": "Robert R. Livingston to James Madison, 11 April 1803",
+   "publisher": "Founders Online, National Archives",
+   "url": "https://founders.archives.gov/documents/Madison/02-04-02-0606"
+  },
+  {
+   "title": "James Monroe to James Madison, 9 April 1803",
+   "publisher": "Founders Online, National Archives",
+   "url": "https://founders.archives.gov/documents/Madison/02-04-02-0601"
+  },
+  {
+   "title": "Papers of Thomas Jefferson, vol. 39 (the 1802 suspension of the right of deposit)",
+   "publisher": "Founders Online, National Archives",
+   "url": "https://founders.archives.gov/documents/Jefferson/01-39-02-0062"
+  },
+  {
+   "title": "Natural Earth 1:50m land, lakes, rivers, countries, states (map shapes)",
+   "publisher": "Natural Earth (public domain)",
+   "url": "https://www.naturalearthdata.com/"
+  }
+ ],
+ "reconstructed": [
+  "The negotiation is an illustrated reenactment: nobody speaks, the narrator tells what the letters record. Talleyrand's question is paraphrased from Livingston's own report.",
+  "Livingston pointing at New Orleans with a map pointer and Talleyrand's gestures are staging.",
+  "Monroe's route across the Atlantic is drawn as a simple line from New York to Le Havre; the real track is not recorded.",
+  "The purchase outline is the usual simplified map; its western and northern borders were vague in 1803 and only fixed in 1818-1819."
+ ],
+ "music": "mystery",
+ "hashtags": [
+  "#louisianapurchase",
+  "#americanhistory",
+  "#thomasjefferson",
+  "#napoleon",
+  "#maps"
+ ],
+ "end_question": "Best deal in history?",
+ "comment_question": "Was the Louisiana Purchase the best deal in history? Tell me below.",
+ "pronounce": {},
+ "cast": {
+  "livingston": {
+   "name": "Robert R. Livingston, the U.S. minister in Paris",
+   "skin": "fair",
+   "hair": "wig",
+   "hair_color": "white",
+   "beard": "none",
+   "hat": "none",
+   "outfit": "coat",
+   "color": "black",
+   "accent": "white",
+   "prop": "none",
+   "size": "tall"
+  },
+  "talleyrand": {
+   "name": "Charles-Maurice de Talleyrand, France's foreign minister",
+   "skin": "light",
+   "hair": "curly",
+   "hair_color": "grey",
+   "beard": "none",
+   "hat": "none",
+   "outfit": "uniform",
+   "color": "blue",
+   "accent": "gold",
+   "prop": "none",
+   "size": "normal"
+  },
+  "farmer": {
+   "name": "a western farmer who ships crops down the Mississippi",
+   "skin": "tan",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "stubble",
+   "hat": "wide",
+   "outfit": "overalls",
+   "color": "olive",
+   "accent": "cream",
+   "prop": "none",
+   "size": "normal"
+  }
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "does": "Wide map of North America. A red pin drops on New Orleans; then the huge Louisiana Territory outline traces itself and flashes, dwarfing the pin.",
+   "scene": {
+    "type": "atlas",
+    "map": "louisiana-1803",
+    "view": {
+     "center": [
+      -91,
+      39
+     ],
+     "km": 4750,
+     "screen": [
+      540,
+      760
+     ]
+    },
+    "show": {
+     "regions": {
+      "us1803": "outline"
+     }
+    }
+   },
+   "cam": {
+    "on": "map"
+   },
+   "beats": [
+    {
+     "type": "map",
+     "do": "pin",
+     "place": "New Orleans",
+     "delay": 0.0
+    },
+    {
+     "type": "map",
+     "do": "label",
+     "label": {
+      "text": "New Orleans",
+      "at": "New Orleans",
+      "dx": 230,
+      "dy": 30
+     },
+     "delay": 0.45,
+     "sfx": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "America went to buy one city: New Orleans.",
+     "tone": "hook",
+     "stress": [
+      "one"
+     ],
+     "key": [
+      "New",
+      "Orleans"
+     ],
+     "react": []
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "France offered a whole territory instead.",
+     "tone": "reveal",
+     "pause_before": 0.15,
+     "stress": [
+      "whole"
+     ],
+     "key": [
+      "whole",
+      "territory"
+     ],
+     "map": [
+      {
+       "do": "region",
+       "id": "purchase",
+       "show": "flash",
+       "word": "whole",
+       "dur": 0.9
+      }
+     ],
+     "react": []
+    },
+    {
+     "type": "pause",
+     "dur": 0.3
+    }
+   ]
+  },
+  {
+   "id": "river",
+   "does": "The map swoops down to the lower Mississippi. A flatboat loaded with barrels floats downriver to the New Orleans pin while a farmer standing on the map points it along.",
+   "transition": "flash",
+   "scene": {
+    "type": "atlas",
+    "map": "louisiana-1803",
+    "view": {
+     "center": [
+      -91,
+      39
+     ],
+     "km": 4750,
+     "screen": [
+      540,
+      760
+     ]
+    },
+    "show": {
+     "pins": [
+      "New Orleans"
+     ],
+     "rivers_hi": [
+      "Mississippi"
+     ]
+    }
+   },
+   "place": [
+    {
+     "who": "farmer",
+     "x": 0.06,
+     "facing": "right",
+     "expr": "happy",
+     "look": "right",
+     "gesture": "hips"
+    }
+   ],
+   "cam": {
+    "on": "map"
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "map",
+     "do": "view",
+     "center": [
+      -90.6,
+      33.6
+     ],
+     "km": 1500,
+     "screen": [
+      540,
+      700
+     ],
+     "dur": 1.3,
+     "sfx": "whoosh",
+     "gain": 0.35
+    },
+    {
+     "type": "map",
+     "do": "route",
+     "id": "downriver",
+     "token": "boat",
+     "trail": false,
+     "dur": 4.6,
+     "delay": 0.4,
+     "ease": "linear",
+     "size": 1.9
+    },
+    {
+     "type": "map",
+     "do": "label",
+     "label": {
+      "text": "Mississippi River",
+      "kind": "river",
+      "at": [
+       -91.6,
+       35.0
+      ],
+      "rot": -68
+     },
+     "delay": 1.5,
+     "sfx": false
+    },
+    {
+     "type": "map",
+     "do": "label",
+     "label": {
+      "text": "New Orleans",
+      "at": "New Orleans",
+      "dx": 260,
+      "dy": -40
+     },
+     "delay": 1.5,
+     "sfx": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Western farmers shipped their crops down the Mississippi, and every load had to pass New Orleans.",
+     "tone": "curious",
+     "key": [
+      "every",
+      "load"
+     ],
+     "react": [
+      {
+       "who": "farmer",
+       "gesture": "point_down",
+       "look": "right",
+       "expr": "happy",
+       "at": 0.1
+      },
+      {
+       "who": "farmer",
+       "gesture": "thumbs_up",
+       "expr": "excited",
+       "word": "every"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voyage",
+   "does": "Pull back to the whole Atlantic. A little three-masted ship sails from New York toward France, bobbing on the swell with a dashed trail behind it; France lights up, and the map glides in toward Paris.",
+   "scene": {
+    "type": "atlas",
+    "map": "louisiana-1803",
+    "view": {
+     "center": [
+      -35,
+      45
+     ],
+     "km": 8400,
+     "screen": [
+      540,
+      760
+     ]
+    },
+    "show": {
+     "pins": [
+      "New Orleans"
+     ],
+     "labels": [
+      {
+       "text": "Atlantic Ocean",
+       "kind": "water",
+       "at": [
+        -40,
+        33
+       ]
+      }
+     ]
+    }
+   },
+   "cam": {
+    "on": "map"
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "map",
+     "do": "route",
+     "id": "voyage",
+     "token": "ship",
+     "dur": 4.6,
+     "size": 1.7
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Jefferson sent James Monroe to France with up to ten million dollars to buy it.",
+     "tone": "quick",
+     "key": [
+      "ten",
+      "million"
+     ],
+     "callout": {
+      "text": "1803",
+      "style": "year",
+      "at": 0.0,
+      "y": 330,
+      "x": 470,
+      "sfx": "whoosh"
+     },
+     "map": [
+      {
+       "do": "region",
+       "id": "france",
+       "show": "fill",
+       "word": "France",
+       "dur": 0.8,
+       "sfx": "pop"
+      }
+     ]
+    },
+    {
+     "type": "map",
+     "do": "view",
+     "center": "Paris",
+     "km": 1400,
+     "screen": [
+      540,
+      700
+     ],
+     "dur": 1.3,
+     "ease": "in_out",
+     "sfx": "whoosh",
+     "gain": 0.3
+    },
+    {
+     "type": "map",
+     "do": "pin",
+     "place": "Paris",
+     "delay": 1.35
+    },
+    {
+     "type": "pause",
+     "dur": 1.1
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "does": "On the map of France, Talleyrand in a blue and gold coat leans toward Livingston and asks his question (a big ?), while Monroe's ship is still out at sea off the coast.",
+   "scene": {
+    "type": "atlas",
+    "map": "louisiana-1803",
+    "view": {
+     "center": "Paris",
+     "km": 1400,
+     "screen": [
+      540,
+      700
+     ]
+    },
+    "show": {
+     "regions": {
+      "france": "fill"
+     },
+     "pins": [
+      "Paris"
+     ],
+     "labels": [
+      {
+       "text": "Paris",
+       "at": "Paris",
+       "dx": 0,
+       "dy": -170
+      }
+     ]
+    }
+   },
+   "place": [
+    {
+     "who": "livingston",
+     "x": 0.16,
+     "facing": "right",
+     "expr": "neutral",
+     "look": "talleyrand",
+     "gesture": "hips"
+    },
+    {
+     "who": "talleyrand",
+     "x": 0.62,
+     "facing": "left",
+     "expr": "smug",
+     "look": "livingston",
+     "gesture": "think"
+    }
+   ],
+   "cam": {
+    "on": "map"
+   },
+   "music": "sneaky",
+   "beats": [
+    {
+     "type": "map",
+     "do": "route",
+     "id": "voyage",
+     "token": "ship",
+     "start": 0.86,
+     "end": 0.97,
+     "dur": 4.0,
+     "ease": "linear",
+     "size": 1.5
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "But before Monroe even reached Paris, France asked a question.",
+     "tone": "curious",
+     "stress": [
+      "before"
+     ],
+     "key": [
+      "before",
+      "question"
+     ],
+     "react": [
+      {
+       "who": "talleyrand",
+       "do": "lean_close",
+       "gesture": "present",
+       "expr": "smug",
+       "word": "France"
+      },
+      {
+       "who": "talleyrand",
+       "emote": "?",
+       "word": "question"
+      },
+      {
+       "who": "livingston",
+       "expr": "suspicious",
+       "gesture": "think",
+       "word": "question",
+       "after": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "offer",
+   "does": "Back on the North America map. Livingston looks down at the map, raises his pointer and holds it on the New Orleans pin. A beat. Then the whole Louisiana Territory floods orange outward from the pin while Talleyrand sweeps his arm over it.",
+   "transition": "flash",
+   "scene": {
+    "type": "atlas",
+    "map": "louisiana-1803",
+    "view": {
+     "center": "New Orleans",
+     "km": 5200,
+     "screen": [
+      645,
+      950
+     ]
+    },
+    "show": {
+     "regions": {
+      "us1803": "outline"
+     },
+     "pins": [
+      "New Orleans"
+     ],
+     "labels": [
+      {
+       "text": "New Orleans",
+       "at": "New Orleans",
+       "dx": -330,
+       "dy": 40
+      }
+     ]
+    }
+   },
+   "place": [
+    {
+     "who": "talleyrand",
+     "x": 0.12,
+     "facing": "right",
+     "expr": "smug",
+     "look": "livingston",
+     "gesture": "hips"
+    },
+    {
+     "who": "livingston",
+     "x": 0.8,
+     "facing": "left",
+     "expr": "neutral",
+     "look": "down",
+     "gesture": "rest",
+     "hold": "pointer"
+    }
+   ],
+   "cam": {
+    "on": "map"
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "pause",
+     "dur": 0.35,
+     "react": [
+      {
+       "who": "livingston",
+       "look": "down",
+       "expr": "determined",
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.7,
+     "react": [
+      {
+       "who": "livingston",
+       "gesture": "point_up",
+       "look": "up",
+       "at": 0.0,
+       "sfx": "whoosh"
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Did America want the whole of Louisiana?",
+     "tone": "calm",
+     "pause_before": 0.45,
+     "stress": [
+      "whole"
+     ],
+     "key": [
+      "whole",
+      "Louisiana"
+     ],
+     "map": [
+      {
+       "do": "region",
+       "id": "purchase",
+       "show": "fill",
+       "from": "New Orleans",
+       "word": "whole",
+       "dur": 1.5
+      },
+      {
+       "do": "label",
+       "label": {
+        "text": "Louisiana Territory",
+        "kind": "region",
+        "at": [
+         -100.5,
+         42.5
+        ],
+        "color": [
+         110,
+         46,
+         14
+        ],
+        "size": 70
+       },
+       "word": "Louisiana",
+       "after": 0.25,
+       "sfx": false
+      }
+     ],
+     "react": [
+      {
+       "who": "talleyrand",
+       "gesture": "present",
+       "look": "up",
+       "expr": "happy",
+       "word": "whole"
+      },
+      {
+       "who": "livingston",
+       "look": "up",
+       "word": "whole",
+       "after": 0.3
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.4
+    }
+   ]
+  },
+  {
+   "id": "reaction",
+   "does": "Close-up on Livingston's face: his jaw drops, a big ! pops over his head.",
+   "scene": {
+    "type": "atlas",
+    "map": "louisiana-1803",
+    "view": {
+     "center": "New Orleans",
+     "km": 5200,
+     "screen": [
+      645,
+      950
+     ]
+    },
+    "show": {
+     "regions": {
+      "us1803": "outline",
+      "purchase": "fill"
+     },
+     "pins": [
+      "New Orleans"
+     ]
+    }
+   },
+   "place": [
+    {
+     "who": "talleyrand",
+     "x": 0.12,
+     "facing": "right",
+     "expr": "smug",
+     "look": "livingston",
+     "gesture": "hips"
+    },
+    {
+     "who": "livingston",
+     "x": 0.8,
+     "facing": "left",
+     "expr": "awe",
+     "look": "up",
+     "gesture": "point_up",
+     "hold": "none"
+    }
+   ],
+   "cam": {
+    "on": [
+     "livingston"
+    ],
+    "frame": "face",
+    "zoom": 2.6
+   },
+   "beats": [
+    {
+     "type": "pause",
+     "dur": 1.1,
+     "react": [
+      {
+       "who": "livingston",
+       "expr": "jaw_drop",
+       "do": "double_take",
+       "look": "camera",
+       "emote": "!",
+       "gesture": "gasp",
+       "at": 0.05,
+       "sfx": "gasp_hit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "does": "Wide map again so the size of the offer shows next to the United States. Talleyrand, on the map, wrings his hands and sweats at 'yellow fever', then shrugs at 'war with Britain'.",
+   "scene": {
+    "type": "atlas",
+    "map": "louisiana-1803",
+    "view": {
+     "center": [
+      -91,
+      39
+     ],
+     "km": 4750,
+     "screen": [
+      540,
+      760
+     ]
+    },
+    "show": {
+     "regions": {
+      "us1803": "outline",
+      "purchase": "fill"
+     },
+     "pins": [
+      "New Orleans"
+     ],
+     "labels": [
+      {
+       "text": "Louisiana Territory",
+       "kind": "region",
+       "at": [
+        -100.5,
+        42.5
+       ],
+       "color": [
+        110,
+        46,
+        14
+       ],
+       "size": 61
+      }
+     ]
+    }
+   },
+   "place": [
+    {
+     "who": "talleyrand",
+     "x": 0.08,
+     "facing": "right",
+     "expr": "worried",
+     "look": "up",
+     "gesture": "rest"
+    }
+   ],
+   "cam": {
+    "on": "map"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Napoleon's army in the Caribbean was dying of yellow fever, and war with Britain was coming.",
+     "tone": "tense",
+     "key": [
+      "yellow",
+      "fever"
+     ],
+     "react": [
+      {
+       "who": "talleyrand",
+       "gesture": "wring",
+       "expr": "nervous",
+       "word": "dying"
+      },
+      {
+       "who": "talleyrand",
+       "emote": "sweat_burst",
+       "word": "fever"
+      },
+      {
+       "who": "talleyrand",
+       "gesture": "shrug",
+       "expr": "worried",
+       "look": "camera",
+       "word": "Britain"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deal",
+   "does": "Close-up: the folded treaty opens on a desk and a quill signs it three times. '$15 MILLION' stamps on screen as the price is said, then 'ABOUT 4¢ AN ACRE' under it.",
+   "scene": {
+    "type": "atlas",
+    "map": "louisiana-1803",
+    "view": {
+     "center": "Paris",
+     "km": 1400,
+     "screen": [
+      540,
+      700
+     ]
+    },
+    "show": {}
+   },
+   "cam": {
+    "on": "map"
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "document",
+     "sign": [
+      0.7,
+      1.7,
+      2.7
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.5
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "The price: fifteen million dollars.",
+     "tone": "reveal",
+     "pause_before": 0.2,
+     "stress": [
+      "fifteen"
+     ],
+     "key": [
+      "fifteen",
+      "million"
+     ],
+     "callout": {
+      "text": "$15 MILLION",
+      "word": "fifteen",
+      "y": 330,
+      "x": 500,
+      "sfx": "coin"
+     }
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "About four cents an acre.",
+     "tone": "wry",
+     "key": [
+      "four",
+      "cents"
+     ],
+     "callout_sub": {
+      "word": "four",
+      "text": "ABOUT 4¢ AN ACRE",
+      "hold": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "does": "The same wide map as the opening. The United States of 1803 fills blue. A beat, then the purchase floods orange from New Orleans and the country is twice as big. Finally today's small state of Louisiana appears as a dashed red shape in the bottom corner.",
+   "scene": {
+    "type": "atlas",
+    "map": "louisiana-1803",
+    "view": {
+     "center": [
+      -91,
+      39
+     ],
+     "km": 4750,
+     "screen": [
+      540,
+      760
+     ]
+    },
+    "show": {
+     "pins": [
+      "New Orleans"
+     ]
+    }
+   },
+   "cam": {
+    "on": "map"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Before the deal, America looked like this.",
+     "tone": "calm",
+     "key": [
+      "Before"
+     ],
+     "map": [
+      {
+       "do": "region",
+       "id": "us1803",
+       "show": "fill",
+       "word": "Before",
+       "dur": 1.0,
+       "from": "Washington"
+      },
+      {
+       "do": "label",
+       "label": {
+        "text": "United States",
+        "kind": "region",
+        "at": [
+         -80.5,
+         39.6
+        ],
+        "color": [
+         24,
+         42,
+         90
+        ],
+        "size": 56
+       },
+       "word": "America",
+       "sfx": false
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "After it, the country doubled in size.",
+     "tone": "reveal",
+     "pause_before": 0.5,
+     "stress": [
+      "doubled"
+     ],
+     "key": [
+      "doubled"
+     ],
+     "map": [
+      {
+       "do": "region",
+       "id": "purchase",
+       "show": "fill",
+       "from": "New Orleans",
+       "word": "After",
+       "dur": 1.4
+      },
+      {
+       "do": "label",
+       "label": {
+        "text": "Louisiana Purchase",
+        "kind": "region",
+        "at": [
+         -100.5,
+         42.5
+        ],
+        "color": [
+         110,
+         46,
+         14
+        ],
+        "size": 61
+       },
+       "word": "doubled",
+       "sfx": false
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Today's state of Louisiana is just this small corner.",
+     "tone": "warm",
+     "pause_before": 0.2,
+     "stress": [
+      "small"
+     ],
+     "key": [
+      "small",
+      "corner"
+     ],
+     "map": [
+      {
+       "do": "region",
+       "id": "la_state",
+       "show": "dashed",
+       "word": "Today's",
+       "dur": 0.6,
+       "sfx": "tick"
+      },
+      {
+       "do": "label",
+       "label": {
+        "text": "Today's Louisiana",
+        "at": [
+         -92.2,
+         31.0
+        ],
+        "dx": -60,
+        "dy": 210
+       },
+       "word": "state",
+       "sfx": false
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 1.0
+    }
+   ]
+  }
+ ]
+}

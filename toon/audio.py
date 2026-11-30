@@ -569,6 +569,23 @@ def sfx(name: str, dur: float = 0.0) -> np.ndarray:
         t = _t(d)
         y = _lp(_noise(d, 29), 5) * (1 + 0.3 * np.sin(2 * np.pi * 3 * t)) * np.minimum(1, t / 0.2) * np.minimum(1, (d - t) / 0.6)
         return (y * 0.9).astype(np.float32)
+    if name == "paper":                                    # a folded sheet opened out: crisp crinkles, then a soft flap
+        d = 0.75
+        t = _t(d)
+        rng = np.random.default_rng(41)
+        gate = np.repeat(rng.random(int(d * 40) + 1) ** 3, SR // 40 + 1)[: len(t)]
+        y = _hp(_hp(_noise(d, 41))) * gate * 0.15 * np.minimum(1, t / 0.03) * np.minimum(1, (d - t) / 0.2)
+        flap = _lp(_noise(0.25, 42), 6) * np.exp(-_t(0.25) * 14) * 0.9
+        out = np.zeros(int((d + 0.1) * SR), dtype=np.float32)
+        put(out, y.astype(np.float32), 0.0)
+        put(out, flap.astype(np.float32), 0.42)
+        return out
+    if name == "map_hit":                                  # a territory fills in: a soft low hit with a light shimmer on top
+        out = np.zeros(int(1.6 * SR), dtype=np.float32)
+        put(out, _lp(kick(0.5), 3) * 0.9, 0.0)
+        for i, m in enumerate((72, 76, 79, 84)):
+            put(out, glock(note_hz(m), 1.1) * 0.12, 0.03 + i * 0.05)
+        return out
     if name == "quill":
         t = _t(0.7)
         return (_hp(_noise(0.7, 30)) * 0.25 * (np.sin(2 * np.pi * 7 * t) > 0) * np.minimum(1, (0.7 - t) / 0.1)).astype(np.float32)

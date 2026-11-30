@@ -13,7 +13,7 @@ import skia
 
 from . import paths
 from .draw import INK, WHITE, clamp, ease_back, ease_in_out, ease_out, fill, font, line, linear, oval, poly, rrect, shade, shape, stroke, text, wobble
-from . import hscenes, things
+from . import atlas, hscenes, things
 from .rigs import CAST, SPEAKER_COLORS
 from .scenes import FLOOR_Y
 from . import machines
@@ -373,7 +373,10 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
     c.translate(W / 2, H / 2)
     c.scale(z, z)
     c.translate(-cx, -cy)
-    hscenes.draw_back(c, spec)
+    if spec.get("type") == "atlas":                                        # the map is the stage (2026-11-30)
+        atlas.draw(c, t, sh)
+    else:
+        hscenes.draw_back(c, spec)
     hscenes.live(c, t, spec, ctx)
     for p in poses.values():                                              # contact shadows
         k = 1 / (1 + p["lift"] / 160)
@@ -442,6 +445,9 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
     hscenes.front(c, t, spec)
     c.restore()
     hscenes.screen_effect(c, t, sh.get("effects"), W, H)
+    for ov in sh.get("overlays") or []:                                    # a paper close-up fills the screen
+        if ov["kind"] == "document":
+            atlas.draw_document(c, ov, t, W, H)
     hscenes.post(c, t, W, H)
     for p in poses.values():
         if p.get("emote"):
@@ -508,6 +514,8 @@ def _overlays(c, tl, sh, t, info, overlays, cam, poses):
     for ov in sh.get("overlays") or []:
         if ov["kind"] == "compare" and ov["t"] <= t < ov["t"] + ov["dur"]:
             draw_compare(c, ov, t - ov["t"])
+        elif ov["kind"] == "callout":
+            atlas.draw_callout(c, ov, t, W, H)
         elif ov["kind"] == "versus" and ov["t"] <= t < ov["t"] + ov["dur"]:
             draw_versus(c, ov, t - ov["t"])
     g = tl.get("guess")

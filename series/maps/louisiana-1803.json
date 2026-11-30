@@ -1,0 +1,69 @@
+{
+ "_about": "Map for the animated-map format (toon/atlas.py). Coastlines, lakes and rivers come from Natural Earth 1:50m (public domain, assets/geo/). Historical areas are drawn here in [longitude, latitude]; an item {\"river\": name, \"from\": [lon, lat], \"to\": [lon, lat]} follows that river between the two points. 'clip' cuts the area with Natural Earth land or a modern country so coasts and the Canada border are exact. Added 2026-11-30 for the Louisiana Purchase test Short.",
+ "_sources": [
+  "Louisiana Purchase outline: simplified from the standard National Atlas / NPS map of the purchase (Mississippi River on the east, the Missouri-Mississippi watershed and the Rocky Mountains on the west, Red River-Sabine line in the south as fixed in 1819, a small lobe north of the 49th parallel). The western and northern edges were not defined in 1803.",
+  "United States 1803: east of the Mississippi, north of 31 degrees N and the St. Marys River (Spanish Florida to the south), modern US-Canada border used for the British North America line.",
+  "New Orleans and the 'Isle of Orleans' east of the river were part of the purchase (treaty Art. V and VII name New Orleans)."
+ ],
+ "lat0": 38,
+ "places": {
+  "New Orleans": [-90.07, 29.95],
+  "Paris": [2.35, 48.86],
+  "Le Havre": [0.11, 49.49],
+  "New York": [-74.01, 40.70],
+  "Washington": [-77.04, 38.90],
+  "Cairo": [-89.18, 37.00],
+  "Natchez": [-91.40, 31.56],
+  "St. Louis": [-90.20, 38.63]
+ },
+ "regions": {
+  "purchase": {
+   "label": "LOUISIANA TERRITORY",
+   "color": [232, 140, 48],
+   "edge": [126, 56, 18],
+   "clip": "land",
+   "poly": [
+    {"river": "Mississippi", "from": [-95.2, 47.24], "to": [-91.19, 30.45]},
+    [-90.9, 30.36], [-90.45, 30.27], [-89.95, 30.19], [-89.62, 30.15], [-89.4, 30.0], [-88.8, 29.6], [-88.8, 28.6],
+    [-91.0, 28.4], [-93.84, 28.9], [-93.84, 29.7], [-93.70, 30.3], [-93.55, 31.2], [-94.04, 31.99], [-94.04, 33.55],
+    [-95.5, 33.88], [-97.0, 33.75], [-98.5, 34.1], [-100.0, 34.56], [-100.0, 37.75],
+    [-101.5, 37.95], [-103.0, 38.05], [-104.6, 38.25], [-105.9, 38.55], [-106.3, 39.25],
+    [-105.8, 40.4], [-106.6, 41.0], [-107.5, 42.2], [-109.5, 42.8], [-110.5, 44.1], [-111.4, 44.6], [-113.0, 44.8],
+    [-113.5, 45.7], [-112.6, 46.0], [-112.4, 47.0], [-113.0, 48.0], [-114.0, 48.7], [-114.05, 49.0],
+    [-114.0, 49.3], [-112.5, 49.6], [-110.0, 49.6], [-107.0, 49.45], [-104.5, 49.2],
+    [-102.5, 48.8], [-100.5, 47.8], [-99.0, 47.0], [-97.5, 46.3], [-96.6, 45.8], [-95.8, 46.5], [-95.3, 47.0]
+   ]
+  },
+  "us1803": {
+   "label": "UNITED STATES",
+   "color": [78, 122, 182],
+   "edge": [30, 50, 96],
+   "clip": "country:United States of America",
+   "poly": [
+    [-95.2, 49.6], [-95.2, 47.24],
+    {"river": "Mississippi", "from": [-95.2, 47.24], "to": [-91.63, 31.0]},
+    [-85.0, 31.0], [-84.86, 30.71], [-82.2, 30.57], [-81.9, 30.8], [-81.45, 30.71], [-75.0, 29.0], [-60.0, 35.0],
+    [-60.0, 49.6]
+   ]
+  },
+  "la_state": {
+   "label": "TODAY'S STATE OF LOUISIANA",
+   "color": [190, 40, 52],
+   "edge": [110, 20, 30],
+   "state": "Louisiana"
+  },
+  "france": {
+   "label": "FRANCE",
+   "color": [112, 104, 186],
+   "edge": [52, 46, 110],
+   "clip": "country:France",
+   "poly": [[-6, 52], [10, 52], [10, 41], [-6, 41]]
+  }
+ },
+ "rivers": ["Mississippi", "Missouri", "Ohio", "Arkansas"],
+ "routes": {
+  "voyage": {"points": [[-74.0, 40.45], [-68.0, 41.0], [-55.0, 43.2], [-40.0, 45.6], [-25.0, 47.8], [-12.0, 49.0], [-5.0, 49.6], [0.05, 49.55]]},
+  "to_paris": {"points": [[0.11, 49.49], [1.1, 49.44], [2.35, 48.86]]},
+  "downriver": {"river": "Mississippi", "from": [-89.17, 37.0], "to": [-90.07, 29.97]}
+ }
+}

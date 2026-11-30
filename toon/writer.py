@@ -70,6 +70,28 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
    "scene": (give a scene to change place; a scene with a different "take": n restages the same place with a fresh layout)
       {{"type": "map", "title": "...", "points": [{{"name": "Lisbon", "x": 0-1, "y": 0-1}}], "route": ["Lisbon", ...]}}
             a schematic map (not to scale) for journeys; never the first shot
+      {{"type": "atlas", "map": "<file in series/maps/>", "view": {{"center": place or [lon, lat], "km": width shown, "screen": [x, y]}},
+        "show": {{"regions": {{"<area id>": "fill"|"outline"|"dashed"}}, "pins": [place], "labels": [LABEL], "rivers_hi": ["Mississippi"]}}}}
+            THE MAP AS THE STAGE (2026-11-30): a real atlas map (coastlines, rivers) that people can stand on.
+            ONLY WHEN THE MAP IS THE STORY (Joey: "not every post, only when it's needed"): land or borders changing hands,
+            a voyage or route the viewer must follow, or a before/after of a country's shape. Most episodes use NO atlas
+            scene: never for a story told in one place, and never just because a place is mentioned. Even then keep the
+            people-and-places scenes for the acting and use the map for the geography shots. Only if a map file exists
+            for the place: maps now: louisiana-1803 (places, areas purchase/us1803/la_state/france, routes
+            voyage/to_paris/downriver).
+            "cam": {{"on": "map"}} shows the whole map with the cast standing on it at the bottom (people at x 0.05-0.8);
+            a normal cam on people gives close-ups and reactions in front of the map. Keep labels and action out of the
+            right fifth and the bottom of the screen (label screen y under 1300). Beats:
+            {{"type": "map", "do": "view", "center": ..., "km": ..., "dur": 1.3}} (the map flies; let it settle before a label),
+            {{"type": "map", "do": "pin", "place": ...}}, {{"type": "map", "do": "label", "label": LABEL}},
+            {{"type": "map", "do": "route", "id": ..., "token": "ship"|"boat", "dur": s}} (a ship bobs along it),
+            {{"type": "map", "do": "region", "id": ..., "show": "fill"|"flash"|"dashed", "from": place, "dur": s}};
+            the same events inside a narrator line as "map": [{{..., "word": "whole"}}] land ON that spoken word.
+            LABEL = {{"text": ..., "at": place or [lon, lat], "kind": "place"|"region"|"water"|"river", "dx", "dy", "rot"}}.
+            A line may have "callout": {{"text": "$15 MILLION", "word": "fifteen", "style": "price"|"year", "sub": ...}}
+            (held to the end of the line) and the next line "callout_sub": {{"word": ..., "text": ...}}.
+            {{"type": "document", "sign": [0.7, 1.7]}}: a close-up of a treaty that opens and is signed.
+            For before/after use the SAME view twice. Say "territory" vs "today's state" when they differ.
       {{"type": "outdoor", "sky": one of {sorted(hscenes.SKIES)}, "far": one of {hscenes.FARS}, "ground": one of {sorted(hscenes.GROUNDS)},
         "weather": one of {hscenes.WEATHERS}, "glow": "fire" (orange sky, optional), "props": [PROP, ...]}}
       {{"type": "indoor", "style": one of {sorted(hscenes.STYLES)}, "floor": one of {sorted(hscenes.FLOORS)}, "props": [PROP, ...]}}

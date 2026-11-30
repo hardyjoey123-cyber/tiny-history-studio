@@ -36,7 +36,7 @@ HATS = ["none", "crown", "tricorn", "tophat", "wide", "helmet", "roman", "cap", 
         "space", "pharaoh", "bicorne", "baker", "cowboy", "kepi", "fez", "hood", "bonnet", "nightcap", "bobby"]
 OUTFITS = ["tunic", "robe", "coat", "dress", "uniform", "armor", "suit", "toga", "spacesuit", "apron", "overalls", "nightgown"]
 PROPS = ["none", "bulb", "wrench", "sword", "flag", "scroll", "torch", "spear", "lantern", "quill", "telescope", "book", "bucket", "hammer", "shield",
-         "map", "candle", "letter", "pickaxe", "cup", "cheese"]
+         "map", "candle", "letter", "pickaxe", "cup", "cheese", "pointer"]
 SIZES = {"child": 0.74, "small": 0.88, "normal": 1.0, "tall": 1.08}
 
 
@@ -507,6 +507,15 @@ class Person(Rig):
             return
         t = pose.get("t", 0.0)
         a = self.accent
+        if p == "pointer":                                                        # a long map pointer along the arm (2026-11-30)
+            sx, sy = self.shoulder
+            dx, dy = x - sx, y - sy
+            n = math.hypot(dx, dy) or 1.0
+            dx, dy = dx / n, dy / n
+            line(c, x - dx * 26, y - dy * 26, x + dx * 250, y + dy * 250, INK, 13)
+            line(c, x - dx * 26, y - dy * 26, x + dx * 250, y + dy * 250, (150, 104, 62), 7)
+            c.drawCircle(x + dx * 252, y + dy * 252, 9, fill((226, 196, 120)))
+            return
         if p in ("sword", "spear"):
             if p == "sword":
                 shape(c, poly([(x - 8, y - 14), (x + 8, y - 14), (x + 5, y - 170), (x, y - 190), (x - 5, y - 170)]), (210, 214, 224), w=5)

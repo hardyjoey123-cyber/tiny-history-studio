@@ -53,7 +53,8 @@ MOODS = {"bouncy", "sneaky", "tense", "sad", "epic", "mystery", "stop"}
 SFX = {"ding", "boing", "pop", "whoosh", "thud", "ring", "tick", "sparkle", "slide_up", "slide_down", "sting", "rimshot",
        "crickets", "wah_wah", "heartbeat", "zip", "steps", "scratch", "gasp_hit", "drumroll", "tada",
        "boom", "crackle", "bell_toll", "waves", "wind", "thunder", "splash", "cheer", "quill", "hoofs", "creak", "press", "paper",
-       "engine", "click", "crunch", "hammer", "coin", "dig", "step", "scrape", "stone_crack", "car_start", "car_door", "strain", "alarm"}
+       "engine", "click", "crunch", "hammer", "coin", "dig", "step", "scrape", "stone_crack", "car_start", "car_door", "strain", "alarm",
+       "paper", "map_hit"}
 EASES = {"linear": lambda u: clamp(u), "in": ease_in, "out": ease_out, "in_out": ease_in_out, "back": ease_back, "bounce": bounce_out}
 PROP_BOX = {"wright_flyer": (430, 440), "rail": (640, 40), "box_camera": (90, 330), "chest": (110, 150), "ship": (420, 700),
             "boat": (200, 200), "plane": (250, 260), "rocket": (140, 760), "cannon": (160, 160), "wagon": (220, 260), "barrel": (60, 120),
@@ -167,6 +168,10 @@ def validate(script: dict) -> list[str]:
                     if r.get("who") not in onstage:
                         errs.append(f"{bt}: react: {r.get('who')!r} is not on stage")
                     errs += _check_acting(r, bt + " react", onstage)
+                for ev in b.get("map") or []:
+                    errs += _check_map(shots, si, ev, bt + " map")
+                if b.get("callout") is not None and not (isinstance(b["callout"], dict) and b["callout"].get("text")):
+                    errs.append(f"{bt}: callout must be {{\"text\": ..., \"word\": ...}}")
             elif typ == "action":
                 who, do = b.get("who"), b.get("do")
                 if who not in CAST:
@@ -278,6 +283,14 @@ def validate(script: dict) -> list[str]:
             elif typ == "music":
                 if b.get("mood") not in MOODS:
                     errs.append(f"{bt}: music mood must be one of {sorted(MOODS)}")
+            elif typ == "map":
+                errs += _check_map(shots, si, b, bt)
+            elif typ == "callout":
+                if not b.get("text"):
+                    errs.append(f"{bt}: a callout needs 'text' (e.g. \"$15 MILLION\")")
+            elif typ == "document":
+                if not isinstance(b.get("sign", []), list):
+                    errs.append(f"{bt}: document 'sign' must be a list of seconds")
             else:
                 errs.append(f"{bt}: unknown beat type {typ!r}")
     if lines < 5:
@@ -346,6 +359,25 @@ def _check_acting(b: dict, tag: str, onstage: set) -> list[str]:
     return errs
 
 
+def _scene_of(shots: list, si: int) -> dict:
+    for sh in shots[si::-1]:
+        if isinstance(sh, dict) and isinstance(sh.get("scene"), dict):
+            return sh["scene"]
+    return {}
+
+
+def _check_map(shots: list, si: int, ev: dict, tag: str) -> list[str]:
+    """A map beat (or a line's 'map' event) needs an atlas scene and things that exist in its map file."""
+    from . import atlas
+    sc = _scene_of(shots, si)
+    if sc.get("type") != "atlas":
+        return [f"{tag}: map beats need an 'atlas' scene"]
+    try:
+        return atlas.validate_event(atlas.load(sc["map"]), ev, tag)
+    except ValueError as e:
+        return [f"{tag}: {e}"]
+
+
 def _check_cam(cam, tag: str, onstage: set, required: bool) -> list[str]:
     if cam is None:
         return [f"{tag}: every shot needs a 'cam'"] if required else []
@@ -353,7 +385,7 @@ def _check_cam(cam, tag: str, onstage: set, required: bool) -> list[str]:
         return [f"{tag}: cam must be an object"]
     errs = []
     on = cam.get("on", "all")
-    if on != "all":
+    if on not in ("all", "map"):
         if not isinstance(on, list) or not on:
             errs.append(f"{tag}: cam 'on' must be \"all\" or a list of characters")
         else:
@@ -557,7 +589,7 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
         sh = {"id": sid, "index": si, "t0": t0, "location": loc, "scene": scene, "screen": scene.get("type") in SCREEN_SCENES,
               "label": shot.get("label"), "effects": [],
               "chars": {w: {"init": dict(s_), "keys": []} for w, s_ in state.items()},
-              "cam": [], "hand": [], "items": [], "shakes": [], "bell": None, "overlays": [], "photo": None,
+              "cam": [], "hand": [], "items": [], "shakes": [], "bell": None, "overlays": [], "photo": None, "atlas": [],
               "transition": shot.get("transition", "cut"),
               "props": {i: {"init": json.loads(json.dumps(s_)), "keys": []} for i, s_ in pstate.items()},
               "move": fix.get("move") or (shot.get("cam") or {}).get("move", "none"),
@@ -625,6 +657,40 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
             if b.get("sfx"):
                 sfx.append([tk, b["sfx"], 0.8])
 
+        def add_map(ev, te):                                           # an event on the map (atlas scenes, 2026-11-30)
+            e = {k: v for k, v in ev.items() if k not in ("type", "word", "after", "wait", "delay")}
+            e["t"] = round(te, 3)
+            sh["atlas"].append(e)
+            do, dur_ = ev.get("do"), float(ev.get("dur", 0) or 0)
+            if ev.get("sfx") is False:
+                return
+            if ev.get("sfx"):
+                sfx.append([te, ev["sfx"], float(ev.get("gain", 0.7))])
+            elif do == "pin":
+                sfx.append([te + 0.38, "pop", 0.5])
+            elif do == "region" and ev.get("show", "fill") == "fill":
+                sfx.append([te, "map_hit", 0.8])
+            elif do == "region" and ev.get("show") == "flash":
+                sfx.append([te, "whoosh", 0.35])
+            elif do == "route":
+                d_ = dur_ or 4.0
+                if ev.get("token", "ship") == "ship":
+                    sfx.append([te, "waves", 0.45, round(d_ + 0.6, 2)])
+                    sfx.append([te + 0.2, "creak", 0.45])
+                    sfx.append([te + d_ * 0.55, "creak", 0.35])
+                elif ev.get("token") == "boat":
+                    sfx.append([te, "waves", 0.3, round(d_ + 0.4, 2)])
+
+        def word_at(b_, a_, t_, dur_, word, default_frac=0.0):
+            """When `word` is spoken in this line (first match), from the recording's word timings."""
+            ws = (b_["text"]).split()
+            times = _word_times(ws, t_, t_ + dur_, a_.get("words"))
+            want = _norm_word(str(word).split()[0])
+            for w_, (wa, _) in zip(ws, times):
+                if _norm_word(w_) == want or _norm_word(w_).startswith(want):
+                    return wa
+            return t_ + default_frac * dur_
+
         cam_key(shot.get("cam") or {}, t0, first=True)
         for p in shot.get("place") or []:                              # something in the hand from the start of the shot
             if p.get("hold") is not None:
@@ -659,8 +725,28 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                     at = float(r.get("at", 0.0))
                     if fix.get("act_now") and not acted_now[0]:        # repair: the first second showed no action
                         at = 0.0 if at == first_at else at * 0.5       # the first reaction starts with the line
-                    acting(r, r["who"], t + at * dur)
+                    tr_ = (word_at(b, a, t, dur, r["word"], at) + float(r.get("after", 0.0))) if r.get("word") else t + at * dur
+                    acting(r, r["who"], tr_)
                 acted_now[0] = True
+                for ev in b.get("map") or []:                          # map events land on a spoken word
+                    te = word_at(b, a, t, dur, ev["word"], float(ev.get("at", 0.0))) if ev.get("word") else t + float(ev.get("at", 0.0)) * dur
+                    add_map(ev, te + float(ev.get("after", 0.0)))
+                if b.get("callout"):                                   # a price or a year, held to the end of the line
+                    co = b["callout"]
+                    te = word_at(b, a, t, dur, co["word"], float(co.get("at", 0.0))) if co.get("word") else t + float(co.get("at", 0.0)) * dur
+                    sh["overlays"].append({"kind": "callout", "t": round(te, 3), "until": round(t + dur + float(co.get("hold", 0.5)), 3),
+                                           **{k: v for k, v in co.items() if k in ("text", "sub", "style", "x", "y", "size")}})
+                    sfx.append([te, co.get("sfx", "pop"), 0.7])
+                if b.get("callout_sub"):                               # the small line under the last callout lands on a later word
+                    cs = b["callout_sub"]
+                    last = next((o for o in reversed(sh["overlays"]) if o["kind"] == "callout"), None)
+                    if last:
+                        te = word_at(b, a, t, dur, cs["word"], 0.0) if cs.get("word") else t
+                        last["sub_t"] = round(te, 3)
+                        if cs.get("text"):
+                            last["sub"] = cs["text"]
+                        last["until"] = max(last["until"], round(t + dur + float(cs.get("hold", 0.6)), 3))
+                        sfx.append([te, "tick", 0.5])
                 if b.get("sfx"):
                     sfx.append([t, b["sfx"], 0.8])
                 cap = b.get("caption") or b["text"]
@@ -971,8 +1057,30 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                 t += 0.25
             elif typ == "music":
                 music.append([round(t, 3), b["mood"]])
+            elif typ == "map":
+                te = t + float(b.get("delay", 0.0))
+                add_map(b, te)
+                if b.get("wait", False):
+                    t = max(t, te + float(b.get("dur", 0.0) or 0.0))
+            elif typ == "callout":
+                te = t + float(b.get("delay", 0.0))
+                sh["overlays"].append({"kind": "callout", "t": round(te, 3), "until": round(te + float(b.get("dur", 2.5)), 3),
+                                       **{k: v for k, v in b.items() if k in ("text", "sub", "style", "x", "y", "size")}})
+                sfx.append([te, b.get("sfx", "pop"), 0.7])
+                if b.get("wait", False):
+                    t = te + float(b.get("dur", 2.5))
+            elif typ == "document":                                     # close-up of a paper that opens and is signed
+                ov = {"kind": "document", "t": round(t, 3), "sign": [round(t + float(x), 3) for x in b.get("sign") or []], "until": None}
+                sh["overlays"].append(ov)
+                sfx.append([t, "paper", 0.8])
+                for ts_ in ov["sign"]:
+                    sfx.append([ts_, "quill", 0.8, 0.9])
         t += float(shot.get("hold", 0.15)) + float(fix.get("hold", 0.0))
         sh["t1"] = round(t, 3)
+        sh["atlas"].sort(key=lambda e: e["t"])
+        for ov in sh["overlays"]:
+            if ov["kind"] == "document" and ov["until"] is None:
+                ov["until"] = sh["t1"] + 0.05
         shots.append(sh)
         if not sh["screen"]:                                           # background sound for the place (fire, sea, wind)
             kinds = {p.get("kind") for p in scene.get("props") or []}
@@ -1856,6 +1964,9 @@ def _close_up(tl, sh, key, t, poses):
 
 
 def _cam_target(tl, sh, key, t, poses):
+    if key["on"] == "map":                                                # a map-only shot: the map moves, the camera holds
+        from .atlas import MAP_CAM
+        return MAP_CAM
     if key.get("frame", "body") != "body":
         cu = _close_up(tl, sh, key, t, poses)
         if cu:
@@ -1974,15 +2085,18 @@ def camera_at(tl: dict, sh: dict, t: float, poses: dict) -> tuple[float, float, 
             cx, cy, z = lerp(px, cx, u), lerp(py, cy, u), lerp(pz, z, u)
     us = clamp((t - sh["t0"]) / max(0.1, sh["t1"] - sh["t0"]))
     drift = DRIFT.get(sh.get("move"), DRIFT["none"])
-    z *= 1 + drift * us if drift > 0 else 1 + drift * (1 - us)            # every shot breathes: a slow push in or pull out
-    cx += wobble(t * 0.6, 1.0) * 7
-    cy += wobble(t * 0.5, 4.0) * 5
+    if cur["on"] != "map":                                                # a map shot holds still: the map itself moves
+        z *= 1 + drift * us if drift > 0 else 1 + drift * (1 - us)        # every shot breathes: a slow push in or pull out
+        cx += wobble(t * 0.6, 1.0) * 7
+        cy += wobble(t * 0.5, 4.0) * 5
     for ts, amp in sh.get("shakes") or []:
         d = t - ts
         if 0 <= d < 0.6:
             k = amp * 26 * math.exp(-d * 7)
             cx += math.sin(d * 75) * k
             cy += math.cos(d * 63) * k
+    if cur["on"] == "map":                                                # the map has no edges: no clamping
+        return cx, cy, z
     z = clamp(z, 0.68, 3.4)
     cx = clamp(cx, W / 2 / z, WORLD_W - W / 2 / z) if W / z <= WORLD_W else WORLD_W / 2
     cy = clamp(cy, H / 2 / z, WORLD_H - H / 2 / z) if H / z <= WORLD_H else WORLD_H / 2

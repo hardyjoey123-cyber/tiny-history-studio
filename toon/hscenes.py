@@ -59,8 +59,11 @@ def validate_scene(spec, tag: str) -> list[str]:
         return [f"{tag}: scene must be an object"]
     t = spec.get("type")
     errs = []
-    if t not in ("outdoor", "indoor", "map", "title"):
-        return [f"{tag}: scene type must be outdoor, indoor, map or title"]
+    if t not in ("outdoor", "indoor", "map", "title", "atlas"):
+        return [f"{tag}: scene type must be outdoor, indoor, map, title or atlas"]
+    if t == "atlas":                                                      # a real map as the stage (toon/atlas.py)
+        from . import atlas
+        return atlas.validate_scene(spec, tag)
     if t == "outdoor":
         if spec.get("sky", "day") not in SKIES:
             errs.append(f"{tag}: sky must be one of {sorted(SKIES)}")
@@ -1874,6 +1877,8 @@ def screen_effect(c, t, effects, W, H):
 
 # ================================================================ the near layer, over the characters
 def front(c, t, spec):
+    if spec.get("type") == "atlas":
+        return
     if spec.get("type") == "indoor":
         c.drawRect(skia.Rect.MakeLTRB(-200, 0, 120, WORLD_H), fill(shade(STYLES.get(spec.get("style", "room"), (120, 100, 90)), 0.35), 230))
     else:
