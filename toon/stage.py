@@ -1791,8 +1791,14 @@ def _cam_target(tl, sh, key, t, poses):
     if not names and not hs and not boxes:
         return WORLD_W / 2, FLOOR_Y - 400, 0.8
     if names:
-        left = min(poses[w]["x"] - CAST[w].half_w * poses[w]["scale"] for w in names)
-        right = max(poses[w]["x"] + CAST[w].half_w * poses[w]["scale"] for w in names)
+        def _span(w):                    # feet AND head: someone leaning back to tug reaches well past their feet
+            p, rg = poses[w], CAST[w]
+            hx_ = rg.head_world(p)[0]
+            r_ = 120 * p["scale"]
+            return min(p["x"] - rg.half_w * p["scale"], hx_ - r_), max(p["x"] + rg.half_w * p["scale"], hx_ + r_)
+        spans = [_span(w) for w in names]
+        left = min(a for a, _ in spans)
+        right = max(b for _, b in spans)
         tall = max(CAST[w].height * poses[w]["scale"] for w in names)
     elif boxes:
         left, right, tall = boxes[0][0], boxes[0][1], boxes[0][2]
@@ -1805,8 +1811,8 @@ def _cam_target(tl, sh, key, t, poses):
         tall = max(tall, min(1500.0, FLOOR_Y - hs["tip"] + 320))
     fit = clamp(W * 0.88 / (right - left + 110), 0.68, 2.0)
     zoom = key.get("zoom") or fit
-    if key.get("zoom") and len(names) > 1:
-        zoom = min(zoom, fit * 1.05)                                      # a two-shot always shows both characters
+    if key.get("zoom") and (len(names) > 1 or (names and boxes)):
+        zoom = min(zoom, fit * 1.05)            # a two-shot shows both characters; a person working a thing shows both
     zoom *= key.get("zk", 1.0)
     if not key.get("zoom"):
         zoom /= 1 + max(DRIFT.get(sh.get("move"), DRIFT["none"]), 0)       # leave room for the slow push-in

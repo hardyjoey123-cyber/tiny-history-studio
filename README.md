@@ -297,6 +297,8 @@ follow-through and overlapping action (https://en.wikipedia.org/wiki/Follow_thro
 https://education.siggraph.hosting.acm.org/static/HyperGraph/animation/character_animation/principles/follow_through.htm,
 https://www.animationmentor.com/?p=87279).
 
+- **Camera keeps leaning people in frame** (`stage._cam_target`): a person's frame width now includes their head, so someone leaning far back to tug is not cut off; a fixed zoom is loosened when a person and the thing they work on do not both fit (found in the preview at 0:22).
+
 Still not done: hands and held objects are kept in frame only by the writer's instructions and the existing review
 (no automatic "hands visible" check yet); follow-through is only on hats, hair and hems (no capes, sashes, feathers or
 props in the hand); weight shifts are for standing people only (walks already drop weight onto each step); no sound for
