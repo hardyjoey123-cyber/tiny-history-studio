@@ -8,13 +8,13 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=U9A0GTIO-oA",
   "at": "2026-11-26T18:07:20",
-  "stats_at": 1795973860.4181857,
+  "stats_at": 1796012792.290518,
   "stats": {
    "views": 208,
    "likes": 5,
    "comments": 0,
    "engagement_rate": 2.4,
-   "checked": "2026-11-29T11:37"
+   "checked": "2026-11-29T22:26"
   },
   "snapshots": {
    "48": {
@@ -35,24 +35,42 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=h7MBamEnDYo",
   "at": "2026-11-28T17:02:07",
-  "stats_at": 1795973860.5136824,
+  "stats_at": 1796012792.3612716,
   "stats": {
    "views": 212,
    "likes": 7,
    "comments": 0,
    "engagement_rate": 3.3,
-   "checked": "2026-11-29T11:37"
+   "checked": "2026-11-29T22:26"
   },
-  "snapshots": {}
+  "snapshots": {
+   "24": {
+    "age_hours": 29.4,
+    "views": 212,
+    "likes": 7,
+    "comments": 0
+   }
+  }
  },
  "7": {
-  "status": "scheduled",
+  "status": "published",
   "day": "2026-11-29",
   "title": "The Goldsmith Who Printed the First Bible | Tiny History",
   "buffer_id": "6b0b28d6c2c05b6cf495bdb5",
   "due_ts": 1795993200.0,
   "next_check": 1795993320.0,
-  "error": ""
+  "error": "",
+  "link": "https://www.youtube.com/shorts/Z1I2rBv8RRA",
+  "at": "2026-11-29T22:26:31",
+  "stats_at": 1796012792.0807037,
+  "stats": {
+   "views": 0,
+   "likes": 0,
+   "comments": 0,
+   "engagement_rate": 0,
+   "checked": "2026-11-29T22:26"
+  },
+  "snapshots": {}
  },
  "8": {
   "status": "scheduled",
@@ -74,13 +92,13 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/DNIGgvfyDBA",
   "at": "2026-11-29T11:37:39",
-  "stats_at": 1795973860.3071046,
+  "stats_at": 1796012792.2016234,
   "stats": {
    "views": 0,
    "likes": 0,
    "comments": 0,
    "engagement_rate": 0,
-   "checked": "2026-11-29T11:37"
+   "checked": "2026-11-29T22:26"
   },
   "snapshots": {}
  },

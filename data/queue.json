@@ -195,6 +195,20 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 15,
+   "day_key": "2026-11-29#4",
+   "status": "failed",
+   "created": "2026-11-29T22:26:32",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "the script still had problems after a correction: shot 11 beat 1 react: look must be a character, a prop ('@id') or one of ['away', 'camera', 'down', 'hand', 'left', 'right', 'up']",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false
