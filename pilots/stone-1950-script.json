@@ -68,7 +68,8 @@
   "Who pulled the stone, and how, is not recorded in detail; Gavin pulling while Alan braces is a staging choice. Sources differ on whether it broke in two or lost a corner; the larger accounts say two pieces.",
   "The abbey interior is simplified; the Coronation Chair is drawn from its well-known shape.",
   "Whether a cuddle or a kiss: sources say a 'lovers' clinch'.",
-  "Who left the stone at Arbroath is not shown."
+  "Who left the stone at Arbroath is not shown.",
+  "Ian appearing at Arbroath and the stone floating up are cartoon staging: the stone travelling south for coronations is shown symbolically."
  ],
  "music": "sneaky",
  "hashtags": [
@@ -1021,7 +1022,7 @@
      },
      {
       "kind": "flag",
-      "x": 0.72,
+      "x": 0.26,
       "saltire": true,
       "id": "saltire",
       "air": -600
@@ -1083,12 +1084,21 @@
      "text": "Draped in Scotland's flag.",
      "cam": {
       "on": [
-       "@mended",
-       "@saltire"
+       "@saltire",
+       "@mended"
       ],
-      "zoom": 1.4,
+      "zoom": 1.3,
       "ease": "smooth"
      }
+    },
+    {
+     "type": "action",
+     "who": "ian",
+     "do": "enter",
+     "from": "right",
+     "to": 0.78,
+     "wait": false,
+     "expr": "happy"
     },
     {
      "type": "line",
@@ -1097,6 +1107,27 @@
      "text": "And nobody was ever prosecuted.",
      "stress": [
       "nobody"
+     ],
+     "cam": {
+      "on": [
+       "@mended",
+       "ian"
+      ],
+      "zoom": 1.15,
+      "ease": "smooth"
+     },
+     "react": [
+      {
+       "who": "ian",
+       "do": "relief",
+       "at": 0.25
+      },
+      {
+       "who": "ian",
+       "look": "camera",
+       "emote": "sparkle",
+       "at": 0.7
+      }
      ]
     },
     {
@@ -1119,7 +1150,27 @@
       "zoom": 2.0,
       "ease": "smooth"
      },
-     "flow": true
+     "flow": true,
+     "react": [
+      {
+       "who": "ian",
+       "look": "@mended",
+       "expr": "happy",
+       "do": "nod",
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "type": "thing",
+     "id": "mended",
+     "do": "move",
+     "to": {
+      "air": 560,
+      "rot": -8
+     },
+     "dur": 1.3,
+     "wait": false
     },
     {
      "type": "line",
@@ -1131,6 +1182,49 @@
      ],
      "key": [
       "2023"
+     ],
+     "cam": {
+      "on": [
+       "@mended",
+       "ian"
+      ],
+      "zoom": 1.0,
+      "ease": "smooth"
+     },
+     "react": [
+      {
+       "who": "ian",
+       "look": "@mended",
+       "expr": "awe",
+       "at": 0.0
+      },
+      {
+       "who": "ian",
+       "do": "lean_in",
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "type": "thing",
+     "id": "mended",
+     "do": "move",
+     "to": {
+      "air": 240,
+      "rot": 0
+     },
+     "dur": 1.0,
+     "wait": true
+    },
+    {
+     "type": "pause",
+     "dur": 0.6,
+     "react": [
+      {
+       "who": "ian",
+       "look": "camera",
+       "expr": "happy"
+      }
      ]
     }
    ]
