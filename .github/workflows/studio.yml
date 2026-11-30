@@ -105,6 +105,9 @@ jobs:
           for m in made:
               folder = pathlib.Path(m["folder"])
               files = [str(p) for p in sorted(folder.iterdir()) if p.is_file()]
+              script = pathlib.Path(f"episodes/ep{m['number']:03d}/script.json")   # kept so an episode can be remade later
+              if script.exists():
+                  files.append(str(script))
               tag = f"ep-{m['number']:03d}"
               notes = (folder / "post.txt").read_text() if (folder / "post.txt").exists() else m["title"]
               subprocess.run(["gh", "release", "create", tag, *files, "--title", m["title"], "--notes", notes], check=False)

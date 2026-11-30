@@ -236,5 +236,31 @@ class TwoADay(Base):
         self.assertEqual(fake.creates()[0]["variables"]["input"]["mode"], "shareNow")
 
 
+class BuffersDailyLimit(TwoADay):
+    """2026-11-29: Buffer refuses a 3rd YouTube post on one day ("the maximum number of posts YouTube allows in a day (2)")."""
+    THREE = {"publish": {**CFG["publish"], "days_ahead": 2, "hours": [11, 14, 17], "max_per_day": 2}}
+
+    def test_never_books_more_than_two_a_day(self):
+        publish._post = Fake(buffer_status="scheduled")
+        for _ in range(5):
+            publish.tick(self.THREE, self.DAY.replace(hour=8))
+        days = [v["day"] for v in publish.load().values()]
+        self.assertEqual(days.count("2030-01-10"), 2)
+        self.assertEqual(days.count("2030-01-11"), 2)
+
+    def test_a_full_day_keeps_the_episode_waiting(self):
+        class Full(Fake):
+            def __call__(self, url, body, headers, timeout):
+                if "buffer" in url and b"createPost" in body:
+                    self.calls.append((url, body))
+                    return 200, {"data": {"createPost": {"__typename": "LimitReachedError", "message": "maximum (2)"}}}
+                return super().__call__(url, body, headers, timeout)
+        fake = Full()
+        publish._post = fake
+        self.assertEqual(publish.tick(self.THREE, self.DAY.replace(hour=8)), "day full")
+        self.assertNotIn("2", publish.load())                                  # not marked failed: still waiting
+        self.assertTrue(any("destroy" in u for u, _ in fake.calls))            # the Cloudinary copy is removed
+
+
 if __name__ == "__main__":
     unittest.main()

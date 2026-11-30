@@ -158,6 +158,13 @@ Its script is `pilots/vasa-1628-script.json`. `RENDER_VERSION` 13.
 
 ### Space scenes (2026-11-29, Joey: "Yes, add it")
 
+**Ep 12 remade (2026-11-29, Joey: "Yes, remake it").** The cloud made Ep 12 (Moon landing) at 12:03, before the space
+drawings were pushed, so it had the old look. It was replaced by the re-staged space test
+(`output/Pilots/pace-test-space`, same event, fact-checked): new folder `Ep 012 - Alarms Before the Moon Landing`, the
+GitHub release `ep-012` renamed and its files swapped, the Buffer post deleted and booked again for the same slot
+(Dec 1, 11:00). The old version is in `archive/replaced/`. Cloud releases now also keep `script.json`, so an episode can
+be re-staged and remade later.
+
 The Apollo 11 pace test (`output/Pilots/pace-test/`) put the astronauts in a wooden ship's `cabin`, because there was no
 spacecraft. Added (`RENDER_VERSION` 15): indoor style `spacecraft` (riveted metal walls, two angled windows showing
 `"outside": "moon"|"earth"|"space"`, switch panels, `metal` floor by default), prop `control_panel` (switches, gauges, a
@@ -166,8 +173,13 @@ monitor for Mission Control), effect `alarm` (red light pulsing for 3 s + a new 
 and `boulder`, and the `moon` ground now has rimmed craters and pebbles. The writer's format tells it when to use them
 and never to put astronauts in a `cabin`. Checks: `tests/test_space.py`. Re-staged test: `output/Pilots/pace-test-space/`.
 
-### 3 posts a day (2026-11-29, Joey asked)
+### 3 posts a day: tried, Buffer allows only 2 (2026-11-29)
 
+**Back to 2 a day the same evening.** Buffer refused a 3rd YouTube post on one day: `LimitReachedError`, "You have
+already scheduled the maximum number of posts YouTube allows in a day (2)". So `hours = [11, 17]`,
+`[publish] max_per_day = 2` (the publisher never books a 3rd post on a day, `publish.full_days`), and if Buffer still
+says a day is full, the episode is NOT marked failed: it stays waiting and the note is `day full`
+(`tests/test_publish.py` BuffersDailyLimit). `max_calls_per_day = 45` was kept. What was tried:
 `[publish] hours = [11, 14, 17]`, `[schedule] episodes_per_day = 3`, `stock_target = 9`, `max_per_day_when_low = 4`,
 `[cloud] booked_ahead = 9` (3 days x 3), `[writer] max_calls_per_day = 45` (one episode uses about 5-8 calls).
 The cloud still runs two shifts a day with at most 2 new episodes each (4 a day possible).

@@ -8,10 +8,10 @@ min_seconds = 20          # the story sets the length (was 28 until 2026-11-28);
 max_seconds = 90          # hard limit (60 until 2026-11-29, then 75; 90 since the review may slow the voice). The writer aims for 61-72 s; Buffer allows Shorts up to 3 min
 
 [schedule]
-episodes_per_day = 3      # normal days: three new episodes (3 posts a day since 2026-11-29, Joey asked; was 2)
+episodes_per_day = 2      # normal days: two new episodes (Buffer allows 2 YouTube posts a day; 3 was tried 2026-11-29)
 earliest_hour = 9         # the day's episode starts after this hour (24h clock)
-stock_target = 9          # keep this many finished episodes waiting to be posted (3 days x 3 posts; was 6)
-max_per_day_when_low = 4  # while the stock is below target, make up to this many a day (catches up after days off; was 3)
+stock_target = 6          # keep this many finished episodes waiting to be posted (3 days x 2 posts)
+max_per_day_when_low = 3  # while the stock is below target, make up to this many a day (catches up after days off)
 
 [writer]
 # Who writes new episodes.
@@ -49,7 +49,9 @@ monthly_limit_usd = 0
 # Posts finished episodes to the Tiny History YouTube channel through Buffer (set up 2026-11-24).
 enabled = true
 youtube_channel_id = "6b0639cc8541f09ecb951000"   # Buffer's id for "Tiny History Cartoons"
-hours = [11, 14, 17]      # post at 11 AM, 2 PM and 5 PM (3 a day since 2026-11-29, Joey asked; was [11, 17])
+hours = [11, 17]          # post at 11 AM and 5 PM. 3 a day ([11, 14, 17]) was tried on 2026-11-29, but Buffer refuses
+                          # a 3rd YouTube post on one day ("the maximum number of posts YouTube allows in a day (2)")
+max_per_day = 2           # Buffer's YouTube limit per day: the publisher never books more than this on one day
 first_episode = 5         # episodes 1-4 were posted by hand on 2026-11-24
 days_ahead = 3            # book today + the next 2 days (6 slots) in Buffer, so posts go out even when this PC is off
 env_file = "../clipper/.env"   # Buffer + Cloudinary keys are shared with the clipper
@@ -61,7 +63,7 @@ category_id = "27"        # YouTube category: Education
 #   "pc"     = this computer (the studio started by Windows)
 #   "github" = GitHub Actions (.github/workflows/studio.yml) makes and posts; this PC only follows (python -m toon sync)
 producer = "github"
-booked_ahead = 9          # the cloud keeps this many episodes booked in Buffer (3 days x 3 posts; was 6)
+booked_ahead = 6          # the cloud keeps this many episodes booked in Buffer (3 days x 2 posts; 9 while 3 a day was tried)
 max_new_per_shift = 2     # at most this many new episodes in one shift (each takes about 20-30 minutes of GitHub time)
 
 [server]

@@ -197,6 +197,16 @@ def taken_slots(p: dict, state: dict) -> set[str]:
     return out
 
 
+def full_days(p: dict, state: dict) -> set[str]:
+    """Days that already have [publish] max_per_day posts (Buffer refuses a 3rd YouTube post on one day, 2026-11-29)."""
+    cap = int(p.get("max_per_day", 2))
+    count: dict[str, int] = {}
+    for v in state.values():
+        if isinstance(v, dict) and v.get("day") and v.get("status") != "failed":
+            count[v["day"]] = count.get(v["day"], 0) + 1
+    return {d for d, c in count.items() if c >= cap}
+
+
 def due(p: dict, state: dict, now: dt.datetime) -> tuple[int, dt.datetime] | None:
     """(episode, posting time) to hand to Buffer now, or None. One episode per slot (each of [publish] hours),
     oldest episode first. Slots from today up to days_ahead are booked in advance (Buffer posts them even when this
@@ -205,10 +215,13 @@ def due(p: dict, state: dict, now: dt.datetime) -> tuple[int, dt.datetime] | Non
     if any(v.get("status") == "hosting" for v in state.values()):
         return None
     taken = taken_slots(p, state)
+    full = full_days(p, state)
     hrs = hours(p)
     ahead = max(1, int(p.get("days_ahead", 1)))
     for i in range(ahead):
         day = now.date() + dt.timedelta(days=i)
+        if day.isoformat() in full:
+            continue                          # Buffer takes at most [publish] max_per_day YouTube posts a day
         for j, h in enumerate(hrs):
             at = dt.datetime.combine(day, dt.time(h, 0))
             if slot_key(at) in taken:
@@ -370,6 +383,12 @@ def tick(cfg: dict, now: dt.datetime | None = None) -> str:
         log.error("ep%d: Buffer refused the post: %s", n, e)
         return "failed"
     bp = res.get("post") or {}
+    if res.get("__typename") == "LimitReachedError":  # the day is full in Buffer: not this episode's fault, keep it waiting
+        del state[str(n)]
+        save(state)
+        unhost(f"tinyhistory/ep{n:03d}", k)
+        log.warning("ep%d: Buffer says %s is full (%s); kept waiting for another day", n, at.date(), res.get("message", ""))
+        return "day full"
     if not bp.get("id"):
         v.update(status="failed", error=f"Buffer: {res.get('message') or res.get('__typename') or 'no post id'}")
         save(state)
