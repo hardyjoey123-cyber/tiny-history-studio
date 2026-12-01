@@ -13,6 +13,7 @@ and subscribers gained are NOT available through Buffer: they stay blank until c
 | 13 | Australia Sent Machine Guns to Fight Emus | yes | yes | yes | yes | yes | - | yes | yes | yes | yes | yes | - | yes | yes | yes |
 | 16 | Napoleon Wasn't Short. A Cartoonist Made Him Tiny | yes | yes | yes | yes | - | yes | yes | yes | - | yes | yes | - | yes | - | yes |
 | 17 | No Viking Horned Helmet Has Ever Been Found | yes | yes | yes | yes | yes | yes | yes | yes | - | yes | yes | - | yes | yes | yes |
+| 19 | Egypt's Tomb Builders Struck When Pay Ran 18 Days Late | yes | yes | yes | yes | - | - | yes | yes | yes | yes | yes | - | yes | - | yes |
 
 Key: 1 opens on action (no cards or logos; date in a small label); 2 five hooks written, strongest true one is line 1; 3 want / problem / try / turn / result; 3b a second complication; 4 every line physically performed; 5 mixed shot sizes incl. a close-up or object shot; 6 2-4 word captions, key words highlighted, placed clear of faces; 7 three titles, strongest chosen; 8 ending pays off the opening; 9 part of a named series; 10 reliable sources + fact-check, staged details listed; 11 finished video passed the 7-question review; 12 61 seconds or longer; 13 a re-hook about every 10 seconds; 14 one light comic moment
 
@@ -31,3 +32,4 @@ Key: 1 opens on action (no cards or logos; date in a small label); 2 five hooks 
 | 13 | new | - | no same-age reading yet | | | | | |
 | 16 | new | - | no same-age reading yet | | | | | |
 | 17 | new | - | no same-age reading yet | | | | | |
+| 19 | new | - | no same-age reading yet | | | | | |

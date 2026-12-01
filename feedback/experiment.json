@@ -97,6 +97,30 @@
    },
    "review_score": 5,
    "restaged": false
+  },
+  "19": {
+   "title": "Egypt's Tomb Builders Struck When Pay Ran 18 Days Late",
+   "series": "one-decision",
+   "made": "2026-12-01T06:22",
+   "used": {
+    "open_with_action": true,
+    "five_hooks": true,
+    "story_arc": true,
+    "second_complication": true,
+    "performed_actions": false,
+    "framing_mix": false,
+    "short_captions": true,
+    "three_titles": true,
+    "payoff": true,
+    "series": true,
+    "sources_checked": true,
+    "video_review": false,
+    "minute_long": true,
+    "rehooks": false,
+    "comic_beat": true
+   },
+   "review_score": 5,
+   "restaged": false
   }
  },
  "note": "Episodes made after the 2026-11-29 storytelling changes; earlier ones are the baseline."
