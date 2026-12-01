@@ -22,9 +22,10 @@ Key: 1 opens on action (no cards or logos; date in a small label); 2 five hooks 
 |---|---|---|---|---|---|---|---|---|
 | 5 | baseline | 48 h (read at 65.5 h) | 208 | 5 | 0 | n/a | n/a | n/a |
 | 6 | baseline | 24 h (read at 29.4 h) | 212 | 7 | 0 | n/a | n/a | n/a |
-| 7 | baseline | - | no same-age reading yet | | | | | |
+| 6 | baseline | 48 h (read at 54.6 h) | 258 | 7 | 0 | n/a | n/a | n/a |
+| 7 | baseline | 24 h (read at 25.2 h) | 1016 | 47 | 1 | n/a | n/a | n/a |
 | 8 | baseline | - | no same-age reading yet | | | | | |
-| 9 | baseline | - | no same-age reading yet | | | | | |
+| 9 | baseline | 24 h (read at 36.0 h) | 1348 | 34 | 0 | n/a | n/a | n/a |
 | 10 | baseline | - | no same-age reading yet | | | | | |
 | 12 | new | - | no same-age reading yet | | | | | |
 | 13 | new | - | no same-age reading yet | | | | | |

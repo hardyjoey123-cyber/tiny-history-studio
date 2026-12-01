@@ -237,6 +237,20 @@
    "pid": null,
    "finished": "2026-11-30T11:28:02",
    "output": "Ep 017 - No Viking Horned Helmet Has Ever Been Found"
+  },
+  {
+   "number": 18,
+   "day_key": "2026-11-30#3",
+   "status": "failed",
+   "created": "2026-11-30T23:35:40",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "the script still had problems after a correction: shot 8 beat 2 react: expr must be one of ['angry', 'awe', 'deadpan', 'determined', 'embarrassed', 'excited', 'happy', 'heartbroken', 'hopeful', 'jaw_drop', 'laugh', 'nervous', 'neutral', 'relieved', 'sad', 'scared', 'shocked', 'sleepy', 'smug', 'stra",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false
