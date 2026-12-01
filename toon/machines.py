@@ -19,8 +19,9 @@ CONTROLS = {
     "type_line": {"ink"},
     "scribe_desk": {"written"},           # "by" a scribe: the pen hand follows the line being written
     "lever": {"pull"},
+    "pisa_tower": {"floors", "lean", "bend", "weights", "dug"},   # floors 0-1, lean = real tilt / 10 (2026-11-30)
 }
-DEFAULTS = {"bed": 1.0}
+DEFAULTS = {"bed": 1.0, "floors": 1.0}
 CALM = {"scribe_desk"}    # the press carriage starts under the platen
 # handle point of each machine in the prop's own drawing units (origin = middle of its base, y up is negative)
 BAR_Y = -262              # printing press: height of the bar where it leaves the screw (prop units)

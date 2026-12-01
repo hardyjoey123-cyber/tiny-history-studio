@@ -111,6 +111,10 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
       that person's hands on the handle (they step in, grip, lean into it, let go after). A pressman stands about 0.2 to
       the RIGHT of the press, facing left. A scribe stands about 0.15 LEFT of the scribe_desk facing right, and "by" on the
       "written" move puts his pen hand on the line being written.
+      "pisa_tower" (the Leaning Tower of Pisa; controls "floors" 0-1 = how much is built, "lean" = the real tilt / 10
+      (0.55 = 5.5 degrees; drawn 1.6x steeper so it reads), "bend" 0-1 = upper floors set back (the curve), "weights" 0-1 =
+      lead ingots on the north foot, "dug" 0-1 = soil drawn out under the north side; flags "soil": true = cut-away of the
+      ground and the shallow foundation, "scaffold": true, "cables": true). Lean, growth and digging are prop beats.
       SPACE: inside a spacecraft use indoor "style": "spacecraft" ("outside": "moon"|"earth"|"space" is what the windows show)
       with a "control_panel" prop (also in an "office" for mission control, with "screen": true); flash an alarm with a prop beat
       "set": {{"alarm": true}} and/or the effect "alarm" (red light pulsing + beeping). On the Moon: ground "moon", sky "space",
@@ -211,6 +215,14 @@ OPENING: write five hooks, pick the strongest TRUE one; it is line 1 (under 12 w
 it must happen ON SCREEN in the first 1-2 seconds: the first shot shows exactly what line 1 says (five ships leave -> five ships
 on screen) and something already moves in the first second. No date cards, no title cards, no logos, no introductions: the date
 and place go in a small "label" over the action. Do not spend the opening on dates or background.
+ONE PROMISE (2026-11-30 pilot brief): the yt_title, line 1 and the first visible action promise the SAME story (title "Why the
+Leaning Tower of Pisa Never Fell" -> line 1 "This tower started falling over before it was even finished." -> frame 1 a
+half-built tower tipping while a builder grabs it). The subject is on screen in frame 1 and does something relevant within
+the first second. Center the episode on ONE verified question the viewer can follow through a character, an object or a map.
+FRAMING: wide shots establish the place or the scale; cut close when a hand, an object or a face shows what changes; people
+react with eyes, hands and posture. Keep the important action in the middle of the frame, clear of the captions (lower
+third) and the Shorts buttons (right edge). Hold each shot long enough to SEE the result (about 1 s after it lands) before
+cutting. Leave out background details and props that do not help tell the story.
 ACTING: whenever the narrator describes an action, a character or object PERFORMS it: anticipation (expr/look first), the action
 (gesture + prop beat or item), contact, and a visible result (dust, splash, a broken prop, a reaction). Eyes look at what matters
 ("look": "@prop" or the other person). Camera zooms, pushes and sliding people across the floor ("slide_to") are NOT acting:

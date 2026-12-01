@@ -307,47 +307,6 @@ props in the hand); weight shifts are for standing people only (walks already dr
 cloth or for hands gripping; Kenney's site gives the zip only to a browser session, so a re-download must go through the
 page's own button.
 
-### Explainer upgrade (2026-11-30, Joey's brief; visual reference: the Shorts channel Timeless Momentz)
-
-Sample (never posted): **`output/Pilots/gutenberg-explainer/`** — "Why Gutenberg Cast Every Letter Backwards" (Ep 7's
-topic, remade). Script `pilots/gutenberg-explainer-script.json`; remake with
-`.venv\Scripts\python.exe pilots\make_preview.py all pilots\gutenberg-explainer-script.json gutenberg-explainer` (no AI calls).
-`RENDER_VERSION` 18. Tests: `tests/test_explainer.py`. Everything is our own drawing, script and voice; the reference
-channel was only looked at for shot style (big working machines, egg-head characters, short white captions).
-
-- **Machines that work** (`toon/machines.py`): props with numeric controls a prop beat tweens like x/air/rot:
-  `printing_press` (`pull` turns the bar, the screw scrolls, the platen comes down; `bed` slides the carriage out to the
-  left / under the platen; `ink`; `printed`; `paper`), `scribe_desk` (`written` fills the page), `lever` (`pull`),
-  `type_line` (close-up of set type, letters cast backwards; `ink`). `"by": "<person>"` on the beat puts that person's
-  hands on the handle (they reach in 0.3 s before, step to a working distance, lean into the effort, let go after);
-  on a scribe_desk the pen hand follows the line being written. A `press` sound groans while the screw turns and bites
-  when the pull ends; `paper` rustles.
-- **Sets with depth**: indoor styles `print_shop` (half-timbered walls, leaded windows with light shafts, drying lines of
-  printed sheets, paper shelf) and `scriptorium` (stone blocks, arched windows, book niche); new `type_case`. Every
-  floor-standing prop now casts a soft contact shadow (`hscenes.SHADOW_W`). A prop with `"front": true` is drawn over
-  the people (someone standing behind a desk or counter). Gestures `write` and `dab`; item `page` (a printed page).
-- **Side-by-side comparison**: beat `versus` (`render.draw_versus`): two panels slide in with an icon (quill, press,
-  person, clock) and a pile (book, page, coin) that counts up to each number, with a VS badge.
-- **Story** (`writer.FORMAT`): open on the strangest thing you can SEE; one question; show the problem; reveal the
-  answer through an animated demonstration, step by step; reveal line tone `reveal` + stress + a held pause; wide /
-  close-up / reaction / cutaway shots; the explaining object gets most of the frame; cut on each new action.
-- **Long vs short test** (Joey, same day: "I want them long but maybe a few can be short till we can see what one does
-  better"): episodes stay LONG (61-72 s, 145-170 words). Every 4th episode number (`[writer] short_every = 4`; 0 = all
-  long) is written SHORT (30-45 s, 75-115 words); the script gets `"length": "long"|"short"` and `writer.pace_problems`
-  checks the matching range. `toon/lengthtest.py` records each packaged episode in `feedback/length-test.json` and keeps
-  `feedback/length-test.md` (average views, and % viewed / seconds watched once YouTube Analytics is connected) for
-  each group, counting only episodes at least 2 days old. Decide after about 4 short and 8 long.
-- **Voice**: sections of at most 2 lines (`voice.GROUP_MAX_LINES`). Before anything is drawn, every line is heard back by
-  speech recognition (`voice.take_score`); a section under 0.9 gets up to 2 retakes (numbers are compared as words, so "180" heard = "a hundred and eighty" written) with a different Chatterbox seed and
-  the best is kept. Names heard differently are listed (`voice.name_check`). Report: `audio/takes.json` and the
-  quality report's "Voice takes" section. Redo single lines by hand: `python -m toon redo-line <ep number or work
-  folder> <line> [...]` (a new take seed for just those lines; the next make re-records only them). Chatterbox now
-  gives the reveal line's stressed word a gentle pitch accent.
-- **Sound and captions**: music 3 dB quieter (`audio.mix`, 0.3, was 0.42). Captions are bold white with a dark outline
-  only (`render.CAPTION_KEY_COLOR = False`; key words were yellow 11-29 to 11-30), still 2-4 word phrases timed to the
-  voice and kept inside `stage.SAFE` (clear of the Shorts buttons and title).
-- The cloud makes episodes from the GitHub copy: these changes reach it only after a `git push`.
-
 ## Map format: the map is the stage (2026-11-30, Joey's brief from a GeoGlobeTales Short)
 
 Test Short (never posted): **`output/Pilots/louisiana-1803/`** — the Louisiana Purchase. Script
@@ -419,6 +378,30 @@ channel was only looked at for shot style (big working machines, egg-head charac
   voice and kept inside `stage.SAFE` (clear of the Shorts buttons and title).
 - The cloud makes episodes from the GitHub copy: these changes reach it only after a `git push`.
 
+### Pilot brief: one question, one promise, two openings (2026-11-30, Joey: "use this to make ours better")
+
+Pilot (never posted): **`output/Pilots/pisa-tower/`**: "Why the Leaning Tower of Pisa Never Fell". Script
+`pilots/pisa-tower-script.json`; remake with `.venv\Scripts\python.exe pilots\make_pilot.py all pilots\pisa-tower-script.json pisa-tower`
+(steps `takes | voices | final | closeup | all`; no AI calls). Works for any pilot script. Tests: `tests/test_pilotkit.py`.
+
+- **New prop `pisa_tower`** (`hscenes._pisa_tower`, controls in `machines.CONTROLS`): `floors` (how much is built), `lean`
+  (real tilt / 10, drawn 1.6x steeper so it reads), `bend` (the curved upper floors), `weights`, `dug`; flags `soil`
+  (cut-away of the ground and foundation), `scaffold`, `cables`. The writer's FORMAT describes it.
+- **Pilot kit** (`toon/pilotkit.py`, run by `pilots/make_pilot.py`):
+  - two takes of the opening and the reveal (`script["takes"]`): conversational (`warm`) and lightly surprised (`hook` /
+    `reveal`), stress and the reveal's pause kept; the clearer one is used; both WAVs + `voice-takes.md`.
+  - audio check (`audio-check.md`): pauses inside a line, long silences between lines, clipped starts/ends, repeated
+    words, names/numbers not heard.
+  - the same opening a second time with an action close-up (`script["closeup_cam"]`): `opening-usual.mp4`,
+    `opening-closeup.mp4`, `opening-compare.mp4` (side by side), `preview-closeup-opening.mp4`.
+  - `first-second-usual.jpg` / `first-second-closeup.jpg`: 0.0-1.0 s at phone size with the Shorts buttons shaded.
+  - the shot list gets "Reveal and re-hook timestamps".
+- **Writer** (`writer.FORMAT`): ONE PROMISE (title, line 1 and frame 1 promise the same story) and FRAMING rules (wide to
+  establish, close when a hand/object/face shows the change, hold the result, action clear of captions and buttons,
+  no background that doesn't help).
+- **Publishing test, for later**: `feedback/opening-test.md`; `python -m toon same-age <A> <B> [hours]` compares two groups
+  at the same age on stayed-to-watch and average % viewed (from `feedback/youtube-studio.csv`).
+
 ## Folders
 
 ```
@@ -461,14 +444,13 @@ cartoons/
   real post: the first real one is Ep 5 on the first day it exists, after 17:00. Buffer free plan is now full (3/3:
   Pinterest, clutchclipsdaily4 TikTok, this YouTube), so a Tiny History TikTok can't be added to Buffer for free.
 - **YouTube playlists by era (made 2026-11-28, public, in YouTube Studio):**
-  - Ancient History (before AD 500): https://www.youtube.com/playlist?list=PLFykVahdb1l4 (Ep 2)
+  - Ancient History (before AD 500): https://www.youtube.com/playlist?list=PLFykVahdb1l4 (Ep 2, 6)
+  - Medieval History (500-1500): https://www.youtube.com/playlist?list=PLbVpQU1Jto-U (Ep 7; made 2026-11-30)
   - Early Modern History (1500-1800): https://www.youtube.com/playlist?list=PLFCaRycFzeP0 (Ep 1, 3, 4)
-  - Modern History (1800-today): https://www.youtube.com/playlist?list=PLaJlT9oaeJr4 (Ep 5)
-  - Medieval History (500-1500): not made yet; make it when Ep 7 (printing press) is live (Sun 29 Nov 17:00).
-  - **New episodes are NOT added automatically** (Buffer can't set a playlist). Add each one by hand in Studio
-    (Content → Playlists → playlist → Add videos) once it is live. Its era is `"era"` in `episodes/epNNN/script.json`.
-    Still to add: Ep 6 Great Wall → Ancient (live Sat 28 Nov 17:00), Ep 7 → Medieval, Ep 8 Titanic → Modern (Mon 30 Nov).
-    A one-time scheduled task "tiny-history-playlists-ep6-8" (Claude app, Mon 30 Nov 18:30) makes Medieval and adds these three.
+  - Modern History (1800-today): https://www.youtube.com/playlist?list=PLaJlT9oaeJr4 (Ep 5, 8)
+  - **New episodes are NOT added automatically** (Buffer can't set a playlist). Add each one by hand once it is live.
+    Easiest: Studio → the video's details page → Playlists → tick the era → Done → Save (the playlist's own Studio
+    page has no "Add videos" button). Its era is `"era"` in `episodes/epNNN/script.json`.
 - **Upload copies:** Claude in Chrome can only send files under 10 MB, so `upload/epNNN.mp4` are re-encoded copies
   (H.264 2-pass, ~1.2 Mbit/s, 9.4 MB). Make them with 3 ffmpeg threads only: a full-speed encode froze Chrome.
 - Claude in Chrome stalls whenever Joey's Chrome window is showing another tab (screenshots time out). Wait or open a new tab.

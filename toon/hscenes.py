@@ -37,15 +37,15 @@ PROPS = ["castle", "house_old", "house", "cottage", "tent", "pyramid", "temple",
          "desk", "bookshelf", "barrel", "column", "window", "banner", "ruins", "cathedral", "church", "ship", "crowd", "campfire",
          "fire", "flag", "well", "fence", "gunpowder", "door", "lamp", "printing_press", "boat", "moon_lander", "telescope_big", "stall", "bicycle",
          "wright_flyer", "rail", "box_camera", "shed", "chest", "dune", "car", "coronation_chair", "altar",
-         "control_panel", "crater", "boulder", "type_case", "type_line", "scribe_desk", "lever"]
+         "control_panel", "crater", "boulder", "type_case", "type_line", "scribe_desk", "lever", "pisa_tower"]
 ANIMATED = {"ship", "boat", "windmill", "fire", "campfire", "crowd", "flag", "factory", "lighthouse", "oven", "rocket", "lamp",
             "control_panel", "scribe_desk"}
-BIG = {"castle", "pyramid", "temple", "factory", "tower", "lighthouse", "windmill", "cathedral", "church", "ship", "bridge", "ruins", "dune"}
+BIG = {"pisa_tower", "castle", "pyramid", "temple", "factory", "tower", "lighthouse", "windmill", "cathedral", "church", "ship", "bridge", "ruins", "dune"}
 EFFECTS = ["explosion", "fireworks", "flash", "smoke_puff", "splash", "sparkle", "dust", "lightning", "gust", "ash", "sand", "alarm"]
-PROP_H = {"printing_press": 680, "type_line": 420, "type_case": 470, "scribe_desk": 300, "lever": 330, "car": 390, "coronation_chair": 560, "altar": 160, "wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
+PROP_H = {"pisa_tower": 600, "printing_press": 680, "type_line": 420, "type_case": 470, "scribe_desk": 300, "lever": 330, "car": 390, "coronation_chair": 560, "altar": 160, "wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
           "cannon": 160, "wagon": 260, "barrel": 120, "shed": 420, "control_panel": 430, "crater": 60, "boulder": 150}
 # half-width of the soft shadow under props that stand on the floor (2026-11-30: depth, things sit on the ground)
-SHADOW_W = {"printing_press": 300, "type_line": 340, "type_case": 240, "scribe_desk": 200, "lever": 90, "table": 220, "desk": 200, "bookshelf": 200,
+SHADOW_W = {"pisa_tower": 130, "printing_press": 300, "type_line": 340, "type_case": 240, "scribe_desk": 200, "lever": 90, "table": 220, "desk": 200, "bookshelf": 200,
             "throne": 150, "chest": 120, "barrel": 60, "cannon": 160, "wagon": 220, "cart": 200, "statue": 120, "coronation_chair": 180,
             "altar": 190, "car": 260, "control_panel": 260, "oven": 200, "bed": 250, "box_camera": 80, "well": 120, "stall": 200,
             "bicycle": 120, "boulder": 130, "moon_lander": 200, "telescope_big": 140, "house_old": 250, "house": 250, "cottage": 230,
@@ -1738,7 +1738,130 @@ def _scriptorium_walls(c, spec, k):
               [(120, 40, 40), (60, 80, 120), (110, 80, 40)][j % 3], w=4)
 
 
-PROP_DRAW = {"type_line": _type_line, "type_case": _type_case, "scribe_desk": _scribe_desk, "lever": _lever, "control_panel": _control_panel, "crater": _crater, "boulder": _boulder, "car": _car, "coronation_chair": _coronation_chair, "altar": _altar, "wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_camera, "shed": _shed, "chest": _chest, "dune": _dune,
+# ---------------------------------------------------------------- the Leaning Tower of Pisa (2026-11-30 pilot)
+PISA_W = 96               # half-width of the tower drum (prop units)
+PISA_STOREY = [96, 66, 66, 66, 66, 66, 66, 62]   # ground floor, six arcaded galleries, bell chamber
+PISA_DRAW_K = 1.6         # the drawn lean is 1.6x the real one so 4-5.5 degrees read at phone size (noted in the script)
+
+
+def pisa_storey_angles(p: dict) -> list[float]:
+    """Drawn angle (degrees, + = leaning right/south) of each storey for the controls in p.
+    "lean" is the real tilt in tens of degrees (0.55 = 5.5 degrees); "bend" 0-1 is the builders' correction: from the
+    4th storey up each floor is set back towards upright, so the tower curves like a banana."""
+    lean = float(p.get("lean", 0.0)) * 10 * PISA_DRAW_K
+    bend = clamp(float(p.get("bend", 0.0)))
+    return [lean - bend * 0.11 * lean * max(0, i - 2) for i in range(len(PISA_STOREY))]
+
+
+def pisa_top(p: dict) -> tuple[float, float]:
+    """Top of what is built, in the prop's own units (for cameras and tests)."""
+    built = clamp(float(p.get("floors", 1.0))) * len(PISA_STOREY)
+    angs = pisa_storey_angles(p)
+    x, y = 0.0, 0.0
+    for i, h in enumerate(PISA_STOREY):
+        part = clamp(built - i)
+        if part <= 0:
+            break
+        a = math.radians(angs[i])
+        x += math.sin(a) * h * part
+        y -= math.cos(a) * h * part
+    a0 = math.radians(angs[0])                                               # the turn happens about the south foot
+    return x + PISA_W * (1 - math.cos(a0)), y - PISA_W * math.sin(a0)
+
+
+def _pisa_tower(c, p, t):
+    """The Leaning Tower of Pisa. Controls (machines.CONTROLS): floors 0-1 (how much is built; a fractional storey shows
+    courses going up; 1 = finished with its bell chamber), lean (real tilt / 10: 0.55 = 5.5 degrees), bend 0-1 (upper
+    floors set back: the curve), weights 0-1 (lead ingots on the north foot), dug 0-1 (soil drawn out under the north side).
+    Flags: "soil": true = cut-away of the soft ground and the shallow foundation, "scaffold": true, "cables": true."""
+    marble, shadow = (238, 232, 216), (204, 196, 176)
+    built = clamp(float(p.get("floors", 1.0))) * len(PISA_STOREY)
+    angs = pisa_storey_angles(p)
+    dug = clamp(float(p.get("dug", 0.0)))
+    if p.get("soil"):                                                         # cut-away of the ground under the tower
+        c.drawRect(skia.Rect.MakeLTRB(-430, 0, 430, 330), linear((0, 0), (0, 330), [(150, 112, 74), (112, 100, 94)]))
+        for k, yy in enumerate((70, 140, 210, 280)):
+            pth = skia.Path()
+            pth.moveTo(-430, yy)
+            for xx in range(-430, 440, 40):
+                pth.lineTo(xx, yy + 7 * math.sin(xx / 47 + k))
+            c.drawPath(pth, stroke((84, 74, 70), 4, 150))
+        r = random.Random(11)
+        for _ in range(60):
+            c.drawCircle(r.uniform(-410, 410), r.uniform(20, 320), r.uniform(2, 5), fill((96, 80, 64), 160))
+        sink = 30 * float(p.get("lean", 0.0))                                 # the south side has sunk deeper
+        shape(c, poly([(-PISA_W - 24, 0), (PISA_W + 24, 0), (PISA_W + 24, 40 + sink), (-PISA_W - 24, 40 - sink * 0.4)]),
+              (176, 170, 156), w=6)                                           # the shallow foundation (about 3 m)
+        if dug > 0:                                                           # the soil taken out under the high side
+            for j in range(int(1 + dug * 6)):
+                c.drawPath(oval(-PISA_W - 6 + j * 16, 66 + (j % 2) * 10, 20, 11), fill((50, 36, 28)))
+            line(c, -430, 26, -PISA_W - 6, 70, INK, 20)                        # the extraction tube, from the side
+            line(c, -430, 26, -PISA_W - 6, 70, (150, 152, 160), 12)
+        c.drawRect(skia.Rect.MakeLTRB(-430, 0, 430, 330), stroke(INK, 7))
+    c.save()
+    c.translate(PISA_W, 0)                                                    # the whole tower turns on its sunk (south) foot
+    c.rotate(angs[0])
+    c.translate(-PISA_W, 0)
+    c.drawOval(skia.Rect.MakeLTRB(-PISA_W - 40, -14, PISA_W + 40, 18), fill(INK, 60))
+    bx, by = 0.0, 0.0
+    tops = 0.0
+    for i, h in enumerate(PISA_STOREY):
+        part = clamp(built - i)
+        if part <= 0:
+            break
+        rel = angs[i] - angs[0]
+        hh = h * part
+        wid = PISA_W * (0.78 if i == 7 else 1.0)
+        c.save()
+        c.translate(bx, by)
+        c.rotate(rel)
+        shape(c, rrect(-wid, -hh, wid, 0, 3), marble, w=6)
+        c.drawRect(skia.Rect.MakeLTRB(wid * 0.42, -hh + 3, wid - 3, -3), fill(shadow, 150))    # round drum: shaded side
+        if part >= 0.99:
+            n = 4 if i in (0, 7) else 5
+            for j in range(n):                                                # arches
+                ax = -wid + (j + 0.5) * 2 * wid / n
+                aw = wid / n * 0.6
+                top = -h + 16
+                arch = skia.Path()
+                arch.moveTo(ax - aw, -8)
+                arch.lineTo(ax - aw, top + aw)
+                arch.arcTo(skia.Rect.MakeLTRB(ax - aw, top, ax + aw, top + 2 * aw), 180, 180, False)
+                arch.lineTo(ax + aw, -8)
+                arch.close()
+                c.drawPath(arch, fill((206, 198, 180) if i == 0 else (108, 100, 94)))
+                c.drawPath(arch, stroke(INK, 3))
+            shape(c, rrect(-wid - 9, -h - 5, wid + 9, -h + 5, 2), (226, 220, 204), w=5)          # gallery floor / cornice
+            if i == 7:
+                shape(c, oval(0, -h - 10, wid * 0.72, 16), (214, 206, 190), w=5)
+        else:                                                                 # courses still going up
+            for k_ in range(int(hh // 14)):
+                line(c, -wid + 6, -k_ * 14 - 7, wid - 6, -k_ * 14 - 7, shadow, 2)
+            shape(c, rrect(-wid * 0.4, -hh - 14, -wid * 0.1, -hh, 2), (230, 224, 210), w=3)   # a block being set
+        c.restore()
+        a = math.radians(rel)
+        bx += math.sin(a) * hh
+        by -= math.cos(a) * hh
+        tops = -by
+    if p.get("scaffold"):
+        for xx in (-PISA_W - 36, PISA_W + 36):
+            line(c, xx, 0, xx, -tops - 50, (150, 110, 70), 9)
+        for yy in range(-60, -int(tops) - 40, -66):
+            line(c, -PISA_W - 46, yy, PISA_W + 46, yy, (150, 110, 70), 7)
+    if p.get("cables"):
+        shape(c, rrect(-PISA_W - 8, -250, PISA_W + 8, -232, 4), (90, 92, 100), w=4)
+    c.restore()
+    if p.get("cables"):                                                       # steel cables to anchors on the north side
+        line(c, -PISA_W + 20, -250, -PISA_W - 330, 0, (60, 60, 66), 5)
+        line(c, -PISA_W + 60, -250, -PISA_W - 250, 0, (60, 60, 66), 4)
+    w8 = clamp(float(p.get("weights", 0.0)))
+    for j in range(int(round(w8 * 8))):                                       # lead ingots on the north (left) foot
+        row, col = divmod(j, 4)
+        x0 = -PISA_W - 160 + col * 36
+        shape(c, rrect(x0, -24 - row * 24, x0 + 34, -2 - row * 24, 3), (112, 116, 128), w=4)
+
+
+PROP_DRAW = {"pisa_tower": _pisa_tower, "type_line": _type_line, "type_case": _type_case, "scribe_desk": _scribe_desk, "lever": _lever, "control_panel": _control_panel, "crater": _crater, "boulder": _boulder, "car": _car, "coronation_chair": _coronation_chair, "altar": _altar, "wright_flyer": _wright_flyer, "rail": _rail, "box_camera": _box_camera, "shed": _shed, "chest": _chest, "dune": _dune,
              "bicycle": _bicycle, "castle": _castle, "house_old": _house_old, "house": _house, "cottage": _cottage, "tent": _tent, "pyramid": _pyramid,
              "temple": _temple, "tree": _tree, "pine": _pine, "palm": _palm, "factory": _factory, "wall": _wall, "tower": _tower,
              "cannon": _cannon, "wagon": _wagon, "statue": _statue, "rocket": _rocket, "plane": _plane, "train": _train,

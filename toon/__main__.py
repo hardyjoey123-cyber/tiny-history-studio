@@ -16,6 +16,8 @@
   restart             stop the running studio, wait for it, and start the updated version
   connect-youtube     one-time: let the studio read the channel's watch-time numbers (read-only, free)
   analytics           fetch watch-time numbers now (feedback/youtube-studio.csv)
+  same-age <A> <B> [hours]  compare two groups of episodes (comma lists, e.g. 20,21 22,23) at the same age on
+                      stayed-to-watch and average % viewed (default 48 h)
 """
 from __future__ import annotations
 
@@ -97,6 +99,11 @@ def main(argv: list[str]) -> int:
         rec = weekly.make(force="now" in argv)
         say(f"made {rec['folder']} ({len(rec['episodes'])} episodes, {rec['seconds']:.0f} s)" if rec else
             "nothing made (not Sunday, already made today, or too few new episodes: see data/studio.log)")
+        return 0
+    if cmd == "same-age":                  # same-age <A> <B> [hours]: the opening test (2026-11-30 pilot brief)
+        from . import pilotkit
+        r = pilotkit.same_age(argv[1].split(","), argv[2].split(","), int(argv[3]) if len(argv) > 3 else 48)
+        say(json.dumps(r, indent=1))
         return 0
     if cmd == "sync":                      # this PC follows the cloud: fetch its memory and download new episodes
         from . import follow

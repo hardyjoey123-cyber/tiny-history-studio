@@ -1,0 +1,1221 @@
+{
+ "number": 902,
+ "title": "Why the Leaning Tower of Pisa Never Fell",
+ "yt_title": "Why the Leaning Tower of Pisa Never Fell",
+ "title_options": [
+  "Why the Leaning Tower of Pisa Never Fell",
+  "The War That Saved the Leaning Tower",
+  "They Fixed Pisa's Tower by Digging Under It"
+ ],
+ "title_reason": "It asks the exact question the first line and the first picture raise (a tower tipping while it is built), and it is true without any stretch. 'The War That Saved...' is more surprising but gives the turn away and leaves out the 1990s rescue; 'Digging Under It' is only the last 15 seconds.",
+ "event": "The Leaning Tower of Pisa: built 1173-1372, leaning since 1178, straightened 1993-2001",
+ "date": "1173-2001",
+ "place": "Pisa, Italy",
+ "era": "medieval",
+ "series": "strange-solutions",
+ "length": "long",
+ "question": "Why hasn't the Leaning Tower of Pisa fallen over?",
+ "story": {
+  "want": "Pisa wants a bell tower for its cathedral",
+  "problem": "soft ground and a foundation only 3 m deep: five years in, one side is sinking",
+  "attempt": "keep building",
+  "turn": "a war stops the work for almost a century, and that pause lets the ground settle and saves the tower",
+  "second_complication": "by 1990 the lean reaches 5.5 degrees and the tower is closed",
+  "result": "engineers dig soil out from under the high side; it comes back 45 cm and should stand at least 300 more years"
+ },
+ "payoff": "The answer to line 2: a war (the pause), a bend (the curved upper floors) and careful digging keep it up. The last shot repeats the tourist 'holding it up' from shot 2.",
+ "hooks": [
+  "This tower started falling over before it was even finished.",
+  "A war saved the Leaning Tower of Pisa.",
+  "To straighten this tower, engineers dug a hole under it.",
+  "The Leaning Tower of Pisa isn't just leaning. It's bent.",
+  "This tower has been falling for 850 years."
+ ],
+ "hook_line": "This tower started falling over before it was even finished.",
+ "hook_reason": "It is the thing we SEE in the first second (a half-built tower tipping while a builder grabs it), and it raises the question the whole episode answers.",
+ "hook": "IT'S FALLING!",
+ "rehooks": [
+  2,
+  4,
+  5,
+  7,
+  8,
+  10,
+  12,
+  13,
+  15,
+  16
+ ],
+ "comic_beat": "line 11: the builder tilts his head to match the curved tower, and the tourist's 'holding it up' pose in shots 2 and 13",
+ "guess": {},
+ "mascot": {},
+ "end_question": "WOULD YOU CLIMB IT?",
+ "comment_question": "Would you climb a tower that leans 4 degrees?",
+ "premise": "The Leaning Tower of Pisa began to sink five years into building. A war that stopped the work for almost a century let the soft ground settle; later builders bent the upper floors, and in 1999-2001 engineers dug soil out from under the high side.",
+ "logline": "Why the Leaning Tower of Pisa never fell: a war, a bend and some very careful digging.",
+ "summary": "Building began in 1173 on soft subsoil with a 3 m foundation. In 1178 it began to sink. War with Genoa, Lucca and Florence halted work for most of a century, which let the soil settle. From 1272 the upper floors were built taller on one side, so the tower curves. By 1990 the tilt was 5.5 degrees and it closed; lead counterweights were added from 1993 and soil was removed from under the raised side, reducing the lean by 45 cm to its 1838 position. It reopened in 2001, declared stable for at least 300 years.",
+ "facts": [
+  "The foundations of the tower were laid on 9 August 1173 (Wikipedia, Leaning Tower of Pisa).",
+  "It is the bell tower (campanile) of Pisa Cathedral (Wikipedia).",
+  "The foundation was only about three metres deep, in weak, unstable subsoil (Wikipedia).",
+  "In 1178 the tower began to sink after construction reached the second floor (Wikipedia; other sources say the third floor, so the script says 'five years in').",
+  "Construction then stopped for the better part of a century because Pisa was almost continually at war with Genoa, Lucca and Florence (Wikipedia; EBSCO Research Starters).",
+  "The pause allowed the underlying soil to settle; otherwise the tower would almost certainly have toppled (Wikipedia; EBSCO).",
+  "Construction resumed in 1272; to compensate for the tilt the engineers built the upper floors with one side taller than the other, so the tower is curved (Wikipedia).",
+  "The bell chamber was added in 1372, about 199 years after work began (Wikipedia).",
+  "By 1990 the tilt had reached 5.5 degrees, and the tower was closed to the public on 7 January 1990 (Wikipedia; ICE).",
+  "Steel cables were cinched around the third level and anchored during the stabilisation (Wikipedia).",
+  "From 1993, 870 tonnes of lead counterweights were placed on the north (raised) side (Wikipedia; ICE).",
+  "Small amounts of soil were removed from beneath the north side of the foundation (under-excavation), carried out in 1999-2001 (Burland et al., Soils and Foundations 2003; ICE).",
+  "The lean was reduced by 45 centimetres, back to its 1838 position, to about 3.97 degrees (Wikipedia).",
+  "The tower reopened on 15 December 2001 and was declared stable for at least another 300 years (Wikipedia)."
+ ],
+ "sources": [
+  {
+   "claim": "Foundations laid 1173; sinking from 1178; 3 m foundation in weak subsoil; halt for most of a century due to war; soil settled, else it would have toppled; 1272 resumption and taller upper floors (curve); bell chamber 1372; 5.5 degrees by 1990; closed 7 Jan 1990; cables; 870 t lead; 45 cm back to 1838 position; 3.97 degrees; reopened Dec 2001; stable 300 years",
+   "source": "Wikipedia, Leaning Tower of Pisa",
+   "url": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa"
+  },
+  {
+   "claim": "Closed in 1990 because the foundations were close to instability; controlled removal of small volumes of soil from beneath the north side (under-excavation); John Burland's team",
+   "source": "Institution of Civil Engineers, Stabilising the Leaning Tower of Pisa",
+   "url": "https://www.ice.org.uk/what-is-civil-engineering/what-do-civil-engineers-do/stabilising-the-leaning-tower-of-pisa/"
+  },
+  {
+   "claim": "The under-excavation itself was carried out in 1999-2001",
+   "source": "Burland, Jamiolkowski & Viggiani, 'The stabilisation of the Leaning Tower of Pisa', Soils and Foundations 43(5), 2003",
+   "url": "https://www.jstage.jst.go.jp/article/sandf1995/43/5/43_5_63/_article"
+  },
+  {
+   "claim": "Sinking began at the third floor in 1178; work halted almost a century during wars with Genoa, Lucca and Florence; the delay let the soil settle",
+   "source": "EBSCO Research Starters, Leaning Tower of Pisa",
+   "url": "https://ebsco.com/research-starters/history/leaning-tower-pisa"
+  }
+ ],
+ "reconstructed": [
+  "The lean is drawn 1.6 times steeper than the real angle so 4-5.5 degrees can be seen at phone size (hscenes.PISA_DRAW_K).",
+  "The 'what if' shot of the tower toppling is imagined, to show the sentence 'it would almost certainly have toppled'; it is labelled.",
+  "The builder, soldier, engineer and tourist are invented characters, not named people; clothes and gestures are reconstructed.",
+  "The tower is a simplified drawing (8 storeys, fewer arches); the soil cut-away, the cables and the lead weights are diagrams, not to scale.",
+  "The digging is shown as one quick shot; the real under-excavation took from 1999 to 2001 with drill tubes."
+ ],
+ "music": "mystery",
+ "hashtags": [
+  "#pisa",
+  "#leaningtower",
+  "#italy",
+  "#engineering"
+ ],
+ "pronounce": {},
+ "takes": {
+  "opening": [
+   1,
+   2
+  ],
+  "reveal": [
+   8
+  ],
+  "conversational": [
+   "warm",
+   "curious"
+  ],
+  "surprised": [
+   "hook",
+   "reveal"
+  ]
+ },
+ "cast": {
+  "builder": {
+   "name": "a Pisan master builder",
+   "skin": "olive",
+   "hair": "short",
+   "hair_color": "black",
+   "beard": "beard",
+   "hat": "cap",
+   "outfit": "tunic",
+   "color": "brown",
+   "accent": "cream",
+   "prop": "hammer"
+  },
+  "soldier": {
+   "name": "a Pisan soldier",
+   "skin": "olive",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "stubble",
+   "hat": "helmet",
+   "outfit": "armor",
+   "color": "red",
+   "accent": "silver",
+   "prop": "spear"
+  },
+  "engineer": {
+   "name": "an engineer of the 1990s",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "grey",
+   "beard": "none",
+   "hat": "hardhat",
+   "outfit": "suit",
+   "color": "navy",
+   "accent": "orange",
+   "prop": "none"
+  },
+  "tourist": {
+   "name": "a tourist",
+   "skin": "tan",
+   "hair": "bun",
+   "hair_color": "brown",
+   "beard": "none",
+   "hat": "none",
+   "outfit": "dress",
+   "color": "teal",
+   "accent": "yellow",
+   "prop": "none"
+  }
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "does": "Frame 1: a half-built tower on scaffolding. It tips sideways with a groan; the builder beside it startles, then braces both hands against it.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "grass",
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower",
+      "x": 0.6,
+      "depth": "near",
+      "scale": 2.4,
+      "floors": 0.3,
+      "lean": 0.04,
+      "scaffold": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "builder",
+     "x": 0.37,
+     "facing": "right",
+     "expr": "happy",
+     "look": "@tower"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower",
+     "builder"
+    ],
+    "zoom": 1.25,
+    "move": "push"
+   },
+   "music": "mystery",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "tower",
+     "to": {
+      "lean": 0.32
+     },
+     "dur": 0.9,
+     "ease": "in_out",
+     "sfx": "creak",
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "builder",
+     "do": "startle",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "hook",
+     "text": "This tower started falling over before it was even finished.",
+     "stress": [
+      "before"
+     ],
+     "react": [
+      {
+       "who": "builder",
+       "expr": "scared",
+       "at": 0.02
+      },
+      {
+       "who": "builder",
+       "do": "brace",
+       "gesture": "push",
+       "at": 0.25
+      }
+     ],
+     "flow": true
+    }
+   ]
+  },
+  {
+   "id": "today",
+   "does": "Wide: the finished, curved tower today on the lawn. A tourist steps into the classic pose, palms out, 'holding it up'.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 2,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower2",
+      "x": 0.55,
+      "depth": "near",
+      "scale": 1.7,
+      "floors": 1,
+      "lean": 0.397,
+      "bend": 1
+     }
+    ]
+   },
+   "label": {
+    "text": "Pisa, Italy",
+    "sub": "today"
+   },
+   "place": [
+    {
+     "who": "tourist",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "happy",
+     "look": "@tower2"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower2",
+     "tourist"
+    ],
+    "zoom": 0.9,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "curious",
+     "text": "So why is it still standing?",
+     "stress": [
+      "still"
+     ],
+     "react": [
+      {
+       "who": "tourist",
+       "gesture": "push",
+       "expr": "excited",
+       "at": 0.15
+      },
+      {
+       "who": "tourist",
+       "look": "camera",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.4
+    }
+   ]
+  },
+  {
+   "id": "start",
+   "does": "1173: the first storey rises course by course while the builder hammers a block into place.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 3,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower3",
+      "x": 0.6,
+      "depth": "near",
+      "scale": 2.2,
+      "floors": 0.02,
+      "scaffold": true
+     },
+     {
+      "kind": "cathedral",
+      "x": 0.15,
+      "depth": "far"
+     }
+    ]
+   },
+   "label": {
+    "text": "Pisa",
+    "sub": "1173"
+   },
+   "place": [
+    {
+     "who": "builder",
+     "x": 0.4,
+     "facing": "right",
+     "expr": "determined",
+     "look": "@tower3"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower3",
+     "builder"
+    ],
+    "zoom": 1.1,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "tower3",
+     "to": {
+      "floors": 0.16
+     },
+     "dur": 3.4,
+     "ease": "linear",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "curious",
+     "text": "In 1173, Pisa began a bell tower for its cathedral.",
+     "stress": [
+      "bell"
+     ],
+     "react": [
+      {
+       "who": "builder",
+       "gesture": "hammer",
+       "sfx": "hammer",
+       "at": 0.1
+      },
+      {
+       "who": "builder",
+       "gesture": "hammer",
+       "sfx": "hammer",
+       "at": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "soil",
+   "does": "Cut-away under the tower: soft layers of ground and a foundation slab only a few blocks deep. The builder peeks down at it.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 4,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower4",
+      "x": 0.6,
+      "depth": "near",
+      "scale": 2.0,
+      "floors": 0.25,
+      "soil": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "builder",
+     "x": 0.4,
+     "facing": "right",
+     "expr": "neutral",
+     "look": "@tower4"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower4",
+     "builder"
+    ],
+    "zoom": 1.2,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "But it stood on soft ground, on a foundation only three metres deep.",
+     "stress": [
+      "three"
+     ],
+     "react": [
+      {
+       "who": "builder",
+       "do": "peek",
+       "at": 0.2
+      },
+      {
+       "who": "builder",
+       "expr": "worried",
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sinking",
+   "does": "Close: one side of the foundation sinks into the soil and the little tower tips; the builder's jaw drops and sweat bursts off him.",
+   "cam": {
+    "on": [
+     "builder",
+     "@tower4"
+    ],
+    "zoom": 1.75,
+    "ease": "cut"
+   },
+   "place": [
+    {
+     "who": "builder",
+     "x": 0.36,
+     "facing": "right",
+     "expr": "worried",
+     "look": "@tower4"
+    }
+   ],
+   "beats": [
+    {
+     "type": "prop",
+     "id": "tower4",
+     "to": {
+      "lean": 0.24
+     },
+     "dur": 1.6,
+     "ease": "in_out",
+     "sfx": "creak",
+     "delay": 0.3,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "Five years in, one side was already sinking.",
+     "stress": [
+      "sinking"
+     ],
+     "react": [
+      {
+       "who": "builder",
+       "expr": "jaw_drop",
+       "emote": "sweat_burst",
+       "at": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "war",
+   "does": "A soldier runs in waving a spear; the builder startles, drops his work and runs off after him.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 5,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower5",
+      "x": 0.62,
+      "depth": "near",
+      "scale": 2.0,
+      "floors": 0.3,
+      "lean": 0.24,
+      "scaffold": true
+     },
+     {
+      "kind": "flag",
+      "x": 0.1
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "builder",
+     "x": 0.42,
+     "facing": "right",
+     "expr": "worried",
+     "look": "@tower5"
+    }
+   ],
+   "cam": {
+    "on": [
+     "builder",
+     "@tower5"
+    ],
+    "zoom": 1.05,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "action",
+     "who": "soldier",
+     "do": "enter",
+     "from": "left",
+     "to": 0.2,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "Then Pisa went to war,",
+     "flow": true,
+     "react": [
+      {
+       "who": "soldier",
+       "gesture": "wave",
+       "expr": "angry",
+       "at": 0.1
+      },
+      {
+       "who": "builder",
+       "do": "startle",
+       "look": "soldier",
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "type": "action",
+     "who": "builder",
+     "do": "exit",
+     "to": "left",
+     "wait": false
+    },
+    {
+     "type": "action",
+     "who": "soldier",
+     "do": "exit",
+     "to": "left",
+     "wait": false
+    }
+   ]
+  },
+  {
+   "id": "empty",
+   "does": "The half-built tower stands alone on the empty lawn at dusk, the camera slowly pulling away: nobody comes back.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "dusk",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 5,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower5",
+      "x": 0.62,
+      "depth": "near",
+      "scale": 2.0,
+      "floors": 0.3,
+      "lean": 0.24,
+      "scaffold": true
+     },
+     {
+      "kind": "flag",
+      "x": 0.1
+     }
+    ]
+   },
+   "cam": {
+    "on": [
+     "@tower5"
+    ],
+    "zoom": 0.9,
+    "ease": "cut",
+    "move": "pull"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "and work stopped for almost a hundred years.",
+     "stress": [
+      "hundred"
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.3
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "does": "Cut-away again, the tower alone. A held beat, then the soil under the foundation glints as it packs down; the tower stands steady.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "dusk",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 6,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower6",
+      "x": 0.5,
+      "depth": "near",
+      "scale": 2.0,
+      "floors": 0.3,
+      "lean": 0.24,
+      "soil": true
+     }
+    ]
+   },
+   "cam": {
+    "on": [
+     "@tower6"
+    ],
+    "zoom": 1.3,
+    "ease": "cut",
+    "move": "push"
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "text": "And that long pause... saved the tower.",
+     "stress": [
+      "saved"
+     ],
+     "pause_before": 0.4
+    },
+    {
+     "type": "effect",
+     "kind": "sparkle",
+     "x": 0.5,
+     "wait": false
+    },
+    {
+     "type": "pause",
+     "dur": 0.6
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "calm",
+     "text": "With no new weight on top, the soft ground settled and packed down.",
+     "stress": [
+      "settled"
+     ]
+    },
+    {
+     "type": "effect",
+     "kind": "dust",
+     "x": 0.5,
+     "wait": false
+    }
+   ]
+  },
+  {
+   "id": "whatif",
+   "does": "Labelled what-if: storeys pile up fast on the sinking base and the whole tower keels over.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "storm",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 7,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower7",
+      "x": 0.5,
+      "depth": "near",
+      "scale": 1.5,
+      "floors": 0.3,
+      "lean": 0.24
+     }
+    ]
+   },
+   "label": {
+    "text": "What if they hadn't stopped?"
+   },
+   "cam": {
+    "on": [
+     "@tower7"
+    ],
+    "zoom": 0.85,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "tower7",
+     "to": {
+      "floors": 0.9
+     },
+     "dur": 1.6,
+     "ease": "in_out",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "If they had kept building, it would almost certainly have toppled.",
+     "stress": [
+      "toppled"
+     ]
+    },
+    {
+     "type": "prop",
+     "id": "tower7",
+     "to": {
+      "lean": 1.5
+     },
+     "dur": 0.9,
+     "ease": "in",
+     "sfx": "crunch",
+     "delay": 0.0
+    },
+    {
+     "type": "effect",
+     "kind": "dust",
+     "x": 0.75,
+     "wait": false
+    }
+   ]
+  },
+  {
+   "id": "restart",
+   "does": "1272: the builder is back. As he points up, the storeys climb, each upper one set back a little: the tower starts to curve.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 8,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower8",
+      "x": 0.6,
+      "depth": "near",
+      "scale": 1.5,
+      "floors": 0.3,
+      "lean": 0.3,
+      "scaffold": true
+     }
+    ]
+   },
+   "label": {
+    "text": "1272"
+   },
+   "place": [
+    {
+     "who": "builder",
+     "x": 0.25,
+     "facing": "right",
+     "expr": "determined",
+     "look": "@tower8"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower8",
+     "builder"
+    ],
+    "zoom": 0.95,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "tower8",
+     "to": {
+      "floors": 0.85,
+      "bend": 1
+     },
+     "dur": 4.2,
+     "ease": "in_out",
+     "delay": 0.5,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "curious",
+     "text": "When work restarted in 1272, the upper floors were built taller on the short side.",
+     "stress": [
+      "taller"
+     ],
+     "react": [
+      {
+       "who": "builder",
+       "gesture": "point_up",
+       "at": 0.2
+      },
+      {
+       "who": "builder",
+       "expr": "thinking",
+       "gesture": "think",
+       "at": 0.75
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "banana",
+   "does": "Close on the curved upper floors, then the builder tilts his head to match the curve and shrugs.",
+   "cam": {
+    "on": [
+     "builder",
+     "@tower8"
+    ],
+    "zoom": 1.5,
+    "ease": "cut"
+   },
+   "place": [
+    {
+     "who": "builder",
+     "x": 0.42,
+     "facing": "right",
+     "expr": "thinking",
+     "look": "@tower8"
+    }
+   ],
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "wry",
+     "text": "So the tower doesn't just lean. It curves, like a banana.",
+     "stress": [
+      "banana"
+     ],
+     "react": [
+      {
+       "who": "builder",
+       "expr": "suspicious",
+       "emote": "?",
+       "at": 0.2
+      },
+      {
+       "who": "builder",
+       "gesture": "shrug",
+       "expr": "deadpan",
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "closed",
+   "does": "1990: the finished tower leans hard; steel cables run from a band around it to the ground. An engineer in a hard hat holds his hand up: closed.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 9,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower9",
+      "x": 0.62,
+      "depth": "near",
+      "scale": 1.5,
+      "floors": 1,
+      "lean": 0.5,
+      "bend": 1,
+      "cables": true
+     },
+     {
+      "kind": "fence",
+      "x": 0.3
+     }
+    ]
+   },
+   "label": {
+    "text": "1990"
+   },
+   "place": [
+    {
+     "who": "engineer",
+     "x": 0.28,
+     "facing": "left",
+     "expr": "worried",
+     "look": "camera"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower9",
+     "engineer"
+    ],
+    "zoom": 0.95,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "tower9",
+     "to": {
+      "lean": 0.55
+     },
+     "dur": 1.5,
+     "sfx": "creak",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "By 1990 it leaned five and a half degrees, and it was closed.",
+     "stress": [
+      "closed"
+     ],
+     "react": [
+      {
+       "who": "engineer",
+       "look": "@tower9",
+       "expr": "scared",
+       "at": 0.3
+      },
+      {
+       "who": "engineer",
+       "gesture": "hold_out",
+       "expr": "determined",
+       "look": "camera",
+       "at": 0.75
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dig",
+   "description_note": "the ACTION CLOSE-UP of the payoff",
+   "does": "Cut-away close: lead weights stack up on the high side; then a tube draws soil out from under the high side and the tower eases back.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 10,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower10",
+      "x": 0.62,
+      "depth": "near",
+      "scale": 1.5,
+      "floors": 1,
+      "lean": 0.55,
+      "bend": 1,
+      "soil": true,
+      "cables": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "engineer",
+     "x": 0.2,
+     "facing": "right",
+     "expr": "determined",
+     "look": "@tower10"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower10",
+     "engineer"
+    ],
+    "zoom": 1.05,
+    "ease": "cut"
+   },
+   "beats": [
+    {
+     "type": "prop",
+     "id": "tower10",
+     "to": {
+      "weights": 1
+     },
+     "dur": 2.0,
+     "ease": "linear",
+     "sfx": "scrape",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "Engineers stacked lead weights on the high side.",
+     "stress": [
+      "lead"
+     ],
+     "react": [
+      {
+       "who": "engineer",
+       "gesture": "point_down",
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "type": "prop",
+     "id": "tower10",
+     "to": {
+      "dug": 1
+     },
+     "dur": 2.4,
+     "ease": "linear",
+     "sfx": "dig",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "excited",
+     "text": "Then they did something strange: they dug soil out from under the high side.",
+     "stress": [
+      "dug"
+     ],
+     "react": [
+      {
+       "who": "engineer",
+       "gesture": "dig",
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "type": "prop",
+     "id": "tower10",
+     "to": {
+      "lean": 0.397
+     },
+     "dur": 2.6,
+     "ease": "in_out",
+     "sfx": "creak",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "warm",
+     "text": "It eased back forty-five centimetres, to where it stood in 1838.",
+     "stress": [
+      "forty"
+     ],
+     "react": [
+      {
+       "who": "engineer",
+       "do": "relief",
+       "expr": "relieved",
+       "at": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "does": "Back to today's wide shot: the tourist holds the tower up again, turns to camera and winks.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_old",
+    "ground": "grass",
+    "take": 2,
+    "props": [
+     {
+      "kind": "pisa_tower",
+      "id": "tower2",
+      "x": 0.55,
+      "depth": "near",
+      "scale": 1.7,
+      "floors": 1,
+      "lean": 0.397,
+      "bend": 1
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "tourist",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "happy",
+     "look": "@tower2",
+     "gesture": "push"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower2",
+     "tourist"
+    ],
+    "zoom": 0.9,
+    "ease": "cut",
+    "move": "pull"
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "calm",
+     "text": "A war, a bend, and some careful digging. It should stand for at least three hundred more years.",
+     "stress": [
+      "three"
+     ],
+     "react": [
+      {
+       "who": "tourist",
+       "gesture": "push",
+       "expr": "determined",
+       "at": 0.1
+      },
+      {
+       "who": "tourist",
+       "look": "camera",
+       "expr": "smug",
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "closeup_cam": {
+  "on": [
+   "@tower",
+   "builder"
+  ],
+  "frame": "hands",
+  "zoom": 2.0,
+  "move": "push"
+ }
+}
