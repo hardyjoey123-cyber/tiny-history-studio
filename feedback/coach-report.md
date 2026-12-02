@@ -1,17 +1,21 @@
-# Shorts Coach report (2026-12-01)
+# Shorts Coach report (2026-12-02)
 
 The Coach reads the Shorts' numbers and current online advice once a day, then changes what the script writer is told. It never posts or changes posting times.
 
 ## In short
 
-Joey, four Shorts were at least two days old, and their view totals cover different numbers of days. The Pyramid led with 1,400 views, 53.3% viewed, 30 seconds watched and zero subs, while Gutenberg got 1,210 views, 55.8%, 32 seconds and the only new sub. The Great Wall held viewers longest at 58.3% and 34 seconds, with 260 views and zero subs, while Twelve Seconds finished last on views and watch time at 210 views, 36.6%, 17 seconds and zero subs. The two view leaders paired specific titles with a striking number in the narration and on screen, while the Wall opened with a clear correction and Twelve Seconds opened with a date and a vague tease. Four Shorts give us an early clue, and all were labeled long at 109–140 words with no series or extras, so there’s too little evidence to pick a winning length or era. I added two writing lessons about concrete opening lines and short, accurate titles. On episodes 21–23, we’ll test only the first spoken line and check whether more people stay and how long they watch. YouTube’s advice favors an immediate hook and a small, complete story, and its analytics show why replay counts can’t tell us how many people swiped.
+Gutenberg and the Pyramid got the most views (1,210 and 1,400), and the Wall, Gutenberg and Pyramid held viewers longest (53–58% viewed). Wright was weakest at 36.6% viewed and 17 seconds. We only have a few episodes, so this is weak evidence. Episodes 8, 10 and 12 have no watch-time data yet. The test on the first spoken line (episodes 21–23) is still running, so I did not add a new one. I kept both old lessons. I added two small ones: end with a payoff, and keep the story tight. Online advice agrees that the first 1–3 seconds matter most. It also says Shorts can now run up to 3 minutes, but there is no best length. Looping might help a little, but it is not proven. Many of those sources are marketing blogs, so I trust the numbers in them only a little.
 
 ## What the writer is told now
 
-1. Start the narration with one verified, event-specific detail the cartoon can show in the first 1–3 seconds. Move dates and background after that detail unless they are the hook.  
-   _Why:_ The Wall, Gutenberg and Pyramid opened with specific facts and averaged 30–34 seconds watched. The Wright episode opened with a date and a vague tease and averaged 17 seconds. YouTube’s creator interview also favors an immediate hook. (both)
-2. Put the recognizable person, place or event near the front of a short title, then name a specific fact or question the narration answers. Check that the wording stays true without extra context.  
-   _Why:_ The three stronger episodes gave viewers more clues about the subject than “Twelve Seconds” did. YouTube also recommends accurate titles with the most important words early. (both)
+1. Open with one verified, event-specific detail the cartoon can show in the first 1–3 seconds. Put dates and background after it unless the date is the hook.  
+   _Why:_ Wall, Gutenberg and Pyramid opened with concrete facts and held 30–34 seconds. Wright opened with a date and a vague tease: 17 seconds. Test is still running. (both)
+2. Put the recognizable person, place or event early in a short title, then add a specific fact or question the narration answers. Keep it true without extra context.  
+   _Why:_ Gutenberg (1,210 views) and Pyramid (1,400) named subject plus a surprising fact. 'Twelve Seconds' (210) named nothing. Small sample, so keep it a mild rule. (both)
+3. Make the last line pay off the opening fact so the Short feels complete. If it fits naturally and stays true, end so it flows back into the first line.  
+   _Why:_ Education Shorts advice says a clear payoff avoids an unfinished feel. Looping help is unproven, so do not force it. (online)
+4. Keep the story tight: one event, one surprising fact, no filler. Stay near the runtime that worked (about 30–35 seconds watched, 55–58% viewed) rather than lengthening.  
+   _Why:_ The three best-retaining episodes (53–58% viewed) were all well-paced. Only a few episodes have data, so avoid big length changes. (numbers)
 
 ## Test running
 
@@ -20,10 +24,8 @@ Measure: Once each Short is at least two days old, compare its first 48 hours wi
 
 ## Found online
 
-- Use Stayed to watch to measure the decision to keep watching versus swiping. Average seconds and average percent viewed describe those who stayed, and engaged views exclude loops. (https://support.google.com/youtube/answer/12220281)
-- Jenny Hoyos recommends hooking viewers in the first second and building around one small story. Use one complete, drawable event to set the length. The interview gives examples of shorter Shorts without setting a universal ideal. (https://blog.youtube/creator-and-artist-stories/youtube-shorts-deep-dive/)
-- Keep titles brief and accurate, and put the words viewers need to recognize the subject near the start. (https://support.google.com/youtube/answer/12340300)
-- Public views include starts and replays. If a natural ending loops back to the opening, check Stayed to watch and watch time alongside the view count before judging the loop. (https://support.google.com/youtube/thread/333869549?hl=en&msgid=362538398)
-- YouTube profiled a Shorts creator who got his start dramatizing NFL history. For TINY HISTORY, the transferable idea is to build around a real moment of tension and show it through action. (https://blog.youtube/creator-and-artist-stories/16-black-youtube-shorts-creators-to-follow-2023/)
+- Shorts up to 3 minutes are allowed, but there is no best length. Fit length to the idea; a clear payoff matters more. (https://support.google.com/youtube/answer/15424877?hl=en)
+- Get to the point fast. The first 1–3 seconds decide the swipe-away. Numeric targets are unverified vendor claims. (https://vidiq.com/blog/post/viral-video-hooks-youtube-shorts/)
+- Looping may add replays, but it is no guaranteed boost. Use it only when the ending joins the start naturally. (https://vidiq.com/blog/post/double-youtube-watch-time-looping-shorts)
 
-Episodes with numbers: 6 (4 at least 2 days old).
+Episodes with numbers: 7 (6 at least 2 days old).

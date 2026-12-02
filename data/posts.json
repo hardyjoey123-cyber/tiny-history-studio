@@ -8,7 +8,7 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=U9A0GTIO-oA",
   "at": "2026-11-26T18:07:20",
-  "stats_at": 1796126499.545218,
+  "stats_at": 1796216252.2159905,
   "stats": {
    "views": 210,
    "likes": 5,
@@ -35,7 +35,7 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=h7MBamEnDYo",
   "at": "2026-11-28T17:02:07",
-  "stats_at": 1796126500.21217,
+  "stats_at": 1796216252.2526739,
   "stats": {
    "views": 260,
    "likes": 7,
@@ -68,7 +68,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/Z1I2rBv8RRA",
   "at": "2026-11-29T22:26:31",
-  "stats_at": 1796126497.3123903,
+  "stats_at": 1796216252.132846,
   "stats": {
    "views": 1210,
    "likes": 47,
@@ -95,7 +95,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/4QK7GiT1m5o",
   "at": "2026-11-30T23:35:38",
-  "stats_at": 1796126496.6998,
+  "stats_at": 1796216252.0909274,
   "stats": {
    "views": 248,
    "likes": 7,
@@ -116,7 +116,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/DNIGgvfyDBA",
   "at": "2026-11-29T11:37:39",
-  "stats_at": 1796126498.3238795,
+  "stats_at": 1796216252.1725888,
   "stats": {
    "views": 1400,
    "likes": 36,
@@ -144,7 +144,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/H7iYBVwxdzg",
   "at": "2026-11-30T11:07:46",
-  "stats_at": 1796126500.3993247,
+  "stats_at": 1796216252.293819,
   "stats": {
    "views": 432,
    "likes": 19,
@@ -155,24 +155,38 @@
   "snapshots": {}
  },
  "12": {
-  "status": "scheduled",
+  "status": "published",
   "day": "2026-12-01",
   "slot": "2026-12-01T11:00",
   "title": "A 26-Year-Old Told Apollo 11 to Keep Going | Tiny History",
   "buffer_id": "6b0ce7d8fdca5b48942a1536",
   "due_ts": 1796144400.0,
   "next_check": 1796144520.0,
-  "error": ""
+  "error": "",
+  "link": "https://www.youtube.com/watch?v=Vhp6yJONLk0",
+  "at": "2026-12-02T06:57:30",
+  "stats_at": 1796216251.9622247,
+  "stats": {
+   "views": 556,
+   "likes": 15,
+   "comments": 0,
+   "engagement_rate": 2.7,
+   "checked": "2026-12-02T06:57"
+  },
+  "snapshots": {}
  },
  "13": {
-  "status": "scheduled",
+  "status": "published",
   "day": "2026-12-01",
   "slot": "2026-12-01T17:00",
   "title": "Australia Sent Machine Guns to Fight Emus | Tiny History",
   "buffer_id": "6b0c68f6fdca5b4894eea1c4",
   "due_ts": 1796166000.0,
   "next_check": 1796166120.0,
-  "error": ""
+  "error": "",
+  "link": "https://www.youtube.com/shorts/w4mg68W9feY",
+  "at": "2026-12-02T06:57:31",
+  "stats_at": 1796216252.0472982
  },
  "16": {
   "status": "scheduled",
@@ -213,5 +227,19 @@
   "due_ts": 1796338800.0,
   "next_check": 1796338920.0,
   "error": ""
+ },
+ "21": {
+  "status": "failed",
+  "day": "2026-12-04",
+  "slot": "2026-12-04T11:00",
+  "title": "Columbus Packed an Interpreter for China's Great Khan",
+  "error": "Too many requests from this client. Please try again later. You can raise your Buffer API limit: https://publish.buffer.com/settings/api?cta=publicApi-rateLimit-hint-upgrade-1&upgradePathName=apiRateLimit-upgrade"
+ },
+ "22": {
+  "status": "failed",
+  "day": "2026-12-04",
+  "slot": "2026-12-04T17:00",
+  "title": "Caesar Crossed the Rubicon With Just One Legion",
+  "error": "Too many requests from this client. Please try again later. You can raise your Buffer API limit: https://publish.buffer.com/settings/api?cta=publicApi-rateLimit-hint-upgrade-1&upgradePathName=apiRateLimit-upgrade"
  }
 }

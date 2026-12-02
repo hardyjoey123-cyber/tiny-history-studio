@@ -1,0 +1,34 @@
+{
+ "21": {
+  "title": "Columbus Packed an Interpreter for China's Great Khan",
+  "first_line": "Columbus packed an Arabic-speaking interpreter to meet China's Great Khan.",
+  "screen_hook": "AN INTERPRETER FOR THE KHAN",
+  "length": "long",
+  "lines": 13,
+  "words": 171,
+  "series": "one-decision",
+  "era": "early-modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-01"
+ },
+ "22": {
+  "title": "Caesar Crossed the Rubicon With Just One Legion",
+  "first_line": "Caesar crossed this little river with just one legion.",
+  "screen_hook": "ONE LEGION. ONE SMALL RIVER.",
+  "length": "long",
+  "lines": 13,
+  "words": 173,
+  "series": "one-decision",
+  "era": "ancient",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-01"
+ }
+}
