@@ -409,7 +409,9 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
         k = 1 / (1 + p["lift"] / 160)
         sw = CAST[p["who"]].half_w * 1.9 * p["scale"] * k
         if p["y"] >= FLOOR_Y - 5:
-            c.drawOval(skia.Rect.MakeXYWH(p["x"] - sw, FLOOR_Y - 18, sw * 2, 40), fill(INK, 70 * k))
+            st = SHADOW_STRETCH.get(spec.get("sky"), 1.0) if spec.get("type") == "outdoor" else 1.0
+            off = -light * sw * (st - 1) * 0.9                          # low sun: long shadows away from the light
+            c.drawOval(skia.Rect.MakeXYWH(p["x"] - sw * st + off, FLOOR_Y - 18, sw * 2 * st, 40), fill(INK, 70 * k / st ** 0.5))
     held = {tid for tid, s_ in thing_now.items() if s_.get("mode") in ("carry", "grip")}
     for tid, s_ in thing_now.items():                                      # things on the floor / being pulled or dragged
         if tid not in held:
@@ -429,7 +431,7 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
         if p.get("seated"):                                               # a passenger shows only above the car's sill
             c.clipRect(skia.Rect.MakeLTRB(-1e5, -1e5, 1e5, p["y"] - 120 * p["scale"]))
         box = person_box(p)
-        c.saveLayer(box, None)
+        c.saveLayer(box, outline_paint(z * p["scale"]))
         c.save()
         c.translate(p["x"], p["y"] - p["lift"])
         fl = p["flip"]
@@ -478,6 +480,7 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
     hscenes.front(c, t, spec, bottom=cy + H / 2 / zf)
     c.restore()
     hscenes.screen_effect(c, t, sh.get("effects"), W, H)
+    time_grade(c, spec)
     mood_grade(c, tl, t)
     reveal_glow(c, tl, t)
     for ov in sh.get("overlays") or []:                                    # a paper close-up fills the screen
@@ -499,6 +502,37 @@ RIM = (255, 238, 196)
 MOOD_TINT = {"tense": ((52, 84, 150), 70), "sad": ((104, 116, 150), 66), "mystery": ((96, 84, 156), 48),
              "epic": ((255, 186, 104), 46), "bouncy": ((255, 226, 160), 34), "warm": ((255, 210, 150), 34)}
 MOOD_FADE = 0.8           # seconds to blend from one mood's colour to the next
+
+
+# time of day (2026-12-01, second look upgrade): a colour over the whole picture, by sky (outside) or light (inside)
+TIME_TINT = {"dawn": ((255, 190, 150), 60, skia.BlendMode.kSoftLight), "dusk": ((255, 150, 90), 84, skia.BlendMode.kSoftLight),
+             "night": ((40, 60, 130), 92, skia.BlendMode.kMultiply), "storm": ((120, 130, 150), 50, skia.BlendMode.kMultiply),
+             "candle": ((255, 170, 90), 70, skia.BlendMode.kSoftLight)}
+SHADOW_STRETCH = {"dawn": 1.8, "dusk": 2.0}
+OUTER_LINE = 2.2          # extra ink round the outside of each person, in screen pixels at 1080 wide (a thicker outer line)
+
+
+def time_grade(c, spec: dict) -> None:
+    key = spec.get("sky", "day") if spec.get("type") == "outdoor" else spec.get("light", "day")
+    if key not in TIME_TINT:
+        return
+    k, a, mode = TIME_TINT[key]
+    pt = fill(k, a)
+    pt.setBlendMode(mode)
+    c.drawRect(skia.Rect.MakeWH(W, H), pt)
+    if key in ("night", "candle"):                                        # darker corners, light in the middle
+        rad = skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(W / 2, H * 0.55), H * 0.62,
+                         [skia.Color(0, 0, 0, 0), skia.Color(10, 6, 20, 150 if key == "night" else 120)], [0.45, 1.0]))
+        c.drawRect(skia.Rect.MakeWH(W, H), rad)
+
+
+def outline_paint(zoom: float) -> skia.Paint:
+    """Layer paint for a person: the drawing, with a slightly thicker ink line round its outside edge, the way an
+    artist draws the silhouette heavier than the lines inside it."""
+    r_ = max(1.0, OUTER_LINE / max(zoom, 0.3))
+    ink = skia.ImageFilters.ColorFilter(skia.ColorFilters.Blend(skia.Color(*INK, 255), skia.BlendMode.kSrcIn),
+                                        skia.ImageFilters.Dilate(r_, r_))
+    return skia.Paint(ImageFilter=skia.ImageFilters.Merge([ink, None]))
 
 
 def light_side(spec: dict) -> int:

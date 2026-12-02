@@ -693,7 +693,8 @@
       "kind": "table",
       "x": 0.1
      }
-    ]
+    ],
+    "light": "candle"
    },
    "place": [
     {
@@ -758,7 +759,7 @@
    "does": "A hillside shrine. The priest stands by a small chapel; dancers in red shoes shuffle to the altar, led by Troffea.",
    "scene": {
     "type": "outdoor",
-    "sky": "day",
+    "sky": "dusk",
     "far": "hills",
     "ground": "grass",
     "take": 1,

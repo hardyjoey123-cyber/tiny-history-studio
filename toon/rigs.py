@@ -228,7 +228,7 @@ class Rig:
             by = cy - ry0 - (10 if dot else 18) - e["bh"] * (12 if dot else 15)
             bw = self.eye_r * (1.05 if dot else 0.95)
             dy = math.tan(math.radians(e["bl"] if side < 0 else e["br"])) * bw
-            line(c, ex - side * bw, by + dy, ex + side * bw, by - dy, getattr(self, "brow_rgb", INK), 13 if dot else 11)
+            line(c, ex - side * bw, by + dy, ex + side * bw, by - dy, getattr(self, "brow_rgb", INK), getattr(self, "brow_w", 13) if dot else 11)
             if e["blush"] > 0.05:
                 c.drawOval(skia.Rect.MakeXYWH(ex + side * rx * 0.4 - 20, cy + ry0 + 4, 40, 20), fill((255, 120, 130), e["blush"] * 150))
             if e["tears"] > 0.3:

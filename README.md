@@ -435,6 +435,18 @@ Not changed: indoor rooms, character designs, captions. The cloud gets this only
 
 **Calmer hands (same day, Joey: "i dont like how much there hands are moving").** Gesture wiggles in `rigs.GESTURES` are smaller and slower (`flail` was 50° at 5.5 swings a second, now 16° at 1.6; `cheer`, `wave`, `dig`, `dab`, `write` and others cut too; walking arm swing 34 → 24). A new gesture starts lively and settles to 40% of its wiggle after 1.5 s (`HAND_SETTLED`, `HAND_SETTLE_S`; the pose carries `g_age`). `tests/test_look.py` CalmHands keeps every gesture at most 3 swings a second. RENDER_VERSION 20. Side-by-side: `output/Pilots/look-ep020/hands-before-after.mp4`.
 
+### Second look upgrade (2026-12-01, Joey: "how can we make the animation look even better" -> "Yes, build all 7")
+
+1. **Rooms** (`hscenes._hall_walls`, `_plank_walls`, `_plain_walls`): hall/palace/church get plaster, ceiling beams, arched windows with light shafts, pillars, banners, candle sconces and panelling; cabin/workshop/bakery get knotted planks, a window, shelves of pots and hanging herbs or tools; office/room/lab get a picture rail, window, framed pictures, a clock and panelling.
+2. **Faces** (`people.py`): each person gets a nose (`button`, `round`, `long`, `pointed`), a face shape (`round`, `oval`, `long`, `square`), an age (`young`, `adult`, `old`: crow's feet and forehead lines; grey/white hair means old) and an eyebrow weight. If the script leaves them out, they are picked from the person's id, so the same person always looks the same. Skin keeps a little more of its real tone (0.3 -> 0.46).
+3. **Background life** (`toon/ambient.py`): birds crossing day/dawn/dusk skies, chimney smoke and tiny walkers over the painted towns, dust floating in window light, flickering candles.
+4. **Camera** (`stage.camera_at`): camera moves use smootherstep (softer start and stop), and a reveal line gets a slow 7% push-in (`REVEAL_PUSH`, `reveal_push`).
+5. **Hand-drawn feel**: a faint still paper texture laid over every frame with multiply (`hscenes._paper`, `PAPER = 22`), and a heavier ink line round the outside of each person (`render.outline_paint`, `OUTER_LINE`).
+6. **Time of day** (`render.time_grade`): dawn/dusk warm the picture and stretch shadows away from the sun; night is blue with dark corners; indoor scenes take `"light": "day"|"candle"|"night"`.
+7. **Small reactions** (`stage.react_event`): people glance at explosions, flashes and anyone who faints, collapses or trips, blink, and step back from a bang; a `look` the writer gives after the event wins.
+
+The writer's FORMAT lists the new face options, room light and a LIGHT rule. Tests: `tests/test_look2.py`. RENDER_VERSION 21. Remake: `output/Pilots/look-ep020/` (shot 7 at dusk, the last hall scene by candlelight).
+
 ## Shorts Coach (2026-12-01, Joey: "make a agent that works to make my youtube shorts better" -> "Change automatically" + "look online for things that could help")
 
 `toon/coach.py`, once a day at the end of a cloud shift (also `python -m toon coach [now]`; on the PC only in `producer = "pc"` mode).

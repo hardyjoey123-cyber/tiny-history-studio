@@ -76,6 +76,8 @@ def validate_scene(spec, tag: str) -> list[str]:
             errs.append(f"{tag}: style must be one of {sorted(STYLES)}")
         if spec.get("floor", "wood") not in FLOORS:
             errs.append(f"{tag}: floor must be one of {sorted(FLOORS)}")
+        if spec.get("light", "day") not in ("day", "candle", "night"):
+            errs.append(f"{tag}: light must be day, candle or night")
     if t in ("outdoor", "indoor"):
         if spec.get("weather", "none") not in WEATHERS:
             errs.append(f"{tag}: weather must be one of {WEATHERS}")
@@ -438,17 +440,11 @@ def _indoor(c, spec):
             line(c, x + 62, 320, x + 62, FLOOR_Y - INDOOR_DEPTH, shade(k, 0.85), 5)
             shape(c, rrect(x - 16, 300, x + 106, 336, 6), shade(k, 0.8), outline=dark, w=5)
     elif style in ("palace", "church", "hall"):
-        for x in range(100, WORLD_W, 300):
-            shape(c, rrect(x, 300, x + 70, FLOOR_Y, 6), shade(k, 1.25), outline=shade(k, 0.6), w=5)
-            shape(c, rrect(x - 20, 280, x + 90, 320, 6), shade(k, 1.3), outline=shade(k, 0.6), w=5)
+        _hall_walls(c, spec, k, style)
     elif style in ("cabin", "bakery", "workshop"):
-        for y in range(120, FLOOR_Y, 110):
-            line(c, 0, y, WORLD_W, y, shade(k, 0.75), 6)
-        for x in (200, 900, 1400):
-            line(c, x, 0, x, FLOOR_Y, shade(k, 0.6), 18)
+        _plank_walls(c, spec, k, style)
     elif style in ("office", "lab", "room"):
-        c.drawRect(skia.Rect.MakeLTRB(0, FLOOR_Y - INDOOR_DEPTH - 320, WORLD_W, FLOOR_Y - INDOOR_DEPTH), fill(shade(k, 0.85)))
-        line(c, 0, FLOOR_Y - INDOOR_DEPTH - 320, WORLD_W, FLOOR_Y - INDOOR_DEPTH - 320, shade(k, 0.6), 8)
+        _plain_walls(c, spec, k, style)
     elif style == "spacecraft":
         _spacecraft_walls(c, spec, k)
     elif style == "print_shop":
@@ -477,6 +473,143 @@ def _indoor(c, spec):
             line(c, x, y, x + 18, y - 10, shade(fk, 1.25), 4, 150)
     line(c, 0, seam, WORLD_W, seam, shade(fk, 0.55), 8)
     c.drawRect(skia.Rect.MakeLTRB(0, seam, WORLD_W, seam + 60), linear((0, seam), (0, seam + 60), [(0, 0, 0, 70), (0, 0, 0, 0)]))
+
+
+# ---------------------------------------------------------------- richer rooms (2026-12-01, second look upgrade)
+def _plaster(c, k, seam, seed):
+    """Soft blotches and a few hairline cracks so a wall reads as plaster or stone, not a flat colour."""
+    r = random.Random(seed)
+    for _ in range(70):
+        x, y = r.uniform(0, WORLD_W), r.uniform(0, seam)
+        c.drawPath(oval(x, y, r.uniform(30, 90), r.uniform(10, 28)), fill(shade(k, r.choice((0.9, 0.94, 1.06))), 70))
+    for _ in range(6):
+        x, y = r.uniform(0, WORLD_W), r.uniform(200, seam - 200)
+        pth = skia.Path()
+        pth.moveTo(x, y)
+        for _j in range(4):
+            x, y = x + r.uniform(-18, 18), y + r.uniform(14, 30)
+            pth.lineTo(x, y)
+        c.drawPath(pth, stroke(shade(k, 0.7), 3, 150))
+
+
+def _ceiling_beams(c, top=0, depth=150, k=(96, 64, 42)):
+    """Heavy wooden beams across the top of the room with the joist ends showing."""
+    c.drawRect(skia.Rect.MakeLTRB(0, top, WORLD_W, top + depth), fill(shade(k, 0.7)))
+    for x in range(-40, WORLD_W + 120, 160):
+        shape(c, rrect(x, top + depth - 46, x + 70, top + depth + 14, 6), k, w=5)
+    shape(c, rrect(-20, top + depth, WORLD_W + 20, top + depth + 54, 4), shade(k, 1.1), w=6)
+    _grain(c, 0, top + depth + 8, WORLD_W, top + depth + 48, k, seed=4)
+
+
+def _wainscot(c, seam, k, h=260):
+    """Wooden panelling along the bottom of the wall."""
+    y0 = seam - h
+    c.drawRect(skia.Rect.MakeLTRB(0, y0, WORLD_W, seam), fill(k))
+    for x in range(20, WORLD_W, 200):
+        shape(c, rrect(x, y0 + 40, x + 160, seam - 30, 8), shade(k, 1.08), outline=shade(k, 0.6), w=4)
+        line(c, x + 8, y0 + 48, x + 8, seam - 38, shade(k, 1.25), 3, 160)
+    shape(c, rrect(-20, y0 - 10, WORLD_W + 20, y0 + 14, 3), shade(k, 1.15), w=5)
+
+
+def _sconce(c, x, y):
+    """An iron wall bracket with a candle and its warm halo."""
+    c.drawCircle(x, y - 40, 120, fill((255, 210, 130), 46))
+    c.drawCircle(x, y - 40, 60, fill((255, 220, 150), 60))
+    shape(c, rrect(x - 26, y + 10, x + 26, y + 24, 4), (60, 52, 50), w=4)
+    line(c, x, y + 24, x, y + 64, (60, 52, 50), 8)
+    shape(c, rrect(x - 9, y - 30, x + 9, y + 10, 3), (246, 238, 214), w=4)
+    shape(c, oval(x, y - 44, 9, 16), (255, 200, 80), w=3)
+
+
+def _banner_hang(c, x, y, w, h, k, emblem):
+    """A swallow-tailed cloth banner on a pole with a simple emblem."""
+    pth = poly([(x - w / 2, y), (x + w / 2, y), (x + w / 2, y + h), (x, y + h - 50), (x - w / 2, y + h)])
+    shape(c, pth, k, w=6)
+    c.drawRect(skia.Rect.MakeLTRB(x - w / 2 + 12, y + 14, x - w / 2 + 22, y + h - 30), fill(shade(k, 1.25), 120))
+    shape(c, rrect(x - w / 2 - 20, y - 14, x + w / 2 + 20, y + 4, 6), (110, 80, 50), w=5)
+    if emblem == "cross":
+        c.drawRect(skia.Rect.MakeXYWH(x - 10, y + 50, 20, 110), fill((236, 196, 90)))
+        c.drawRect(skia.Rect.MakeXYWH(x - 40, y + 86, 80, 20), fill((236, 196, 90)))
+    else:
+        c.drawCircle(x, y + h * 0.4, w * 0.22, fill((236, 196, 90)))
+        c.drawCircle(x, y + h * 0.4, w * 0.22, stroke(INK, 4))
+
+
+def _hall_walls(c, spec, k, style):
+    """A guildhall / palace / church: plaster wall, ceiling beams, tall windows with shafts of light, banners between
+    pillars, candles on the walls and panelling below."""
+    seam = FLOOR_Y - INDOOR_DEPTH
+    wall = k if spec.get("wall") else {"palace": (214, 190, 170), "church": (196, 190, 176), "hall": (206, 190, 160)}[style]
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, seam), linear((0, 0), (0, seam), [shade(wall, 0.66), wall]))
+    _plaster(c, wall, seam, 31)
+    _ceiling_beams(c, 0, 180, (90, 60, 40) if style != "palace" else (110, 50, 50))
+    for wx in (330, 1130):
+        _window_light(c, wx, 470, 150, 420, arch=True, light=(255, 232, 176))
+    for x in (90, 730, 1530):                                                # pillars
+        shape(c, rrect(x - 40, 230, x + 40, seam + 6, 6), shade(wall, 1.12), outline=shade(wall, 0.55), w=5)
+        c.drawRect(skia.Rect.MakeLTRB(x + 8, 240, x + 30, seam), fill(shade(wall, 0.85), 160))
+        shape(c, rrect(x - 58, 220, x + 58, 262, 6), shade(wall, 1.2), outline=shade(wall, 0.55), w=5)
+    colours = {"palace": ((150, 36, 48), (40, 56, 110)), "church": ((120, 30, 40), (120, 30, 40)),
+               "hall": ((40, 80, 130), (140, 40, 40))}[style]
+    for i, x in enumerate((530, 930)):
+        _banner_hang(c, x, 400, 130, 330, colours[i % 2], "cross" if style == "church" else "disc")
+    for x, y in ((530, 960), (930, 960), (1350, 900)):
+        _sconce(c, x, y)
+    _wainscot(c, seam, (110, 74, 46) if style != "church" else (130, 120, 104))
+
+
+def _plank_walls(c, spec, k, style):
+    """A cabin / workshop / bakery: planks with knots, a small window with light, shelves of pots and jars, hanging
+    herbs or tools."""
+    seam = FLOOR_Y - INDOOR_DEPTH
+    wood = k if spec.get("wall") else {"cabin": (150, 104, 66), "workshop": (150, 112, 76), "bakery": (206, 170, 120)}[style]
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, seam), linear((0, 0), (0, seam), [shade(wood, 0.62), wood]))
+    r = random.Random(17)
+    for i, x in enumerate(range(0, WORLD_W, 120)):                           # vertical planks, each a little different
+        c.drawRect(skia.Rect.MakeLTRB(x, 0, x + 120, seam), fill(shade(wood, r.uniform(0.9, 1.08)), 120))
+        line(c, x, 0, x, seam, shade(wood, 0.6), 5)
+        for _ in range(2):
+            ky = r.uniform(200, seam - 100)
+            c.drawPath(oval(x + 60 + r.uniform(-24, 24), ky, 9, 14), stroke(shade(wood, 0.6), 3))
+        _grain(c, x + 10, 0, x + 110, seam, wood, seed=i, n=2)
+    _ceiling_beams(c, 0, 120, (86, 58, 38))
+    _window_light(c, 980, 560, 210, 220, light=(255, 230, 170))
+    for x0, y0 in ((160, 880), (1320, 1000)):                               # shelves with pots and jars
+        shape(c, rrect(x0, y0, x0 + 300, y0 + 20, 4), (100, 70, 44), w=5)
+        for j, (dx, kind) in enumerate(((20, "jar"), (90, "pot"), (170, "jar"), (230, "pot"))):
+            col = [(190, 120, 80), (110, 130, 160), (200, 180, 140), (140, 90, 60)][j]
+            if kind == "jar":
+                shape(c, rrect(x0 + dx, y0 - 70, x0 + dx + 46, y0, 10), col, w=4)
+                shape(c, rrect(x0 + dx + 6, y0 - 84, x0 + dx + 40, y0 - 68, 4), shade(col, 0.7), w=4)
+            else:
+                shape(c, oval(x0 + dx + 30, y0 - 30, 34, 30), col, w=4)
+    for x in (640, 700, 760):                                                # hanging herbs, or tools in a workshop
+        line(c, x, 300, x, 560, (80, 60, 40), 4)
+        if style == "workshop":
+            shape(c, rrect(x - 8, 560, x + 8, 640, 3), (120, 90, 60), w=3)
+            shape(c, rrect(x - 26, 548, x + 26, 572, 4), (150, 152, 160), w=3)
+        else:
+            for j in range(5):
+                c.drawPath(oval(x + (j - 2) * 9, 580 + abs(j - 2) * 6, 8, 26), fill((90, 130, 70)))
+            c.drawPath(oval(x, 570, 26, 12), stroke(INK, 3))
+
+
+def _plain_walls(c, spec, k, style):
+    """An office / room / lab: painted wall with panelling, a window with light, framed pictures and a clock."""
+    seam = FLOOR_Y - INDOOR_DEPTH
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, WORLD_W, seam), linear((0, 0), (0, seam), [shade(k, 0.72), k]))
+    _plaster(c, k, seam, 41)
+    shape(c, rrect(-20, 200, WORLD_W + 20, 232, 3), shade(k, 1.15), outline=shade(k, 0.6), w=5)     # picture rail
+    _window_light(c, 1060, 520, 260, 360, light=(255, 238, 190))
+    for x, y, w, h, col in ((240, 760, 170, 210, (120, 150, 110)), (520, 820, 120, 150, (170, 120, 90))):
+        shape(c, rrect(x, y, x + w, y + h, 4), (130, 96, 50), w=6)
+        c.drawRect(skia.Rect.MakeLTRB(x + 16, y + 16, x + w - 16, y + h - 16), linear((0, y), (0, y + h), [shade(col, 1.2), col]))
+        c.drawPath(oval(x + w / 2, y + h * 0.65, w * 0.3, h * 0.18), fill(shade(col, 0.7)))
+    cx_, cy_ = 1500, 720                                                     # a wall clock
+    shape(c, oval(cx_, cy_, 56, 56), (246, 240, 226), outline=(110, 80, 50), w=8)
+    line(c, cx_, cy_, cx_, cy_ - 34, INK, 5)
+    line(c, cx_, cy_, cx_ + 24, cy_ + 8, INK, 5)
+    _wainscot(c, seam, shade(k, 0.6) if style != "lab" else (200, 204, 210), h=300)
 
 
 def _spacecraft_walls(c, spec, k):
@@ -572,6 +705,8 @@ def back(c, spec, layer: str = "all"):
 
 
 def live(c, t, spec, ctx):
+    from . import ambient
+    ambient.draw(c, t, spec)                                              # birds, smoke, far walkers, dust, candles
     _props(c, spec, t, ctx=ctx)
     for e in ctx.get("effects") or []:
         _effect(c, t, e)
@@ -2243,7 +2378,42 @@ def post(c, t, W, H):
             out[..., 3] = np.clip(a, 0, 255)
             imgs.append(skia.Image.fromarray(out, colorType=skia.kRGBA_8888_ColorType))
         _post[key] = imgs
+        _post[("paper",) + key] = _paper(W, H)
+    pt = skia.Paint()
+    pt.setBlendMode(skia.BlendMode.kMultiply)
+    c.drawImage(_post[("paper",) + key], 0, 0, skia.SamplingOptions(), pt)   # 2026-12-01: hand-drawn paper feel
     c.drawImage(_post[key][int(t * 30) % 3], 0, 0)
+
+
+PAPER = 22                 # how strong the paper texture is (0-255 of darkening at its darkest)
+
+
+def _paper(W, H) -> skia.Image:
+    """A still sheet of paper: soft cloudy blotches plus short fibres, laid over the picture with multiply."""
+    import numpy as np
+    from PIL import Image
+    rng = np.random.default_rng(11)
+    acc = np.zeros((H, W), np.float32)
+    for cells, w_ in ((12, 0.5), (40, 0.3), (160, 0.2)):
+        small = rng.random((cells * H // W + 2, cells + 2)).astype(np.float32)
+        big = np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
+        acc += big * w_
+    fib = Image.new("L", (W, H), 0)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(fib)
+    for _ in range(900):
+        x, y = rng.uniform(0, W), rng.uniform(0, H)
+        a = rng.uniform(0, np.pi)
+        ln = rng.uniform(6, 22)
+        d.line([(x, y), (x + np.cos(a) * ln, y + np.sin(a) * ln)], fill=int(rng.uniform(80, 200)), width=1)
+    acc = np.clip((acc - acc.min()) / (np.ptp(acc) + 1e-6) * 0.75 + np.asarray(fib, np.float32) / 255 * 0.5, 0, 1)
+    v = 255 - acc * PAPER
+    out = np.empty((H, W, 4), np.uint8)
+    out[..., 0] = np.clip(v, 0, 255)
+    out[..., 1] = np.clip(v - 2, 0, 255)                                 # a touch warm
+    out[..., 2] = np.clip(v - 6, 0, 255)
+    out[..., 3] = 255
+    return skia.Image.fromarray(out, colorType=skia.kRGBA_8888_ColorType)
 
 
 # ================================================================ screen-space scenes: map and title

@@ -25,7 +25,7 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 20     # 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 21     # 21 (2026-12-01): second look upgrade (richer rooms, varied faces, background life, smoother camera + reveal push-in, paper texture + heavier outer line, time-of-day light, small reactions). 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
@@ -1227,6 +1227,31 @@ def _blinks(who: str, number: int) -> list[float]:
 _blink_cache: dict = {}
 
 
+REACT_EFFECTS = {"explosion": 1.0, "lightning": 1.0, "flash": 0.7, "splash": 0.6, "smoke_puff": 0.4, "fireworks": 0.3,
+                 "dust": 0.3, "alarm": 0.5}
+REACT_DOS = {"faint": 0.5, "collapse": 0.5, "stumble": 0.4, "drop": 0.3, "startle": 0.3, "cheer_jump": 0.3}
+REACT_HOLD = 1.1          # seconds the glance holds before the eyes go back
+
+
+def react_event(sh: dict, who: str, t: float, t_look: float):
+    """The latest sudden thing in this shot that `who` should react to at time t: (time, x, strength), or None.
+    Effects (an explosion, a flash) and big moves by other people (someone faints, collapses, trips) count. A look the
+    writer gave after the event wins."""
+    best = None
+    for e in sh.get("effects") or []:
+        if e[1] in REACT_EFFECTS and 0 <= t - e[0] < REACT_HOLD + 0.5 and e[0] > t_look:
+            if best is None or e[0] > best[0]:
+                best = (e[0], float(e[2]), REACT_EFFECTS[e[1]])
+    for o, och in sh["chars"].items():
+        if o == who:
+            continue
+        for k in och["keys"]:
+            if k.get("k") == "do" and k.get("v") in REACT_DOS and 0 <= t - k["t"] < REACT_HOLD + 0.5 and k["t"] > t_look:
+                if best is None or k["t"] > best[0]:
+                    best = (k["t"], _x_only(och, k["t"]), REACT_DOS[k["v"]])
+    return best
+
+
 def _line_for(tl: dict, who: str, t: float):
     for ln in tl["lines"]:
         if ln["who"] == who and ln["t0"] <= t < ln["t1"] + 0.06:
@@ -1819,6 +1844,21 @@ def pose_at(tl: dict, sh: dict, who: str, t: float, _inner: bool = False) -> dic
             break
     if 0 <= t - t_expr < 0.1 and t_expr > sh["t0"]:
         blink = max(blink, 0.9)
+    # ---- small reactions (2026-12-01): a glance at whatever just happened, a blink, a flinch from something big
+    ev = react_event(sh, who, t, t_look)
+    if ev:
+        te, ex_, strength = ev
+        u = t - te
+        k = ease_out(clamp((u - 0.08) / 0.2)) * (1 - clamp((u - REACT_HOLD) / 0.45))
+        tx = clamp((ex_ - x) * facing / 260, -0.9, 0.9)
+        lx, ly, turn = lerp(lx, tx, k), lerp(ly, 0.05, k), lerp(turn, 0.55 if tx > 0 else 0.25, k)
+        if 0.08 <= u < 0.22:
+            blink = max(blink, math.sin((u - 0.08) / 0.14 * math.pi))
+        if strength >= 0.6:                                               # a step back from a bang, then settle
+            away = -1.0 if ex_ > x else 1.0
+            dx += away * 26 * strength * ease_out(clamp(u / 0.22)) * (1 - ease_in_out(clamp((u - 0.5) / 0.8)))
+            if u < 0.3:
+                squash -= 0.06 * strength * math.sin(u / 0.3 * math.pi)
     # ---- talking
     talk, env = None, 0.0
     ln = _line_for(tl, who, t)
@@ -2115,6 +2155,23 @@ def _clean_framing(zoom, names, poses, left, right, drift=(1.0, 1.0)):
     return clamp(ideal, W / 2 / zoom, WORLD_W - W / 2 / zoom), zoom
 
 
+REVEAL_PUSH = 0.07        # 2026-12-01: the camera creeps 7% closer while a reveal line is spoken
+
+
+def smoother(u: float) -> float:
+    """Smootherstep: starts and stops more softly than ease_in_out, so camera moves glide."""
+    return u * u * u * (u * (u * 6 - 15) + 10)
+
+
+def reveal_push(tl: dict, t: float) -> float:
+    """0-1: how far into the reveal push-in the camera is at time t (eases in over 1.2 s, out after the line)."""
+    k = 0.0
+    for ln in tl.get("lines") or []:
+        if ln.get("tone") == "reveal" and ln["t0"] - 0.1 <= t <= ln["t1"] + 1.6:
+            k = max(k, smoother(clamp((t - ln["t0"]) / 1.2)) * (1 - smoother(clamp((t - ln["t1"] - 0.5) / 1.0))))
+    return k
+
+
 def camera_at(tl: dict, sh: dict, t: float, poses: dict) -> tuple[float, float, float]:
     keys = sh["cam"]
     cur = keys[0]
@@ -2124,7 +2181,7 @@ def camera_at(tl: dict, sh: dict, t: float, poses: dict) -> tuple[float, float, 
             prev, cur = (cur if k is not keys[0] else None), k
     cx, cy, z = _cam_target(tl, sh, cur, t, poses)
     if prev is not None and cur["ease"] > 0:
-        u = ease_in_out(clamp((t - cur["t"]) / cur["ease"]))
+        u = smoother(clamp((t - cur["t"]) / cur["ease"]))             # 2026-12-01: gentler start and stop
         if u < 1:
             px, py, pz = _cam_target(tl, sh, prev, t, poses)
             cx, cy, z = lerp(px, cx, u), lerp(py, cy, u), lerp(pz, z, u)
@@ -2132,6 +2189,7 @@ def camera_at(tl: dict, sh: dict, t: float, poses: dict) -> tuple[float, float, 
     drift = DRIFT.get(sh.get("move"), DRIFT["none"])
     if cur["on"] != "map":                                                # a map shot holds still: the map itself moves
         z *= 1 + drift * us if drift > 0 else 1 + drift * (1 - us)        # every shot breathes: a slow push in or pull out
+        z *= 1 + REVEAL_PUSH * reveal_push(tl, t)                         # and leans in while the reveal is spoken
         cx += wobble(t * 0.6, 1.0) * 7
         cy += wobble(t * 0.5, 4.0) * 5
     for ts, amp in sh.get("shakes") or []:

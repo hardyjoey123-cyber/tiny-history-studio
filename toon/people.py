@@ -38,6 +38,12 @@ OUTFITS = ["tunic", "robe", "coat", "dress", "uniform", "armor", "suit", "toga",
 PROPS = ["none", "bulb", "wrench", "sword", "flag", "scroll", "torch", "spear", "lantern", "quill", "telescope", "book", "bucket", "hammer", "shield",
          "map", "candle", "letter", "pickaxe", "cup", "cheese", "pointer"]
 SIZES = {"child": 0.74, "small": 0.88, "normal": 1.0, "tall": 1.08}
+# 2026-12-01 (second look upgrade): faces that are not all the same. Left out, each is picked from the person's id,
+# so the same person always looks the same and two people in a scene rarely match.
+AGES = ["young", "adult", "old"]
+NOSES = ["button", "round", "long", "pointed"]
+FACES = ["round", "oval", "long", "square"]
+FACE_W = {"round": 1.07, "oval": 1.0, "long": 0.93, "square": 1.04}
 
 
 def validate_person(pid: str, p: dict) -> list[str]:
@@ -45,7 +51,8 @@ def validate_person(pid: str, p: dict) -> list[str]:
     if not isinstance(p, dict):
         return [f"cast {pid}: must be an object"]
     checks = [("skin", SKINS), ("hair", HAIRS), ("hair_color", HAIR_COLORS), ("beard", BEARDS), ("hat", HATS), ("outfit", OUTFITS),
-              ("color", COLORS), ("accent", COLORS), ("prop", PROPS), ("size", SIZES)]
+              ("color", COLORS), ("accent", COLORS), ("prop", PROPS), ("size", SIZES), ("age", AGES), ("nose", NOSES),
+              ("face", FACES)]
     for k, allowed in checks:
         if k in p and p[k] not in allowed:
             errs.append(f"cast {pid}: {k} must be one of {sorted(allowed)}")
@@ -76,7 +83,7 @@ class Person(Rig):
         # the history-cartoon look: pale faces, with only a hint of the person's skin tone
         tone = SKINS.get(spec.get("skin", "light"), SKINS["light"])
         warm = tuple(min(255, v * 1.5 + 30) for v in tone)                   # keep the hue, lose the darkness
-        self.skin_rgb = mix((247, 244, 239), warm, 0.3)
+        self.skin_rgb = mix((247, 244, 239), warm, 0.46)                       # 2026-12-01: a little more of the real tone
         self.skin = self.skin_rgb
         self.hand = self.skin_rgb
         self.hair = spec.get("hair", "short")
@@ -96,6 +103,14 @@ class Person(Rig):
             self.hand = (236, 236, 240)
         self.brow_rgb = mix(INK, self.hair_rgb, 0.25) if self.hair not in ("bald", "none") else INK
         self.bare = self.outfit in ("toga", "tunic", "armor")
+        r = random.Random(int(hashlib.sha1(pid.encode()).hexdigest()[:8], 16))
+        dflt_age = "old" if spec.get("hair_color") in ("grey", "white") else ("young" if spec.get("size") == "child" else "adult")
+        self.age = spec.get("age", dflt_age)
+        self.nose = spec.get("nose", r.choice(NOSES))
+        self.face_shape = spec.get("face", r.choice(FACES))
+        self.face_w = FACE_W.get(self.face_shape, 1.0)
+        self.brow_w = r.choice((10, 12, 13, 15)) if self.age != "young" else 10
+        self.cheeks = r.random() < 0.4 or self.age == "young"
 
     # ---------------------------------------------------------------- solid, outlined arms and legs
     def _arm(self, c, side, hx, hy):
@@ -184,14 +199,16 @@ class Person(Rig):
         return a * (1.0 if pose.get("flip", 1.0) >= 0 else -1.0), b
 
     def _head_path(self, hx, hy, r) -> skia.Path:
-        """Egg-shaped head, fuller at the jaw."""
+        """Egg-shaped head, fuller at the jaw. Its width depends on the face shape (round, oval, long, square)."""
         p = skia.Path()
-        top, bot = hy - r * 1.04, hy + r * 1.0
+        fw = getattr(self, "face_w", 1.0)
+        jaw = 0.62 if getattr(self, "face_shape", "oval") != "square" else 0.8
+        top, bot = hy - r * 1.04 * (1.04 if fw < 0.96 else 1.0), hy + r * 1.0 * (1.05 if fw < 0.96 else 1.0)
         p.moveTo(hx, top)
-        p.cubicTo(hx + r * 0.62, top, hx + r * 0.96, hy - r * 0.48, hx + r * 0.98, hy + r * 0.08)
-        p.cubicTo(hx + r * 1.0, hy + r * 0.66, hx + r * 0.62, bot, hx, bot)
-        p.cubicTo(hx - r * 0.62, bot, hx - r * 1.0, hy + r * 0.66, hx - r * 0.98, hy + r * 0.08)
-        p.cubicTo(hx - r * 0.96, hy - r * 0.48, hx - r * 0.62, top, hx, top)
+        p.cubicTo(hx + r * 0.62 * fw, top, hx + r * 0.96 * fw, hy - r * 0.48, hx + r * 0.98 * fw, hy + r * 0.08)
+        p.cubicTo(hx + r * 1.0 * fw, hy + r * 0.66, hx + r * jaw * fw, bot, hx, bot)
+        p.cubicTo(hx - r * jaw * fw, bot, hx - r * 1.0 * fw, hy + r * 0.66, hx - r * 0.98 * fw, hy + r * 0.08)
+        p.cubicTo(hx - r * 0.96 * fw, hy - r * 0.48, hx - r * 0.62 * fw, top, hx, top)
         p.close()
         return p
 
@@ -292,6 +309,51 @@ class Person(Rig):
         if self.hat != "space":
             shape(c, oval(hx - 74, hy + 10, 16, 22), shade(self.skin_rgb, 0.95), w=5)       # ear (back of the head)
         self._cel(c, self._head_path(hx, hy, r), self.skin_rgb, -10, -8, 7)
+
+    # ---------------------------------------------------------------- nose, cheeks and lines (2026-12-01)
+    def _face(self, c, pose):
+        super()._face(c, pose)
+        if self.hat == "space":
+            return
+        turn = pose.get("turn", 0.0)
+        cx = self.face[0] + turn * 20 + pose.get("face_dx", 0.0)
+        cy = self.face[1] + pose.get("face_dy", 0.0)
+        nk = shade(self.skin_rgb, 0.72)
+        nx, ny = cx + 4 + turn * 10, cy + self.mouth_dy * 0.5
+        if self.nose == "button":
+            c.drawPath(oval(nx, ny, 8, 6), fill(shade(self.skin_rgb, 0.86)))
+            arc = skia.Path()
+            arc.moveTo(nx - 7, ny + 3)
+            arc.quadTo(nx, ny + 8, nx + 7, ny + 3)
+            c.drawPath(arc, stroke(nk, 3.5))
+        elif self.nose == "round":
+            shape(c, oval(nx + 2, ny, 13, 11), shade(self.skin_rgb, 0.93), outline=nk, w=3.5)
+        elif self.nose == "long":
+            pth = skia.Path()
+            pth.moveTo(nx - 2, ny - 22)
+            pth.quadTo(nx + 6, ny - 4, nx + 12, ny + 4)
+            pth.quadTo(nx + 4, ny + 10, nx - 4, ny + 6)
+            c.drawPath(pth, stroke(nk, 3.5))
+        else:                                                               # pointed
+            pth = skia.Path()
+            pth.moveTo(nx - 3, ny - 16)
+            pth.lineTo(nx + 14, ny + 5)
+            pth.lineTo(nx - 2, ny + 6)
+            c.drawPath(pth, stroke(nk, 3.5))
+        if self.cheeks:
+            for side in (-1, 1):
+                c.drawPath(oval(cx + side * (self.eye_gap + 10), cy + 26, 14, 8), fill((240, 140, 130), 60))
+        if self.age == "old":                                               # crow's feet and forehead lines
+            for side in (-1, 1):
+                ex = cx + side * (self.eye_gap + 18)
+                for k in (-1, 1):
+                    line(c, ex, cy + k * 4, ex + side * 12, cy + k * 9, nk, 3, 200)
+            for j, w_ in enumerate((34, 26)):
+                y_ = cy - 64 - j * 11
+                arc = skia.Path()
+                arc.moveTo(cx - w_, y_ + 3)
+                arc.quadTo(cx, y_ - 4, cx + w_, y_ + 3)
+                c.drawPath(arc, stroke(nk, 3, 170))
 
     # ---------------------------------------------------------------- hair, beard and hat over the face
     def _after_face(self, c, pose):

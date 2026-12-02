@@ -61,9 +61,11 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
  "cast": {{ "<id>": {{"name": "who they are", "skin": one of {sorted(people.SKINS)}, "hair": one of {people.HAIRS},
             "hair_color": one of {sorted(people.HAIR_COLORS)}, "beard": one of {people.BEARDS}, "hat": one of {people.HATS},
             "outfit": one of {people.OUTFITS}, "color": main colour, "accent": second colour, "prop": one of {people.PROPS},
-            "size": one of {sorted(people.SIZES)} }} }},
+            "size": one of {sorted(people.SIZES)}, "age": one of {people.AGES}, "nose": one of {people.NOSES},
+            "face": one of {people.FACES} }} }},
    colours: {sorted(people.COLORS)}. Dress people as close to the real period as these options allow. At most 6 people.
-   The same person keeps the same design in every shot.
+   The same person keeps the same design in every shot. Give people different "face"/"nose"/"age" so no two look
+   alike (grey or white hair makes someone "old" by default).
  "shots": [ {{
    "id": "short-kebab-id",
    "does": "one sentence: what the viewer SEES happen in this shot",
@@ -94,7 +96,8 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
             For before/after use the SAME view twice. Say "territory" vs "today's state" when they differ.
       {{"type": "outdoor", "sky": one of {sorted(hscenes.SKIES)}, "far": one of {hscenes.FARS}, "ground": one of {sorted(hscenes.GROUNDS)},
         "weather": one of {hscenes.WEATHERS}, "glow": "fire" (orange sky, optional), "props": [PROP, ...]}}
-      {{"type": "indoor", "style": one of {sorted(hscenes.STYLES)}, "floor": one of {sorted(hscenes.FLOORS)}, "props": [PROP, ...]}}
+      {{"type": "indoor", "style": one of {sorted(hscenes.STYLES)}, "floor": one of {sorted(hscenes.FLOORS)},
+        "light": "day"|"candle"|"night" (candle = warm, dark-cornered evening room), "props": [PROP, ...]}}
       PROP = {{"kind": one of {hscenes.PROPS}, "x": 0-1, "depth": "near"|"far", "scale": 0.5-2, "color": colour, "flip": true,
                "lit": true (windows lit, engine running), "size": 0.5-1.5 (fire), "air": height above ground, "rot": degrees,
                "id": "name" (gives the prop a name so prop beats can MOVE it and the camera can follow it as "@name"),
@@ -228,6 +231,9 @@ Alsace, the Low Countries, Tudor England), "city_italian" (Italy, Spain, the Med
 Use the full-body moves when the story calls for them: "dance" (dancing, celebrating for a long time), "cheer_jump" (a big
 win), "collapse" (someone gives out from exhaustion, fainting from shock is "faint"). Add a "crowd" prop (with "cheer": true
 when they celebrate) when the story has onlookers.
+LIGHT (2026-12-01): set the time of day to fit the event: "sky": "dawn"/"dusk" (warm light, long shadows) or "night"
+outdoors, "light": "candle" or "night" indoors. People glance at explosions, flashes and anyone who faints or collapses by
+themselves; give them an explicit "look" only when they should look somewhere else. A "reveal" line gets a slow push-in.
 ACTING: whenever the narrator describes an action, a character or object PERFORMS it: anticipation (expr/look first), the action
 (gesture + prop beat or item), contact, and a visible result (dust, splash, a broken prop, a reaction). Eyes look at what matters
 ("look": "@prop" or the other person). Camera zooms, pushes and sliding people across the floor ("slide_to") are NOT acting:
