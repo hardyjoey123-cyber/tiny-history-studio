@@ -30,5 +30,38 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-01"
+ },
+ "23": {
+  "title": "Vikings Were in Canada in 1021. A Tree Proves It.",
+  "first_line": "Vikings chopped a tree in Canada in exactly the year 1021.",
+  "screen_hook": "VIKINGS BEAT COLUMBUS",
+  "length": "long",
+  "lines": 13,
+  "words": 176,
+  "series": "lost-and-found",
+  "era": "medieval",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-02"
+ },
+ "24": {
+  "title": "Why the Leaning Tower of Pisa Never Fell",
+  "first_line": "This tower started leaning before it was even finished.",
+  "screen_hook": "IT LEANED BEFORE FINISHED",
+  "length": "short",
+  "lines": 10,
+  "words": 121,
+  "series": "plans-went-wrong",
+  "era": "medieval",
+  "extras": [
+   "guess",
+   "mascot",
+   "sequel_of"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-02"
  }
 }

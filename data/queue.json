@@ -307,6 +307,34 @@
    "pid": null,
    "finished": "2026-12-02T08:05:27",
    "output": "Ep 022 - Caesar Crosses the Rubicon"
+  },
+  {
+   "number": 23,
+   "day_key": "2026-12-02#3",
+   "status": "done",
+   "created": "2026-12-02T12:25:22",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-02T12:58:57",
+   "output": "Ep 023 - A Tree Proves Vikings Reached Canada"
+  },
+  {
+   "number": 24,
+   "day_key": "2026-12-02#4",
+   "status": "done",
+   "created": "2026-12-02T12:58:58",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-02T13:18:20",
+   "output": "Ep 024 - The Tower That Leaned Before It Was Finished"
   }
  ],
  "paused": false

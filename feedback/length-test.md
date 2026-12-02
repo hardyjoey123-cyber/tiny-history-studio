@@ -12,6 +12,8 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 19 | long | 72 | - | - | - | Egypt's Tomb Builders Struck When Pay Ran 18 Days Late |
 | 21 | long | 79 | - | - | - | Columbus Packed an Interpreter for China's Great Khan |
 | 22 | long | 73 | - | - | - | Caesar Crossed the Rubicon With Just One Legion |
+| 23 | long | 80 | - | - | - | Vikings Were in Canada in 1021. A Tree Proves It. |
 | 20 | short | 52 | - | - | - | Strasbourg's Cure for Dancing Was More Dancing |
+| 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 
 Not enough to decide yet: wait for at least 4 short and 8 long episodes.
