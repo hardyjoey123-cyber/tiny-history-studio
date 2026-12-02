@@ -433,6 +433,8 @@ Tests: `tests/test_look.py`.
 The writer's FORMAT explains when to use `city_timber` / `city_italian`, the new moves, crowds and whip cuts.
 Not changed: indoor rooms, character designs, captions. The cloud gets this only after a `git push`.
 
+**Calmer hands (same day, Joey: "i dont like how much there hands are moving").** Gesture wiggles in `rigs.GESTURES` are smaller and slower (`flail` was 50° at 5.5 swings a second, now 16° at 1.6; `cheer`, `wave`, `dig`, `dab`, `write` and others cut too; walking arm swing 34 → 24). A new gesture starts lively and settles to 40% of its wiggle after 1.5 s (`HAND_SETTLED`, `HAND_SETTLE_S`; the pose carries `g_age`). `tests/test_look.py` CalmHands keeps every gesture at most 3 swings a second. RENDER_VERSION 20. Side-by-side: `output/Pilots/look-ep020/hands-before-after.mp4`.
+
 ## Shorts Coach (2026-12-01, Joey: "make a agent that works to make my youtube shorts better" -> "Change automatically" + "look online for things that could help")
 
 `toon/coach.py`, once a day at the end of a cloud shift (also `python -m toon coach [now]`; on the PC only in `producer = "pc"` mode).
