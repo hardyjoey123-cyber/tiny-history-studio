@@ -20,12 +20,12 @@ from .draw import INK, WHITE, clamp, ease_back, ease_in_out, ease_out, fill, fon
 from .people import COLORS
 from .scenes import FLOOR_Y, WORLD_H, WORLD_W
 
-HORIZON = 1460
+HORIZON = 1580             # 2026-12-01: was 1460; less bare ground between the people and the town
 INDOOR_DEPTH = 230         # how far the back wall is behind the people standing in a room
 SKIES = {"day": [(110, 180, 236), (206, 232, 246)], "dawn": [(120, 140, 200), (250, 196, 160)], "dusk": [(70, 70, 140), (246, 150, 100)],
          "night": [(16, 20, 54), (44, 52, 100)], "storm": [(70, 76, 92), (140, 146, 156)], "space": [(4, 6, 18), (14, 16, 40)]}
-FARS = ["none", "hills", "mountains", "city_old", "city_modern", "desert", "sea", "forest", "earth"]
-GROUNDS = {"grass": (110, 160, 80), "sand": (226, 196, 140), "snow": (236, 240, 248), "dirt": (150, 112, 74), "cobbles": (150, 146, 140),
+FARS = ["none", "hills", "mountains", "city_old", "city_timber", "city_italian", "city_modern", "desert", "sea", "forest", "earth"]
+GROUNDS = {"grass": (110, 160, 80), "sand": (226, 196, 140), "snow": (236, 240, 248), "dirt": (150, 112, 74), "cobbles": (164, 150, 132),
            "deck": (160, 112, 70), "moon": (170, 170, 176), "ice": (200, 226, 240), "mud": (110, 86, 60)}
 WEATHERS = ["none", "rain", "snow", "fog", "smoke", "embers"]
 STYLES = {"palace": (150, 60, 70), "hall": (120, 104, 90), "room": (190, 160, 120), "workshop": (140, 110, 80), "church": (170, 166, 150),
@@ -175,6 +175,88 @@ def _cloud(c, cx, cy, s, sky, r):
         c.drawPath(d, stroke(hi if sky != "storm" else under, 8 * s, 170))
 
 
+# ---------------------------------------------------------------- painted towns (2026-12-01 look upgrade)
+# Each far town is two rows of houses: the back row taller, hazier and bluer (air between us and it), the front row
+# warmer and clearer. Every place gets its own colours instead of the old grey blocks.
+TOWNS = {
+    "city_old": {"walls": [(214, 196, 164), (196, 172, 140), (226, 214, 186), (184, 164, 146), (204, 186, 170), (170, 150, 128)],
+                 "roofs": [(150, 70, 56), (120, 84, 70), (96, 92, 104), (136, 96, 70)], "spire": 0.18, "timber": 0.0, "pitch": 1.0},
+    "city_timber": {"walls": [(238, 228, 204), (232, 216, 184), (224, 204, 172), (240, 234, 218), (226, 212, 196)],
+                    "roofs": [(172, 72, 52), (150, 62, 46), (124, 72, 62), (160, 92, 60)], "spire": 0.12, "timber": 1.0, "pitch": 1.25},
+    "city_italian": {"walls": [(222, 170, 100), (232, 196, 140), (206, 140, 96), (236, 214, 170), (214, 120, 80), (224, 186, 150)],
+                     "roofs": [(186, 90, 60), (170, 80, 50), (196, 108, 72)], "spire": 0.0, "timber": 0.0, "pitch": 0.45,
+                     "campanile": 0.12, "cypress": 0.35},
+}
+TOWN_FARS = set(TOWNS)
+
+
+def _town_house(c, x, w, h, wall, roof, st, r, night, front):
+    """One town house standing on the horizon: wall, roof, windows (lit at night), timber frame, door on the front row."""
+    base = HORIZON + 40
+    top = HORIZON - h
+    c.drawRect(skia.Rect.MakeLTRB(x, top, x + w, base), fill(wall))
+    c.drawRect(skia.Rect.MakeLTRB(x + w * 0.72, top, x + w, base), fill(shade(wall, 0.86)))        # shadow side
+    rh = w * 0.42 * st["pitch"]
+    c.drawPath(poly([(x - 8, top + 2), (x + w / 2, top - rh), (x + w + 8, top + 2)]), fill(roof))
+    c.drawPath(poly([(x + w / 2, top - rh), (x + w + 8, top + 2), (x + w / 2, top + 2)]), fill(shade(roof, 0.82)))
+    if r.random() < 0.3:                                                    # chimney
+        cx_ = x + w * r.uniform(0.2, 0.7)
+        c.drawRect(skia.Rect.MakeLTRB(cx_, top - rh * 0.8, cx_ + 14, top - rh * 0.3), fill(shade(roof, 0.7)))
+    if st["timber"] and r.random() < 0.85:                                  # half-timbered: dark posts, rails and braces
+        beam = (98, 66, 46) if not night else (40, 30, 30)
+        for bx in (x + 3, x + w / 2 - 3, x + w - 9):
+            c.drawRect(skia.Rect.MakeLTRB(bx, top, bx + 6, base), fill(beam))
+        for yy in range(int(top), int(HORIZON), 46):
+            c.drawRect(skia.Rect.MakeLTRB(x, yy, x + w, yy + 5), fill(beam))
+            c.drawPath(poly([(x + 6, yy + 46), (x + 12, yy + 46), (x + w / 2 - 2, yy + 6), (x + w / 2 - 8, yy + 6)]), fill(beam))
+    win_k = (255, 214, 120) if night else shade(wall, 0.55)
+    for wy in range(int(top + 22), int(HORIZON - 20), 46):
+        for wx in range(int(x + 12), int(x + w - 18), 28):
+            if r.random() < (0.55 if night else 0.75):
+                if st["pitch"] < 0.6:                                       # Italian: arched windows with shutters
+                    c.drawRoundRect(skia.Rect.MakeXYWH(wx, wy, 12, 20), 6, 6, fill(win_k, 230))
+                    c.drawRect(skia.Rect.MakeXYWH(wx - 4, wy, 3, 20), fill((90, 120, 90), 200))
+                else:
+                    c.drawRect(skia.Rect.MakeXYWH(wx, wy, 12, 18), fill(win_k, 230 if night else 200))
+    if front and h > 120:
+        dx = x + w * r.uniform(0.25, 0.55)
+        c.drawRoundRect(skia.Rect.MakeLTRB(dx, HORIZON - 44, dx + 24, base), 8, 8, fill(shade(wall, 0.45)))
+
+
+def _town(c, spec, far, r, night, tint):
+    st = TOWNS[far]
+    for row, (hmin, hmax, haze, gap) in enumerate(((220, 380, 0.5, -20), (140, 260, 0.16, -6))):
+        x = -r.uniform(0, 80)
+        while x < WORLD_W:
+            w = r.uniform(80, 150) if row else r.uniform(100, 170)
+            h = r.uniform(hmin, hmax)
+            wall = r.choice(st["walls"])
+            roof = r.choice(st["roofs"])
+            if night:
+                wall, roof = shade(wall, 0.36), shade(roof, 0.36)
+            wall, roof = tint(wall, haze), tint(roof, haze)
+            if row == 0 and r.random() < st["spire"]:                       # a church spire over the roofs
+                sx = x + w * 0.5
+                k = tint(shade((190, 180, 170), 0.36 if night else 1.0), haze)
+                c.drawRect(skia.Rect.MakeLTRB(sx - 24, HORIZON - h - 160, sx + 24, HORIZON + 40), fill(k))
+                c.drawPath(poly([(sx - 30, HORIZON - h - 160), (sx, HORIZON - h - 330), (sx + 30, HORIZON - h - 160)]),
+                           fill(tint(shade((96, 104, 120), 0.4 if night else 1.0), haze)))
+            if row == 0 and r.random() < st.get("campanile", 0):            # a square bell tower with an open top
+                sx = x + w * 0.5
+                k = tint(shade((214, 168, 120), 0.36 if night else 1.0), haze)
+                c.drawRect(skia.Rect.MakeLTRB(sx - 30, HORIZON - h - 200, sx + 30, HORIZON + 40), fill(k))
+                c.drawRoundRect(skia.Rect.MakeLTRB(sx - 14, HORIZON - h - 186, sx + 14, HORIZON - h - 140), 12, 12, fill(shade(k, 0.5)))
+                c.drawPath(poly([(sx - 36, HORIZON - h - 200), (sx, HORIZON - h - 236), (sx + 36, HORIZON - h - 200)]), fill(tint((176, 86, 56), haze)))
+            _town_house(c, x, w, h, wall, roof, st, r, night, front=row == 1)
+            if row == 1 and r.random() < st.get("cypress", 0):              # tall dark cypress between houses
+                cx_ = x + w + 6
+                k = tint((52, 86, 58) if not night else (20, 32, 26), haze)
+                c.drawPath(oval(cx_, HORIZON - 90, 22, 150), fill(k))
+            x += w + gap + r.uniform(0, 14)
+    c.drawRect(skia.Rect.MakeLTRB(0, HORIZON - 120, WORLD_W, HORIZON + 40),                  # haze where the town meets the ground
+               linear((0, HORIZON - 120), (0, HORIZON + 40), [(*tint((255, 255, 255), 0.0), 0), (*SKIES.get(spec.get("sky", "day"), SKIES["day"])[1], 90)]))
+
+
 def _far(c, spec):
     far = spec.get("far", "hills")
     sky = spec.get("sky", "day")
@@ -182,6 +264,9 @@ def _far(c, spec):
     r = _rnd(spec, 2)
     base = SKIES.get(sky, SKIES["day"])[1]
     tint = lambda k, f=0.35: mix(k, base, f)
+    if far in TOWN_FARS:
+        _town(c, spec, far, r, night, tint)
+        return
     if far == "hills":
         for i, (y, k) in enumerate(((HORIZON - 120, (120, 170, 110)), (HORIZON - 40, (100, 150, 90)))):
             p = skia.Path()
@@ -267,10 +352,10 @@ def _ground(c, spec):
             x = -r.uniform(0, 60)
             while x < WORLD_W:
                 w = h * r.uniform(1.3, 2.0)
-                kk = shade(k, r.uniform(0.86, 1.1))
+                kk = shade(k, r.uniform(0.95, 1.05))
                 c.drawRoundRect(skia.Rect.MakeXYWH(x + 3, y + 2, w - 6, h - 4), h * 0.35, h * 0.35, fill(kk))
-                c.drawRoundRect(skia.Rect.MakeXYWH(x + 3, y + 2, w - 6, h - 4), h * 0.35, h * 0.35, stroke(shade(k, 0.62), 1.5 + 3 * depth, 200))
-                c.drawLine(x + w * 0.25, y + h * 0.3, x + w * 0.6, y + h * 0.25, stroke(shade(k, 1.25), 1 + 3 * depth, 150))
+                c.drawRoundRect(skia.Rect.MakeXYWH(x + 3, y + 2, w - 6, h - 4), h * 0.35, h * 0.35, stroke(shade(k, 0.74), 1 + 1.6 * depth, 120))
+                c.drawLine(x + w * 0.25, y + h * 0.3, x + w * 0.6, y + h * 0.25, stroke(shade(k, 1.15), 1 + 2 * depth, 70))
                 x += w
             y += h
             row += 1
@@ -304,6 +389,11 @@ def _ground(c, spec):
                 kk = shade(k, r.choice([0.75, 0.85, 1.15, 1.25]))
                 line(c, x, y, x + r.uniform(-8, 8) * depth, y - h, kk, 2 + 4 * depth, 200)
     line(c, 0, HORIZON, WORLD_W, HORIZON, shade(k, 0.7), 4, 160)
+    if g not in ("deck", "moon"):
+        haze = SKIES.get(spec.get("sky", "day"), SKIES["day"])[1]
+        c.drawRect(skia.Rect.MakeLTRB(0, HORIZON, WORLD_W, HORIZON + 240), linear((0, HORIZON), (0, HORIZON + 240), [(*haze, 120), (*haze, 0)]))
+    c.drawRect(skia.Rect.MakeLTRB(0, FLOOR_Y + 120, WORLD_W, WORLD_H),
+               linear((0, FLOOR_Y + 120), (0, WORLD_H), [(*shade(k, 0.45), 0), (*shade(k, 0.45), 120)]))
 
 
 def _indoor(c, spec):
@@ -460,20 +550,25 @@ def prop_pos(p: dict, indoor: bool) -> tuple[float, float, float, float]:
     return x, FLOOR_Y - 70, s, 0.0
 
 
-def back(c, spec):
+def back(c, spec, layer: str = "all"):
+    """The still background of a scene. layer "far" = sky + distant town and props, "near" = the ground and the props
+    standing on it (drawn on a transparent canvas), "all" = both (2026-12-01: split so the far layer can move slower)."""
     t = spec.get("type")
     if t == "indoor":
-        _indoor(c, spec)
-        _props(c, spec, None)
+        if layer != "near":
+            _indoor(c, spec)
+            _props(c, spec, None)
         return
-    _sky(c, spec)
-    blur = skia.Paint(ImageFilter=skia.ImageFilters.Blur(5.0, 5.0))      # distant things are softly out of focus
-    c.saveLayer(None, blur)
-    _far(c, spec)
-    _props(c, spec, None, which="far")
-    c.restore()
-    _ground(c, spec)
-    _props(c, spec, None, which="near")
+    if layer in ("all", "far"):
+        _sky(c, spec)
+        blur = skia.Paint(ImageFilter=skia.ImageFilters.Blur(5.0, 5.0))      # distant things are softly out of focus
+        c.saveLayer(None, blur)
+        _far(c, spec)
+        _props(c, spec, None, which="far")
+        c.restore()
+    if layer in ("all", "near"):
+        _ground(c, spec)
+        _props(c, spec, None, which="near")
 
 
 def live(c, t, spec, ctx):
@@ -984,14 +1079,52 @@ def _boat(c, p, t):
     c.restore()
 
 
+CROWD_CLOTHES = [(150, 62, 58), (66, 96, 150), (74, 120, 84), (128, 96, 64), (196, 150, 70), (110, 74, 120), (90, 90, 100)]
+CROWD_SKIN = [(250, 214, 186), (232, 184, 140), (205, 150, 108), (160, 108, 72)]
+CROWD_HAIR = [(40, 34, 40), (110, 72, 44), (234, 196, 112), (160, 160, 168), (140, 60, 40)]
+
+
 def _crowd(c, p, t):
+    """A crowd of little people (2026-12-01: heads, hair, hats and arms; they shift, look about, and cheer with arms up).
+    Two staggered rows, the back row a little smaller and darker."""
     r = random.Random(int(p.get("x", 0.5) * 1000))
-    for i in range(int(p.get("count", 9))):
-        x = -340 + i * 85 + r.uniform(-20, 20)
-        k = r.choice([(70, 60, 80), (90, 70, 60), (60, 80, 100), (100, 60, 60)])
-        b = abs(math.sin(t * (2 + r.random()) + i)) * (18 if p.get("cheer") else 6)
-        c.drawPath(rrect(x - 34, -200 - b, x + 34, 0, 26), fill(k))
-        c.drawCircle(x, -238 - b, 34, fill(k))
+    n = int(p.get("count", 9))
+    cheer = bool(p.get("cheer"))
+    people = []
+    for i in range(n):
+        row = i % 2
+        people.append((row, -340 + i * 85 + r.uniform(-16, 16), r.choice(CROWD_CLOTHES), r.choice(CROWD_SKIN), r.choice(CROWD_HAIR),
+                       r.random(), r.uniform(1.6, 2.6), r.uniform(0, 6.28)))
+    for row, x, k, skin, hair, hat, sp, ph in sorted(people, key=lambda q: -q[0]):
+        s_ = 0.86 if row else 1.0
+        dk = 0.82 if row else 1.0
+        b = abs(math.sin(t * sp + ph)) * (22 if cheer else 4)
+        y0 = -(16 if row else 0) - b
+        c.save()
+        c.translate(x, y0)
+        c.scale(s_, s_)
+        k_, skin_ = shade(k, dk), shade(skin, dk)
+        body = poly([(-36, 0), (-30, -150), (30, -150), (36, 0)])
+        shape(c, body, k_, w=5)
+        up = cheer and math.sin(t * sp * 1.3 + ph) > -0.2                  # arms: up when cheering, else down at the sides
+        for sd in (-1, 1):
+            if up:
+                line(c, sd * 26, -140, sd * 46, -230 - 10 * math.sin(t * 5 + ph + sd), INK, 17)
+                line(c, sd * 26, -140, sd * 46, -230 - 10 * math.sin(t * 5 + ph + sd), k_, 10)
+            else:
+                line(c, sd * 30, -140, sd * 40, -66, INK, 17)
+                line(c, sd * 30, -140, sd * 40, -66, k_, 10)
+        hx = 3 * math.sin(t * 0.7 + ph)                                     # heads turn a little to look about
+        shape(c, oval(hx, -190, 34, 38), skin_, w=5)
+        shape(c, poly([(hx - 34, -196), (hx - 30, -226), (hx, -234), (hx + 30, -226), (hx + 34, -196), (hx + 20, -212), (hx - 20, -212)]),
+              shade(hair, dk), w=4)
+        if hat < 0.35:                                                      # a few hats and caps
+            shape(c, rrect(hx - 30, -236, hx + 30, -216, 8), shade(r.choice(CROWD_CLOTHES), 0.7 * dk), w=4)
+        elif hat < 0.5:
+            shape(c, oval(hx, -228, 38, 12), shade((200, 190, 160), dk), w=4)
+        for ex in (-11, 11):
+            c.drawCircle(hx + ex + 3 * math.sin(t * 0.7 + ph), -190, 4, fill(INK))
+        c.restore()
 
 
 def _campfire(c, p, t):
@@ -1999,7 +2132,7 @@ def screen_effect(c, t, effects, W, H):
 
 
 # ================================================================ the near layer, over the characters
-def front(c, t, spec):
+def front(c, t, spec, bottom: float | None = None):
     if spec.get("type") == "atlas":
         return
     if spec.get("type") == "indoor":
@@ -2008,13 +2141,19 @@ def front(c, t, spec):
         g = spec.get("ground", "grass")
         r = _rnd(spec, 9)
         k = shade(GROUNDS.get(g, (110, 160, 80)), 0.55)
-        for i in range(5):
+        yb = min(WORLD_H, bottom) if bottom else WORLD_H                   # the bottom edge of the screen, in the world
+        c.saveLayer(None, skia.Paint(ImageFilter=skia.ImageFilters.Blur(9.0, 9.0)))   # near the lens: out of focus
+        for i in range(7):
             x = r.uniform(-100, WORLD_W + 100)
             if g in ("grass",):
-                for j in range(6):
-                    line(c, x + j * 14, WORLD_H, x + j * 14 + math.sin(t + j) * 10 - 20, WORLD_H - r.uniform(160, 260), k, 14, 235)
-            elif g not in ("deck",):
-                c.drawCircle(x, WORLD_H - 20, r.uniform(80, 140), fill(k, 235))
+                for j in range(8):
+                    line(c, x + j * 14, yb + 20, x + j * 14 + math.sin(t * 0.8 + j) * 10 - 20, yb - r.uniform(120, 220), shade(k, r.uniform(0.8, 1.2)), 14, 235)
+            elif g in ("cobbles", "dirt", "mud", "sand", "snow", "moon"):
+                kk = shade(GROUNDS.get(g, (150, 146, 140)), r.uniform(0.72, 0.88))
+                rr_ = r.uniform(70, 130)
+                c.drawOval(skia.Rect.MakeXYWH(x - rr_, yb - rr_ * 0.55, rr_ * 2, rr_ * 1.3), fill(kk, 240))
+                c.drawOval(skia.Rect.MakeXYWH(x - rr_ * 0.7, yb - rr_ * 0.5, rr_ * 1.0, rr_ * 0.35), fill(shade(kk, 1.3), 120))
+        c.restore()
     w = spec.get("weather", "none")
     rr = _rnd(spec, 10)
     if w == "rain":
@@ -2043,21 +2182,40 @@ _imgs: dict = {}
 BACK_SCALE = 1.25          # backgrounds are painted once per scene at this resolution, then moved by the camera
 
 
-def back_image(spec: dict) -> skia.Image:
-    key = scene_key(spec)
+PARALLAX = 0.3            # the far layer (sky, distant town) moves this much less than the ground when the camera pans
+
+
+def back_image(spec: dict, layer: str = "all") -> skia.Image:
+    key = scene_key(spec) + layer
     if key not in _imgs:
         surf = skia.Surface(int(WORLD_W * BACK_SCALE), int(WORLD_H * BACK_SCALE))
         c = surf.getCanvas()
+        if layer == "near":
+            c.clear(skia.Color4f(0, 0, 0, 0))
         c.scale(BACK_SCALE, BACK_SCALE)
-        back(c, spec)
+        back(c, spec, layer)
         _imgs[key] = surf.makeImageSnapshot()
-        while len(_imgs) > 4:
+        while len(_imgs) > 8:
             _imgs.pop(next(iter(_imgs)))
     return _imgs[key]
 
 
-def draw_back(c, spec):
-    c.drawImageRect(back_image(spec), skia.Rect.MakeWH(WORLD_W, WORLD_H), skia.SamplingOptions(skia.FilterMode.kLinear))
+def draw_back(c, spec, cam: tuple | None = None):
+    """The background. With the camera (cx, cy, zoom), an outdoor scene's far layer (sky, distant town) is shifted with
+    the camera so it seems farther away than the ground. The shift is limited so the layer's edge never shows; the
+    ground keeps the horizon where it is, so the two always meet."""
+    smp = skia.SamplingOptions(skia.FilterMode.kLinear)
+    if cam is None or spec.get("type") != "outdoor":
+        c.drawImageRect(back_image(spec), skia.Rect.MakeWH(WORLD_W, WORLD_H), smp)
+        return
+    cx, _, z = cam
+    half = 540 / max(z, 0.05)                                            # half the screen width, in world units
+    dx = (cx - WORLD_W / 2) * PARALLAX
+    dx = max(min(dx, cx - half), cx + half - WORLD_W) if half * 2 < WORLD_W else 0.0
+    img = back_image(spec, "far")
+    src = skia.Rect.MakeLTRB(0, 0, img.width(), (HORIZON + 40) * BACK_SCALE)
+    c.drawImageRect(img, src, skia.Rect.MakeLTRB(dx, 0, WORLD_W + dx, HORIZON + 40), smp)
+    c.drawImageRect(back_image(spec, "near"), skia.Rect.MakeWH(WORLD_W, WORLD_H), smp)
 
 
 _post: dict = {}

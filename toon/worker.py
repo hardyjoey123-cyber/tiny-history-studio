@@ -238,6 +238,12 @@ def loop(cfg: dict) -> None:
                 if job:
                     process(job["number"], cfg)
                     continue
+            try:                                                  # Shorts Coach, once a day (toon/coach.py)
+                from . import budget, coach
+                if coach.due():
+                    log.info("coach: %s", coach.run(lambda: budget.take(cfg), cfg))
+            except Exception:
+                log.error("coach: %s", traceback.format_exc())
             if time.time() - last_clean > 86400:
                 cleanup(cfg)
                 last_clean = time.time()

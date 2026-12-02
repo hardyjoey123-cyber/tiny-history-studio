@@ -16,6 +16,7 @@
   restart             stop the running studio, wait for it, and start the updated version
   connect-youtube     one-time: let the studio read the channel's watch-time numbers (read-only, free)
   analytics           fetch watch-time numbers now (feedback/youtube-studio.csv)
+  coach [now]         the Shorts Coach: numbers + online advice -> lessons the writer follows (feedback/coach-report.md)
   same-age <A> <B> [hours]  compare two groups of episodes (comma lists, e.g. 20,21 22,23) at the same age on
                       stayed-to-watch and average % viewed (default 48 h)
 """
@@ -81,6 +82,13 @@ def main(argv: list[str]) -> int:
     if cmd == "open":
         import webbrowser
         webbrowser.open(f"http://127.0.0.1:{paths.config()['server']['port']}")
+        return 0
+    if cmd == "coach":                       # coach [now]: once a day by itself (cloud shift); "now" runs it again today
+        from . import budget, coach
+        cfg = paths.config()
+        say(coach.run(lambda: budget.take(cfg), cfg, force="now" in argv))
+        if coach.REPORT.exists():
+            say(coach.REPORT.read_text(encoding="utf-8"))
         return 0
     if cmd == "experiment":
         from . import experiment

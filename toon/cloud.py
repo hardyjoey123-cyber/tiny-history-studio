@@ -93,6 +93,11 @@ def run() -> int:
         log.info("analytics: %s", analytics.refresh())
     except Exception as e:
         log.warning("analytics failed: %s", e)
+    try:                                             # once a day: the Shorts Coach turns numbers + online advice into writer lessons
+        from . import coach
+        log.info("coach: %s", coach.run(lambda: budget.take(cfg), cfg))
+    except Exception as e:
+        log.error("coach failed: %s\n%s", e, traceback.format_exc())
     try:                                             # Sundays: the week's Shorts joined into one long video (toon/weekly.py)
         from . import weekly
         weekly.make()

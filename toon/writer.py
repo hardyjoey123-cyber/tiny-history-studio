@@ -120,7 +120,7 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
       "set": {{"alarm": true}} and/or the effect "alarm" (red light pulsing + beeping). On the Moon: ground "moon", sky "space",
       far "earth", props "moon_lander", "crater", "boulder". Never put astronauts in a wooden "cabin" (that is a ship's cabin).   a ship/boat with an "id" sinks below a waterline when its "air" goes negative
    "label": {{"text": "Pudding Lane", "sub": "2 September 1666"}}   date and place, shown briefly over the action
-   "transition": "cut" (default) | "fade" | "flash"   use fade/flash only for a real jump in time
+   "transition": "cut" (default) | "fade" | "flash" | "whip"   fade/flash only for a real jump in time; "whip" (a fast sideways smear) at most 1-2 times an episode, on the big turn
    "place": [{{"who": cast id, "x": 0-1, "facing": "left"|"right", "expr": ..., "gesture": ..., "look": ..., "hold": PROP}}]
             keep people at least 0.3 apart; map scenes have no people
    "things": [{{"id": "stone", "kind": one of {sorted(THING_KINDS)}, "x": 0-1, "air": height above ground (90 = on a table/altar)}}]
@@ -223,6 +223,11 @@ FRAMING: wide shots establish the place or the scale; cut close when a hand, an 
 react with eyes, hands and posture. Keep the important action in the middle of the frame, clear of the captions (lower
 third) and the Shorts buttons (right edge). Hold each shot long enough to SEE the result (about 1 s after it lands) before
 cutting. Leave out background details and props that do not help tell the story.
+PLACE AND BODY (2026-12-01): pick the "far" town that fits the place: "city_timber" (half-timbered towns: Germany, France's
+Alsace, the Low Countries, Tudor England), "city_italian" (Italy, Spain, the Mediterranean), "city_old" (other old towns).
+Use the full-body moves when the story calls for them: "dance" (dancing, celebrating for a long time), "cheer_jump" (a big
+win), "collapse" (someone gives out from exhaustion, fainting from shock is "faint"). Add a "crowd" prop (with "cheer": true
+when they celebrate) when the story has onlookers.
 ACTING: whenever the narrator describes an action, a character or object PERFORMS it: anticipation (expr/look first), the action
 (gesture + prop beat or item), contact, and a visible result (dust, splash, a broken prop, a reaction). Eyes look at what matters
 ("look": "@prop" or the other person). Camera zooms, pushes and sliding people across the floor ("slide_to") are NOT acting:
@@ -610,6 +615,15 @@ def feedback_summary() -> str:
     return "\n".join(lines)
 
 
+def coach_text(number: int) -> str:
+    """The Shorts Coach's current lessons (toon/coach.py, 2026-12-01). Never stops the writer if the file is damaged."""
+    try:
+        from . import coach
+        return coach.prompt_text(number)
+    except Exception:
+        return ""
+
+
 def continuity() -> dict:
     return paths.read_json(paths.SERIES / "continuity.json", None) or {"episodes": []}
 
@@ -758,6 +772,7 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
         "SERIES BIBLE\n" + bible_text(),
         covered_text(c),
         feedback_summary(),
+        coach_text(number),
         "EVENT TO TELL: " + (json.dumps(idea, ensure_ascii=False) if idea else "choose a famous, surprising real event not covered yet"),
         format_text(length),
         "EXAMPLE OF A FINISHED SCRIPT (the approved pilot; match its storytelling, acting and framing, not its topic):\n" + json.dumps(pilot, ensure_ascii=False),
@@ -922,5 +937,11 @@ def write_episode(number: int, take_budget, allow_reserve: bool = True) -> dict:
             script["_notes"] = f"Used a ready-made script because: {reason}"
     if script is None:
         raise WriterUnavailable(reason or "no script could be written")
+    try:                                                         # what the Shorts Coach compares later (toon/coach.py)
+        from . import coach
+        script["_coach"] = coach.stamp(number)
+        coach.record(number, script)
+    except Exception as e:
+        log.warning("coach record: %s", e)
     paths.write_json(paths.ep_dir(number) / "script.json", script)
     return script

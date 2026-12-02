@@ -65,40 +65,44 @@ _REST = ("p", 14, 0.93, 2, 0.5, 0)
 GESTURES = {
     "rest": (_REST, ("p", 14, 0.93, 2, 0.5, 1.5)),
     "hips": (("a", "hip", 0, 0, 0), ("a", "hip", 0, 0, 0)),
-    "point": (_REST, ("p", 98, 1.0, 2, 1.5, 0)),
-    "point_up": (("a", "hip", 0, 0, 0), ("p", 168, 1.0, 3, 2.0, 0)),
-    "point_down": (_REST, ("p", 48, 1.0, 2, 1.5, 0)),
+    "point": (_REST, ("p", 98, 1.0, 1, 0.6, 0)),
+    "point_up": (("a", "hip", 0, 0, 0), ("p", 168, 1.0, 1.5, 0.6, 0)),
+    "point_down": (_REST, ("p", 48, 1.0, 1, 0.6, 0)),
     "shrug": (("p", 100, 0.72, 2, 1, 0), ("p", 100, 0.72, 2, 1, 0)),
-    "wave": (_REST, ("p", 152, 0.95, 22, 3.2, 0)),
-    "cheer": (("p", 158, 1.0, 10, 4.0, 0), ("p", 158, 1.0, 10, 4.0, 1.6)),
+    "wave": (_REST, ("p", 152, 0.95, 16, 1.8, 0)),
+    "cheer": (("p", 158, 1.0, 5, 1.4, 0), ("p", 158, 1.0, 5, 1.4, 1.6)),
     "facepalm": (_REST, ("a", "eyes", 40, -46, 0)),           # hand pressed to the temple, beside the eye (never over it)
     "think": (("a", "hip", 0, 0, 0), ("a", "chin", 0, 0, 0)),
     "cover_eyes": (("a", "eyes", 0, 0, 0), ("a", "eyes", 0, 0, 0)),
     "gasp": (("a", "cheek", 0, 0, 0), ("a", "cheek", 0, 0, 0)),
-    "tremble": (("a", "cheek", 0, 10, 5), ("a", "cheek", 0, 10, 5)),
+    "tremble": (("a", "cheek", 0, 10, 2.5), ("a", "cheek", 0, 10, 2.5)),
     "plead": (("a", "chest", 8, 0, 0), ("a", "chest", -8, 0, 0)),
     "cross": (("a", "chest", 60, 20, 0), ("a", "chest", -60, 20, 0)),
-    "reach": (("p", 80, 0.8, 4, 2, 0), ("p", 100, 1.0, 4, 2, 1)),
-    "flail": (("p", 135, 1.0, 50, 5.5, 0), ("p", 135, 1.0, 50, 5.5, 2.4)),
+    "reach": (("p", 80, 0.8, 2, 0.8, 0), ("p", 100, 1.0, 2, 0.8, 1)),
+    "flail": (("p", 135, 1.0, 16, 1.6, 0), ("p", 135, 1.0, 16, 1.6, 2.4)),
     "present": (("a", "hip", 0, 0, 0), ("p", 82, 0.92, 2, 1, 0)),
     "thumbs_up": (_REST, ("p", 112, 0.8, 2, 1, 0)),
     "droop": (("p", 4, 1.0, 1, 0.4, 0), ("p", 4, 1.0, 1, 0.4, 1)),
     # working with things (added 2026-11-28): the arms do what the narrator says
-    "hammer": (("p", 70, 0.85, 2, 1, 0), ("p", 118, 0.95, 34, 2.4, 0)),       # front arm swings up and down
-    "squeeze": (_REST, ("p", 64, 0.62, 3, 5.0, 0)),                            # front hand forward, squeezing
+    "hammer": (("p", 70, 0.85, 2, 1, 0), ("p", 118, 0.95, 26, 1.4, 0)),       # front arm swings up and down
+    "squeeze": (_REST, ("p", 64, 0.62, 2, 1.5, 0)),                            # front hand forward, squeezing
     "hold_out": (("p", 86, 0.95, 2, 1, 0), ("p", 90, 1.0, 2, 1, 0.8)),        # both arms forward: steadying, carrying
-    "grab_high": (("p", 128, 1.0, 6, 3, 0), ("p", 134, 1.0, 6, 3, 1.3)),     # both arms up and forward: catching, holding on
+    "grab_high": (("p", 128, 1.0, 3, 1.2, 0), ("p", 134, 1.0, 3, 1.2, 1.3)),     # both arms up and forward: catching, holding on
     "toss": (("a", "hip", 0, 0, 0), ("p", 150, 0.9, 0, 0, 0)),               # front hand flicked up
-    "push": (("p", 76, 1.0, 3, 2, 0), ("p", 80, 1.0, 3, 2, 0.7)),            # both arms out low and forward
-    "dig": (("p", 40, 0.95, 26, 1.6, 0), ("p", 46, 1.0, 26, 1.6, 0.4)),       # both arms down working the ground
+    "push": (("p", 76, 1.0, 2, 1, 0), ("p", 80, 1.0, 2, 1, 0.7)),            # both arms out low and forward
+    "dig": (("p", 40, 0.95, 20, 1.1, 0), ("p", 46, 1.0, 20, 1.1, 0.4)),       # both arms down working the ground
     "shade_eyes": (_REST, ("a", "eyes", 26, -52, 0)),                         # looking far away
     "sneak": (("p", 62, 0.62, 3, 1.4, 0), ("p", 74, 0.66, 3, 1.4, 1.2)),      # hands up and close, creeping
-    "wipe_brow": (_REST, ("a", "eyes", 6, -66, 6)),                           # back of the hand across the forehead
-    "wring": (("a", "chest", 22, 26, 6), ("a", "chest", -22, 26, 6)),         # hands twisting together: nerves
+    "wipe_brow": (_REST, ("a", "eyes", 6, -66, 3)),                           # back of the hand across the forehead
+    "wring": (("a", "chest", 22, 26, 3), ("a", "chest", -22, 26, 3)),         # hands twisting together: nerves
     # 2026-11-30: work at a desk or a press
-    "write": (("p", 64, 0.72, 2, 0.6, 0), ("p", 58, 0.78, 5, 9.0, 0)),        # back hand steadies the page, front hand scribbles
-    "dab": (("p", 66, 0.9, 16, 4.2, 0), ("p", 70, 0.95, 16, 4.2, 0)),         # both hands dab ink balls onto the type
+    "write": (("p", 64, 0.72, 2, 0.6, 0), ("p", 58, 0.78, 3, 3.0, 0)),        # back hand steadies the page, front hand scribbles
+    "dab": (("p", 66, 0.9, 10, 1.8, 0), ("p", 70, 0.95, 10, 1.8, 0)),         # both hands dab ink balls onto the type
 }
+
+
+HAND_SETTLED = 0.4      # a held gesture keeps only 40% of its wiggle
+HAND_SETTLE_S = 1.5     # seconds a new gesture takes to settle
 
 
 class Rig:
@@ -119,12 +123,13 @@ class Rig:
     scale = 1.0
 
     # ---- arms
-    def hand_pos(self, side: int, gesture: str, t: float):
+    def hand_pos(self, side: int, gesture: str, t: float, calm: float = 1.0):
+        """calm < 1 shrinks the gesture's own wiggle (2026-12-01: Joey found the hands moved too much)."""
         spec = GESTURES.get(gesture, GESTURES["rest"])[0 if side < 0 else 1]
         sx, sy = side * self.shoulder[0], self.shoulder[1]
         if spec[0] == "p":
             _, ang, reach, amp, hz, ph = spec
-            a = math.radians(ang + amp * math.sin(t * hz * 2 * math.pi + ph + (0.7 if side < 0 else 0)))
+            a = math.radians(ang + amp * calm * math.sin(t * hz * 2 * math.pi + ph + (0.7 if side < 0 else 0)))
             return sx + side * math.sin(a) * self.arm_len * reach, sy + math.cos(a) * self.arm_len * reach
         _, anchor, dx, dy, jit = spec
         fx, fy = self.face
@@ -138,8 +143,8 @@ class Rig:
             x, y = side * self.half_w * 0.86, self.hip_y
         else:  # chest
             x, y = side * 20, self.chest_y
-        jx = math.sin(t * 31 + side) * jit
-        jy = math.cos(t * 27 + side * 2) * jit
+        jx = math.sin(t * 31 + side) * jit * calm
+        jy = math.cos(t * 27 + side * 2) * jit * calm
         return x + dx + jx, y + dy + jy
 
     def _arm(self, c, side, hx, hy):
@@ -283,15 +288,17 @@ class Rig:
         ov = pose.get("hands") or (None, None)
         ok = pose.get("hands_k", 1.0)
         sw_ph, sw_amp = pose.get("swing", (0.0, 0.0))
+        age = pose.get("g_age", 9.0)                              # a gesture is lively when it starts, then settles
+        calm_b = HAND_SETTLED + (1 - HAND_SETTLED) * max(0.0, 1 - age / HAND_SETTLE_S)
         out = []
         for i, side in enumerate((-1, 1)):
-            ax, ay = self.hand_pos(side, pose.get("ga", "rest"), t)
-            bx, by = self.hand_pos(side, pose.get("gb", "rest"), t)
+            ax, ay = self.hand_pos(side, pose.get("ga", "rest"), t, HAND_SETTLED)
+            bx, by = self.hand_pos(side, pose.get("gb", "rest"), t, calm_b)
             hx, hy = lerp(ax, bx, mixg), lerp(ay, by, mixg)
             hy -= pose.get("env", 0.0) * 10                       # hands lift a little with the voice
             if sw_amp:                                            # arms swing against the legs while walking
                 a = sw_ph + (0.0 if side > 0 else math.pi)
-                hx += math.sin(a) * 34 * sw_amp
+                hx += math.sin(a) * 24 * sw_amp
                 hy -= abs(math.cos(a)) * 6 * sw_amp
             back, front = pose.get("reach", (1e9, 1e9))
             hx = min(hx, front) if hx > 0 else max(hx, -back)     # never reach into a neighbour

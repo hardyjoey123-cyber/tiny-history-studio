@@ -309,7 +309,33 @@ def draw_frame(c: skia.Canvas, tl: dict, t: float, info: dict | None = None, ove
     if ph and t >= ph["t"]:
         _draw_photo(c, tl, sh, t, ph, info, overlays)
         return
+    w, d = whip_at(tl, sh, t)
+    if w <= 0.001:
+        _draw_world(c, tl, sh, t, info, overlays)
+        return
+    # whip pan (2026-12-01): the picture smears sideways out of the old shot and settles into the new one
+    c.saveLayer(None, skia.Paint(ImageFilter=skia.ImageFilters.Blur(110 * w, 3 * w)))
+    c.translate(W / 2, H / 2)
+    c.scale(1 + 0.3 * w, 1 + 0.3 * w)
+    c.translate(-W / 2 + d * 380 * w, -H / 2)
     _draw_world(c, tl, sh, t, info, overlays)
+    c.restore()
+
+
+WHIP_IN, WHIP_OUT = 0.22, 0.16     # seconds of smear into a whip shot, and out of the shot before it
+
+
+def whip_at(tl: dict, sh: dict, t: float) -> tuple[float, int]:
+    """(strength 0-1, direction) of a whip pan at time t: rising at the end of the shot before a "whip" shot, falling
+    at the start of the whip shot. The picture travels right-to-left (direction -1) out, and arrives from the right."""
+    if sh.get("transition") == "whip" and sh["index"] > 0 and t - sh["t0"] < WHIP_IN:
+        return 1 - ease_out(clamp((t - sh["t0"]) / WHIP_IN)), 1
+    shots = tl.get("shots") or []
+    nxt = shots[sh["index"] + 1] if sh["index"] + 1 < len(shots) else None
+    if nxt and nxt.get("transition") == "whip" and sh["t1"] - t < WHIP_OUT:
+        u = 1 - clamp((sh["t1"] - t) / WHIP_OUT)
+        return u * u, -1
+    return 0.0, 0
 
 
 def _draw_photo(c, tl, sh, t, ph, info, overlays):
@@ -369,6 +395,7 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
     machines.operate(tl, sh, t, poses, ctx)                                # hands on a machine's handle, body in the work
     cam = camera_at(tl, sh, t, poses)
     cx, cy, z = cam
+    light = light_side(spec)
     c.save()
     c.translate(W / 2, H / 2)
     c.scale(z, z)
@@ -376,7 +403,7 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
     if spec.get("type") == "atlas":                                        # the map is the stage (2026-11-30)
         atlas.draw(c, t, sh)
     else:
-        hscenes.draw_back(c, spec)
+        hscenes.draw_back(c, spec, cam)
     hscenes.live(c, t, spec, ctx)
     for p in poses.values():                                              # contact shadows
         k = 1 / (1 + p["lift"] / 160)
@@ -401,10 +428,16 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
         c.save()
         if p.get("seated"):                                               # a passenger shows only above the car's sill
             c.clipRect(skia.Rect.MakeLTRB(-1e5, -1e5, 1e5, p["y"] - 120 * p["scale"]))
+        box = person_box(p)
+        c.saveLayer(box, None)
+        c.save()
         c.translate(p["x"], p["y"] - p["lift"])
         fl = p["flip"]
         c.scale(p["scale"] * (1 if fl >= 0 else -1) * max(abs(fl), 0.4), p["scale"])   # turns snap through the middle
         CAST[p["who"]].draw(c, p)
+        c.restore()
+        shade_person(c, box, light)
+        c.restore()
         c.restore()
     for it in its:
         if it.get("who") in poses:
@@ -442,9 +475,11 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
     c.translate(W / 2, H / 2)
     c.scale(zf, zf)
     c.translate(-(cx - (cx - 800) * 0.15), -cy)
-    hscenes.front(c, t, spec)
+    hscenes.front(c, t, spec, bottom=cy + H / 2 / zf)
     c.restore()
     hscenes.screen_effect(c, t, sh.get("effects"), W, H)
+    mood_grade(c, tl, t)
+    reveal_glow(c, tl, t)
     for ov in sh.get("overlays") or []:                                    # a paper close-up fills the screen
         if ov["kind"] == "document":
             atlas.draw_document(c, ov, t, W, H)
@@ -455,6 +490,78 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
             ex, ey = to_screen(cam, p["x"], p["y"] - p["lift"] - rig.height * p["scale"] - 50)
             draw_emote(c, p["emote"][0], ex + 60 * z * p["facing"], ey, p["emote"][1], z)
     _overlays(c, tl, sh, t, info, overlays, cam, poses)
+
+
+# ---------------------------------------------------------------- light and colour (2026-12-01 look upgrade)
+SHADE_DARK = (34, 26, 58)
+RIM = (255, 238, 196)
+# colour of each music mood, laid over the picture with a soft-light blend (alpha 0-255)
+MOOD_TINT = {"tense": ((52, 84, 150), 70), "sad": ((104, 116, 150), 66), "mystery": ((96, 84, 156), 48),
+             "epic": ((255, 186, 104), 46), "bouncy": ((255, 226, 160), 34), "warm": ((255, 210, 150), 34)}
+MOOD_FADE = 0.8           # seconds to blend from one mood's colour to the next
+
+
+def light_side(spec: dict) -> int:
+    """Which side the light comes from (+1 = right). The day sun is drawn on the right; at dusk it sets on the left."""
+    return -1 if spec.get("sky") == "dusk" else 1
+
+
+def person_box(p: dict) -> skia.Rect:
+    rig = CAST[p["who"]]
+    s_ = p["scale"]
+    top = p["y"] - p["lift"] - (rig.height + 140) * s_
+    return skia.Rect.MakeLTRB(p["x"] - rig.half_w * 2.4 * s_, top, p["x"] + rig.half_w * 2.4 * s_, p["y"] - p["lift"] + 40 * s_)
+
+
+def shade_person(c, box: skia.Rect, light: int, night: bool = False) -> None:
+    """Over the character just drawn (inside its own layer): a cel-style shadow on the side away from the light and a
+    thin warm rim on the lit side. kSrcATop keeps it inside the drawing, outlines included."""
+    mid, half = (box.left() + box.right()) / 2, (box.right() - box.left()) / 4.8 * 1.15   # the body, not the whole box
+    a, b = (mid - half, mid + half) if light > 0 else (mid + half, mid - half)   # a = the dark side
+    pt = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(a, 0), skia.Point(b, 0)],
+                    [skia.Color(*SHADE_DARK, 96), skia.Color(*SHADE_DARK, 84), skia.Color(*SHADE_DARK, 0), skia.Color(*SHADE_DARK, 0),
+                     skia.Color(*RIM, 0), skia.Color(*RIM, 64)], [0.0, 0.36, 0.44, 0.62, 0.8, 1.0]))
+    pt.setBlendMode(skia.BlendMode.kSrcATop)
+    c.drawRect(box, pt)
+
+
+def mood_at(tl: dict, t: float) -> list[tuple[str, float]]:
+    """[(mood, weight)] of the music at time t, cross-faded over MOOD_FADE seconds at each change."""
+    marks = tl.get("music") or []
+    cur, prev, t_change = None, None, -1e9
+    for mt, m in marks:
+        if mt > t:
+            break
+        if m != cur:
+            prev, cur, t_change = cur, m, mt
+    if cur is None:
+        return []
+    k = clamp((t - t_change) / MOOD_FADE)
+    return [(cur, k)] + ([(prev, 1 - k)] if prev and k < 1 else [])
+
+
+def mood_grade(c, tl: dict, t: float) -> None:
+    for m, w in mood_at(tl, t):
+        if m in MOOD_TINT and w > 0.01:
+            k, a = MOOD_TINT[m]
+            pt = fill(k, a * w)
+            pt.setBlendMode(skia.BlendMode.kSoftLight)
+            c.drawRect(skia.Rect.MakeWH(W, H), pt)
+
+
+def reveal_glow(c, tl: dict, t: float) -> None:
+    """A warm glow that blooms behind the action while a reveal line is spoken, then settles."""
+    for ln in tl.get("lines") or []:
+        if ln.get("tone") != "reveal":
+            continue
+        u = t - ln["t0"]
+        if -0.15 <= u <= 2.4:
+            k = clamp((u + 0.15) / 0.35) * (1 - clamp((u - 1.4) / 1.0))
+            pt = skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(W / 2, H * 0.42), 980,
+                            [skia.Color(255, 222, 150, int(120 * k)), skia.Color(255, 200, 120, int(40 * k)), skia.Color(255, 200, 120, 0)],
+                            [0.0, 0.55, 1.0]))
+            pt.setBlendMode(skia.BlendMode.kScreen)
+            c.drawRect(skia.Rect.MakeWH(W, H), pt)
 
 
 def draw_label(c, label: dict, u: float):

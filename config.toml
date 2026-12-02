@@ -63,6 +63,12 @@ extra_channels = []       # the same video as a Reel/TikTok at the same time (20
                           # Tiny History as "instagram:<id>", "facebook:<id>" or "tiktok:<id>". NEVER the TikTok already in
                           # Buffer (clutchclipsdaily4 = the clips account). Buffer's free plan allows 3 channels; all 3 are used.
 
+[coach]
+# Shorts Coach (added 2026-12-01, Joey: "Change automatically" + "look online for things that could help").
+# Once a day: reads the Shorts' numbers, searches the web for current Shorts advice, and rewrites the lessons the writer
+# follows (feedback/coach.json; Joey's summary: feedback/coach-report.md). 1 AI call a day from max_calls_per_day.
+enabled = true
+
 [cloud]
 # Who makes and posts the episodes (added 2026-11-28).
 #   "pc"     = this computer (the studio started by Windows)

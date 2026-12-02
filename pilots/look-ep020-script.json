@@ -1,0 +1,1042 @@
+{
+ "number": 20,
+ "title": "The Dancing Plague of 1518",
+ "yt_title": "Strasbourg's Cure for Dancing Was More Dancing",
+ "title_options": [
+  "Hundreds Danced for Days in 1518. Why?",
+  "Strasbourg's Cure for Dancing Was More Dancing",
+  "In 1518, a City Hired Musicians to Cure Dancing"
+ ],
+ "title_reason": "It states the paradox (the cure was the problem) in a few words and makes people want to know how it turned out. Option 1 is vaguer, and option 3 gives the twist away less sharply.",
+ "event": "The dancing plague of 1518",
+ "date": "July 1518",
+ "place": "Strasbourg",
+ "era": "early-modern",
+ "question": "When a woman dances for days and dozens of people join her, what do you do? Strasbourg's answer was to hire a band.",
+ "story": {
+  "want": "Strasbourg's council wants the dancing in its streets to stop.",
+  "problem": "Dozens of people are dancing for days and nobody knows why; doctors blame hot blood.",
+  "attempt": "The council opens guildhalls, builds a stage and hires musicians so the dancers can dance it out.",
+  "turn": "It backfires: the crowd grows to as many as 400.",
+  "second_complication": "The council reverses itself, bans public music and dancing, and sends the dancers to a shrine in red shoes.",
+  "result": "By early September the outbreak fades, and its cause is still debated."
+ },
+ "payoff": "The city hired a band to cure a dance craze, and the craze grew from 34 dancers to as many as 400; the first fix made it worse.",
+ "series": "strange-solutions",
+ "part": 0,
+ "next_part": "",
+ "end_question": "WOULD YOU HAVE HIRED A BAND?",
+ "comment_question": "The council hired musicians to cure the dancing. Would you have tried it, or done something else?",
+ "hooks": [
+  "In July 1518, a woman danced in a Strasbourg street for days.",
+  "A city once hired a band to cure a dance craze.",
+  "In 1518, as many as 400 people couldn't stop dancing.",
+  "Strasbourg's doctors blamed the dancing on hot blood.",
+  "Strasbourg built a stage for people who couldn't stop dancing."
+ ],
+ "hook_line": "In July 1518, a woman danced in a Strasbourg street for days.",
+ "hook_reason": "We can see it in the first second (a woman dancing alone on a street), it names the date and place, it raises the question of why, and the ending calls back to it. It is documented in the main accounts. The band hook is kept as the final line.",
+ "hook": "SHE DANCED FOR DAYS",
+ "rehooks": [
+  3,
+  5,
+  6,
+  7,
+  9
+ ],
+ "comic_beat": "Line 6: the mayor's jaw drops as the crowd swells and his hat slips off; the joke is the officials' plan, not the dancers.",
+ "guess": {
+  "line": 3,
+  "answer_line": 6,
+  "text": "GUESS HOW MANY?"
+ },
+ "mascot": {
+  "line": 6,
+  "mood": "gasp"
+ },
+ "premise": "In July 1518 a woman began dancing in a Strasbourg street and kept going for days. The city's answer was to build a stage and hire musicians, which made things worse.",
+ "logline": "Strasbourg's cure for a dancing craze was to hire a band. It grew to as many as 400.",
+ "summary": "July 1518, Strasbourg. A woman (Frau Troffea) dances for days; about 34 join in a week. Doctors blame natural 'hot blood'. The council opens guildhalls, builds a stage and hires musicians to help the dancers burn it out. It backfires, with as many as 400 involved. The council then bans public music and dancing and sends dancers to the shrine of St Vitus at Saverne in red shoes. It fades by early September. The cause is still debated; historian John Waller suspects stress-driven mass psychogenic illness after famine and disease.",
+ "facts": [
+  "In July 1518 an outbreak of compulsive dancing began in Strasbourg, then a free imperial city of the Holy Roman Empire.",
+  "It began with a woman, called Frau Troffea in the sources, who danced in a street for days.",
+  "Within about a week, about 34 people had joined her.",
+  "Historians estimate that as many as about 400 people were caught up in it within roughly a month.",
+  "Physicians consulted by the council ruled out supernatural and astrological causes and blamed natural 'hot blood'.",
+  "The authorities thought the dancers should dance it out, so they opened guildhalls, built a stage and hired musicians.",
+  "The outbreak grew after this.",
+  "The authorities then banned public music and dancing.",
+  "Dancers were taken to a shrine of St Vitus at Saverne, where they were given red shoes.",
+  "The outbreak faded by early September 1518.",
+  "The cause is still unknown; historian John Waller suggests mass psychogenic illness brought on by extreme stress.",
+  "Strasbourg's region had suffered famine, disease and high grain prices in the years before 1518.",
+  "The ergot-poisoning explanation has been proposed but is widely doubted by historians."
+ ],
+ "sources": [
+  {
+   "claim": "Outbreak in Strasbourg July 1518, Frau Troffea, 34 in a week, up to about 400 in a month, hot blood diagnosis, stage and musicians, ban and shrine at Saverne, end in September",
+   "source": "Encyclopaedia Britannica, 'Dancing plague of 1518'",
+   "url": "https://www.britannica.com/event/dancing-plague-of-1518"
+  },
+  {
+   "claim": "Same details, council response, red shoes, hardship and theories (ergot doubted)",
+   "source": "Wikipedia, 'Dancing plague of 1518' (citing contemporary chronicles and John Waller)",
+   "url": "https://en.wikipedia.org/wiki/Dancing_plague_of_1518"
+  },
+  {
+   "claim": "Mass psychogenic illness explanation, stress and hardship in Strasbourg",
+   "source": "John Waller, 'In a spin: the mysterious dancing epidemic of 1518', Endeavour 32(3), 2008; and 'A Time to Dance, a Time to Die' (Icon Books, 2009)",
+   "url": "https://doi.org/10.1016/j.endeavour.2008.06.001"
+  },
+  {
+   "claim": "Overview of the dancing plague, council response and shrine",
+   "source": "History.com, 'The Dancing Plague of 1518'",
+   "url": "https://www.history.com/news/dancing-plague-1518-strasbourg"
+  }
+ ],
+ "reconstructed": [
+  "All faces, costumes, gestures and positions are cartoon reconstructions; the sources give no details of how the dancers moved or looked.",
+  "The council meeting, who spoke and who proposed hiring musicians are staged; the sources say only that the authorities decided it.",
+  "Troffea is shown dancing alone on an empty street at first; the exact place and time of day are not recorded.",
+  "The musician is drawn as a fiddler; the instruments used are not specified here.",
+  "The crowd is a drawn crowd, not a count; the numbers (34, up to 400) are historians' estimates from chronicle accounts.",
+  "The shrine scene is simplified; the red shoes and shrine are documented but not how they were handed out.",
+  "The mayor's hat slipping off is a staged joke."
+ ],
+ "music": "bouncy",
+ "hashtags": [
+  "#dancingplague",
+  "#1518",
+  "#strasbourg"
+ ],
+ "pronounce": {
+  "Troffea": "TROFF-ee-uh",
+  "Strasbourg": "STRAZZ-boorg",
+  "Saverne": "sah-VAIRN",
+  "Vitus": "VY-tus"
+ },
+ "cast": {
+  "troffea": {
+   "name": "Frau Troffea",
+   "skin": "fair",
+   "hair": "bun",
+   "hair_color": "brown",
+   "beard": "none",
+   "hat": "headscarf",
+   "outfit": "dress",
+   "color": "maroon",
+   "accent": "cream",
+   "prop": "none",
+   "size": "normal"
+  },
+  "dancer": {
+   "name": "A townsman who joins in",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "stubble",
+   "hat": "cap",
+   "outfit": "tunic",
+   "color": "green",
+   "accent": "tan",
+   "prop": "none",
+   "size": "normal"
+  },
+  "mayor": {
+   "name": "A city councillor",
+   "skin": "fair",
+   "hair": "short",
+   "hair_color": "grey",
+   "beard": "beard",
+   "hat": "wide",
+   "outfit": "robe",
+   "color": "navy",
+   "accent": "gold",
+   "prop": "none",
+   "size": "normal"
+  },
+  "doctor": {
+   "name": "A physician",
+   "skin": "light",
+   "hair": "short",
+   "hair_color": "white",
+   "beard": "goatee",
+   "hat": "cap",
+   "outfit": "robe",
+   "color": "black",
+   "accent": "red",
+   "prop": "book",
+   "size": "tall"
+  },
+  "fiddler": {
+   "name": "A hired musician",
+   "skin": "tan",
+   "hair": "curly",
+   "hair_color": "black",
+   "beard": "mustache",
+   "hat": "hood",
+   "outfit": "tunic",
+   "color": "orange",
+   "accent": "brown",
+   "prop": "none",
+   "size": "normal"
+  },
+  "priest": {
+   "name": "A priest at the shrine",
+   "skin": "olive",
+   "hair": "bald",
+   "hair_color": "grey",
+   "beard": "none",
+   "hat": "hood",
+   "outfit": "robe",
+   "color": "brown",
+   "accent": "cream",
+   "prop": "none",
+   "size": "normal"
+  }
+ },
+ "shots": [
+  {
+   "id": "alone",
+   "does": "A cobbled Strasbourg street, nobody else around. Troffea dances alone, hopping and spinning, her face fixed and tired.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_timber",
+    "ground": "cobbles",
+    "take": 1,
+    "props": [
+     {
+      "kind": "house_old",
+      "x": 0.15,
+      "depth": "far"
+     },
+     {
+      "kind": "cathedral",
+      "x": 0.8,
+      "depth": "far"
+     },
+     {
+      "kind": "well",
+      "x": 0.9
+     }
+    ]
+   },
+   "label": {
+    "text": "Strasbourg",
+    "sub": "July 1518"
+   },
+   "place": [
+    {
+     "who": "troffea",
+     "x": 0.5,
+     "facing": "right",
+     "expr": "strain",
+     "gesture": "flail"
+    }
+   ],
+   "cam": {
+    "on": [
+     "troffea"
+    ],
+    "zoom": 1.35
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "action",
+     "who": "troffea",
+     "do": "dance",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "hook",
+     "text": "In July 1518, a woman danced in a Strasbourg street for days.",
+     "stress": [
+      "days"
+     ],
+     "key": [
+      "1518"
+     ],
+     "react": [
+      {
+       "who": "troffea",
+       "do": "bounce",
+       "expr": "worried",
+       "at": 0.3
+      },
+      {
+       "who": "troffea",
+       "do": "dance",
+       "gesture": "flail",
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "join",
+   "does": "Wider: a man and more townsfolk join, hopping and spinning in a growing ring around Troffea; the man looks at us, baffled.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_timber",
+    "ground": "cobbles",
+    "take": 2,
+    "props": [
+     {
+      "kind": "house_old",
+      "x": 0.1,
+      "depth": "far"
+     },
+     {
+      "kind": "crowd",
+      "x": 0.75,
+      "depth": "far",
+      "cheer": true
+     },
+     {
+      "kind": "well",
+      "x": 0.92
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "troffea",
+     "x": 0.4,
+     "facing": "right",
+     "expr": "strain",
+     "gesture": "flail"
+    },
+    {
+     "who": "dancer",
+     "x": 0.72,
+     "facing": "left",
+     "expr": "worried",
+     "gesture": "flail"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.0
+   },
+   "beats": [
+    {
+     "type": "action",
+     "who": "dancer",
+     "do": "hop_to",
+     "to": 0.65,
+     "dur": 1.0,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "Her name was Troffea. Within a week, thirty-four people had joined her.",
+     "caption": "Her name was Troffea. Within a week, 34 people had joined her.",
+     "key": [
+      "34"
+     ],
+     "stress": [
+      "joined"
+     ],
+     "react": [
+      {
+       "who": "dancer",
+       "do": "spin",
+       "at": 0.5
+      },
+      {
+       "who": "troffea",
+       "do": "dance",
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "curious",
+     "text": "Thirty-four is a lot. Guess how many were dancing a month later?",
+     "caption": "34 is a lot. Guess how many were dancing a month later?",
+     "stress": [
+      "month"
+     ],
+     "cam": {
+      "on": [
+       "dancer"
+      ],
+      "zoom": 1.4,
+      "ease": "smooth"
+     },
+     "react": [
+      {
+       "who": "dancer",
+       "expr": "worried",
+       "emote": "?",
+       "look": "camera",
+       "do": "bounce",
+       "at": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "doctors",
+   "does": "Indoors, a doctor with a book shakes his head and waves away ghosts and stars; the mayor listens, worried.",
+   "scene": {
+    "type": "indoor",
+    "style": "hall",
+    "floor": "stone",
+    "take": 1,
+    "props": [
+     {
+      "kind": "table",
+      "x": 0.5,
+      "front": true
+     },
+     {
+      "kind": "banner",
+      "x": 0.2,
+      "depth": "far"
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "doctor",
+     "x": 0.28,
+     "facing": "right",
+     "expr": "thinking",
+     "gesture": "point_up",
+     "hold": "book"
+    },
+    {
+     "who": "mayor",
+     "x": 0.72,
+     "facing": "left",
+     "expr": "worried",
+     "gesture": "wring"
+    }
+   ],
+   "cam": {
+    "on": [
+     "doctor",
+     "mayor"
+    ],
+    "zoom": 1.35
+   },
+   "music": "mystery",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "warm",
+     "text": "Doctors ruled out ghosts and stars. They blamed hot blood.",
+     "stress": [
+      "blood"
+     ],
+     "react": [
+      {
+       "who": "doctor",
+       "gesture": "point_up",
+       "at": 0.1
+      },
+      {
+       "who": "doctor",
+       "do": "shake_head",
+       "at": 0.5
+      },
+      {
+       "who": "mayor",
+       "look": "doctor",
+       "expr": "worried",
+       "emote": "sweat_burst",
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stage",
+   "does": "The mayor has the idea and points; cut to a guildhall with a stage where the fiddler plays and the dancers hop and spin.",
+   "scene": {
+    "type": "indoor",
+    "style": "hall",
+    "floor": "wood",
+    "take": 2,
+    "props": [
+     {
+      "kind": "banner",
+      "x": 0.15,
+      "depth": "far"
+     },
+     {
+      "kind": "crowd",
+      "x": 0.78,
+      "depth": "far"
+     },
+     {
+      "kind": "table",
+      "x": 0.9
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "fiddler",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "determined",
+     "gesture": "present",
+     "do": "bounce"
+    },
+    {
+     "who": "dancer",
+     "x": 0.62,
+     "facing": "left",
+     "expr": "strain",
+     "gesture": "flail"
+    },
+    {
+     "who": "mayor",
+     "x": 0.95,
+     "facing": "left",
+     "expr": "smug",
+     "gesture": "point"
+    }
+   ],
+   "cam": {
+    "on": [
+     "mayor"
+    ],
+    "frame": "face",
+    "zoom": 2.4
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "pause_before": 0.3,
+     "text": "So the council's cure was... a stage, guildhalls, and paid musicians.",
+     "stress": [
+      "cure"
+     ],
+     "react": [
+      {
+       "who": "mayor",
+       "expr": "excited",
+       "emote": "idea",
+       "gesture": "point_up",
+       "at": 0.3
+      },
+      {
+       "who": "fiddler",
+       "do": "bounce",
+       "gesture": "present",
+       "at": 0.7
+      },
+      {
+       "who": "dancer",
+       "do": "spin",
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "type": "sfx",
+     "name": "step",
+     "dur": 1.0
+    },
+    {
+     "type": "pause",
+     "dur": 1.2,
+     "cam": {
+      "on": "all",
+      "zoom": 1.1,
+      "ease": "cut"
+     },
+     "react": [
+      {
+       "who": "mayor",
+       "gesture": "point",
+       "expr": "smug"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "backfire",
+   "does": "A big crowd shoves into the street; the mayor's jaw drops and his hat slips off; the doctor faints.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_timber",
+    "ground": "cobbles",
+    "take": 3,
+    "props": [
+     {
+      "kind": "crowd",
+      "x": 0.3,
+      "depth": "far",
+      "cheer": true
+     },
+     {
+      "kind": "crowd",
+      "x": 0.7,
+      "depth": "far",
+      "cheer": true
+     },
+     {
+      "kind": "cathedral",
+      "x": 0.5,
+      "depth": "far"
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "mayor",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "jaw_drop",
+     "gesture": "gasp"
+    },
+    {
+     "who": "doctor",
+     "x": 0.7,
+     "facing": "left",
+     "expr": "shocked",
+     "gesture": "cover_eyes"
+    }
+   ],
+   "cam": {
+    "on": [
+     "mayor",
+     "doctor"
+    ],
+    "zoom": 1.3
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "It backfired. Up to four hundred people were dancing.",
+     "caption": "It backfired. Up to 400 people were dancing.",
+     "stress": [
+      "four"
+     ],
+     "key": [
+      "400"
+     ],
+     "react": [
+      {
+       "who": "mayor",
+       "do": "startle",
+       "at": 0.1
+      },
+      {
+       "who": "mayor",
+       "expr": "jaw_drop",
+       "gesture": "gasp",
+       "emote": "!",
+       "at": 0.55
+      },
+      {
+       "who": "doctor",
+       "do": "faint",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 1.0,
+     "react": [
+      {
+       "who": "mayor",
+       "expr": "deadpan",
+       "gesture": "hips",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "transition": "whip"
+  },
+  {
+   "id": "ban",
+   "does": "Back in the hall the mayor slashes his hand across his throat to stop the music; the fiddler lowers his instrument while the dancers keep going.",
+   "scene": {
+    "type": "indoor",
+    "style": "hall",
+    "floor": "wood",
+    "take": 3,
+    "props": [
+     {
+      "kind": "banner",
+      "x": 0.8,
+      "depth": "far"
+     },
+     {
+      "kind": "table",
+      "x": 0.1
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "mayor",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "angry",
+     "gesture": "push",
+     "emote": "steam"
+    },
+    {
+     "who": "fiddler",
+     "x": 0.65,
+     "facing": "left",
+     "expr": "surprised",
+     "gesture": "shrug"
+    },
+    {
+     "who": "dancer",
+     "x": 1.0,
+     "facing": "left",
+     "expr": "strain",
+     "gesture": "flail"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.1
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "Panicking, the council banned public music and dancing.",
+     "stress": [
+      "banned"
+     ],
+     "react": [
+      {
+       "who": "mayor",
+       "do": "shake",
+       "at": 0.4
+      },
+      {
+       "who": "fiddler",
+       "do": "slump",
+       "at": 0.7
+      },
+      {
+       "who": "dancer",
+       "do": "spin",
+       "at": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shrine",
+   "does": "A hillside shrine. The priest stands by a small chapel; dancers in red shoes shuffle to the altar, led by Troffea.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "hills",
+    "ground": "grass",
+    "take": 1,
+    "props": [
+     {
+      "kind": "church",
+      "x": 0.75,
+      "depth": "far"
+     },
+     {
+      "kind": "altar",
+      "x": 0.85
+     },
+     {
+      "kind": "tree",
+      "x": 0.1,
+      "depth": "far"
+     }
+    ]
+   },
+   "label": {
+    "text": "Saverne",
+    "sub": "Shrine of St Vitus"
+   },
+   "place": [
+    {
+     "who": "priest",
+     "x": 0.6,
+     "facing": "left",
+     "expr": "neutral",
+     "gesture": "present"
+    },
+    {
+     "who": "troffea",
+     "x": 0.2,
+     "facing": "right",
+     "expr": "strain",
+     "gesture": "droop"
+    },
+    {
+     "who": "dancer",
+     "x": 0.4,
+     "facing": "right",
+     "expr": "worried",
+     "gesture": "droop"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.1
+   },
+   "music": "mystery",
+   "beats": [
+    {
+     "type": "action",
+     "who": "troffea",
+     "do": "walk_to",
+     "to": 0.32,
+     "dur": 2.0,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "warm",
+     "text": "Dancers went to Saint Vitus's shrine at Saverne, in red shoes.",
+     "caption": "Dancers went to Saint Vitus's shrine at Saverne, in red shoes.",
+     "key": [
+      "red shoes"
+     ],
+     "stress": [
+      "red"
+     ],
+     "react": [
+      {
+       "who": "priest",
+       "gesture": "present",
+       "at": 0.3
+      },
+      {
+       "who": "dancer",
+       "look": "down",
+       "expr": "worried",
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fade",
+   "does": "Dawn on the street, nearly empty. Troffea slumps onto the well's edge, exhausted; the doctor shrugs at the camera.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "dawn",
+    "far": "city_timber",
+    "ground": "cobbles",
+    "take": 4,
+    "props": [
+     {
+      "kind": "well",
+      "x": 0.7
+     },
+     {
+      "kind": "house_old",
+      "x": 0.2,
+      "depth": "far"
+     }
+    ]
+   },
+   "label": {
+    "text": "Strasbourg",
+    "sub": "Early September 1518"
+   },
+   "place": [
+    {
+     "who": "troffea",
+     "x": 0.6,
+     "facing": "left",
+     "expr": "relieved",
+     "gesture": "rest"
+    },
+    {
+     "who": "doctor",
+     "x": 0.25,
+     "facing": "right",
+     "expr": "thinking",
+     "gesture": "shrug",
+     "hold": "book"
+    }
+   ],
+   "cam": {
+    "on": [
+     "troffea",
+     "doctor"
+    ],
+    "zoom": 1.2
+   },
+   "music": "sad",
+   "beats": [
+    {
+     "type": "action",
+     "who": "troffea",
+     "do": "collapse",
+     "dur": 1.2,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "calm",
+     "text": "By September it faded. One historian blames stress after famine.",
+     "stress": [
+      "famine"
+     ],
+     "react": [
+      {
+       "who": "troffea",
+       "do": "relief",
+       "at": 0.2
+      },
+      {
+       "who": "doctor",
+       "gesture": "shrug",
+       "do": "shake_head",
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "callback",
+   "does": "Close on the mayor and the fiddler in the packed street; the fiddler plays and the crowd dances behind; the mayor looks at us, deadpan, hat askew.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "city_timber",
+    "ground": "cobbles",
+    "take": 5,
+    "props": [
+     {
+      "kind": "crowd",
+      "x": 0.5,
+      "depth": "far",
+      "cheer": true
+     },
+     {
+      "kind": "cathedral",
+      "x": 0.85,
+      "depth": "far"
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "mayor",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "deadpan",
+     "gesture": "hips",
+     "look": "camera"
+    },
+    {
+     "who": "fiddler",
+     "x": 0.7,
+     "facing": "left",
+     "expr": "happy",
+     "gesture": "present",
+     "do": "bounce"
+    }
+   ],
+   "cam": {
+    "on": [
+     "mayor",
+     "fiddler"
+    ],
+    "zoom": 1.5
+   },
+   "music": "bouncy",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "text": "The fix was a band. The craze grew from thirty-four to four hundred.",
+     "caption": "The fix was a band. The craze grew from 34 to 400.",
+     "stress": [
+      "band"
+     ],
+     "key": [
+      "400"
+     ],
+     "react": [
+      {
+       "who": "fiddler",
+       "do": "cheer_jump",
+       "gesture": "present",
+       "at": 0.3
+      },
+      {
+       "who": "mayor",
+       "expr": "embarrassed",
+       "do": "shake_head",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.6,
+     "react": [
+      {
+       "who": "fiddler",
+       "expr": "laugh",
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "length": "short",
+ "_craft_open": [],
+ "idea": "dancing-plague",
+ "_writer": "claude command (sonnet)",
+ "_factcheck": {
+  "done": true,
+  "accurate": true,
+  "problems": [],
+  "notes": "I checked this from memory and did not run any searches. The script matches the standard account, which comes mainly from John Waller's work on the 1518 outbreak. The figures of 34 dancers after about a week and up to 400 after about a month are estimates from sparse records. The script already hedges them with \"up to\" and \"about\". It also presents the cause as unknown, with Waller's stress theory as only one view. It treats the ergot explanation as doubtful, which is how most historians see it.",
+  "sources": [
+   {
+    "claim": "Troffea began dancing in July 1518; about 34 joined within a week; about 400 within a month; the council built a stage and hired musicians, then banned music; dancers were taken to the St Vitus shrine at Saverne and given red shoes; the outbreak faded by early September; Waller proposes stress-induced mass psychogenic illness",
+    "source": "Encyclopaedia Britannica, 'Dancing plague of 1518' (and John Waller, A Time to Dance, a Time to Die, 2008)",
+    "url": "https://www.britannica.com/event/dancing-plague-of-1518"
+   }
+  ],
+  "provider": "Claude"
+ }
+}

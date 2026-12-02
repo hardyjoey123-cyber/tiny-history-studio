@@ -25,12 +25,14 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 18     # 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 20     # 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
 ONESHOTS = {"jump": 0.6, "hop": 0.36, "shake": 0.7, "nod": 0.6, "shake_head": 0.7, "double_take": 0.7, "flinch": 0.5,
-            "slump": 0.7, "spin": 0.6, "bounce": 0.9, "faint": 1.8, "lean_in": 0.9, "ring": 1.0, "turn": 0.3}
+            "slump": 0.7, "spin": 0.6, "bounce": 0.9, "faint": 1.8, "lean_in": 0.9, "ring": 1.0, "turn": 0.3,
+            # 2026-12-01 look upgrade: full-body moves
+            "dance": 2.6, "collapse": 1.8, "cheer_jump": 0.9}
 # physical acting with anticipation, effort and follow-through (2026-11-29); those marked with a thing act on one
 PERFS = {"lift": 2.6, "pull": 2.6, "put_down": 1.6, "drop": 0.9, "reach": 1.0, "startle": 0.8, "stumble": 1.0, "relief": 1.4,
          "peek": 1.6, "lean_close": 1.2, "brace": 1.0, "wipe_brow": 1.2}
@@ -596,6 +598,8 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
               "things": {th["id"]: {"init": {"kind": th["kind"], "x": THINGS.world_x(th.get("x", 0.5)), "air": float(th.get("air", 0)),
                                               "rot": float(th.get("rot", 0)), "vis": th.get("visible", True), "mended": th.get("mended", False)},
                                      "keys": [], "helpers": {}} for th in shot.get("things") or []}}
+        if sh["transition"] == "whip" and si > 0:                        # the whip pan's swish (2026-12-01)
+            sfx.append([round(max(0.0, t0 - 0.12), 3), "whoosh", 0.5])
         tstate = {i: {"x": v["init"]["x"], "air": v["init"]["air"], "kind": v["init"]["kind"]} for i, v in sh["things"].items()}
         for w_ in list(state):
             if state[w_].get("holding") and state[w_]["holding"] not in tstate:
@@ -796,7 +800,8 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                 cap = b.get("caption") or b["text"]
                 lines.append({"i": li, "who": who, "text": b["text"], "caption": cap, "t0": round(t, 3), "t1": round(t + dur, 3),
                               "wav": a.get("wav", ""), "env": a.get("env", []), "visemes": a.get("visemes", []), "shot": si,
-                              "cap_y": b.get("cap_y", CAPTION_Y), "key": b.get("key") or [], "chunks": caption_chunks(cap, t, t + dur)})
+                              "cap_y": b.get("cap_y", CAPTION_Y), "key": b.get("key") or [], "chunks": caption_chunks(cap, t, t + dur),
+                              "tone": b.get("tone")})
                 li += 1
                 last_speaker = who
                 t += dur + float(b.get("gap", 0.2)) * gap_k
@@ -1174,6 +1179,11 @@ def _do_sfx(do: str, t: float, sfx: list, sh: dict) -> None:
         sh["shakes"].append([round(t + 0.55, 3), 0.5])
     elif do == "spin":
         sfx.append([t, "whoosh", 0.5])
+    elif do == "cheer_jump":
+        sfx.append([t + 0.18, "boing", 0.5])
+    elif do == "collapse":
+        sfx.append([t + 0.05, "slide_down", 0.45])
+        sfx.append([t + 0.45, "thud", 0.7])
     elif do == "double_take":
         sfx.append([t + 0.25, "zip", 0.4])
     elif do == "startle":
@@ -1544,6 +1554,7 @@ def pose_at(tl: dict, sh: dict, who: str, t: float, _inner: bool = False) -> dic
     grip_k = 0.0
     tremble = 0.0
     expr_force = None
+    gest_force = None
     for k in ch["keys"]:
         tk = k["t"]
         if tk > t:
@@ -1659,6 +1670,37 @@ def pose_at(tl: dict, sh: dict, who: str, t: float, _inner: bool = False) -> dic
                 elif v == "spin":
                     spin = math.cos(u * math.pi * 4)
                     lift += math.sin(u * math.pi) * 30
+                elif v == "dance":                                       # bouncing steps side to side, hips swaying, arms up
+                    env_ = min(1.0, u * 8, (1 - u) * 8)
+                    beat = u * 6 * math.pi                                # six steps
+                    lift += abs(math.sin(beat)) * 34 * env_
+                    squash += 0.07 * math.cos(beat * 2) * env_            # squash on each landing, stretch at the top
+                    dx += math.sin(beat / 2) * 34 * env_
+                    lean += math.sin(beat / 2) * 9 * env_
+                    face_dx += math.sin(beat / 2 + 0.6) * 8 * env_
+                    if 0.35 < u < 0.55:
+                        spin = math.cos((u - 0.35) / 0.2 * math.pi * 2)   # one twirl in the middle
+                    gest_force = "cheer"
+                elif v == "collapse":                                    # knees give way, down to the ground, then up
+                    down = ease_in(clamp(u / 0.25)) if u < 0.75 else 1 - ease_in_out((u - 0.75) / 0.25)
+                    crouch += 70 * down
+                    bend += 26 * down
+                    lean -= 8 * down
+                    face_dy += 14 * down
+                    if 0.2 < u < 0.32:
+                        squash += 0.14 * math.sin((u - 0.2) / 0.12 * math.pi)   # the bump when they hit the ground
+                    expr_force = expr_force or "worried"
+                elif v == "cheer_jump":                                  # big crouch, leap with arms up, squashy landing
+                    if u < 0.2:
+                        squash += 0.24 * math.sin(u / 0.2 * math.pi * 0.5)
+                        crouch += 22 * math.sin(u / 0.2 * math.pi * 0.5)
+                    elif u < 0.78:
+                        a = (u - 0.2) / 0.58
+                        lift += 4 * 190 * a * (1 - a)
+                        squash -= 0.16 * math.sin(a * math.pi)
+                    else:
+                        squash += 0.24 * math.sin((u - 0.78) / 0.22 * math.pi)
+                    gest_force = "cheer"
                 elif v == "faint":
                     a = bounce_out(clamp(u / 0.35)) if u < 0.82 else 1 - ease_in_out((u - 0.82) / 0.18)
                     lean -= 86 * a
@@ -1743,6 +1785,8 @@ def pose_at(tl: dict, sh: dict, who: str, t: float, _inner: bool = False) -> dic
     expr = {k: lerp(e_a[k], e_b[k], fe) for k in e_b}
     expr["open"] = max(0.0, expr["open"])
     gmix = ease_back(clamp((t - t_g) / 0.32), 1.6)
+    if gest_force:                                                        # a full-body move sets the arms while it lasts
+        ga, gb, gmix = gb, gest_force, 1.0
     uf = clamp((t - t_f) / 0.24)
     flip = lerp(f_a, f_b, ease_in_out(uf))
     if uf < 1:
@@ -1831,6 +1875,7 @@ def pose_at(tl: dict, sh: dict, who: str, t: float, _inner: bool = False) -> dic
             "crouch": crouch, "bend": bend, "stance": stance, "feet": feet, "swing": swing, "grip_k": grip_k, "holding": holding,
             "seated": seated,
             "expr": expr, "look": (lx, ly), "blink": blink, "talk": talk, "env": env, "ga": ga, "gb": gb, "gmix": gmix, "t": t,
+            "g_age": 0.0 if gest_force else t - t_g,
             "squash": squash, "lean": lean, "face_dx": face_dx, "face_dy": face_dy,
             "walk": walk, "walk_amt": walk_amt, "special": special, "emote": emote, "scale": rig.scale * scale_pop,
             "speaking": talk is not None, "reach": reach, "hold": hold}

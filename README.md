@@ -402,6 +402,55 @@ Pilot (never posted): **`output/Pilots/pisa-tower/`**: "Why the Leaning Tower of
 - **Publishing test, for later**: `feedback/opening-test.md`; `python -m toon same-age <A> <B> [hours]` compares two groups
   at the same age on stayed-to-watch and average % viewed (from `feedback/youtube-studio.csv`).
 
+### Look upgrade (2026-12-01, Joey: "how can we make the animation look better" -> "Yes, do all of them")
+
+Before/after: **`output/Pilots/look-ep020/`** (Ep 20, the Dancing Plague, restaged with the new look; never posted) and
+`before-after.jpg` there (the same moments: the posted Ep 20 vs the remake). Script `pilots/look-ep020-script.json`; remake with
+`.venv\Scripts\python.exe pilots\make_preview.py all pilots\look-ep020-script.json look-ep020`. `RENDER_VERSION` 19.
+Tests: `tests/test_look.py`.
+
+1. **Less bare floor, more depth**: the horizon is lower (`hscenes.HORIZON` 1580, was 1460), so the town fills more of the
+   picture; a blurred, out-of-focus strip of grass or stones sits along the bottom edge of the screen (`hscenes.front`,
+   placed at the real screen bottom); the ground gets air (haze) at the horizon and darkens towards the camera.
+2. **Painted towns** (`hscenes._town`): two rows of houses, the back row taller and hazier, each place with its own colours:
+   `city_old` (warm stone and plaster, red and slate roofs, spires), new `city_timber` (half-timbered, red roofs:
+   Germany, Alsace, the Low Countries, Tudor England) and `city_italian` (ochre and terracotta, arched windows with
+   shutters, bell towers, cypresses). Lit windows at night. `city_modern` is unchanged.
+3. **Parallax**: the sky and far town are their own layer (`back_image(spec, "far")`) and move 30% less than the ground
+   when the camera pans (`hscenes.PARALLAX`); the shift is limited so the layer's edge never shows.
+4. **Light**: every character gets a cel-style shadow side away from the light and a thin warm rim on the lit side
+   (`render.shade_person`; the sun is on the right, at dusk on the left). Each music mood tints the picture slightly
+   (`render.MOOD_TINT`: tense blue, sad grey-blue, mystery violet, epic warm gold, bouncy sunny), cross-fading in 0.8 s.
+   A **reveal** line (tone `reveal`) blooms a warm glow behind the action for ~2 s (`render.reveal_glow`).
+5. **New full-body moves** (`stage.ONESHOTS`): `dance` (2.6 s: bouncing steps, hips swaying, arms up, one twirl),
+   `cheer_jump` (crouch, big leap with arms up, squashy landing, boing), `collapse` (knees give way, down, back up; thud).
+6. **Crowds** (`hscenes._crowd`): little people with faces, hair, hats and arms in two staggered rows; they look about,
+   and with `"cheer": true` they bounce with their arms up.
+7. **Quieter floors**: cobbles are warmer, lower-contrast, with thinner joints. **Whip cuts**: `"transition": "whip"`
+   smears the picture sideways out of the old shot and into the new one with a whoosh (`render.whip_at`); the writer may
+   use it once or twice an episode on the big turn.
+
+The writer's FORMAT explains when to use `city_timber` / `city_italian`, the new moves, crowds and whip cuts.
+Not changed: indoor rooms, character designs, captions. The cloud gets this only after a `git push`.
+
+## Shorts Coach (2026-12-01, Joey: "make a agent that works to make my youtube shorts better" -> "Change automatically" + "look online for things that could help")
+
+`toon/coach.py`, once a day at the end of a cloud shift (also `python -m toon coach [now]`; on the PC only in `producer = "pc"` mode).
+- **Reads** every posted Short's numbers (`feedback/youtube.csv` views, `feedback/youtube-studio.csv` % viewed / seconds / subs)
+  and what each one did (`feedback/traits.json`: title, first line, screen hook, length, words, series, era, extras such as
+  map/guess/mascot). The writer records traits for every new script; older ones are filled from `episodes/` when present.
+- **Searches online** in the same single AI call (WebSearch / Codex live search) for current Shorts advice: hooks, retention,
+  titles, loops, history Shorts. Sources are listed.
+- **Changes the writer automatically**: at most 5 lessons (240 characters each) plus one test (one change for the next 3 episodes)
+  in `feedback/coach.json`; `writer.coach_text` adds them to every script prompt as "COACH LESSONS". The bible, facts and hard
+  rules always win. Each script stores `_coach` (lesson version, in test or not). Old lessons go to `history`.
+- **Joey reads** `feedback/coach-report.md` (plain words: what works, what changed, what is tested, what was found online).
+- Limits: 1 AI call a day from `max_calls_per_day`; never posts, never touches config.toml or posting times. Off switch:
+  `[coach] enabled = false`. Tests: `tests/test_coach.py`.
+- First run 2026-12-01 (local, Codex): 2 lessons (concrete verified detail in the first 1-3 s; recognisable subject first in
+  short titles), test on episodes 21-23 (first spoken line only). Note: the PC follows the cloud, so `feedback/` is replaced
+  by the cloud's copy on the next sync; the cloud's own daily run takes over once the code is pushed.
+
 ## Folders
 
 ```
