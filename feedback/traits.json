@@ -63,5 +63,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-02"
+ },
+ "25": {
+  "title": "Boston's Molasses Wave: Why Did the Tank Burst?",
+  "first_line": "A wave of molasses, up to twenty-five feet high, hit Boston.",
+  "screen_hook": "A WAVE OF MOLASSES",
+  "length": "long",
+  "lines": 14,
+  "words": 171,
+  "series": "plans-went-wrong",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-02"
+ },
+ "26": {
+  "title": "Magna Carta Failed in Ten Weeks. Why Is It Famous?",
+  "first_line": "The king sealed it in June. By August, it was cancelled.",
+  "screen_hook": "SEALED. THEN CANCELLED.",
+  "length": "long",
+  "lines": 13,
+  "words": 157,
+  "series": "one-decision",
+  "era": "medieval",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-02"
  }
 }

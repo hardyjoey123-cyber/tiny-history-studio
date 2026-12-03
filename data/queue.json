@@ -335,6 +335,34 @@
    "pid": null,
    "finished": "2026-12-02T13:18:20",
    "output": "Ep 024 - The Tower That Leaned Before It Was Finished"
+  },
+  {
+   "number": 25,
+   "day_key": "2026-12-03",
+   "status": "done",
+   "created": "2026-12-03T11:06:46",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-03T11:28:29",
+   "output": "Ep 025 - Boston's Molasses Wave"
+  },
+  {
+   "number": 26,
+   "day_key": "2026-12-03#2",
+   "status": "done",
+   "created": "2026-12-03T11:28:32",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-03T11:53:19",
+   "output": "Ep 026 - Magna Carta Failed in Ten Weeks"
   }
  ],
  "paused": false
