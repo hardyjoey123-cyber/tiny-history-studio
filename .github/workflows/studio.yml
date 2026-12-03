@@ -144,7 +144,7 @@ jobs:
         run: |
           git config user.name "tiny-history-studio"
           git config user.email "studio@users.noreply.github.com"
-          git add data/queue.json data/posts.json data/budget.json data/cloud-made.json data/weekly.json series/continuity.json feedback/ || true
+          git add data/queue.json data/posts.json data/budget.json data/cloud-made.json data/weekly.json data/buffer-meter.json series/continuity.json feedback/ || true
           git diff --cached --quiet && exit 0
           git commit -q -m "studio shift $(date +%F_%H%M)"
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

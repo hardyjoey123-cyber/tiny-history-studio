@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import paths
 
-STATE = ["data/queue.json", "data/posts.json", "data/budget.json", "data/weekly.json", "series/continuity.json", "feedback"]
+STATE = ["data/queue.json", "data/posts.json", "data/budget.json", "data/weekly.json", "data/buffer-meter.json", "series/continuity.json", "feedback"]
 
 
 def gh() -> str | None:

@@ -29,7 +29,7 @@ def settle(cfg: dict, rounds: int = 40) -> list[str]:
     for _ in range(rounds):
         n = publish.tick(cfg)
         notes.append(n)
-        if n in ("off", "nothing due", "waiting", "day full") or n.startswith("not set up"):
+        if n in ("off", "nothing due", "waiting", "day full", "buffer allowance") or n.startswith("not set up"):
             break
     return notes
 

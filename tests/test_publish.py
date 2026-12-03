@@ -54,7 +54,7 @@ class Fake:
 
 class Base(unittest.TestCase):
     def setUp(self):
-        for f in (paths.DATA / "posts.json",):
+        for f in (paths.DATA / "posts.json", paths.DATA / "buffer-meter.json"):
             f.unlink(missing_ok=True)
         for d in paths.OUTPUT.glob("Ep *"):
             for f in d.iterdir():

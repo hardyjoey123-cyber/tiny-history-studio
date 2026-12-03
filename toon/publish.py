@@ -20,7 +20,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from . import paths
+from . import buffer_meter, paths
 
 BUFFER_API = "https://api.buffer.com"
 CLOUDINARY_API = "https://api.cloudinary.com/v1_1"
@@ -32,8 +32,9 @@ CREATE = """mutation($input: CreatePostInput!) { createPost(input: $input) {
   ... on MutationError { message } } }"""
 STATUS = """query($input: PostInput!) { post(input: $input) { id status sentAt externalLink error { message } } }"""
 METRICS = """query($input: PostInput!) { post(input: $input) { id status externalLink metrics { name value } } }"""
-STATS_EVERY = 6 * 3600          # refresh view counts of posted episodes this often
-STATS_DAYS = 60                 # ... for episodes posted in the last 60 days
+STATS_EVERY = 24 * 3600         # refresh view counts of posted episodes this often (was 6 h: that ate Buffer's
+STATS_DAYS = 21                 # ... monthly allowance, 2026-12-03) for episodes posted in the last 21 days (was 60)
+BUFFER_CAP = 24                 # Buffer calls a day for the studio ([publish] buffer_calls_per_day); see buffer_meter.py
 
 
 class PublishError(Exception):
@@ -42,6 +43,25 @@ class PublishError(Exception):
 
 class Unsure(Exception):
     """The request may or may not have reached the other side."""
+
+
+class BufferRefused(PublishError):
+    """Not sent at all: Buffer blocked us or today's allowance is used. `until` = when to try again."""
+
+    def __init__(self, message: str, until: float):
+        super().__init__(message)
+        self.until = until
+
+
+def meter() -> buffer_meter.Meter:
+    """The studio's share of the Buffer allowance. data/buffer-meter.json travels with the cloud's memory files."""
+    try:
+        cap = int((paths.config().get("publish") or {}).get("buffer_calls_per_day", BUFFER_CAP))
+    except Exception:
+        cap = BUFFER_CAP
+    shared = paths.ROOT.parent / "stats"                      # on Joey's PC: the Pin Agent's and clipper's meters
+    return buffer_meter.Meter("studio", paths.DATA / "buffer-meter.json", cap,
+                              sorted(shared.glob("buffer-*.json")) if shared.is_dir() else [])
 
 
 # ------------------------------------------------------------------ settings and state
@@ -118,23 +138,37 @@ def read_post(folder: Path) -> dict:
 
 
 # ------------------------------------------------------------------ the two web services
-def _post(url: str, body: bytes, headers: dict, timeout: float) -> tuple[int, dict]:
+def _post(url: str, body: bytes, headers: dict, timeout: float) -> tuple[int, dict, dict]:
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, json.loads(r.read().decode() or "{}")
+            return r.status, json.loads(r.read().decode() or "{}"), dict(r.headers)
     except urllib.error.HTTPError as e:
         try:
-            return e.code, json.loads(e.read().decode() or "{}")
+            return e.code, json.loads(e.read().decode() or "{}"), dict(e.headers)
         except ValueError:
-            return e.code, {}
+            return e.code, {}, dict(e.headers)
     except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
         raise Unsure(type(e).__name__)
 
 
-def gql(k: dict, query: str, variables: dict) -> dict:
-    code, j = _post(BUFFER_API, json.dumps({"query": query, "variables": variables}).encode(),
-                    {"Authorization": f"Bearer {k.get('BUFFER_API_KEY', '')}", "Content-Type": "application/json"}, 40)
+def gql(k: dict, query: str, variables: dict, extra: bool = False) -> dict:
+    """One Buffer call, counted by the meter. extra=True for view counts (they may use only half the allowance)."""
+    m = meter()
+    try:
+        m.check(extra)
+    except buffer_meter.Refused as e:
+        raise BufferRefused(str(e), e.until)
+    try:
+        r = _post(BUFFER_API, json.dumps({"query": query, "variables": variables}).encode(),
+                  {"Authorization": f"Bearer {k.get('BUFFER_API_KEY', '')}", "Content-Type": "application/json"}, 40)
+        code, j, h = r[0], r[1], (r[2] if len(r) > 2 else {})
+    except Unsure:
+        m.record(0)
+        raise
+    m.record(code, h)
+    if code == 429:
+        raise BufferRefused(str((j.get("errors") or [{}])[0].get("message", "Too many requests"))[:300], m.blocked_until())
     if code >= 500:
         raise Unsure(f"HTTP {code}")
     if code in (401, 403):
@@ -159,7 +193,7 @@ def host(video: Path, public_id: str, k: dict) -> str:
     body += (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{video.name}"\r\n'
              f"Content-Type: video/mp4\r\n\r\n").encode() + video.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
     code, j = _post(f"{CLOUDINARY_API}/{k['CLOUDINARY_CLOUD_NAME']}/video/upload", body,
-                    {"Content-Type": f"multipart/form-data; boundary={boundary}"}, 600)
+                    {"Content-Type": f"multipart/form-data; boundary={boundary}"}, 600)[:2]
     url = j.get("secure_url", "")
     if code != 200 or not url.startswith("https://"):
         raise PublishError(f"Cloudinary refused the video (HTTP {code}: {str((j.get('error') or {}).get('message', ''))[:120]})")
@@ -232,8 +266,11 @@ def check_extras(k: dict, state: dict, now: dt.datetime) -> bool:
                 continue
             try:
                 bp = gql(k, STATUS, {"input": {"id": e["buffer_id"]}}).get("post") or {}
+            except BufferRefused as ex:
+                e.update(next_check=max(ex.until, now.timestamp() + 900))
+                return True
             except (Unsure, PublishError) as ex:
-                e.update(next_check=now.timestamp() + 600, error=str(ex)[:200])
+                e.update(next_check=now.timestamp() + 900, error=str(ex)[:200])
                 return True
             st = str(bp.get("status") or "").lower()
             if st == "sent":
@@ -326,8 +363,11 @@ def check_one(k: dict, n: str, v: dict, now: dt.datetime) -> str:
     log = paths.log("studio")
     try:
         bp = gql(k, STATUS, {"input": {"id": v["buffer_id"]}}).get("post") or {}
+    except BufferRefused as e:
+        v["next_check"] = max(e.until, time.time() + 900)
+        return "buffer allowance"
     except (Unsure, PublishError) as e:
-        v["next_check"] = time.time() + 120
+        v["next_check"] = time.time() + 900                 # was 2 min: a stuck check burned Buffer's allowance
         v["error"] = str(e)[:200]
         return "status check failed"
     st = str(bp.get("status") or "").lower()
@@ -354,9 +394,13 @@ def refresh_stats(k: dict, state: dict, now: dt.datetime) -> bool:
             continue
         if time.time() - v.get("stats_at", 0) < STATS_EVERY:
             return False
+        before = v.get("stats_at", 0)
         v["stats_at"] = time.time()
         try:
-            bp = gql(k, METRICS, {"input": {"id": v["buffer_id"]}}).get("post") or {}
+            bp = gql(k, METRICS, {"input": {"id": v["buffer_id"]}}, extra=True).get("post") or {}
+        except BufferRefused:
+            v["stats_at"] = before                              # not asked at all: nothing to save, posting goes first
+            return False
         except (Unsure, PublishError):
             return True
         m = {str(x.get("name", "")).lower(): x.get("value") for x in bp.get("metrics") or []}
@@ -433,6 +477,10 @@ def tick(cfg: dict, now: dt.datetime | None = None) -> str:
             return "stats"
         return "nothing due"
     n, at = pick
+    try:
+        meter().check()                                         # no Buffer allowance: do not even upload the video
+    except buffer_meter.Refused as e:
+        return "buffer allowance"
     now_post = at <= now + dt.timedelta(minutes=5)
     folder = dict(episodes())[n]
     video = sorted(folder.glob("*.mp4"))[0]
@@ -462,6 +510,12 @@ def tick(cfg: dict, now: dt.datetime | None = None) -> str:
         save(state)
         log.warning("ep%d: Buffer did not answer; stopped so it cannot post twice", n)
         return "check"
+    except BufferRefused as e:                                  # not the episode's fault: keep it waiting (Ep 21/22 were lost
+        del state[str(n)]                                        # as "failed" this way on 2026-12-02)
+        save(state)
+        unhost(f"tinyhistory/ep{n:03d}", k)
+        log.warning("ep%d: Buffer allowance: %s; kept waiting", n, e)
+        return "buffer allowance"
     except PublishError as e:
         v.update(status="failed", error=str(e)[:300])
         save(state)

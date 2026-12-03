@@ -1,0 +1,12 @@
+{
+ "agent": "studio",
+ "blocked_until": 1797133848,
+ "cap": 24,
+ "days": {},
+ "limit": 3000,
+ "remaining": 0,
+ "reset_ts": 1797133848,
+ "seen_at": 1796321442.607948,
+ "updated": 1796321442.607948,
+ "window": "30d"
+}

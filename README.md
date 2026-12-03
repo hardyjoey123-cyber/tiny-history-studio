@@ -596,3 +596,16 @@ After that: `python -m toon analytics` fetches the numbers right away. The cloud
 - One episode in the foreground: `.venv\Scripts\python.exe -m toon make <n> [script.json]`. Reference sheets: `-m toon sheets`.
 - After changing code in `toon/`, stop the studio and start it again. If drawing changes, bump `RENDER_VERSION` in `toon/stage.py`.
 - Script format: `writer.FORMAT`; enforced by `stage.validate`, `people.validate_person`, `hscenes.validate_scene`.
+
+## Buffer allowance meter (2026-12-03)
+
+Buffer's free plan allows **3000 API calls per 30 days for the whole account** (Pin Agent + clipper + this studio).
+It ran out on 2026-12-03, mostly from view-count checks (every episode of the last 60 days, every 6 hours), and
+Buffer blocked all calls until about Dec 12. Now `toon/buffer_meter.py` (same file in pinagent and clipper):
+- the studio may make 24 Buffer calls a day (`[publish] buffer_calls_per_day`); view counts may use only half;
+- view counts: once a day, episodes of the last 21 days; failed status checks wait 15 min (was 2);
+- when Buffer says 429, its Retry-After is saved in `data/buffer-meter.json` (a cloud memory file) and nobody calls
+  until then; an episode that could not be booked for this reason stays waiting instead of turning "failed";
+- the dashboard (http://127.0.0.1:8800, Home) shows calls left and each agent's use today.
+YouTube direct upload was considered: uploads from an unreviewed Google app are locked private, so it needs
+Google's free API audit first.
