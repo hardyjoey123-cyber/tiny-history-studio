@@ -95,5 +95,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-02"
+ },
+ "27": {
+  "title": "Tenochtitlan Was Bigger Than London, Built on a Lake",
+  "first_line": "Spanish soldiers saw this lake city and asked if they were dreaming.",
+  "screen_hook": "SOLDIERS THOUGHT IT WAS A DREAM",
+  "length": "long",
+  "lines": 13,
+  "words": 173,
+  "series": "strange-solutions",
+  "era": "medieval",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-03"
+ },
+ "28": {
+  "title": "Marconi Held a Kite in a Gale to Hear England",
+  "first_line": "He flew a kite in a gale to catch three tiny clicks.",
+  "screen_hook": "THREE CLICKS FROM ENGLAND",
+  "length": "short",
+  "lines": 10,
+  "words": 116,
+  "series": "almost-failed",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-03"
  }
 }

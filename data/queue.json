@@ -363,6 +363,34 @@
    "pid": null,
    "finished": "2026-12-03T11:53:19",
    "output": "Ep 026 - Magna Carta Failed in Ten Weeks"
+  },
+  {
+   "number": 27,
+   "day_key": "2026-12-03#3",
+   "status": "done",
+   "created": "2026-12-03T16:15:55",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-03T16:48:16",
+   "output": "Ep 027 - A City Built on a Lake"
+  },
+  {
+   "number": 28,
+   "day_key": "2026-12-03#4",
+   "status": "done",
+   "created": "2026-12-03T16:48:16",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-03T17:04:49",
+   "output": "Ep 028 - Three Clicks Across the Atlantic"
   }
  ],
  "paused": false
