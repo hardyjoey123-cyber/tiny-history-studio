@@ -113,14 +113,18 @@ def main():
     p = publish.settings(cfg)
     k = publish.keys(p)
     for arg in sys.argv[1:]:
-        n_, slot = arg.split("=")
+        n_, slot = arg.split("=") if "=" in arg else (arg, "")     # no slot: not booked yet, leave Buffer alone
         n = int(n_)
         src = paths.OUTPUT / "Pilots" / f"remake-ep{n:03d}"
         if not list(src.glob("*.mp4")) or not (src / "post.txt").exists():
             print(f"ep{n}: no finished remake in {src}; skipped", flush=True)
             continue
         state = publish.load()
-        print(book(n, src, slot, k, p, state), flush=True)
+        if slot:
+            print(book(n, src, slot, k, p, state), flush=True)
+        elif (state.get(str(n)) or {}).get("status") in ("scheduled", "published", "sent_to_buffer", "check"):
+            print(f"ep{n}: already booked in Buffer; give a slot (n=slot) to replace that booking. Skipped.", flush=True)
+            continue
         swap_release(n, src)
         print(f"ep{n}: GitHub release ep-{n:03d} now holds the remake", flush=True)
         print(f"ep{n}: output folder {swap_folder(n, src).name} replaced (old one in archive/replaced)", flush=True)

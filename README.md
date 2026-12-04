@@ -609,3 +609,16 @@ Buffer blocked all calls until about Dec 12. Now `toon/buffer_meter.py` (same fi
 - the dashboard (http://127.0.0.1:8800, Home) shows calls left and each agent's use today.
 YouTube direct upload was considered: uploads from an unreviewed Google app are locked private, so it needs
 Google's free API audit first.
+
+## Arms in frame + voice fix (2026-12-03)
+
+Joey: "the people's arms are cut off and the narration voice sounds really bad", then "I want it to pronounce all the words right".
+- **Arms (RENDER_VERSION 22):** `stage.arm_reach` measures how far each character's hands reach during a shot, and the camera
+  frames that, not just the body. Hands cut by the frame edge in 6 test episodes: 24 moments -> 0. Shots with waving arms are a bit wider.
+- **Voice B (Joey picked it from 3 reads, `output/Pilots/voice-test/`):** Chatterbox reads every tone at exaggeration 0.45 / cfg 0.5
+  (`voice.CB_TONES`); the louder settings sounded over-acted. Tones still set speed and pauses. Test again: `pilots/voice_test.py`.
+- **Names:** respellings reach Chatterbox in small letters (`voice.cb_respell`: "PEE-zuh" was read "P, E, E, S, A"); respellings of
+  ordinary words (lower-case keys like "legion") are ignored. The writer must respell every rare name (`writer.pronounce_problems`:
+  3+ pieces in Whisper's vocabulary). After recording, `voice.name_check` compares what Whisper heard with the name AND its respelling;
+  a section with a wrong or spelled-out name gets up to 3 retakes (`MAX_RETAKES`), the best take is kept, leftovers go in the quality report.
+- Ep 21-28 were remade with all of this (`pilots/remake_episodes.py`, then `pilots/swap_remakes.py 21 22 ...` with no slot = files only).
