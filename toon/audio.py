@@ -730,7 +730,10 @@ def sfx(name: str, dur: float = 0.0) -> np.ndarray:
 
 
 # ================================================================ the mix
-FX_LEVEL = 0.39       # all sound effects (was 0.55; Joey 2026-11-29: "a bit more quieter", about 3 dB down)
+FX_LEVEL = 0.2        # all sound effects (0.55, then 0.39 on 2026-11-29; 2026-12-04 Joey: background sounds "way too loud", ~6 dB down)
+AMBIENT = {"waves", "wind", "crackle", "rain", "crowd", "cheer"}   # long beds under a scene: quieter still
+AMBIENT_LEVEL = 0.5       # extra drop for those beds (the sea was the loudest thing after the voice)
+MUSIC_LEVEL = 0.2         # 0.42 until 2026-11-30, 0.3 until 2026-12-04
 
 
 def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
@@ -748,8 +751,8 @@ def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
     fx = np.zeros(n, dtype=np.float32)
     for s in timeline["sfx"]:
         t0, name, gain = s[0], s[1], s[2] if len(s) > 2 else 0.8
-        put(fx, sfx(name, s[3] if len(s) > 3 else 0.0), t0, gain * FX_LEVEL)
-    mus = music_track(timeline, seed) * 0.3        # 0.42 until 2026-11-30 (brief: keep music quiet)
+        put(fx, sfx(name, s[3] if len(s) > 3 else 0.0), t0, gain * FX_LEVEL * (AMBIENT_LEVEL if name in AMBIENT else 1.0))
+    mus = music_track(timeline, seed) * MUSIC_LEVEL
     # ducking: music drops while anyone is speaking (fast down, slow back up)
     speech = np.zeros(n, dtype=np.float32)
     for ln in timeline["lines"]:
@@ -762,8 +765,8 @@ def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
         cur += (v - cur) * (0.5 if v > cur else 0.06)
         g[i] = cur
     gi = np.interp(np.arange(n) / hop, np.arange(len(g)), g)
-    duck = 1 - 0.7 * gi
-    fx_duck = 1 - 0.6 * gi                         # sound effects dip under the narrator too, so no word is drowned
+    duck = 1 - 0.8 * gi
+    fx_duck = 1 - 0.75 * gi                        # sound effects dip under the narrator too, so no word is drowned
     m = dia + fx * fx_duck.astype(np.float32) + mus * duck.astype(np.float32)
     peak = float(np.max(np.abs(m))) or 1.0
     out.parent.mkdir(parents=True, exist_ok=True)

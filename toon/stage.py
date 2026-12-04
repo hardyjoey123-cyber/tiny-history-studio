@@ -25,7 +25,7 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 22     # 22 (2026-12-03): the camera frames arms that reach out, not just bodies (Joey: arms were cut off). 21 (2026-12-01): second look upgrade (richer rooms, varied faces, background life, smoother camera + reveal push-in, paper texture + heavier outer line, time-of-day light, small reactions). 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 23     # 23 (2026-12-04): close-ups keep other people, hands and held letters fully in or out; small props are not sliced by the edge. 22 (2026-12-03): the camera frames arms that reach out, not just bodies (Joey: arms were cut off). 21 (2026-12-01): second look upgrade (richer rooms, varied faces, background life, smoother camera + reveal push-in, paper texture + heavier outer line, time-of-day light, small reactions). 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
@@ -2049,6 +2049,7 @@ def _close_up(tl, sh, key, t, poses):
 
 
 ARM_ROOM = 30             # 2026-12-03: px of air kept round a hand that reaches out (Joey: "arms are cut off")
+HELD_ROOM = 70            # 2026-12-04: and round a letter, coin or tool held in it (a letter poked in from the edge)
 
 
 def arm_reach(tl, sh, who) -> tuple[float, float]:
@@ -2065,7 +2066,8 @@ def arm_reach(tl, sh, who) -> tuple[float, float]:
             if p is None:
                 continue
             try:
-                r = rig.hand_r * p["scale"] + ARM_ROOM
+                held = p.get("hold") if p.get("hold") is not None else getattr(rig, "prop", None)
+                r = rig.hand_r * p["scale"] + ARM_ROOM + (HELD_ROOM * p["scale"] if held else 0)
                 for _, hx, hy in rig.hand_targets(p):
                     wx = rig.to_world(p, hx, hy)[0] - p["x"]
                     lo, hi = min(lo, wx - r), max(hi, wx + r)
@@ -2082,7 +2084,7 @@ def _cam_target(tl, sh, key, t, poses):
     if key.get("frame", "body") != "body":
         cu = _close_up(tl, sh, key, t, poses)
         if cu:
-            return cu
+            return _clean_close_up(tl, sh, key, cu, poses)
     on = key["on"]
     names = [w for w in (list(poses) if on == "all" else on) if w in poses]
     use_hand = on != "all" and "hand" in on
@@ -2143,8 +2145,9 @@ def _cam_target(tl, sh, key, t, poses):
     cx = (left + right) / 2
     if on != "all":
         d = DRIFT.get(sh.get("move"), DRIFT["none"])
-        cx, zoom = _clean_framing(zoom, names, poses, left, right, (1 + min(d, 0), 1 + max(d, 0)),
-                                  {w: arm_reach(tl, sh, w) for w in poses if w not in names})
+        cx, zoom = _clean_framing(zoom, names, poses, left, right, _drift_range(sh),
+                                  {w: arm_reach(tl, sh, w) for w in poses if w not in names},
+                                  extra=_prop_spans(sh, on))
     if tall * zoom <= FEET_Y - 420:
         cy = FLOOR_Y - (FEET_Y - H / 2) / zoom                            # feet just above the captions
     else:
@@ -2152,21 +2155,84 @@ def _cam_target(tl, sh, key, t, poses):
     return cx, cy, zoom
 
 
-def _clean_framing(zoom, names, poses, left, right, drift=(1.0, 1.0), reach=None):
+def _drift_range(sh) -> tuple[float, float]:
+    """Smallest and largest zoom factor a shot's slow push/pull (and a reveal lean-in) reaches."""
+    d = DRIFT.get(sh.get("move"), DRIFT["none"])
+    return 1 + min(d, 0), (1 + max(d, 0)) * (1 + REVEAL_PUSH)
+
+
+SMALL_PROP = 260          # props narrower than this (world px) are kept fully in or fully out of the shot
+
+
+def _prop_spans(sh, on=()) -> list:
+    """Left/right edges of the small props standing near the people (crates, barrels, boats, desks), so the frame
+    edge does not slice them in half (2026-12-04: Joey saw a canoe and crates cut by the edge). Big scenery
+    (ships, trees, houses) may run off the edge like a real set."""
+    out = []
+    indoor = sh["scene"].get("type") == "indoor"
+    for spec in sh["scene"].get("props") or []:
+        if spec.get("id") and ("@" + spec["id"]) in (on if isinstance(on, (list, tuple)) else ()):
+            continue
+        try:
+            x, gy, s, fade = hscenes.prop_pos(spec, indoor)
+        except Exception:
+            continue
+        if fade or (not indoor and spec.get("depth") == "far"):
+            continue
+        hw = PROP_BOX.get(spec["kind"], (110, 200))[0] * s
+        if 2 * hw <= SMALL_PROP:
+            out.append((x - hw, x + hw))
+    return out
+
+
+def _clean_close_up(tl, sh, key, cu, poses):
+    """A close-up keeps its subject's own reaching arm in frame (zooming out a little if it must) and keeps every
+    other character, hand and held letter either fully in or fully out of the shot (2026-12-04: Joey saw a
+    neighbour's hand and letter poking in from the edge of face close-ups)."""
+    x_, y_, z = cu
+    on = key["on"] if key["on"] != "all" else list(poses)
+    names = [w for w in on if w in poses]
+    left, right = x_ - 60, x_ + 60
+    for w in names:
+        p, rg = poses[w], CAST[w]
+        a_lo, a_hi = arm_reach(tl, sh, w)
+        lo_ = min(p["x"] - rg.half_w * p["scale"], p["x"] + a_lo)
+        hi_ = max(p["x"] + rg.half_w * p["scale"], p["x"] + a_hi)
+        if (hi_ - lo_) * z * _drift_range(sh)[1] > W * 0.94:               # the arm would stick out: step back a bit
+            z = max(z * 0.8, min(z, W * 0.94 / (hi_ - lo_) / _drift_range(sh)[1]))
+        left, right = min(left, lo_), max(right, hi_)
+    h = W / 2 / (z * _drift_range(sh)[1])
+    left, right = max(left, x_ - h + 24), min(right, x_ + h - 24)        # the face itself stays the centre of attention
+    cx, z2 = _clean_framing(z, names, poses, left, right, _drift_range(sh),
+                            {w: arm_reach(tl, sh, w) for w in poses if w not in names},
+                            zmax=max(z, 2.4), ideal=x_)
+    k = (H / 2 - {"face": 760, "hands": 880}.get(key.get("frame"), 900))     # the same offset _close_up used
+    return cx, y_ - k / cu[2] + k / z2, z2
+
+
+def _clean_framing(zoom, names, poses, left, right, drift=(1.0, 1.0), reach=None, extra=(), zmax=2.4, ideal=None):
     """Pick a camera position (and if needed a slightly different zoom) where every character who is not the
     subject is either clearly in the shot or clearly out of it, never sliced by the frame edge, for the whole
     slow push or pull of the shot (`drift` = the smallest and largest zoom factor it reaches).
     Tries the requested zoom first, then the nearest zooms around it."""
-    ideal = (left + right) / 2
-    others = []
+    ideal = (left + right) / 2 if ideal is None else ideal
+    people_only = []
     for w, p in poses.items():
         if w in names:
             continue
         hw = CAST[w].half_w * p["scale"] + 40                              # include a bit of arm
         a_lo, a_hi = (reach or {}).get(w, (0.0, 0.0))                      # and the whole arm when it reaches out
-        others.append((min(p["x"] - hw, p["x"] + a_lo), max(p["x"] + hw, p["x"] + a_hi)))
-    for f in (1.0, 0.94, 1.07, 0.88, 1.14, 0.82, 1.22, 0.76, 1.32):
-        z = clamp(zoom * f, 0.68, 2.4)
+        people_only.append((min(p["x"] - hw, p["x"] + a_lo), max(p["x"] + hw, p["x"] + a_hi)))
+    for others in ([*people_only, *extra], people_only) if extra else (people_only,):
+        r = _clean_try(zoom, others, left, right, drift, zmax, ideal)
+        if r:
+            return r
+    return clamp(ideal, W / 2 / zoom, WORLD_W - W / 2 / zoom), zoom
+
+
+def _clean_try(zoom, others, left, right, drift, zmax, ideal):
+    for f in (1.0, 0.94, 1.07, 0.88, 1.14, 0.82, 1.22, 0.76, 1.32, 0.7, 1.45, 0.63, 1.6, 0.56, 0.5, 0.44):
+        z = clamp(zoom * f, 0.68, zmax)
         hs = [W / 2 / (z * drift[0]), W / 2 / (z * (drift[0] + drift[1]) / 2), W / 2 / (z * drift[1])]
         h_narrow, h_wide = min(hs), max(hs)
         lo = max(right + 24 - h_narrow, h_wide)                            # the subject stays in, the camera stays in the room
@@ -2183,7 +2249,7 @@ def _clean_framing(zoom, names, poses, left, right, drift=(1.0, 1.0), reach=None
         good = [c for c in cands if lo <= c <= hi and not any(a < c < b for a, b in bad)]
         if good:
             return min(good, key=lambda c: abs(c - ideal)), z
-    return clamp(ideal, W / 2 / zoom, WORLD_W - W / 2 / zoom), zoom
+    return None
 
 
 REVEAL_PUSH = 0.07        # 2026-12-01: the camera creeps 7% closer while a reveal line is spoken

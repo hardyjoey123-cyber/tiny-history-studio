@@ -622,3 +622,15 @@ Joey: "the people's arms are cut off and the narration voice sounds really bad",
   3+ pieces in Whisper's vocabulary). After recording, `voice.name_check` compares what Whisper heard with the name AND its respelling;
   a section with a wrong or spelled-out name gets up to 3 retakes (`MAX_RETAKES`), the best take is kept, leftovers go in the quality report.
 - Ep 21-28 were remade with all of this (`pilots/remake_episodes.py`, then `pilots/swap_remakes.py 21 22 ...` with no slot = files only).
+
+## No more cut-offs + quieter background (2026-12-04)
+
+Joey: "the videos still have things cut off" (a neighbour's hand and letter poking in from the edge of a close-up) and "the sounds
+in the back are way too loud".
+- **Cut-offs (RENDER_VERSION 23):** close-ups (`frame` face/hands/thing) now go through `stage._clean_close_up`: the subject's own
+  reaching arm stays in (zooming out a little if needed) and every other character, with their hands and anything they hold
+  (`HELD_ROOM`), is fully in or fully out for the whole push-in, reveal lean-in included (`_drift_range`). The camera tries a wider
+  range of zooms before giving up. Small props near the people (crates, barrels, boats, under `SMALL_PROP` wide) are kept whole too
+  (`_prop_spans`; dropped first if nothing fits). Ep 21: 42 sliced moments -> 6 (those 6 touch only the air round a hand).
+- **Sound:** `audio.FX_LEVEL` 0.39 -> 0.2, long beds (waves, wind, crackle, crowd) a further x0.5 (`AMBIENT_LEVEL`), music 0.3 -> 0.2
+  (`MUSIC_LEVEL`), and both dip deeper under the narrator (music to 20 %, effects to 25 %). Effects about 10 dB quieter, music about 4 dB.
