@@ -679,6 +679,9 @@ def _sounds_like(target: str, heard: list[str]) -> float:
     return best
 
 
+NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+                "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty",
+                "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million", "billion"}
 NAME_OK = 0.7             # a name heard back at least this close to the name or its respelling counts as said right
 
 
@@ -699,6 +702,8 @@ def name_check(text: str, words: list, lex: dict) -> list[str]:
         if lw in seen:
             continue
         if not (lw in keys or (w[0].isupper() and len(w) >= 4 and lw not in COMMON)):
+            continue
+        if all(x in NUMBER_WORDS for x in lw.split("-")):    # "Thirty-six" is heard as "36": a number, not a name
             continue
         seen.add(lw)
         score = max(_sounds_like(w, heard), _sounds_like(say.get(lw, ""), heard) if lw in say else 0.0)
