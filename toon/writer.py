@@ -56,8 +56,9 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
  "era": one of ["ancient", "medieval", "early-modern", "modern"] (ancient = before AD 500, medieval = 500-1500, early-modern = 1500-1800),
  "music": one of {sorted(MOODS - {'stop'})},
  "hashtags": ["#up to 3 topical tags"],
- "pronounce": {{"Hard name": "a plain respelling the voice reads right, e.g. Scone -> skoon"}} (only names an
-   English reader could get wrong; leave {{}} when none),
+ "pronounce": {{"Hard name": "a plain respelling the voice reads right, e.g. Scone -> skoon"}} (only rare names an
+   English reader could get wrong, e.g. Tenochtitlan, Troffea; NEVER ordinary words or famous places the voice already
+   knows: legion, Pisa, Rome, Strasbourg, Rubicon; small letters with hyphens between syllables, no capitals; leave {{}} when none),
  "cast": {{ "<id>": {{"name": "who they are", "skin": one of {sorted(people.SKINS)}, "hair": one of {people.HAIRS},
             "hair_color": one of {sorted(people.HAIR_COLORS)}, "beard": one of {people.BEARDS}, "hat": one of {people.HATS},
             "outfit": one of {people.OUTFITS}, "color": main colour, "accent": second colour, "prop": one of {people.PROPS},

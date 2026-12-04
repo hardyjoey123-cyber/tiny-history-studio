@@ -53,5 +53,13 @@ class Chatterbox(unittest.TestCase):
         self.assertIs(voice.tempo(x, 24000, 1.0), x)
 
 
+    def test_respellings_are_not_read_as_letters(self):
+        # 2026-12-03: "PEE-zuh" was read "P, E, E, S, A"; "legion" -> "lee-jun" came out "lead June"
+        from toon import voice
+        say = voice.cb_say({"Pisa": "PEE-zuh", "Texcoco": "tess-KOH-koh", "legion": "lee-jun"})
+        self.assertEqual(say["Pisa"], "pee-zuh")
+        self.assertEqual(say["Texcoco"], "tess-koh-koh")
+        self.assertNotIn("legion", say)
+
 if __name__ == "__main__":
     unittest.main()

@@ -726,9 +726,25 @@ def cb_say(lex: dict) -> dict:
     """Spellings Chatterbox reads right (it reads text, not phonemes): series/say.json + plain respellings in the lexicon."""
     say = {k: v for k, v in (paths.read_json(paths.ROOT / "series" / "say.json", {}) or {}).items() if not k.startswith("_")}
     for k, v in lex.items():
-        if "ˈ" not in v and "ˌ" not in v:
-            say.setdefault(k, v)
+        if "ˈ" in v or "ˌ" in v:
+            continue
+        if k[:1].islower():                       # an ordinary word ("legion" -> "lee-jun" was read "lead June"):
+            continue                              # Chatterbox already says those right
+        say.setdefault(k, cb_respell(v))
     return say
+
+
+def cb_respell(v: str) -> str:
+    """A writer's respelling made readable for Chatterbox (2026-12-03). Capital stress syllables were read out as letters
+    ("PEE-zuh" came out "P, E, E, S, A"), so the respelling is written in small letters and the syllables are joined
+    with hyphens the way a word is: "PEE-zuh" -> "pee-zuh", "tess-KOH-koh" -> "tess-koh-koh"."""
+    words = []
+    for w in v.split():
+        syl = [x for x in w.split("-") if x]
+        if any(len(x) > 1 and x.isupper() for x in syl):     # capitals mark stress: read as letters, so drop them
+            syl = [x.lower() for x in syl]
+        words.append("-".join(syl))
+    return " ".join(words)
 
 
 def cb_text(text: str, lex: dict) -> str:

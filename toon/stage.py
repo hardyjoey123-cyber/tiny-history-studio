@@ -25,7 +25,7 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 21     # 21 (2026-12-01): second look upgrade (richer rooms, varied faces, background life, smoother camera + reveal push-in, paper texture + heavier outer line, time-of-day light, small reactions). 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 22     # 22 (2026-12-03): the camera frames arms that reach out, not just bodies (Joey: arms were cut off). 21 (2026-12-01): second look upgrade (richer rooms, varied faces, background life, smoother camera + reveal push-in, paper texture + heavier outer line, time-of-day light, small reactions). 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
@@ -1200,7 +1200,7 @@ def min_gap(a: str, b: str) -> float:
 def shot_hash(tl: dict, sh: dict) -> str:
     """Changes only when something visible in this shot changes, so untouched shots are not drawn again."""
     lines = [{k: v for k, v in ln.items() if k != "wav"} for ln in tl["lines"] if ln["t1"] > sh["t0"] and ln["t0"] < sh["t1"]]
-    blob = json.dumps([{k: v for k, v in sh.items() if k != "hash"}, lines, tl["day"], tl["end"], tl["title"], tl.get("hook", ""), tl["number"],
+    blob = json.dumps([{k: v for k, v in sh.items() if k != "hash" and not k.startswith("_")}, lines, tl["day"], tl["end"], tl["title"], tl.get("hook", ""), tl["number"],
                        tl.get("cast"), tl.get("guess"), tl.get("answer"), tl.get("mascot"), RENDER_VERSION], sort_keys=True)
     return hashlib.sha1(blob.encode()).hexdigest()[:12]
 
@@ -2048,6 +2048,33 @@ def _close_up(tl, sh, key, t, poses):
     return None
 
 
+ARM_ROOM = 30             # 2026-12-03: px of air kept round a hand that reaches out (Joey: "arms are cut off")
+
+
+def arm_reach(tl, sh, who) -> tuple[float, float]:
+    """How far (world px, unscaled by the camera) this character's hands reach left and right of their feet at any
+    moment of the shot. Measured once per shot from the real gestures, so the camera frames arms too and does not
+    chase every wave. 2026-12-03: the camera used to frame only the body, so waved and pointing arms ran off screen."""
+    cache = sh.setdefault("_reach", {})
+    if who not in cache:
+        rig, lo, hi = CAST[who], 0.0, 0.0
+        t0, t1 = float(sh.get("t0", 0.0)), float(sh.get("t1", 0.0))
+        n = max(2, min(40, int((t1 - t0) / 0.25) + 1))
+        for k in range(n):
+            p = pose_at(tl, sh, who, t0 + (t1 - t0) * k / (n - 1))
+            if p is None:
+                continue
+            try:
+                r = rig.hand_r * p["scale"] + ARM_ROOM
+                for _, hx, hy in rig.hand_targets(p):
+                    wx = rig.to_world(p, hx, hy)[0] - p["x"]
+                    lo, hi = min(lo, wx - r), max(hi, wx + r)
+            except Exception:
+                continue
+        cache[who] = (lo, hi)
+    return cache[who]
+
+
 def _cam_target(tl, sh, key, t, poses):
     if key["on"] == "map":                                                # a map-only shot: the map moves, the camera holds
         from .atlas import MAP_CAM
@@ -2088,7 +2115,9 @@ def _cam_target(tl, sh, key, t, poses):
             p, rg = poses[w], CAST[w]
             hx_ = rg.head_world(p)[0]
             r_ = 120 * p["scale"]
-            return min(p["x"] - rg.half_w * p["scale"], hx_ - r_), max(p["x"] + rg.half_w * p["scale"], hx_ + r_)
+            a_lo, a_hi = arm_reach(tl, sh, w)                            # hands that reach out stay in the shot
+            return (min(p["x"] - rg.half_w * p["scale"], hx_ - r_, p["x"] + a_lo),
+                    max(p["x"] + rg.half_w * p["scale"], hx_ + r_, p["x"] + a_hi))
         spans = [_span(w) for w in names]
         left = min(a for a, _ in spans)
         right = max(b for _, b in spans)
@@ -2114,7 +2143,8 @@ def _cam_target(tl, sh, key, t, poses):
     cx = (left + right) / 2
     if on != "all":
         d = DRIFT.get(sh.get("move"), DRIFT["none"])
-        cx, zoom = _clean_framing(zoom, names, poses, left, right, (1 + min(d, 0), 1 + max(d, 0)))
+        cx, zoom = _clean_framing(zoom, names, poses, left, right, (1 + min(d, 0), 1 + max(d, 0)),
+                                  {w: arm_reach(tl, sh, w) for w in poses if w not in names})
     if tall * zoom <= FEET_Y - 420:
         cy = FLOOR_Y - (FEET_Y - H / 2) / zoom                            # feet just above the captions
     else:
@@ -2122,7 +2152,7 @@ def _cam_target(tl, sh, key, t, poses):
     return cx, cy, zoom
 
 
-def _clean_framing(zoom, names, poses, left, right, drift=(1.0, 1.0)):
+def _clean_framing(zoom, names, poses, left, right, drift=(1.0, 1.0), reach=None):
     """Pick a camera position (and if needed a slightly different zoom) where every character who is not the
     subject is either clearly in the shot or clearly out of it, never sliced by the frame edge, for the whole
     slow push or pull of the shot (`drift` = the smallest and largest zoom factor it reaches).
@@ -2133,7 +2163,8 @@ def _clean_framing(zoom, names, poses, left, right, drift=(1.0, 1.0)):
         if w in names:
             continue
         hw = CAST[w].half_w * p["scale"] + 40                              # include a bit of arm
-        others.append((p["x"] - hw, p["x"] + hw))
+        a_lo, a_hi = (reach or {}).get(w, (0.0, 0.0))                      # and the whole arm when it reaches out
+        others.append((min(p["x"] - hw, p["x"] + a_lo), max(p["x"] + hw, p["x"] + a_hi)))
     for f in (1.0, 0.94, 1.07, 0.88, 1.14, 0.82, 1.22, 0.76, 1.32):
         z = clamp(zoom * f, 0.68, 2.4)
         hs = [W / 2 / (z * drift[0]), W / 2 / (z * (drift[0] + drift[1]) / 2), W / 2 / (z * drift[1])]
