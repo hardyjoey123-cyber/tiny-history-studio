@@ -61,5 +61,15 @@ class Chatterbox(unittest.TestCase):
         self.assertEqual(say["Texcoco"], "tess-koh-koh")
         self.assertNotIn("legion", say)
 
+    def test_wrong_names_are_caught(self):
+        # 2026-12-03 (Joey: "I want it to pronounce all the words right"): spelled-out or mangled names get retakes
+        from toon import voice
+        w = lambda s: [[0, 0, x] for x in s.split()]
+        lex = {"Pisa": "PEE-zuh", "Mexica": "meh-SHEE-kah"}
+        self.assertTrue(voice.name_check("Then Pisa goes to war", w("Then P. E. E. S. A goes to war"), lex))
+        self.assertTrue(voice.name_check("Caesar crossed the Rubicon", w("Caesar crossed the Ruby Khan"), lex))
+        self.assertEqual(voice.name_check("a god told the Mexica", w("a god told the meshika"), lex), [])
+        self.assertEqual(voice.name_check("Then Pisa goes to war", w("Then Pisa goes to war"), lex), [])
+
 if __name__ == "__main__":
     unittest.main()

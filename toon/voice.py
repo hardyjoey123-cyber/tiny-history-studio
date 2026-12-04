@@ -46,7 +46,7 @@ TONES = {
 GROUP_MAX_LINES = 2       # short sections (2026-11-30 brief): an awkward line is redone with at most one neighbour
 GROUP_MAX_CHARS = 170
 TAKE_MATCH = 0.9          # a recorded line heard back less well than this gets another take (numbers compared as words)
-MAX_RETAKES = 2           # extra takes per section (Chatterbox, different seed); the best one is kept
+MAX_RETAKES = 3           # (3 since 2026-12-03, for names) extra takes per section (Chatterbox, different seed); the best one is kept
 ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
         "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
 TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
@@ -523,9 +523,15 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
     # ---- listen back before anything is drawn (2026-11-30 brief): every line is heard by speech recognition; a section
     # that comes back mumbled, cut short or with extra words gets up to MAX_RETAKES more takes, and the best one is kept
     if voice["engine"] == "chatterbox":
+        def names_wrong(rs) -> int:
+            return sum(len(name_check(lines[i]["text"], r.get("words") or [], lex)) for i, r in rs)
+
+        def quality(rs) -> float:                        # a wrong name costs more than a slightly mumbled line
+            return min(take_score(r) for _, r in rs) - 0.2 * names_wrong(rs)
+
         for g, idx in groups.items():
-            best = min(take_score(res[i]) for i in idx)
-            if best >= TAKE_MATCH:
+            best = quality([(i, res[i]) for i in idx])
+            if best >= TAKE_MATCH and not names_wrong([(i, res[i]) for i in idx]):
                 continue
             sp, texts, names = group_names(idx)
             for extra in range(1, MAX_RETAKES + 1):
@@ -547,7 +553,7 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
                     r = dict(res[i]) | audio.analyse(x, SR)
                     r["words"] = audio.word_times(tmp)
                     cand.append((i, n, tmp, r))
-                score = min(take_score(c_[3]) for c_ in cand)
+                score = quality([(c_[0], c_[3]) for c_ in cand])
                 if score > best:
                     for i, n, tmp, r in cand:
                         tmp.replace(d / n)
@@ -557,7 +563,7 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
                 else:
                     for c_ in cand:
                         c_[2].unlink(missing_ok=True)
-                if best >= TAKE_MATCH:
+                if best >= TAKE_MATCH and not names_wrong([(i, res[i]) for i in idx]):
                     break
     report = []
     for i, r in enumerate(res):
@@ -654,24 +660,51 @@ COMMON = {"then", "they", "there", "this", "that", "with", "when", "what", "wher
           "copying", "within", "instead", "first", "nothing", "everyone", "suddenly", "meanwhile"}
 
 
-def name_check(text: str, words: list, lex: dict) -> list[str]:
-    """Names and hard words that came back differently from the speech recogniser: a hint that the voice said them
-    wrong (the recogniser also mishears some names, so this is a list to listen to, not a verdict). Fix with a respelling
-    in series/say.json (or the script's "pronounce") and `python -m toon redo-line`."""
+def _letters(s: str) -> str:
+    return re.sub(r"[^a-z]", "", s.lower())
+
+
+def _sounds_like(target: str, heard: list[str]) -> float:
+    """Best match (0-1) between a word's letters and any run of 1-3 heard words joined together."""
     import difflib
+    t = _letters(target)
+    if not t:
+        return 1.0
+    best = 0.0
+    for a in range(len(heard)):
+        for b in range(a + 1, min(a + 4, len(heard) + 1)):
+            if b - a > 1 and any(len(_letters(h)) <= 1 for h in heard[a:b]):
+                continue                                  # "P. E. E. S. A": spelled out as letters is never right
+            best = max(best, difflib.SequenceMatcher(None, t, _letters("".join(heard[a:b]))).ratio())
+    return best
+
+
+NAME_OK = 0.7             # a name heard back at least this close to the name or its respelling counts as said right
+
+
+def name_check(text: str, words: list, lex: dict) -> list[str]:
+    """Names and hard words that came back wrong from the speech recogniser (2026-12-03, Joey: "I want it to pronounce
+    all the words right"). A name counts as said right when what was heard is close to the name itself OR to its
+    respelling ("Texcoco" heard as "tess coco"). Capitalised words and every word in the lexicon are checked. A section
+    with a wrong name gets retakes like a mumbled one; what is still wrong after that is listed in the quality report."""
     heard = [t for w in words for t in _tokens(w[2])]
     if not heard:
         return []
-    out = []
-    for m in re.finditer(r"\b[A-Z][a-z]{3,}\b", text):
+    say = {k.lower(): v for k, v in cb_say(lex).items()}
+    keys = {k.lower() for k in lex}
+    out, seen = [], set()
+    for m in re.finditer(r"\b[A-Za-z][A-Za-z'-]{2,}\b", text):
         w = m.group(0)
-        if w.lower() in COMMON:
+        lw = w.lower()
+        if lw in seen:
             continue
-        tok = _tokens(w)
-        if not tok or tok[0] in heard:
+        if not (lw in keys or (w[0].isupper() and len(w) >= 4 and lw not in COMMON)):
             continue
-        best = max(heard, key=lambda h: difflib.SequenceMatcher(None, tok[0], h).ratio())
-        if difflib.SequenceMatcher(None, tok[0], best).ratio() < 0.9:
+        seen.add(lw)
+        score = max(_sounds_like(w, heard), _sounds_like(say.get(lw, ""), heard) if lw in say else 0.0)
+        if score < NAME_OK:
+            import difflib
+            best = max(heard, key=lambda h: difflib.SequenceMatcher(None, lw, h).ratio())
             out.append(f"{w} (heard '{best}')")
     return out
 
@@ -703,8 +736,10 @@ def _record_group(texts: list[str], speed: float, voice: dict, lex: dict) -> lis
 # through toon/cb_worker.py. If it fails, the whole episode is read by the Kokoro storyteller instead.
 CB_REF = "series/narrator-voice.wav"      # 12 s of the Kokoro storyteller voice: the timbre Chatterbox copies
 # tone -> (exaggeration, cfg weight): more exaggeration = more expressive; a lower cfg lets an expressive read breathe
-CB_TONES = {"hook": (0.6, 0.35), "tense": (0.6, 0.35), "reveal": (0.65, 0.35), "excited": (0.7, 0.35), "wry": (0.5, 0.5),
-            "quick": (0.45, 0.5), "warm": (0.5, 0.5), "calm": (0.4, 0.5), "curious": (0.55, 0.5)}
+# 2026-12-03 Joey chose "B - Chatterbox steadier" from 3 test reads (pilots/voice_test.py): the louder tones (0.6-0.7
+# with cfg 0.35) sounded over-acted and bad, so every tone now reads at 0.45 / 0.5; the tone still sets speed and pauses.
+CB_TONES = {"hook": (0.45, 0.5), "tense": (0.45, 0.5), "reveal": (0.45, 0.5), "excited": (0.45, 0.5), "wry": (0.45, 0.5),
+            "quick": (0.45, 0.5), "warm": (0.45, 0.5), "calm": (0.45, 0.5), "curious": (0.45, 0.5)}
 
 
 def cb_python() -> Path | None:

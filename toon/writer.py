@@ -455,6 +455,33 @@ def fact_problems(script: dict) -> list[str]:
     return out
 
 
+def pronounce_problems(script: dict) -> list[str]:
+    """Rare names and foreign words in the narration that have no respelling in "pronounce" (2026-12-03, Joey: "I want it
+    to pronounce all the words right"). Rare = the speech recogniser's vocabulary splits it into 3+ pieces."""
+    from . import audio
+    have = {str(k).lower() for k in (script.get("pronounce") or {})}
+    words = []
+    for sh in script.get("shots") or []:
+        for b in sh.get("beats") or []:
+            if isinstance(b, dict) and b.get("type") == "line":
+                words += re.findall(r"[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ'-]{3,}", str(b.get("text", "")))
+    parts = []
+    for w in words:
+        w = re.sub(r"'s?$", "", w)
+        parts += [x for x in w.split("-") if len(x) >= 4]
+    missing = []
+    for w in dict.fromkeys(parts):
+        if w.lower() in have or any(w.lower() in k.split() for k in have):
+            continue
+        need = 3 if w[0].isupper() else 4                 # names: 3+ pieces; lower-case words only when very rare
+        if not w.isascii() or audio.word_pieces(w) >= need:
+            missing.append(w)
+    if not missing:
+        return []
+    return ["give these rare names/words a respelling in 'pronounce' (small letters, hyphens between syllables, e.g. "
+            "Tenochtitlan -> teh-notch-teet-lahn): " + ", ".join(missing[:12])]
+
+
 def craft_problems(script: dict) -> list[str]:
     """The storytelling standard (Joey's brief, 2026-11-29). Sent back to the writer for a correction; if some remain after
     the last try the episode is still made, and they are listed in its quality report (never a reason to post nothing)."""
@@ -507,6 +534,7 @@ def craft_problems(script: dict) -> list[str]:
                     unacted.append(f"line {li} ('{str(b.get('text', ''))[:40]}')")
     errs += verb_problems(shots) + delivery_problems(shots) + fact_problems(script)
     errs += moment_problems(script, li)
+    errs += pronounce_problems(script)
     if first_acted is False:
         errs.append("the first second must show action: in shot 1, a prop beat, item or action before line 1, or a react with a "
                     "gesture/do at 'at' <= 0.3, performing what line 1 says")

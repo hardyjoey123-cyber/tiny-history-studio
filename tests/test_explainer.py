@@ -149,7 +149,7 @@ class Takes(unittest.TestCase):
         self.assertLess(voice.take_score(slur), voice.TAKE_MATCH)
 
     def test_names_heard_differently_are_listed(self):
-        words = [[0, .3, "Johannes"], [.3, .8, "Gooten-burg"], [.8, 1, "prints."]]
+        words = [[0, .3, "Johannes"], [.3, .8, "Cotton-bear"], [.8, 1, "prints."]]
         self.assertTrue(voice.name_check("Johannes Gutenberg prints.", words, {}))
         self.assertEqual(voice.name_check("Johannes Gutenberg prints.", [[0, .3, "Johannes"], [.3, .8, "Gutenberg"], [.8, 1, "prints"]], {}), [])
 

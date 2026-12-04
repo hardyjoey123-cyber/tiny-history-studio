@@ -99,6 +99,23 @@ def word_times(wav: Path) -> list:
         return []
 
 
+def word_pieces(word: str) -> int:
+    """How many pieces the speech recogniser's vocabulary splits a word into (2026-12-03): everyday words are 1-2,
+    rare names and foreign words 3 or more ("Tenochtitlan" 5, "Troffea" 3, "Rome" 1). 0 when it is not available."""
+    global _whisper
+    try:
+        from faster_whisper import WhisperModel
+        if _whisper is None:
+            try:
+                _whisper = WhisperModel("base.en", device="cpu", compute_type="int8", local_files_only=True)
+            except Exception:
+                _whisper = WhisperModel("base.en", device="cpu", compute_type="int8")
+        ids = _whisper.hf_tokenizer.encode(" " + word, add_special_tokens=False).ids
+        return len(ids)
+    except Exception:
+        return 0
+
+
 def analyse(x: np.ndarray, sr: int) -> dict:
     """Loudness 60 times a second (drives the mouth size) and mouth shapes 12 times a second."""
     hop = sr // 60
