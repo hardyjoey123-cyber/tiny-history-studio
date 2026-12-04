@@ -391,6 +391,34 @@
    "pid": null,
    "finished": "2026-12-03T17:04:49",
    "output": "Ep 028 - Three Clicks Across the Atlantic"
+  },
+  {
+   "number": 29,
+   "day_key": "2026-12-04",
+   "status": "done",
+   "created": "2026-12-04T05:39:18",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-04T06:08:59",
+   "output": "Ep 029 - A Milkmaid's Sore Hand and the First Vaccine"
+  },
+  {
+   "number": 30,
+   "day_key": "2026-12-04#2",
+   "status": "done",
+   "created": "2026-12-04T06:08:59",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-04T06:43:14",
+   "output": "Ep 030 - The King Who Made Gold Cheap"
   }
  ],
  "paused": false

@@ -16,6 +16,8 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 25 | long | 68 | - | - | - | Boston's Molasses Wave: Why Did the Tank Burst? |
 | 26 | long | 65 | - | - | - | Magna Carta Failed in Ten Weeks. Why Is It Famous? |
 | 27 | long | 76 | - | - | - | Tenochtitlan Was Bigger Than London, Built on a Lake |
+| 29 | long | 74 | - | - | - | A Milkmaid's Sore Hand Led to the First Vaccine |
+| 30 | long | 84 | - | - | - | Mansa Musa Gave Away Gold Until Cairo's Price Fell |
 | 20 | short | 52 | - | - | - | Strasbourg's Cure for Dancing Was More Dancing |
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | - | Marconi Held a Kite in a Gale to Hear England |

@@ -127,5 +127,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-03"
+ },
+ "29": {
+  "title": "A Milkmaid's Sore Hand Led to the First Vaccine",
+  "first_line": "A doctor once scratched cow sores into a boy's arm. On purpose.",
+  "screen_hook": "COW SORES, ON PURPOSE",
+  "length": "long",
+  "lines": 13,
+  "words": 165,
+  "series": "strange-solutions",
+  "era": "early-modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-03"
+ },
+ "30": {
+  "title": "Mansa Musa Gave Away Gold Until Cairo's Price Fell",
+  "first_line": "A king gave away so much gold that its price crashed.",
+  "screen_hook": "THE KING WHO CRASHED GOLD",
+  "length": "long",
+  "lines": 14,
+  "words": 169,
+  "series": "standalone",
+  "era": "medieval",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-03"
  }
 }
