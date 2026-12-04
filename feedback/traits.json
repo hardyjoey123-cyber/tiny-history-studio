@@ -159,5 +159,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-03"
+ },
+ "31": {
+  "title": "Mud Swallowed Napoleon's Cannonballs at Waterloo",
+  "first_line": "Napoleon's cannonballs sank into the mud at Waterloo instead of bouncing.",
+  "screen_hook": "MUD VS NAPOLEON",
+  "length": "long",
+  "lines": 13,
+  "words": 169,
+  "series": "one-decision",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-04"
+ },
+ "32": {
+  "title": "Ice Crushed Shackleton's Ship. All 28 Men Survived.",
+  "first_line": "Ice crushed this ship, but all twenty-eight men survived.",
+  "screen_hook": "ICE CRUSHED THE SHIP",
+  "length": "short",
+  "lines": 9,
+  "words": 106,
+  "series": "strange-solutions",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-04"
  }
 }

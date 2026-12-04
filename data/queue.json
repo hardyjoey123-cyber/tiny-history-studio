@@ -419,6 +419,34 @@
    "pid": null,
    "finished": "2026-12-04T06:43:14",
    "output": "Ep 030 - The King Who Made Gold Cheap"
+  },
+  {
+   "number": 31,
+   "day_key": "2026-12-04#3",
+   "status": "done",
+   "created": "2026-12-04T16:23:45",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-04T16:58:28",
+   "output": "Ep 031 - Mud Swallowed Napoleon's Cannonballs"
+  },
+  {
+   "number": 32,
+   "day_key": "2026-12-04#4",
+   "status": "done",
+   "created": "2026-12-04T16:58:28",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-04T17:13:50",
+   "output": "Ep 032 - Ice Crushed Shackleton's Ship"
   }
  ],
  "paused": false
