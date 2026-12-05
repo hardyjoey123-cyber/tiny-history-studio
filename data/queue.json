@@ -475,6 +475,20 @@
    "pid": null,
    "finished": "2026-12-04T23:57:25",
    "output": "Ep 034 - Digging a Well, Farmers Found the Terracotta Army"
+  },
+  {
+   "number": 35,
+   "day_key": "2026-12-05",
+   "status": "failed",
+   "created": "2026-12-05T16:12:38",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "the script still had problems after a correction: shot 10: cam on unknown character or prop '@ruins' (props are '@id'); narration is 205 words; keep it to 75-115 so the episode stays around 30-45 seconds",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false
