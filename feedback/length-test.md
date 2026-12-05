@@ -19,6 +19,8 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 29 | long | 74 | - | - | - | A Milkmaid's Sore Hand Led to the First Vaccine |
 | 30 | long | 84 | - | - | - | Mansa Musa Gave Away Gold Until Cairo's Price Fell |
 | 31 | long | 71 | - | - | - | Mud Swallowed Napoleon's Cannonballs at Waterloo |
+| 33 | long | 70 | - | - | - | Twelve Vultures Decided Who Founded Rome |
+| 34 | long | 79 | - | - | - | Digging a Well, Farmers Found the Terracotta Army |
 | 20 | short | 52 | - | - | - | Strasbourg's Cure for Dancing Was More Dancing |
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | - | Marconi Held a Kite in a Gale to Hear England |

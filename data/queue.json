@@ -447,6 +447,34 @@
    "pid": null,
    "finished": "2026-12-04T17:13:50",
    "output": "Ep 032 - Ice Crushed Shackleton's Ship"
+  },
+  {
+   "number": 33,
+   "day_key": "2026-12-04#5",
+   "status": "done",
+   "created": "2026-12-04T22:38:23",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-04T23:13:26",
+   "output": "Ep 033 - Twelve Vultures Decided Who Founded Rome"
+  },
+  {
+   "number": 34,
+   "day_key": "2026-12-04#6",
+   "status": "done",
+   "created": "2026-12-04T23:13:26",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-04T23:57:25",
+   "output": "Ep 034 - Digging a Well, Farmers Found the Terracotta Army"
   }
  ],
  "paused": false

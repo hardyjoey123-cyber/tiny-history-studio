@@ -191,5 +191,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-04"
+ },
+ "33": {
+  "title": "Twelve Vultures Decided Who Founded Rome",
+  "first_line": "Twelve vultures decided who got to found Rome, or so the legend goes.",
+  "screen_hook": "12 VULTURES, 1 CITY",
+  "length": "long",
+  "lines": 14,
+  "words": 171,
+  "series": "standalone",
+  "era": "ancient",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-04"
+ },
+ "34": {
+  "title": "Digging a Well, Farmers Found the Terracotta Army",
+  "first_line": "Farmers digging a well in 1974 hit something hard: a clay head.",
+  "screen_hook": "THEY DUG FOR WATER",
+  "length": "long",
+  "lines": 14,
+  "words": 190,
+  "series": "lost-and-found",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-04"
  }
 }
