@@ -25,5 +25,6 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | - | Marconi Held a Kite in a Gale to Hear England |
 | 32 | short | 44 | - | - | - | Ice Crushed Shackleton's Ship. All 28 Men Survived. |
+| 36 | short | 57 | - | - | - | The Lighthouse of Alexandria Fell Into the Sea |
 
 Not enough to decide yet: wait for at least 4 short and 8 long episodes.

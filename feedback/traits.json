@@ -223,5 +223,21 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-04"
+ },
+ "36": {
+  "title": "The Lighthouse of Alexandria Fell Into the Sea",
+  "first_line": "One of the Seven Wonders is lying on a harbour floor.",
+  "screen_hook": "A WONDER UNDER THE SEA",
+  "length": "short",
+  "lines": 9,
+  "words": 111,
+  "series": "lost-and-found",
+  "era": "ancient",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-05"
  }
 }

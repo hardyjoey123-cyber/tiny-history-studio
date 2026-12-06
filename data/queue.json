@@ -489,6 +489,34 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 36,
+   "day_key": "2026-12-05#2",
+   "status": "done",
+   "created": "2026-12-05T22:11:05",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-05T22:51:56",
+   "output": "Ep 036 - The Lighthouse That Fell Into the Sea"
+  },
+  {
+   "number": 37,
+   "day_key": "2026-12-05#3",
+   "status": "failed",
+   "created": "2026-12-05T22:51:56",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "the script still had problems after a correction: shot 9: cam on unknown character or prop '@chest' (props are '@id')",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false

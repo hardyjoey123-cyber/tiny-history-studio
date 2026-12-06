@@ -559,6 +559,26 @@
    "next_part": "",
    "threads_opened": [],
    "threads_closed": []
+  },
+  {
+   "number": 36,
+   "title": "The Lighthouse That Fell Into the Sea",
+   "event": "The Lighthouse of Alexandria",
+   "date": "built around 280 BC; ruined by earthquakes 796-1323; stones reused about 1477; blocks found 1994",
+   "place": "Alexandria, Egypt",
+   "day": null,
+   "premise": "Egypt's rulers built a tower about 100 metres tall to guide ships into Alexandria. Earthquakes brought it down over centuries, a sultan used its stones for a fort, and divers found blocks of it in 1994.",
+   "summary": "Pharos lighthouse built about 280 BC; fire on top seen far out at sea; earthquakes in 796, 956, 1303 and 1323; Ibn Battuta finds a ruin in 1349; Qaitbay's fort about 1477 built with its stones; divers find blocks in 1994; the name Pharos becomes phare and faro.",
+   "logline": "A Wonder of the World stood for about 1,600 years, and now its stones lie at the bottom of the harbour.",
+   "series": "lost-and-found",
+   "idea": "lighthouse-alexandria",
+   "reserve": null,
+   "jokes": [],
+   "era": "ancient",
+   "part": 0,
+   "next_part": "",
+   "threads_opened": [],
+   "threads_closed": []
   }
  ],
  "open_threads": [],
