@@ -531,6 +531,20 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 39,
+   "day_key": "2026-12-06#2",
+   "status": "failed",
+   "created": "2026-12-06T22:27:00",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "claude: You've hit your weekly limit · resets 2pm (America/Chicago)",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false
