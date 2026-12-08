@@ -334,6 +334,12 @@ def storytelling_md(ep) -> list[str]:
     mo = st.get("opening_motion")
     if mo is not None:
         out.append(f"- measured on the finished file: movement in the first second = {mo} (0.6 or more counts as moving)")
+    if st.get("cutoffs") is not None:
+        cf = st["cutoffs"]
+        left = [c for c in cf if c["after"]]
+        out.append(f"- {'PASS' if not left else 'WARN'}: cut-off check (people, hands and props vs the frame edge): "
+                   f"{len(cf)} shot(s) re-framed" + ("" if not left else "; still cut: " + "; ".join(
+                       f"shot {c['shot'] + 1}: {', '.join(c['left'][:3])}" for c in left)))
     if st.get("captions_moved"):
         out.append(f"- captions moved clear of faces or action on {len(st['captions_moved'])} line(s)")
     if st.get("restaged"):

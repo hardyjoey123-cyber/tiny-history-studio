@@ -632,5 +632,23 @@ in the back are way too loud".
   (`HELD_ROOM`), is fully in or fully out for the whole push-in, reveal lean-in included (`_drift_range`). The camera tries a wider
   range of zooms before giving up. Small props near the people (crates, barrels, boats, under `SMALL_PROP` wide) are kept whole too
   (`_prop_spans`; dropped first if nothing fits). Ep 21: 42 sliced moments -> 6 (those 6 touch only the air round a hand).
-- **Sound:** `audio.FX_LEVEL` 0.39 -> 0.2, long beds (waves, wind, crackle, crowd) a further x0.5 (`AMBIENT_LEVEL`), music 0.3 -> 0.2
+- **Sound (2026-12-04):** `audio.FX_LEVEL` 0.39 -> 0.2, long beds (waves, wind, crackle, crowd) a further x0.5 (`AMBIENT_LEVEL`), music 0.3 -> 0.2
   (`MUSIC_LEVEL`), and both dip deeper under the narrator (music to 20 %, effects to 25 %). Effects about 10 dB quieter, music about 4 dB.
+
+## Cut-off check that measures, not guesses (2026-12-07)
+
+Joey: "stuff is still getting cut off ... it has to stop". Why the earlier fixes kept failing: they guessed sizes (an arm box,
+a "small prop" box under 260 px) and on purpose let big props (lighthouse, wall, ship, tower) run off the edge. Ep 36 had the
+lighthouse sliced in 6 of 9 shots and the fort wall sliced, and the wall was even placed partly outside the set.
+- **`toon/framecheck.py`** draws every person (hands, held things included) and every prop on its own, small, with the real
+  camera, and counts the pixels left/right/above the frame. Part in + part out = a cut-off. Not counted: see-through paint
+  (light beams, smoke), ground scenery (`GROUND`: dune, rail, fence, crater, bridge), things too big even for the widest
+  shot or reaching the top of the set, and props the script sends off the set (`_leaving`).
+- **Repair, every episode, in `pipeline.timeline`** (`fix_timeline`): 1) props sticking out past the end of the set slide
+  back in (`keep_props_in_scene`); 2) each shot with a cut-off tries zooming out (x0.88 ... x0.56), then a wide shot, then
+  the whole set held still (`"whole"` camera key), re-measuring each time; the first clean plan wins.
+- The camera itself now keeps ALL props (measured, moving and toppling ones included) fully in or fully out, in wide shots
+  and close-ups too (`stage._prop_spans` uses `framecheck.prop_spans`). RENDER_VERSION 24.
+- Result on 13 recent episodes (Ep 19-30 remakes + Ep 36): 622 sliced moments -> 2 (people walking in from the side). The quality report now has a
+  "cut-off check" line. Before/after picture: `output/Pilots/cutoff-fix-before-after.png`. Tests: `tests/test_framecheck.py`.
+- The cloud makes the episodes: the fix reaches it only after `git push`.

@@ -1,0 +1,928 @@
+{
+ "number": 36,
+ "title": "The Lighthouse That Fell Into the Sea",
+ "yt_title": "The Lighthouse of Alexandria Fell Into the Sea",
+ "title_options": [
+  "The Lighthouse of Alexandria Fell Into the Sea",
+  "Alexandria's Lighthouse Stood for 1,600 Years",
+  "Divers Found a Lost Wonder in Alexandria's Harbour"
+ ],
+ "event": "The Lighthouse of Alexandria",
+ "date": "built around 280 BC; ruined by earthquakes 796-1323; stones reused about 1477; blocks found 1994",
+ "place": "Alexandria, Egypt",
+ "era": "ancient",
+ "question": "One of the Seven Wonders of the World was a giant lighthouse. Where did it go?",
+ "story": {
+  "want": "Egypt's Greek rulers want ships to find Alexandria's harbour safely.",
+  "problem": "The coast is low and flat, so ships keep missing the harbour.",
+  "attempt": "They build a stone tower about 100 metres tall with a fire on top, on the island of Pharos.",
+  "turn": "Earthquakes crack it again and again; a huge one in 1303 wrecks it, and by 1349 it is a ruin.",
+  "second_complication": "Around 1477 a sultan builds a fort on the spot from its fallen stones.",
+  "result": "In 1994 divers find giant blocks on the harbour floor, and its island's name still means lighthouse in several languages."
+ },
+ "payoff": "The wonder fell into the harbour and into a fort wall, but divers found it and its name lives on: phare in French, faro in Spanish.",
+ "series": "lost-and-found",
+ "part": 0,
+ "next_part": "",
+ "end_question": "WOULD YOU DIVE FOR IT?",
+ "comment_question": "If you could dive the harbour and bring back one piece of the lighthouse, would you do it?",
+ "hooks": [
+  "One of the Seven Wonders is lying on a harbour floor.",
+  "This lighthouse was taller than almost anything people had ever built.",
+  "In French and Spanish, the word for lighthouse comes from one Egyptian island.",
+  "A sultan built a fort out of a Wonder of the World.",
+  "Divers found giant stone blocks in Alexandria's harbour in 1994."
+ ],
+ "hook_line": "One of the Seven Wonders is lying on a harbour floor.",
+ "hook_reason": "It can be shown in the first second (the tower tilts and falls), it raises the question of what happened, and the ending answers it with the divers and the name that lived on. Every part is documented.",
+ "hook": "A WONDER UNDER THE SEA",
+ "rehooks": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "comic_beat": "Line 1: a sailor on the beach stares up at the tilting tower and does a huge double-take.",
+ "guess": {
+  "line": 5,
+  "answer_line": 6,
+  "text": "GUESS HOW LONG?"
+ },
+ "mascot": {
+  "line": 6,
+  "mood": "wow"
+ },
+ "premise": "Egypt's rulers built a tower about 100 metres tall to guide ships into Alexandria. Earthquakes brought it down over centuries, a sultan used its stones for a fort, and divers found blocks of it in 1994.",
+ "logline": "A Wonder of the World stood for about 1,600 years, and now its stones lie at the bottom of the harbour.",
+ "summary": "Pharos lighthouse built about 280 BC; fire on top seen far out at sea; earthquakes in 796, 956, 1303 and 1323; Ibn Battuta finds a ruin in 1349; Qaitbay's fort about 1477 built with its stones; divers find blocks in 1994; the name Pharos becomes phare and faro.",
+ "facts": [
+  "The Lighthouse of Alexandria stood on the island of Pharos, off Alexandria, Egypt.",
+  "It was built under the early Ptolemaic kings and finished around 280 BC.",
+  "It was one of the Seven Wonders of the Ancient World.",
+  "Alexandria's coast was low and flat, with reefs and shoals, so ships needed a landmark to find the harbour.",
+  "Ancient and medieval accounts give its height as roughly 100 metres or more.",
+  "A fire burned at the top at night; ancient writers said it could be seen from very far out, about 50 kilometres by one account.",
+  "It stood for roughly 1,600 years, from about 280 BC until the 1300s.",
+  "Earthquakes damaged it several times, including in 796, 956, 1303 and 1323.",
+  "The traveller Ibn Battuta visited in 1349 and found it so ruined that he could not enter it or climb to its doorway.",
+  "Around 1477 the Mamluk sultan Qaitbay built a fort on the site, using stones from the fallen lighthouse.",
+  "In 1994 French archaeologist Jean-Yves Empereur's team began surveying the harbour floor beside the fort and found thousands of large stone blocks, many thought to come from the lighthouse.",
+  "Pharos became the root of the word for lighthouse in several languages, such as phare in French and faro in Spanish."
+ ],
+ "sources": [
+  {
+   "claim": "Seven Wonders, built about 280 BC on Pharos, height, fire, earthquakes, fort",
+   "source": "Encyclopaedia Britannica, 'Lighthouse of Alexandria'",
+   "url": "https://www.britannica.com/topic/Lighthouse-of-Alexandria"
+  },
+  {
+   "claim": "Earthquake dates, Ibn Battuta 1349, Qaitbay fort reusing stones",
+   "source": "Wikipedia, 'Lighthouse of Alexandria' (citing Empereur and medieval travellers)",
+   "url": "https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria"
+  },
+  {
+   "claim": "Underwater finds of blocks from 1994",
+   "source": "Encyclopaedia Britannica / Centre d'Etudes Alexandrines excavation reports; Wikipedia article above",
+   "url": "https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria"
+  },
+  {
+   "claim": "Pharos gave the word for lighthouse in Romance languages (phare, faro)",
+   "source": "Encyclopaedia Britannica, 'Pharos'",
+   "url": "https://www.britannica.com/place/Pharos"
+  }
+ ],
+ "reconstructed": [
+  "The opening topple is a teaser; the tower did not fall in one moment, it was damaged over centuries.",
+  "Faces, clothing, the ship and the positions of all people are cartoon staging.",
+  "Ptolemy standing before the tower stands in for the rulers who ordered it; his exact role is simplified.",
+  "The sultan lifting a stone is a staging choice; the record only says the fort was built from the ruins.",
+  "The diver finds one block on a beach-like shore; in reality teams found thousands of pieces underwater over years.",
+  "Ibn Battuta's 1349 visit is told in the narration only and is not drawn.",
+  "The tower's exact look and height are uncertain; the drawing follows ancient and medieval descriptions."
+ ],
+ "music": "mystery",
+ "hashtags": [
+  "#alexandria",
+  "#sevenwonders",
+  "#history"
+ ],
+ "pronounce": {
+  "Pharos": "fair-oss",
+  "Battuta": "ba-too-ta"
+ },
+ "cast": {
+  "ptolemy": {
+   "name": "A Ptolemaic king (staged)",
+   "skin": "olive",
+   "hair": "short",
+   "hair_color": "black",
+   "beard": "beard",
+   "hat": "crown",
+   "outfit": "tunic",
+   "color": "maroon",
+   "accent": "gold",
+   "prop": "none",
+   "size": "normal",
+   "age": "adult",
+   "nose": "long",
+   "face": "oval"
+  },
+  "sailor": {
+   "name": "An Alexandrian sailor (staged)",
+   "skin": "tan",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "stubble",
+   "hat": "cap",
+   "outfit": "tunic",
+   "color": "cream",
+   "accent": "blue",
+   "prop": "telescope",
+   "size": "normal",
+   "age": "young",
+   "nose": "button",
+   "face": "round"
+  },
+  "qaitbay": {
+   "name": "Sultan Qaitbay",
+   "skin": "olive",
+   "hair": "short",
+   "hair_color": "grey",
+   "beard": "mustache",
+   "hat": "turban",
+   "outfit": "robe",
+   "color": "green",
+   "accent": "gold",
+   "prop": "none",
+   "size": "tall",
+   "age": "old",
+   "nose": "round",
+   "face": "square"
+  },
+  "diver": {
+   "name": "A marine archaeologist (staged)",
+   "skin": "fair",
+   "hair": "short",
+   "hair_color": "brown",
+   "beard": "none",
+   "hat": "cap",
+   "outfit": "overalls",
+   "color": "navy",
+   "accent": "orange",
+   "prop": "none",
+   "size": "normal",
+   "age": "adult",
+   "nose": "button",
+   "face": "oval"
+  }
+ },
+ "shots": [
+  {
+   "id": "topple",
+   "does": "Dusk on the beach: the tall lit lighthouse tilts and tips into the sea while a sailor stares up and does a double-take.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "dusk",
+    "far": "sea",
+    "ground": "sand",
+    "take": 1,
+    "props": [
+     {
+      "kind": "lighthouse",
+      "id": "tower",
+      "x": 0.55,
+      "scale": 1.4,
+      "lit": true
+     }
+    ]
+   },
+   "label": {
+    "text": "Alexandria, Egypt",
+    "sub": "The Pharos lighthouse"
+   },
+   "place": [
+    {
+     "who": "sailor",
+     "x": 0.2,
+     "facing": "right",
+     "expr": "jaw_drop",
+     "look": "@tower"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower",
+     "sailor"
+    ],
+    "zoom": 0.9
+   },
+   "music": "mystery",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "tower",
+     "to": {
+      "x": 0.7,
+      "air": -120,
+      "rot": 50
+     },
+     "dur": 1.8,
+     "ease": "in",
+     "land": 1.0,
+     "sfx": "stone_crack",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "hook",
+     "text": "One of the Seven Wonders is lying on a harbour floor.",
+     "stress": [
+      "Wonders"
+     ],
+     "react": [
+      {
+       "who": "sailor",
+       "do": "double_take",
+       "at": 0.2
+      },
+      {
+       "who": "sailor",
+       "gesture": "gasp",
+       "expr": "jaw_drop",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.4
+    }
+   ]
+  },
+  {
+   "id": "problem",
+   "does": "Dusk: a sailor squints through a telescope at a flat, empty coast; a ship wobbles lost beyond.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "dusk",
+    "far": "sea",
+    "ground": "sand",
+    "take": 2,
+    "props": [
+     {
+      "kind": "ship",
+      "id": "ship",
+      "x": 0.7,
+      "scale": 0.8
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "sailor",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "worried",
+     "gesture": "shade_eyes",
+     "hold": "telescope",
+     "look": "@ship"
+    }
+   ],
+   "cam": {
+    "on": [
+     "sailor",
+     "@ship"
+    ],
+    "zoom": 1.2
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "ship",
+     "to": {
+      "x": 0.55
+     },
+     "dur": 3.0,
+     "ease": "in_out",
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "tense",
+     "text": "Ships kept missing Alexandria's harbour, because the coast was flat.",
+     "stress": [
+      "flat"
+     ],
+     "react": [
+      {
+       "who": "sailor",
+       "do": "peek",
+       "at": 0.2
+      },
+      {
+       "who": "sailor",
+       "expr": "worried",
+       "emote": "sweat_burst",
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "build",
+   "does": "Day: the king points as the great tower rises beside him on the island.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 3,
+    "props": [
+     {
+      "kind": "lighthouse",
+      "id": "tower",
+      "x": 0.65,
+      "scale": 1.4,
+      "air": -500
+     }
+    ]
+   },
+   "label": {
+    "text": "Island of Pharos, Alexandria",
+    "sub": "about 280 BC"
+   },
+   "place": [
+    {
+     "who": "ptolemy",
+     "x": 0.22,
+     "facing": "right",
+     "expr": "determined",
+     "gesture": "point_up",
+     "look": "@tower"
+    }
+   ],
+   "cam": {
+    "on": [
+     "ptolemy",
+     "@tower"
+    ],
+    "zoom": 0.95
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "prop",
+     "id": "tower",
+     "to": {
+      "air": 0
+     },
+     "dur": 2.2,
+     "ease": "back",
+     "land": 0.8,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "quick",
+     "text": "So around 280 BC, Egypt's rulers built a tower on Pharos island, about a hundred metres tall.",
+     "caption": "So around 280 BC, Egypt's rulers built a tower on Pharos island, about 100 metres tall.",
+     "key": [
+      "100 metres"
+     ],
+     "stress": [
+      "hundred"
+     ],
+     "react": [
+      {
+       "who": "ptolemy",
+       "gesture": "present",
+       "look": "@tower",
+       "at": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fire",
+   "does": "Night: the tower blazes at the top; the sailor lowers his telescope, amazed.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "night",
+    "far": "sea",
+    "ground": "sand",
+    "take": 4,
+    "props": [
+     {
+      "kind": "lighthouse",
+      "id": "tower",
+      "x": 0.62,
+      "scale": 1.5,
+      "lit": true
+     },
+     {
+      "kind": "fire",
+      "x": 0.7,
+      "size": 0.8
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "sailor",
+     "x": 0.2,
+     "facing": "right",
+     "expr": "awe",
+     "look": "@tower",
+     "hold": "telescope"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower",
+     "sailor"
+    ],
+    "zoom": 0.95,
+    "move": "push"
+   },
+   "music": "epic",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "warm",
+     "text": "Writers said its fire showed from fifty kilometres out.",
+     "caption": "Writers said its fire showed from 50 km out.",
+     "key": [
+      "50 km"
+     ],
+     "stress": [
+      "fifty"
+     ],
+     "react": [
+      {
+       "who": "sailor",
+       "gesture": "point_up",
+       "expr": "awe",
+       "at": 0.3
+      },
+      {
+       "who": "sailor",
+       "emote": "sparkle",
+       "expr": "happy",
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "does": "Close on the sailor's face as he looks up and thinks; the ticking guess badge shows.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "night",
+    "far": "sea",
+    "ground": "sand",
+    "take": 5,
+    "props": [
+     {
+      "kind": "lighthouse",
+      "id": "tower",
+      "x": 0.8,
+      "scale": 1.3,
+      "lit": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "sailor",
+     "x": 0.4,
+     "facing": "right",
+     "expr": "thinking",
+     "gesture": "think",
+     "look": "up"
+    }
+   ],
+   "cam": {
+    "on": [
+     "sailor"
+    ],
+    "frame": "face",
+    "zoom": 2.3
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "curious",
+     "text": "How long do you think it stood? Guess.",
+     "stress": [
+      "long"
+     ],
+     "react": [
+      {
+       "who": "sailor",
+       "emote": "?",
+       "expr": "thinking",
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.8
+    }
+   ]
+  },
+  {
+   "id": "quake",
+   "does": "Day: the ground shakes; the tower cracks, its top tilts and falls in dust while the sailor flinches, then only a stump is left.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 6,
+    "props": [
+     {
+      "kind": "lighthouse",
+      "id": "tower",
+      "x": 0.62,
+      "scale": 1.4
+     }
+    ]
+   },
+   "label": {
+    "text": "Earthquakes",
+    "sub": "796, 956, 1303, 1323"
+   },
+   "place": [
+    {
+     "who": "sailor",
+     "x": 0.18,
+     "facing": "right",
+     "expr": "scared",
+     "gesture": "grab_high",
+     "look": "@tower"
+    }
+   ],
+   "cam": {
+    "on": [
+     "@tower",
+     "sailor"
+    ],
+    "zoom": 0.95
+   },
+   "music": "tense",
+   "beats": [
+    {
+     "type": "shake",
+     "amount": 1.1
+    },
+    {
+     "type": "prop",
+     "id": "tower",
+     "to": {
+      "x": 0.72,
+      "rot": 18,
+      "air": -80
+     },
+     "dur": 1.4,
+     "ease": "in",
+     "land": 1.2,
+     "sfx": "stone_crack",
+     "set": {
+      "broken": true
+     },
+     "wait": false
+    },
+    {
+     "type": "effect",
+     "kind": "dust",
+     "x": 0.65,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "text": "About sixteen hundred years. But earthquakes kept cracking it, until by 1349 a traveller found only a ruin.",
+     "caption": "About 1,600 years. But earthquakes kept cracking it, until by 1349 a traveller found only a ruin.",
+     "key": [
+      "1,600 years"
+     ],
+     "stress": [
+      "sixteen"
+     ],
+     "react": [
+      {
+       "who": "sailor",
+       "do": "flinch",
+       "at": 0.3
+      },
+      {
+       "who": "sailor",
+       "expr": "shocked",
+       "at": 0.6
+      },
+      {
+       "who": "sailor",
+       "expr": "sad",
+       "gesture": "droop",
+       "at": 0.9
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "id": "fort",
+   "does": "The sultan lifts a fallen stone from the ruins and sets it into a rising fort wall.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 7,
+    "props": [
+     {
+      "kind": "ruins",
+      "x": 0.2,
+      "depth": "far"
+     },
+     {
+      "kind": "wall",
+      "x": 0.78
+     }
+    ]
+   },
+   "things": [
+    {
+     "id": "stone",
+     "kind": "stone_big",
+     "x": 0.35
+    }
+   ],
+   "label": {
+    "text": "Alexandria",
+    "sub": "about 1477"
+   },
+   "place": [
+    {
+     "who": "qaitbay",
+     "x": 0.25,
+     "facing": "right",
+     "expr": "determined",
+     "look": "@stone"
+    }
+   ],
+   "cam": {
+    "on": [
+     "qaitbay",
+     "@stone"
+    ],
+    "zoom": 1.3
+   },
+   "music": "sneaky",
+   "beats": [
+    {
+     "type": "action",
+     "who": "qaitbay",
+     "do": "lift",
+     "thing": "stone",
+     "dur": 1.8,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "wry",
+     "text": "Around 1477, a sultan built a fort on the spot, out of its fallen stones.",
+     "stress": [
+      "fort"
+     ],
+     "react": [
+      {
+       "who": "qaitbay",
+       "expr": "smug",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "action",
+     "who": "qaitbay",
+     "do": "walk_to",
+     "to": 0.6,
+     "dur": 1.2
+    },
+    {
+     "type": "action",
+     "who": "qaitbay",
+     "do": "put_down",
+     "thing": "stone",
+     "air": 120,
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "id": "dive",
+   "does": "A diver on the shore hauls up a giant carved block, wide-eyed.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "day",
+    "far": "sea",
+    "ground": "sand",
+    "take": 8,
+    "props": [
+     {
+      "kind": "boat",
+      "id": "boat",
+      "x": 0.82,
+      "scale": 0.8
+     }
+    ]
+   },
+   "things": [
+    {
+     "id": "block",
+     "kind": "stone_big",
+     "x": 0.55
+    }
+   ],
+   "label": {
+    "text": "Alexandria harbour",
+    "sub": "1994"
+   },
+   "place": [
+    {
+     "who": "diver",
+     "x": 0.3,
+     "facing": "right",
+     "expr": "excited",
+     "look": "@block"
+    }
+   ],
+   "cam": {
+    "on": [
+     "diver",
+     "@block"
+    ],
+    "zoom": 1.5
+   },
+   "music": "mystery",
+   "beats": [
+    {
+     "type": "action",
+     "who": "diver",
+     "do": "reach",
+     "thing": "block",
+     "dur": 1.4,
+     "wait": false
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "reveal",
+     "text": "Then in 1994, divers found giant blocks on the harbour floor.",
+     "stress": [
+      "giant"
+     ],
+     "react": [
+      {
+       "who": "diver",
+       "expr": "jaw_drop",
+       "emote": "!",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "type": "effect",
+     "kind": "sparkle",
+     "x": 0.55,
+     "wait": false
+    },
+    {
+     "type": "pause",
+     "dur": 1.2,
+     "react": [
+      {
+       "who": "diver",
+       "expr": "awe",
+       "gesture": "cheer"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "does": "Dusk: the diver and sailor stand before the lit lighthouse as it stands whole again, looking up.",
+   "scene": {
+    "type": "outdoor",
+    "sky": "dusk",
+    "far": "sea",
+    "ground": "sand",
+    "take": 9,
+    "props": [
+     {
+      "kind": "lighthouse",
+      "id": "tower",
+      "x": 0.65,
+      "scale": 1.3,
+      "lit": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "sailor",
+     "x": 0.2,
+     "facing": "right",
+     "expr": "happy",
+     "look": "@tower"
+    },
+    {
+     "who": "diver",
+     "x": 0.45,
+     "facing": "right",
+     "expr": "happy",
+     "look": "@tower"
+    }
+   ],
+   "cam": {
+    "on": "all",
+    "zoom": 1.0,
+    "move": "push"
+   },
+   "music": "mystery",
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "tone": "warm",
+     "text": "And its island's name lives on: phare in French, faro in Spanish.",
+     "stress": [
+      "name"
+     ],
+     "caption": "Its island's name lives on: phare in French, faro in Spanish.",
+     "react": [
+      {
+       "who": "sailor",
+       "gesture": "point_up",
+       "at": 0.3
+      },
+      {
+       "who": "diver",
+       "do": "nod",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.6
+    }
+   ]
+  }
+ ],
+ "title_reason": "It names the famous Wonder and states the surprising fact that it fell into the sea, which makes people watch to find out how and where it went.",
+ "number_note": "narration is 109 words across 9 lines",
+ "length": "short",
+ "_craft_open": [],
+ "idea": "lighthouse-alexandria",
+ "_writer": "claude command (sonnet)",
+ "_factcheck": {
+  "done": true,
+  "accurate": true,
+  "problems": [],
+  "notes": "I checked this from memory and did not run any searches. The claims match the standard accounts. The tower was begun under Ptolemy I and finished around 280–247 BC, so \"around 280 BC\" is fine. It was about 100 m tall in the ancient and medieval sources. Josephus gave roughly 300 stadia, about 50 km or more, for the range of the light. The earthquake dates of 796, 956, 1303 and 1323 are standard. Ibn Battuta saw it ruined in 1326 and again in 1349. Qaitbay built his fort from 1477 to 1479 using the fallen stones. Empereur's team began surveying the harbour floor in 1994. Two lines are slight simplifications. \"Lying on a harbour floor\" leaves out that some stones were reused in the fort. \"Stood about 1,600 years\" is a rounded figure.",
+  "sources": [
+   {
+    "claim": "Construction, height, earthquakes (796, 956, 1303, 1323), Ibn Battuta, Qaitbay fort, 1994 discoveries, etymology of phare and faro",
+    "source": "Encyclopaedia Britannica / Wikipedia, Lighthouse of Alexandria",
+    "url": "https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria"
+   }
+  ],
+  "provider": "Claude"
+ },
+ "_coach": {
+  "version": "2026-12-05",
+  "test": false
+ }
+}

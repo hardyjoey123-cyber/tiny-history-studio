@@ -140,6 +140,9 @@ class Episode:
         lines = paths.read_json(self.dir / "audio" / "lines.json", [])
         tl = stage.compile_timeline(self.script, lines, self.state["tune"])
         tl["fps"] = self.cfg["video"]["fps"]
+        self.progress("timeline", 40, "checking nothing is cut off by the frame edge")
+        from . import framecheck
+        self.state["cutoffs"] = framecheck.fix_timeline(tl)                 # 2026-12-07: re-frame shots that slice anything
         self.state["captions_moved"] = review.place_captions(tl)       # captions step aside for faces and the action
         for sh in tl["shots"]:
             sh["hash"] = stage.shot_hash(tl, sh)

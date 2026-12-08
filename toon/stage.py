@@ -25,7 +25,7 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 23     # 23 (2026-12-04): close-ups keep other people, hands and held letters fully in or out; small props are not sliced by the edge. 22 (2026-12-03): the camera frames arms that reach out, not just bodies (Joey: arms were cut off). 21 (2026-12-01): second look upgrade (richer rooms, varied faces, background life, smoother camera + reveal push-in, paper texture + heavier outer line, time-of-day light, small reactions). 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 24     # 24 (2026-12-07): cut-off check measures every person and prop from its drawing; shots that slice anything are re-framed (framecheck.py). 23 (2026-12-04): close-ups keep other people, hands and held letters fully in or out; small props are not sliced by the edge. 22 (2026-12-03): the camera frames arms that reach out, not just bodies (Joey: arms were cut off). 21 (2026-12-01): second look upgrade (richer rooms, varied faces, background life, smoother camera + reveal push-in, paper texture + heavier outer line, time-of-day light, small reactions). 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
@@ -2143,8 +2143,7 @@ def _cam_target(tl, sh, key, t, poses):
     if hs:
         zoom = min(zoom, 1500 / (tall + 200))
     cx = (left + right) / 2
-    if on != "all":
-        d = DRIFT.get(sh.get("move"), DRIFT["none"])
+    if True:                              # 2026-12-07: wide shots too, so props there are not sliced either
         cx, zoom = _clean_framing(zoom, names, poses, left, right, _drift_range(sh),
                                   {w: arm_reach(tl, sh, w) for w in poses if w not in names},
                                   extra=_prop_spans(sh, on))
@@ -2167,7 +2166,18 @@ SMALL_PROP = 260          # props narrower than this (world px) are kept fully i
 def _prop_spans(sh, on=()) -> list:
     """Left/right edges of the small props standing near the people (crates, barrels, boats, desks), so the frame
     edge does not slice them in half (2026-12-04: Joey saw a canoe and crates cut by the edge). Big scenery
-    (ships, trees, houses) may run off the edge like a real set."""
+    (ships, trees, houses) may run off the edge like a real set.
+    2026-12-07: big props too (a lighthouse and a wall were sliced in Ep 36), measured from their real drawing over the
+    whole shot (`framecheck.prop_spans`), toppling and moving ones included."""
+    if "_pspans" not in sh:
+        try:
+            from . import framecheck
+            sh["_pspans"] = framecheck.prop_spans(sh)
+        except Exception:
+            sh["_pspans"] = None
+    if sh["_pspans"] is not None:
+        skip = {w[1:] for w in on if isinstance(w, str) and w.startswith("@")} if isinstance(on, (list, tuple)) else set()
+        return [v for k, v in sh["_pspans"].items() if k not in skip]
     out = []
     indoor = sh["scene"].get("type") == "indoor"
     for spec in sh["scene"].get("props") or []:
@@ -2205,7 +2215,7 @@ def _clean_close_up(tl, sh, key, cu, poses):
     left, right = max(left, x_ - h + 24), min(right, x_ + h - 24)        # the face itself stays the centre of attention
     cx, z2 = _clean_framing(z, names, poses, left, right, _drift_range(sh),
                             {w: arm_reach(tl, sh, w) for w in poses if w not in names},
-                            zmax=max(z, 2.4), ideal=x_)
+                            zmax=max(z, 2.4), ideal=x_, extra=_prop_spans(sh, on))
     k = (H / 2 - {"face": 760, "hands": 880}.get(key.get("frame"), 900))     # the same offset _close_up used
     return cx, y_ - k / cu[2] + k / z2, z2
 
@@ -2284,7 +2294,9 @@ def camera_at(tl: dict, sh: dict, t: float, poses: dict) -> tuple[float, float, 
             cx, cy, z = lerp(px, cx, u), lerp(py, cy, u), lerp(pz, z, u)
     us = clamp((t - sh["t0"]) / max(0.1, sh["t1"] - sh["t0"]))
     drift = DRIFT.get(sh.get("move"), DRIFT["none"])
-    if cur["on"] != "map":                                                # a map shot holds still: the map itself moves
+    if cur.get("whole"):                                                  # 2026-12-07: the cut-off fix's last resort:
+        z, cx = 0.68, WORLD_W / 2                                         # the whole set, held still, nothing sliced
+    elif cur["on"] != "map":                                              # a map shot holds still: the map itself moves
         z *= 1 + drift * us if drift > 0 else 1 + drift * (1 - us)        # every shot breathes: a slow push in or pull out
         z *= 1 + REVEAL_PUSH * reveal_push(tl, t)                         # and leans in while the reveal is spoken
         cx += wobble(t * 0.6, 1.0) * 7
