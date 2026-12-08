@@ -291,6 +291,35 @@ def _variants(keys):
 TOP_ROOM = 220                # world y the top of a prop must stay below (the widest shot shows the set from y = 0)
 
 
+def _prop_width(sh, p) -> float:
+    """World width of a prop as drawn at the start of the shot."""
+    surf = _surface()
+    z = 0.4
+    cam = (WORLD_W / 2, FLOOR_Y - 900, z)
+    c = _begin(surf, cam)
+    _draw_prop(c, sh, p, float(sh.get("t0", 0)), cam)
+    c.restore()
+    cols = np.nonzero((surf.makeImageSnapshot().toarray()[..., 3] > SOLID).any(axis=0))[0]
+    return float((cols[-1] - cols[0] + 1) / K / z) if len(cols) else 400.0
+
+
+def send_off_fully(sh) -> list[str]:
+    """A prop the script sends off the side of the set (a cart swept away by the wave) must end fully out of sight,
+    not parked half in the frame at the edge (Ep 25). Its last move is made long enough to clear the set."""
+    out = []
+    for p in sh["scene"].get("props") or []:
+        pr = (sh.get("props") or {}).get(p.get("id")) if p.get("id") else None
+        for k in (pr or {}).get("keys") or []:
+            if "x1" not in k or 0 <= k["x1"] <= WORLD_W:
+                continue
+            w = _prop_width(sh, {**p, "id": None}) * 1.6 + 80            # rotated on its way out: allow for that
+            want = WORLD_W + w / 2 if k["x1"] > WORLD_W else -w / 2
+            if (k["x1"] > WORLD_W and k["x1"] < want) or (k["x1"] < 0 and k["x1"] > want):
+                k["x1"] = want
+                out.append(f"{p['id']} sent fully off the set")
+    return out
+
+
 def _prop_top(sh, p) -> float | None:
     """World y of the highest solid point of a prop at the start of the shot (smaller = higher)."""
     surf = _surface()
@@ -308,7 +337,7 @@ def _prop_top(sh, p) -> float | None:
 def keep_props_in_scene(sh) -> list[str]:
     """Slide a standing prop that sticks out past the end of the scene back inside it (Ep 36: the fort wall ran 90 px
     past the right end, so no camera could show it whole). Only props that do not move; returns what moved."""
-    moved = []
+    moved = send_off_fully(sh)
     indoor = sh["scene"].get("type") == "indoor"
     for i, p in enumerate(sh["scene"].get("props") or []):              # 2026-12-07 (Ep 25): a prop taller than the whole
         if p["kind"] not in hscenes.PROP_DRAW or p["kind"] in GROUND:    # set (a tower at 1.8x as a tank) is made smaller
