@@ -1,4 +1,4 @@
-"""Cut-off check (2026-12-07, Joey: "stuff is still getting cut off ... it has to stop").
+﻿"""Cut-off check (2026-12-07, Joey: "stuff is still getting cut off ... it has to stop").
 
 The earlier fixes guessed sizes (an arm box, a "small prop" box) and let big props such as a lighthouse, a wall or a
 ship run off the edge. This check does not guess: it draws every person (with hands and what they hold) and every
@@ -288,10 +288,43 @@ def _variants(keys):
     yield "whole scene", [{**k, "whole": True} for k in wide]             # the camera's widest view shows the whole set
 
 
+TOP_ROOM = 220                # world y the top of a prop must stay below (the widest shot shows the set from y = 0)
+
+
+def _prop_top(sh, p) -> float | None:
+    """World y of the highest solid point of a prop at the start of the shot (smaller = higher)."""
+    surf = _surface()
+    z = 0.4
+    cam = (WORLD_W / 2, FLOOR_Y - 900, z)
+    c = _begin(surf, cam)
+    _draw_prop(c, sh, p, float(sh.get("t0", 0)), cam)
+    c.restore()
+    rows = np.nonzero((surf.makeImageSnapshot().toarray()[..., 3] > SOLID).any(axis=1))[0]
+    if not len(rows):
+        return None
+    return cam[1] + ((rows[0] / K - H) - H / 2) / z
+
+
 def keep_props_in_scene(sh) -> list[str]:
     """Slide a standing prop that sticks out past the end of the scene back inside it (Ep 36: the fort wall ran 90 px
     past the right end, so no camera could show it whole). Only props that do not move; returns what moved."""
     moved = []
+    indoor = sh["scene"].get("type") == "indoor"
+    for i, p in enumerate(sh["scene"].get("props") or []):              # 2026-12-07 (Ep 25): a prop taller than the whole
+        if p["kind"] not in hscenes.PROP_DRAW or p["kind"] in GROUND:    # set (a tower at 1.8x as a tank) is made smaller
+            continue                                                     # so a camera can show it whole
+        try:
+            x, gy, s, fade = hscenes.prop_pos(p, indoor)
+        except Exception:
+            continue
+        if fade > 0:
+            continue
+        top = _prop_top(sh, p)
+        base = gy - float(p.get("air", 0))
+        if top is not None and top < TOP_ROOM and base - top > 50:
+            k = max(0.3, (base - TOP_ROOM) / (base - top))
+            p["scale"] = round(float(p.get("scale", 1.0)) * k, 3)
+            moved.append(f"{p.get('id') or p['kind']} made {k:.0%} of its size (taller than the set)")
     spans = prop_spans(sh)
     for i, p in enumerate(sh["scene"].get("props") or []):
         key = p.get("id") or f"{p['kind']}#{i}"
