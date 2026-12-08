@@ -545,6 +545,20 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 40,
+   "day_key": "2026-12-07",
+   "status": "failed",
+   "created": "2026-12-07T22:02:30",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "claude: You've hit your 5-hour limit · resets 12:50am (America/Chicago)",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false
