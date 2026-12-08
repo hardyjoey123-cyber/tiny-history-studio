@@ -559,6 +559,20 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 41,
+   "day_key": "2026-12-08",
+   "status": "failed",
+   "created": "2026-12-08T02:27:46",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "the script still had problems after a correction: shot 8: cam on unknown character or prop '@tent' (props are '@id'); shot 9: cam on unknown character or prop '@tent' (props are '@id')",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false
