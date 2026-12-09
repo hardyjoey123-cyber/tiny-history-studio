@@ -271,5 +271,21 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-08"
+ },
+ "44": {
+  "title": "Rome's Emperor Taxed Urine. His Son Was Disgusted",
+  "first_line": "Ancient Romans cleaned their togas in a tub of urine.",
+  "screen_hook": "ROME TAXED URINE",
+  "length": "short",
+  "lines": 10,
+  "words": 125,
+  "series": "strange-solutions",
+  "era": "ancient",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-08"
  }
 }

@@ -601,6 +601,34 @@
    "pid": null,
    "finished": "2026-12-08T20:19:26",
    "output": "Ep 043 - Napoleon's Rabbit Hunt"
+  },
+  {
+   "number": 44,
+   "day_key": "2026-12-09",
+   "status": "done",
+   "created": "2026-12-09T01:50:01",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-09T02:18:55",
+   "output": "Ep 044 - The Emperor Who Taxed Urine"
+  },
+  {
+   "number": 45,
+   "day_key": "2026-12-09#2",
+   "status": "failed",
+   "created": "2026-12-09T02:18:55",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "the script still had problems after a correction: shot 3 beat 2 react: 'do' here must be one of ['bounce', 'brace', 'cheer_jump', 'collapse', 'dance', 'double_take', 'drop', 'faint', 'flinch', 'hop', 'jump', 'lean_close', 'lean_in', 'lift', 'nod', 'peek', 'pull', 'put_down', 'reach', 'relief', 'ring",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false
