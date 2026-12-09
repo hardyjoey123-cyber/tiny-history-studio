@@ -652,3 +652,9 @@ lighthouse sliced in 6 of 9 shots and the fort wall sliced, and the wall was eve
 - Result on 13 recent episodes (Ep 19-30 remakes + Ep 36): 622 sliced moments -> 2 (people walking in from the side). The quality report now has a
   "cut-off check" line. Before/after picture: `output/Pilots/cutoff-fix-before-after.png`. Tests: `tests/test_framecheck.py`.
 - The cloud makes the episodes: the fix reaches it only after `git push`.
+- 2026-12-08 (Joey: "make sure the new ones dont have the cut off problem"): no new episode had been made since the fix
+  (Ep 37-41 failed: 3 on Claude limits, 2 on a camera aimed at a prop with no id, e.g. '@tent'). `stage.tidy` now repairs
+  that (`_tidy_cams`: the unnamed prop gets the id, or the target is dropped). `framecheck.keep_moves_inside`: a moving
+  prop that is not sent off the set starts and stops far enough inside for its whole width (the Wright Flyer's wings hung
+  past the set). Stress test on all 34 scripts with voice timings: 1730 sliced moments -> 10, all people in the first
+  half-second of walking in from the side (a normal entrance).

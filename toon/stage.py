@@ -321,12 +321,49 @@ def _look_dicts(script: dict):
                         yield r
 
 
+def _tidy_cams(script: dict) -> int:
+    """Camera aimed at '@x' when no prop or thing has id x (2026-12-08: Ep 37 '@chest', Ep 41 '@tent', Ep 35 '@ruins'
+    failed the whole episode). If the scene has an unnamed prop (or the shot an unnamed thing) of kind x, it gets the id;
+    otherwise the target is dropped from the camera (an empty list becomes "all"). Framing only, so never worth a fail."""
+    fixed = 0
+    shots = script.get("shots") or []
+    for si, sh in enumerate(shots):
+        if not isinstance(sh, dict):
+            continue
+        sc = _scene_of(shots, si)
+        props = [p for p in sc.get("props") or [] if isinstance(p, dict)]
+        things = [t for t in sh.get("things") or [] if isinstance(t, dict)]
+        cams = [sh.get("cam")] + [b.get("cam") for b in sh.get("beats") or [] if isinstance(b, dict)]
+        for cam in cams:
+            if not isinstance(cam, dict) or not isinstance(cam.get("on"), list):
+                continue
+            for w in list(cam["on"]):
+                if not isinstance(w, str) or not w.startswith("@"):
+                    continue
+                x = w[1:]
+                if any(p.get("id") == x for p in props + things):
+                    continue
+                same = next((p for p in props + things if not p.get("id") and p.get("kind") == x), None)
+                if same is not None:
+                    same["id"] = x
+                else:
+                    cam["on"].remove(w)
+                    if not cam["on"]:
+                        cam["on"] = "all"
+                fixed += 1
+    return fixed
+
+
 def tidy(script: dict) -> int:
     """Drop 'look' targets that point at nothing on stage (2026-11-29: Ep 15 failed on one).
-    A wrong glance is cosmetic, so it is removed instead of failing the episode. Returns how many were dropped."""
-    if not isinstance(script, dict) or not any("look must be" in e for e in validate(script)):
+    A wrong glance is cosmetic, so it is removed instead of failing the episode. Returns how many were dropped.
+    Also repairs cameras aimed at props that have no id (_tidy_cams)."""
+    if not isinstance(script, dict):
         return 0
-    dropped = 0
+    cams = _tidy_cams(script) if any("cam on unknown" in e for e in validate(script)) else 0
+    if not any("look must be" in e for e in validate(script)):
+        return cams
+    dropped = cams
     for d in list(_look_dicts(script)):
         look = d.get("look")
         if not look or look in LOOKS:

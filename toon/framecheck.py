@@ -320,6 +320,36 @@ def send_off_fully(sh) -> list[str]:
     return out
 
 
+def keep_moves_inside(sh) -> list[str]:
+    """A named prop that moves but is not sent off the set (the Wright Flyer flying from x 0.12 to 0.86) must start and
+    stop far enough inside the set for its whole width to fit, or its wings hang past the end of the set where no
+    camera can show them (2026-12-08). Its start point and every stop point are pulled in by just enough."""
+    out = []
+    for p in sh["scene"].get("props") or []:
+        pr = (sh.get("props") or {}).get(p.get("id")) if p.get("id") else None
+        keys = [k for k in (pr or {}).get("keys") or [] if "x1" in k]
+        if not keys or p["kind"] in GROUND or p["kind"] not in hscenes.PROP_DRAW:
+            continue
+        if any(not 0 <= k["x1"] <= WORLD_W for k in keys) or p.get("fly"):
+            continue                                                    # driven off on purpose: send_off_fully's job
+        half = _prop_width(sh, {**p, "id": None}) / 2 + 30
+        lo, hi = half, WORLD_W - half
+        if hi <= lo:
+            continue                                                    # wider than the whole set: nothing to gain
+        moved = False
+        if "x" in pr.get("init", {}) and not lo <= pr["init"]["x"] <= hi:
+            pr["init"]["x"] = min(hi, max(lo, pr["init"]["x"]))
+            moved = True
+        for k in keys:
+            for f in ("x0", "x1"):
+                if f in k and not lo <= k[f] <= hi:
+                    k[f] = min(hi, max(lo, k[f]))
+                    moved = True
+        if moved:
+            out.append(f"{p['id']} kept inside the set while it moves")
+    return out
+
+
 def _prop_top(sh, p) -> float | None:
     """World y of the highest solid point of a prop at the start of the shot (smaller = higher)."""
     surf = _surface()
@@ -337,7 +367,7 @@ def _prop_top(sh, p) -> float | None:
 def keep_props_in_scene(sh) -> list[str]:
     """Slide a standing prop that sticks out past the end of the scene back inside it (Ep 36: the fort wall ran 90 px
     past the right end, so no camera could show it whole). Only props that do not move; returns what moved."""
-    moved = send_off_fully(sh)
+    moved = send_off_fully(sh) + keep_moves_inside(sh)
     indoor = sh["scene"].get("type") == "indoor"
     for i, p in enumerate(sh["scene"].get("props") or []):              # 2026-12-07 (Ep 25): a prop taller than the whole
         if p["kind"] not in hscenes.PROP_DRAW or p["kind"] in GROUND:    # set (a tower at 1.8x as a tank) is made smaller
