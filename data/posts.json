@@ -189,44 +189,56 @@
   "stats_at": 1796317606.0735734
  },
  "16": {
-  "status": "scheduled",
+  "status": "published",
   "day": "2026-12-02",
   "slot": "2026-12-02T11:00",
   "title": "Napoleon Wasn't Short. A Cartoonist Made Him Tiny",
   "buffer_id": "6b0dad65c338cfde970d1f89",
   "due_ts": 1796230800.0,
   "next_check": 1797133848.0,
-  "error": "Too many requests from this client. Please try again later. You can raise your Buffer API limit: https://publish.buffer.com/settings/api?cta=publicApi-rateLimit-hint-upgrade-1&upgradePathName=apiRateL"
+  "error": "",
+  "at": "2026-12-02T11:00",
+  "url": "https://youtube.com/shorts/k1W_Y39hJdo",
+  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)"
  },
  "17": {
-  "status": "scheduled",
+  "status": "published",
   "day": "2026-12-02",
   "slot": "2026-12-02T17:00",
   "title": "No Viking Horned Helmet Has Ever Been Found",
   "buffer_id": "6b0db225254107416ddd7eed",
   "due_ts": 1796252400.0,
   "next_check": 1797133848.0,
-  "error": "Too many requests from this client. Please try again later. You can raise your Buffer API limit: https://publish.buffer.com/settings/api?cta=publicApi-rateLimit-hint-upgrade-1&upgradePathName=apiRateL"
+  "error": "",
+  "at": "2026-12-02T17:00",
+  "url": "https://youtube.com/shorts/Pl2DTxjSXyY",
+  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)"
  },
  "19": {
-  "status": "scheduled",
+  "status": "published",
   "day": "2026-12-03",
   "slot": "2026-12-03T11:00",
   "title": "Egypt's Tomb Builders Struck When Pay Ran 18 Days Late",
   "buffer_id": "6b0ebc0f7448b6dc98d3cf84",
   "due_ts": 1796317200.0,
   "next_check": 1797133848.0,
-  "error": "Too many requests from this client. Please try again later. You can raise your Buffer API limit: https://publish.buffer.com/settings/api?cta=publicApi-rateLimit-hint-upgrade-1&upgradePathName=apiRateL"
+  "error": "",
+  "at": "2026-12-03T11:00",
+  "url": "https://youtube.com/shorts/ox3earkjsz0",
+  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)"
  },
  "20": {
-  "status": "scheduled",
+  "status": "published",
   "day": "2026-12-03",
   "slot": "2026-12-03T17:00",
   "title": "Strasbourg's Cure for Dancing Was More Dancing",
   "buffer_id": "6b0ec0d960a475d574d2ab80",
   "due_ts": 1796338800.0,
   "next_check": 1797133848.0,
-  "error": ""
+  "error": "",
+  "at": "2026-12-03T17:00",
+  "url": "https://youtube.com/shorts/6CADcWV4vAY",
+  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)"
  },
  "21": {
   "status": "published",

@@ -143,7 +143,8 @@ def refresh(now: dt.datetime | None = None, force: bool = False) -> str:
     cut = now - dt.timedelta(days=60)
     eps = {}
     for n, v in publish.load().items():
-        vid = video_id(v.get("link", "")) if v.get("status") == "published" else None
+        # Buffer posts save "link"; Shorts scheduled by hand in YouTube Studio save "url"
+        vid = video_id(v.get("link") or v.get("url") or "") if v.get("status") == "published" else None
         try:
             at = dt.datetime.fromisoformat(str(v.get("at") or "")[:19])
         except ValueError:

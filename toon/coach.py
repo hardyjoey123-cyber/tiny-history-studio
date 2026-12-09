@@ -140,7 +140,20 @@ def gather(today: dt.date | None = None) -> list[dict]:
         studio[r["episode"]] = r
     cont = {str(e.get("number")): e for e in (paths.read_json(paths.SERIES / "continuity.json", {}) or {}).get("episodes", [])}
     out = []
-    for r in _rows("youtube.csv"):
+    rows = list(_rows("youtube.csv"))
+    # Buffer's view counts can stop (its call limit); YouTube Analytics also gives views, so episodes it knows but
+    # youtube.csv does not are added from data/posts.json with the Analytics view count.
+    have = {r["episode"] for r in rows}
+    posts = paths.read_json(paths.DATA / "posts.json", {}) or {}
+    for n, s in studio.items():
+        p = posts.get(n) or {}
+        if n in have or p.get("status") != "published" or not (p.get("at") or "")[:10]:
+            continue
+        if (p.get("at") or "")[:10] > today.isoformat():
+            continue
+        rows.append({"episode": n, "title": p.get("title", ""), "event": cont.get(n, {}).get("event", ""),
+                     "posted": p["at"][:10], "youtube_views": s.get("views", "")})
+    for r in rows:
         n = r["episode"]
         try:
             age = (today - dt.date.fromisoformat(r.get("posted", "")[:10])).days
@@ -151,7 +164,8 @@ def gather(today: dt.date | None = None) -> list[dict]:
         c = cont.get(n, {})
         out.append({"episode": int(n), "title": r.get("title", "").replace(" | Tiny History", ""), "event": r.get("event"),
                     "age_days": age, "settled": age is not None and age >= MIN_AGE_DAYS,
-                    "views": _num(r.get("youtube_views")), "likes": _num(r.get("likes")), "comments": _num(r.get("comments")),
+                    "views": max((v for v in (_num(r.get("youtube_views")), _num(s.get("views"))) if v is not None),
+                                 default=None), "likes": _num(r.get("likes")), "comments": _num(r.get("comments")),
                     "avg_pct_viewed": _num(s.get("avg_pct_viewed")), "avg_view_seconds": _num(s.get("avg_view_seconds")),
                     "subs_gained": _num(s.get("subs_gained")),
                     "series": tr.get("series") or c.get("series"), "era": tr.get("era") or c.get("era"),

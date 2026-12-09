@@ -458,6 +458,10 @@ The writer's FORMAT lists the new face options, room light and a LIGHT rule. Tes
 - **Changes the writer automatically**: at most 5 lessons (240 characters each) plus one test (one change for the next 3 episodes)
   in `feedback/coach.json`; `writer.coach_text` adds them to every script prompt as "COACH LESSONS". The bible, facts and hard
   rules always win. Each script stores `_coach` (lesson version, in test or not). Old lessons go to `history`.
+- Since 2026-12-08 it also counts Shorts that only YouTube Analytics knows (views from `youtube-studio.csv`, title/date from
+  `data/posts.json`), because Buffer's view counts stop whenever its call limit runs out. If the Coach still sees only old
+  Shorts, run `python -m toon analytics`: "invalid_grant / expired" means Google's sign-in lapsed (app left in Testing mode,
+  7-day limit) -> Publish app on the OAuth consent screen, then run `Connect YouTube numbers.bat` again.
 - **Joey reads** `feedback/coach-report.md` (plain words: what works, what changed, what is tested, what was found online).
 - Limits: 1 AI call a day from `max_calls_per_day`; never posts, never touches config.toml or posting times. Off switch:
   `[coach] enabled = false`. Tests: `tests/test_coach.py`.
