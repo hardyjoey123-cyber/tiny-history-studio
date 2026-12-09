@@ -19,6 +19,7 @@ MIN_AGE_DAYS = 2
 MIN_EPISODES = 4
 PRIOR = 2.0          # a kind counts as this many "average" episodes before its own numbers
 EXPLORE = 3
+PULL = {"strange": 1.6, "famous": 0.6}   # backlog "pull" tag -> weight (strange true stories beat textbook events)
 
 
 def era_of(idea: dict) -> str | None:
@@ -86,13 +87,16 @@ def weights(c: dict) -> dict[tuple[str, str], float]:
 
 def rank(free: list[dict], c: dict) -> list[dict]:
     """The backlog's free topics, best bet first. Keeps the backlog order when there is no data or on an explore turn."""
+    # Strange true stories first, famous textbook events last (2026-12-08, YouTube Shorts research + the channel's own
+    # numbers: Napoleon myth 1,615 views, Magna Carta 45, Columbus 129). Backlog ideas carry "pull": "strange" | "famous".
+    pull = lambda idea: PULL.get(idea.get("pull"), 1.0)
     w = weights(c)
     if not w or len(c.get("episodes", [])) % EXPLORE == EXPLORE - 1:
-        return free
+        return [idea for _, idea in sorted(enumerate(free), key=lambda x: -(pull(x[1]) - 0.02 * x[0]))]
 
     def score(i_idea):
         i, idea = i_idea
-        s = w.get(("series", idea.get("series")), 1.0) * w.get(("era", era_of(idea)), 1.0)
+        s = w.get(("series", idea.get("series")), 1.0) * w.get(("era", era_of(idea)), 1.0) * pull(idea)
         return -(s - 0.02 * i)                     # small nudge so the backlog's order still breaks ties
     return [idea for _, idea in sorted(enumerate(free), key=score)]
 

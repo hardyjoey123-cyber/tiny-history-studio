@@ -56,6 +56,11 @@ class Audience(unittest.TestCase):
         c["episodes"].append({"number": 8})
         self.assertEqual([i["id"] for i in audience.rank(free, {"episodes": c["episodes"][:8]})], ["a", "b"])
 
+    def test_strange_stories_before_textbook_ones(self):
+        _csv([(1, 500)])
+        free = [{"id": "famous", "pull": "famous"}, {"id": "plain"}, {"id": "odd", "pull": "strange"}]
+        self.assertEqual([i["id"] for i in audience.rank(free, {"episodes": [{"number": 1}]})], ["odd", "plain", "famous"])
+
     def test_young_episodes_do_not_count(self):
         paths.FEEDBACK.mkdir(parents=True, exist_ok=True)
         today = dt.date.today().isoformat()

@@ -1,5 +1,136 @@
 [
  {
+  "id": "napoleon-rabbits",
+  "event": "Napoleon's rabbit hunt goes wrong",
+  "date": "July 1807",
+  "place": "near Paris, France",
+  "angle": "a hunt was laid on with hundreds of tame rabbits, and instead of running away they charged at Napoleon (a memoir anecdote: say where it comes from)",
+  "series": "plans-went-wrong",
+  "pull": "strange"
+ },
+ {
+  "id": "semmelweis",
+  "event": "Semmelweis tells doctors to wash their hands",
+  "date": "1847",
+  "place": "Vienna General Hospital, Austria",
+  "angle": "deaths on his ward fell sharply once doctors washed in chlorinated lime, yet colleagues laughed him off and he died before he was proved right",
+  "series": "almost-failed",
+  "pull": "strange"
+ },
+ {
+  "id": "wegener-drift",
+  "event": "Alfred Wegener says the continents move",
+  "date": "6 January 1912",
+  "place": "Frankfurt, Germany",
+  "angle": "the coastlines fit like a jigsaw; experts mocked him for decades and he was proved right only long after he died on the Greenland ice",
+  "anniversary": "01-06",
+  "series": "almost-failed",
+  "pull": "strange"
+ },
+ {
+  "id": "london-beer-flood",
+  "event": "The London Beer Flood",
+  "date": "17 October 1814",
+  "place": "St Giles, London",
+  "angle": "a giant vat at a brewery burst and a wave of more than a million litres of beer flooded the streets",
+  "anniversary": "10-17",
+  "series": "plans-went-wrong",
+  "pull": "strange"
+ },
+ {
+  "id": "cher-ami",
+  "event": "The pigeon Cher Ami saves the Lost Battalion",
+  "date": "4 October 1918",
+  "place": "Argonne Forest, France",
+  "angle": "American soldiers were being shelled by their own side; their last pigeon, shot and wounded, still delivered the message",
+  "anniversary": "10-04",
+  "series": "standalone",
+  "pull": "strange"
+ },
+ {
+  "id": "marathon-1904",
+  "event": "The chaotic 1904 Olympic marathon",
+  "date": "30 August 1904",
+  "place": "St. Louis, USA",
+  "angle": "the first man across the line had ridden part of the way in a car, and the winner's helpers gave him strychnine and brandy",
+  "anniversary": "08-30",
+  "series": "plans-went-wrong",
+  "pull": "strange"
+ },
+ {
+  "id": "byron-bear",
+  "event": "Lord Byron keeps a bear at Cambridge",
+  "date": "about 1806-1807",
+  "place": "Trinity College, Cambridge",
+  "angle": "college rules banned dogs, and the rules said nothing about bears, so Byron brought a tame bear instead",
+  "series": "strange-solutions",
+  "pull": "strange"
+ },
+ {
+  "id": "vespasian-urine-tax",
+  "event": "Emperor Vespasian taxes urine",
+  "date": "1st century AD",
+  "place": "Rome",
+  "angle": "Romans collected urine to clean clothes, so the emperor taxed it; when his son objected he held up a coin and said money doesn't smell",
+  "series": "strange-solutions",
+  "pull": "strange"
+ },
+ {
+  "id": "pig-trial",
+  "event": "A pig is put on trial",
+  "date": "1386",
+  "place": "Falaise, Normandy, France",
+  "angle": "medieval courts really tried animals; this pig was dressed in clothes for its execution",
+  "series": "standalone",
+  "pull": "strange"
+ },
+ {
+  "id": "cadaver-synod",
+  "event": "The Cadaver Synod",
+  "date": "897",
+  "place": "Rome",
+  "angle": "a pope had his dead predecessor dug up, dressed and put on trial",
+  "series": "standalone",
+  "pull": "strange"
+ },
+ {
+  "id": "einstein-math-myth",
+  "event": "The myth that Einstein failed math",
+  "date": "1890s (myth spread in 1935)",
+  "place": "Switzerland",
+  "angle": "HISTORY MYTH: he had mastered calculus by about 15; a 1935 newspaper column spread the story and Einstein himself denied it",
+  "series": "history-myths",
+  "pull": "strange"
+ },
+ {
+  "id": "flat-earth-myth",
+  "event": "The myth that medieval people thought the Earth was flat",
+  "date": "myth spread from 1828",
+  "place": "Europe",
+  "angle": "HISTORY MYTH: educated medieval people knew the Earth was round; an 1828 Columbus biography helped spread the flat-Earth story",
+  "series": "history-myths",
+  "pull": "strange"
+ },
+ {
+  "id": "great-moon-hoax",
+  "event": "The Great Moon Hoax",
+  "date": "August 1835",
+  "place": "New York",
+  "angle": "a newspaper reported that a telescope had found bat-winged people on the Moon, and sales shot up",
+  "anniversary": "08-25",
+  "series": "plans-went-wrong",
+  "pull": "strange"
+ },
+ {
+  "id": "pompeii-snack-bar",
+  "event": "Pompeii's fast-food counters",
+  "date": "79 AD (one dug up in 2020)",
+  "place": "Pompeii, Italy",
+  "angle": "Romans grabbed hot food from street counters; a painted one dug up in 2020 still held traces of duck and snails",
+  "series": "lost-and-found",
+  "pull": "strange"
+ },
+ {
   "id": "napoleon-height",
   "event": "The myth that Napoleon was short",
   "date": "1769-1821",
@@ -130,7 +261,8 @@
   "place": "Berlin",
   "angle": "a fumbled answer at a press conference opened the border",
   "anniversary": "11-09",
-  "series": "one-decision"
+  "series": "one-decision",
+  "pull": "famous"
  },
  {
   "id": "everest",
@@ -139,7 +271,8 @@
   "place": "Nepal",
   "angle": "Tenzing Norgay and Edmund Hillary, 15 minutes at the top",
   "anniversary": "05-29",
-  "series": "standalone"
+  "series": "standalone",
+  "pull": "famous"
  },
  {
   "id": "aztec-tenochtitlan",
@@ -183,7 +316,8 @@
   "place": "Dutch Republic",
   "angle": "a single tulip bulb priced like a house, then the crash",
   "anniversary": "02-03",
-  "series": "plans-went-wrong"
+  "series": "plans-went-wrong",
+  "pull": "strange"
  },
  {
   "id": "vasa",
@@ -192,7 +326,8 @@
   "place": "Stockholm",
   "angle": "it sailed about 1,300 metres and sank",
   "anniversary": "08-10",
-  "series": "plans-went-wrong"
+  "series": "plans-went-wrong",
+  "pull": "strange"
  },
  {
   "id": "pompeii",
@@ -242,7 +377,8 @@
   "place": "Rashid (Rosetta), Egypt",
   "angle": "the same decree written three ways",
   "anniversary": "07-15",
-  "series": "lost-and-found"
+  "series": "lost-and-found",
+  "pull": "famous"
  },
  {
   "id": "penicillin",
@@ -269,7 +405,8 @@
   "place": "Padua",
   "angle": "four moons that did not orbit Earth",
   "anniversary": "06-22",
-  "series": "standalone"
+  "series": "standalone",
+  "pull": "famous"
  },
  {
   "id": "edison-bulb",
@@ -278,7 +415,8 @@
   "place": "Menlo Park, New Jersey",
   "angle": "thousands of tested filaments; carbonised bamboo",
   "anniversary": "10-22",
-  "series": "almost-failed"
+  "series": "almost-failed",
+  "pull": "famous"
  },
  {
   "id": "telephone",
@@ -287,7 +425,8 @@
   "place": "Boston",
   "angle": "'Mr. Watson, come here, I want to see you'",
   "anniversary": "03-10",
-  "series": "standalone"
+  "series": "standalone",
+  "pull": "famous"
  },
  {
   "id": "suez",
@@ -296,7 +435,8 @@
   "place": "Egypt",
   "angle": "Europe to Asia without going around Africa",
   "anniversary": "11-17",
-  "series": "standalone"
+  "series": "standalone",
+  "pull": "famous"
  },
  {
   "id": "gold-rush",
@@ -305,7 +445,8 @@
   "place": "Sutter's Mill, California",
   "angle": "the man who found the gold ended up broke",
   "anniversary": "01-24",
-  "series": "standalone"
+  "series": "standalone",
+  "pull": "strange"
  },
  {
   "id": "lighthouse-alexandria",
@@ -322,7 +463,8 @@
   "place": "Paris",
   "angle": "only seven prisoners were inside",
   "anniversary": "07-14",
-  "series": "standalone"
+  "series": "standalone",
+  "pull": "strange"
  },
  {
   "id": "first-olympics",
@@ -331,7 +473,8 @@
   "place": "Athens",
   "angle": "the marathon won by Spyridon Louis, a water carrier",
   "anniversary": "04-06",
-  "series": "standalone"
+  "series": "standalone",
+  "pull": "famous"
  },
  {
   "id": "great-stink",
@@ -339,7 +482,8 @@
   "date": "summer 1858",
   "place": "London",
   "angle": "the smell was so bad Parliament finally built sewers",
-  "series": "strange-solutions"
+  "series": "strange-solutions",
+  "pull": "strange"
  },
  {
   "id": "first-photo",
@@ -355,7 +499,8 @@
   "date": "1868",
   "place": "Japan",
   "angle": "from samurai to steam trains in a few decades",
-  "series": "one-decision"
+  "series": "one-decision",
+  "pull": "famous"
  },
  {
   "id": "zheng-he",
@@ -391,7 +536,8 @@
   "era": "ancient",
   "angle": "HISTORY MYTH: the fiddle did not exist yet and Nero was about 50 km away at Antium; he rushed back and opened his gardens to the homeless",
   "anniversary": "07-19",
-  "series": "history-myths"
+  "series": "history-myths",
+  "pull": "strange"
  },
  {
   "id": "let-them-eat-cake",
@@ -400,7 +546,8 @@
   "place": "Versailles, France",
   "era": "early-modern",
   "angle": "HISTORY MYTH: no record shows she said it; Rousseau wrote the line about 'a great princess' when she was still a child in Austria",
-  "series": "history-myths"
+  "series": "history-myths",
+  "pull": "strange"
  },
  {
   "id": "salem-burning",
@@ -409,7 +556,8 @@
   "place": "Salem, Massachusetts",
   "era": "early-modern",
   "angle": "HISTORY MYTH: nobody was burned at Salem; the trials ended when the governor's own wife was accused",
-  "series": "history-myths"
+  "series": "history-myths",
+  "pull": "strange"
  },
  {
   "id": "marconi-atlantic",
@@ -427,7 +575,8 @@
   "place": "Antarctica",
   "angle": "he beat Scott by five weeks using dogs, skis and furs copied from Arctic peoples",
   "anniversary": "12-14",
-  "series": "one-decision"
+  "series": "one-decision",
+  "pull": "famous"
  },
  {
   "id": "christmas-carol",
@@ -454,7 +603,8 @@
   "place": "The Western Front, Belgium",
   "angle": "enemy soldiers climbed out of the trenches, sang carols and swapped gifts; in some places they played football",
   "anniversary": "12-24",
-  "series": "standalone"
+  "series": "standalone",
+  "pull": "strange"
  },
  {
   "id": "washington-delaware",
@@ -463,7 +613,8 @@
   "place": "Delaware River, New Jersey",
   "angle": "a night crossing through ice and sleet, then a surprise attack at Trenton that kept the revolution alive",
   "anniversary": "12-25",
-  "series": "one-decision"
+  "series": "one-decision",
+  "pull": "famous"
  },
  {
   "id": "ellis-island",
@@ -472,6 +623,7 @@
   "place": "New York Harbor",
   "angle": "a 17-year-old Irish girl, on her birthday, was the first of about 12 million people processed there",
   "anniversary": "01-01",
-  "series": "standalone"
+  "series": "standalone",
+  "pull": "famous"
  }
 ]

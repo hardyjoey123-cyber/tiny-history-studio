@@ -662,3 +662,19 @@ lighthouse sliced in 6 of 9 shots and the fort wall sliced, and the wall was eve
   prop that is not sent off the set starts and stops far enough inside for its whole width (the Wright Flyer's wings hung
   past the set). Stress test on all 34 scripts with voice timings: 1730 sliced moments -> 10, all people in the first
   half-second of walking in from the side (a normal entrance).
+
+## Views playbook (2026-12-08, Joey: "find what works on YouTube ... do the things that work")
+
+Research: 6 YouTube videos on Shorts growth (dmscales algorithm, Logan Smith, Kallaway hooks, vidIQ algorithm update, mr miro's
+800-Short study, the Vogle history channel breakdown), checked against this channel's numbers (myth/strange stories 1,100-1,600
+views; textbook events 45-430).
+- **Topics** (`series/backlog.json` `"pull": "strange" | "famous"`, `audience.PULL` 1.6 / 0.6): strange true stories go first,
+  famous textbook events last; near an anniversary a "famous" topic needs a date 4 days closer to win (`writer.next_idea`).
+  14 new strange topics added (Napoleon's rabbit hunt, Semmelweis, Wegener, London Beer Flood, Cher Ami, 1904 marathon,
+  Byron's bear, Vespasian's urine tax, the Falaise pig trial, Cadaver Synod, Einstein/flat-Earth myths, Moon Hoax, Pompeii snack bar).
+- **Writer** (`writer.FORMAT` "VIEWS PLAYBOOK"): tell the part nobody knows (friend test), don't pay off early (answer in the last
+  third), no dead air ("But/So" chains, no gaps except the held reveal), pictures tell the story on mute, one story, no lesson.
+  Titles name the subject AND leave a question open.
+- **Pace**: shots about 2-3 s, a new picture about every second in the first 10 s; the review's `long_shot` repair now fires
+  at 2.5 s in the first 10 s and 4.5 s after (was 7.5 s).
+- Not changed: length (Joey wants 61-72 s; the long-vs-short test is still running, `feedback/length-test.md`).

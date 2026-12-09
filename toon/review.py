@@ -314,7 +314,8 @@ def story_checks(tl: dict) -> list[dict]:
             continue
         sizes.append((sh["id"], framing_of(tl, sh, (sh["t0"] + sh["t1"]) / 2)))
         cams = {json.dumps(k["on"]) + str(k.get("zoom")) for k in sh["cam"]}
-        if sh["t1"] - sh["t0"] > 7.5 and len(cams) == 1:
+        # fast pace (2026-12-08 Shorts research): no unchanged picture over 4.5 s, and over 2.5 s in the first 10 s
+        if sh["t1"] - sh["t0"] > (2.5 if sh["t0"] < 10.0 else 4.5) and len(cams) == 1:
             issues.append({"kind": "long_shot", "shot": sh["id"], "t": sh["t0"],
                            "detail": f"one unchanged picture for {sh['t1'] - sh['t0']:.1f}s", "fix": "punch"})
     run = 1

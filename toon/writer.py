@@ -196,6 +196,18 @@ today) and end on the most surprising true fact you have. Prefer one vivid exact
 in a Ford Anglia" beats "they hid it"). At least 10 items in "facts", every one checkable and sourced.
 RE-HOOKS: about every 10 seconds (every 2-3 lines, never more than 35 words apart) give the viewer a new reason to stay: a twist
 ("but..."), a surprising number, a reversal or a new open question. List those line numbers in "rehooks".
+VIEWS PLAYBOOK (2026-12-08, from YouTube Shorts research + this channel's numbers: myth/strange stories got 1,100-1,600 views,
+textbook events 45-430):
+- TELL THE PART NOBODY KNOWS. Viewers swipe away from stories they think they already know. If the event is famous, the
+  episode is about its strangest true detail (the myth, the loophole, the ordinary thing that caused something huge, the person
+  everyone laughed at who was right, what daily life was really like), never the school-book summary. Friend test: if a friend
+  told "Did you know...?" would say "Wait, what? How?", it is the right angle; if they would say "Oh, okay", find another.
+- DON'T PAY OFF EARLY. Line 1 makes the promise; the answer to "question" comes in the LAST THIRD as the reward, never in the
+  first half. Order: the most surprising thing -> who and what is at stake (one sentence) -> the problem -> the twist -> the answer.
+- NO DEAD AIR. Chain the lines so each one pulls into the next ("But...", "So...", "And then..."); no "gap" or "pause" anywhere
+  except the held reveal. The person's name may come late; what they DO comes first.
+- SOUND OFF. Many people watch muted: the pictures alone must tell the story (who, the problem, the twist, the result).
+- ONE STORY. Never a story followed by a separate lesson; let the story do the explaining.
 DELIVERY: read it like a person telling a friend a great story, not like an announcer. EVERY line gets a "tone" that fits its job
 (the hook "hook", background "quick", the problem "tense", the twist "reveal", an aside "wry"); never more than two lines in a
 row with the same tone. Give most lines one "stress" word. Join a setup and its punch with "flow" so they are read in one
@@ -266,7 +278,8 @@ or "on": ["@prop"], zoom 1.7-2.2); a REACTION shot (a "face" close-up, "shocked"
 lands the story; a CUTAWAY (a close shot of the mechanism alone) or a "versus" when it makes the explanation easier to see.
 When an OBJECT explains the story, it gets MOST OF THE FRAME (cam "on": ["@press"], zoom 1.5-2.0) with the person at the edge.
 CUT ON ACTION: start a new shot at each new action or new piece of information, never in the middle of one. Shots are short
-(about 2-5 s); the reveal shot is the longest.
+(about 2-3 s; never one unchanged picture for more than about 4 s); the reveal shot is the longest. THE FIRST 10 SECONDS are
+the fastest: a new picture about every second (a new shot, a close-up of the object, a reaction face or a camera cut-in).
 CAPTIONS: they are cut into 2-4 word phrases automatically and timed to the voice. Mark at most 1-2 "key" words per line.
 ENDING: the last line pays off "question" (see "payoff"): a reveal, consequence or callback to the opening. At most one short
 follow line, no closing card (a small logo appears by itself).
@@ -280,7 +293,10 @@ COMMENTS: "end_question" and "comment_question" ask something viewers can answer
 TITLES: three accurate options that state the most interesting question, conflict or surprising detail, never vague and never
 misleading. Weak: "Twelve Seconds". Strong: "The First Flight Lasted Just 12 Seconds". Weak: "First Voyage Around the World".
 Strong: "Magellan Didn't Survive the Voyage Around the World". Weak: "The Great Fire of London". Strong: "One Bakery Fire Burned
-13,000 Houses". yt_title is the strongest one, copied exactly.
+13,000 Houses". Name the subject AND leave a question open in the viewer's head (what jar? why did it fail?): "The Ancient Jar
+That Warned an Empire" beats "The Science Behind Ancient Jars". Lead with the surprising angle, not the textbook event name
+("Napoleon Wasn't Short. A Cartoonist Made Him Tiny" beat "Magna Carta Failed in Ten Weeks"). yt_title is the strongest
+one, copied exactly.
 SERIES: put the episode in a series when it honestly fits (the event's "series" is a suggestion); it must still work on its own.
 ACCURACY: every claim in "facts", with "sources". Sources are museums, archives, universities, encyclopedias, government or
 scholarly pages, never a YouTube/TikTok video or another creator's channel (their storytelling is a model, not proof). Never invent
@@ -707,8 +723,8 @@ def next_idea(c: dict, post_day: dt.date | None = None) -> dict | None:
                     continue
                 gaps = [g for g in gaps if -ANNIV_BEFORE <= g <= ANNIV_AFTER]
                 gap = min(gaps, key=abs) if gaps else None
-                if gap is not None:
-                    near.append((abs(gap), gap, idea))
+                if gap is not None:                  # a textbook event needs a much closer date to beat a strange story (2026-12-08)
+                    near.append((abs(gap) + {"famous": 4, "strange": -1}.get(idea.get("pull"), 0), gap, idea))
         if near:                                     # the closest anniversary wins (a day after counts too: "this week in history")
             _, gap, idea = min(near, key=lambda x: x[0])
             when = "on the anniversary" if gap == 0 else (f"{gap} day(s) before the anniversary" if gap > 0 else f"{-gap} day(s) after the anniversary")
