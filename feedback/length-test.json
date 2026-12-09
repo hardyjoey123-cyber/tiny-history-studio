@@ -83,5 +83,15 @@
   "length": "short",
   "seconds": 57.0,
   "title": "The Lighthouse of Alexandria Fell Into the Sea"
+ },
+ "42": {
+  "length": "long",
+  "seconds": 63.1,
+  "title": "Amundsen's Crew Thought They Were Going North"
+ },
+ "43": {
+  "length": "long",
+  "seconds": 70.3,
+  "title": "Napoleon Was Chased Off by Hundreds of Rabbits"
  }
 }

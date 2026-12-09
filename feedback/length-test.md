@@ -21,6 +21,8 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 31 | long | 71 | - | - | - | Mud Swallowed Napoleon's Cannonballs at Waterloo |
 | 33 | long | 70 | - | - | - | Twelve Vultures Decided Who Founded Rome |
 | 34 | long | 79 | - | - | - | Digging a Well, Farmers Found the Terracotta Army |
+| 42 | long | 63 | - | - | - | Amundsen's Crew Thought They Were Going North |
+| 43 | long | 70 | - | - | - | Napoleon Was Chased Off by Hundreds of Rabbits |
 | 20 | short | 52 | - | - | - | Strasbourg's Cure for Dancing Was More Dancing |
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | - | Marconi Held a Kite in a Gale to Hear England |

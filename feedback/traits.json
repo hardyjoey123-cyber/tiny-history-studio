@@ -239,5 +239,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-05"
+ },
+ "42": {
+  "title": "Amundsen's Crew Thought They Were Going North",
+  "first_line": "Roald Amundsen's crew thought they were sailing to the North Pole.",
+  "screen_hook": "THE SECRET SOUTH TURN",
+  "length": "long",
+  "lines": 11,
+  "words": 159,
+  "series": "one-decision",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-08"
+ },
+ "43": {
+  "title": "Napoleon Was Chased Off by Hundreds of Rabbits",
+  "first_line": "Three thousand rabbits chased Napoleon into his carriage, the story goes.",
+  "screen_hook": "NAPOLEON VS. RABBITS",
+  "length": "long",
+  "lines": 13,
+  "words": 166,
+  "series": "plans-went-wrong",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-08"
  }
 }

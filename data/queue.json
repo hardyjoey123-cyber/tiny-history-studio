@@ -573,6 +573,34 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 42,
+   "day_key": "2026-12-08#2",
+   "status": "done",
+   "created": "2026-12-08T19:13:27",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-08T19:41:01",
+   "output": "Ep 042 - Amundsen's Crew Thought They Were Going North"
+  },
+  {
+   "number": 43,
+   "day_key": "2026-12-08#3",
+   "status": "done",
+   "created": "2026-12-08T19:41:01",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-08T20:19:26",
+   "output": "Ep 043 - Napoleon's Rabbit Hunt"
   }
  ],
  "paused": false
