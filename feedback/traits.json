@@ -287,5 +287,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-08"
+ },
+ "46": {
+  "title": "A Pig Was Dressed in Clothes for Its Execution",
+  "first_line": "A pig was dressed in clothes for its execution.",
+  "screen_hook": "A PIG IN CLOTHES",
+  "length": "long",
+  "lines": 14,
+  "words": 169,
+  "series": "standalone",
+  "era": "medieval",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-09"
+ },
+ "47": {
+  "title": "Dickens' Christmas Carol Sold Out, Yet Disappointed Him",
+  "first_line": "Dickens's Christmas Carol sold out in days, yet disappointed him.",
+  "screen_hook": "SOLD OUT, BUT DISAPPOINTED",
+  "length": "long",
+  "lines": 13,
+  "words": 164,
+  "series": "plans-went-wrong",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-09"
  }
 }

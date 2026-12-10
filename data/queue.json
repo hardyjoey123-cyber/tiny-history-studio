@@ -629,6 +629,34 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 46,
+   "day_key": "2026-12-09#3",
+   "status": "done",
+   "created": "2026-12-09T23:33:28",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-10T00:09:57",
+   "output": "Ep 046 - A Pig Was Dressed in Clothes for Its Execution"
+  },
+  {
+   "number": 47,
+   "day_key": "2026-12-10",
+   "status": "done",
+   "created": "2026-12-10T00:09:57",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-10T00:59:19",
+   "output": "Ep 047 - Dickens' Christmas Carol Sold Out, Yet Disappointed Him"
   }
  ],
  "paused": false
