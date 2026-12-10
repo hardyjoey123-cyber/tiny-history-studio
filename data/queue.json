@@ -657,6 +657,34 @@
    "pid": null,
    "finished": "2026-12-10T00:59:19",
    "output": "Ep 047 - Dickens' Christmas Carol Sold Out, Yet Disappointed Him"
+  },
+  {
+   "number": 48,
+   "day_key": "2026-12-10#2",
+   "status": "done",
+   "created": "2026-12-10T05:26:23",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-10T06:56:06",
+   "output": "Ep 048 - A Pope Put a Corpse on Trial"
+  },
+  {
+   "number": 49,
+   "day_key": "2026-12-10#3",
+   "status": "done",
+   "created": "2026-12-10T06:56:06",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-10T07:19:49",
+   "output": "Ep 049 - Byron's Bear at Cambridge"
   }
  ],
  "paused": false

@@ -319,5 +319,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-09"
+ },
+ "48": {
+  "title": "A Pope Put a Corpse on Trial. It Backfired.",
+  "first_line": "A pope put a dead man on trial, in full robes.",
+  "screen_hook": "A DEAD POPE ON TRIAL",
+  "length": "long",
+  "lines": 12,
+  "words": 129,
+  "series": "plans-went-wrong",
+  "era": "medieval",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-10"
+ },
+ "49": {
+  "title": "Dogs Were Banned, So Lord Byron Got a Bear",
+  "first_line": "Dogs were banned at Cambridge, so one student got a bear.",
+  "screen_hook": "DOGS BANNED. BEAR ALLOWED.",
+  "length": "long",
+  "lines": 13,
+  "words": 157,
+  "series": "strange-solutions",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-10"
  }
 }
