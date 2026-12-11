@@ -131,13 +131,15 @@ jobs:
         run: python -m toon cloud
 
       - name: Keep the finished episodes (one GitHub release each)
-        if: always()
+        if: ${{ always() && !inputs.numbers_only }}   # a numbers-only run makes no episodes
         run: |
           python - <<'EOF'
           import json, pathlib, subprocess
           made = json.loads(pathlib.Path("data/cloud-made.json").read_text()) if pathlib.Path("data/cloud-made.json").exists() else []
           for m in made:
               folder = pathlib.Path(m["folder"])
+              if not folder.is_dir():   # listed by an earlier run, video files not on this machine
+                  continue
               files = [str(p) for p in sorted(folder.iterdir()) if p.is_file()]
               script = pathlib.Path(f"episodes/ep{m['number']:03d}/script.json")   # kept so an episode can be remade later
               if script.exists():
