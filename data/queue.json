@@ -713,6 +713,20 @@
    "pid": null,
    "finished": "2026-12-11T02:29:30",
    "output": "Ep 051 - The Violin Came 1,400 Years After Nero"
+  },
+  {
+   "number": 52,
+   "day_key": "2026-12-11#3",
+   "status": "failed",
+   "created": "2026-12-11T06:14:25",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "the script still had problems after a correction: shot 8 beat 1: put_down needs 'thing' (the id of a thing in this shot's 'things': none)",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": null,
+   "output": null
   }
  ],
  "paused": false
