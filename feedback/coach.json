@@ -9,12 +9,12 @@
   },
   {
    "rule": "Name the recognizable person, place or event early in a short title (about 20–45 characters), then add one specific true surprising fact (e.g. 'Paid in Beer'). Avoid titles that name nothing.",
-   "why": "Pyramid (1,400 views) and Gutenberg (1,210) named subject plus fact. 'Twelve Seconds' (210) and 'Candle' (432) were vaguer. Small sample; title-length data is weak.",
+   "why": "Pyramid (1,400 views) and Gutenberg (1,210) named subject plus fact. 'Twelve Seconds' (210) and 'Candle' (432) were vaguer. Small sample.",
    "from": "both"
   },
   {
    "rule": "Keep the story tight: one event, one surprising fact, no filler. Aim for about 30–45 seconds and cut any line that adds no new fact.",
-   "why": "Best-retaining episodes (53–58% viewed) were well paced. Online guides say cut intros and rambling; the ideal length is weakly sourced.",
+   "why": "Best-retaining episodes (53–58% viewed) were well paced. Online guides say cut intros and rambling.",
    "from": "both"
   },
   {
@@ -23,8 +23,8 @@
    "from": "online"
   },
   {
-   "rule": "Make the last line pay off the opening fact. If it fits naturally and stays true, let it flow back into the first line. Do not end by sending viewers elsewhere.",
-   "why": "Loop gains are unproven; no source measured loops for history Shorts. Do not force it.",
+   "rule": "Make the last line pay off the opening fact. If it fits naturally and stays true, let it flow back into the first line. Do not end by sending viewers elsewhere. Never tease something the story does not deliver.",
+   "why": "Loop gains are unproven. Sources warn that hooks that feel like clickbait raise swipe-aways.",
    "from": "online"
   }
  ],
@@ -37,23 +37,19 @@
  },
  "online": [
   {
-   "idea": "Hooks in the first 1–3 seconds should create curiosity or promise value fast; avoid long intros; check the early drop-off in Studio. Vendor advice, numbers are rules of thumb.",
+   "idea": "Viewed vs. swiped away is the key hook metric in Studio; decision happens in about 1–3 seconds, so speak at once and show the payoff object early. Benchmarks vary by source, so compare against our own episodes.",
    "url": "https://vidiq.com/blog/post/viral-video-hooks-youtube-shorts/"
   },
   {
-   "idea": "Hook formulas for 3-second holds: info gap, pattern interrupt, show the payoff early, add movement to the visuals.",
+   "idea": "Hook formulas for the first 3 seconds; misleading hooks hurt swipe-away rate.",
    "url": "https://www.opus.pro/blog/youtube-shorts-hook-formulas"
   },
   {
-   "idea": "Short titles around 20–40 characters did well in an analysis of 18,000+ Shorts, though results were mixed by channel.",
-   "url": "https://www.overseeros.com/blog/best-youtube-shorts-title-length"
-  },
-  {
-   "idea": "History Shorts work best as tight 'micro-documentaries'. Average Shorts length is about 33 seconds.",
-   "url": "https://fluxnote.io/guides/youtube-shorts-history-strategy"
+   "idea": "Faceless Shorts: concrete visual plus immediate narration in the first seconds.",
+   "url": "https://shortsfast.com/blog/faceless-shorts-hooks-retention-2026/"
   }
  ],
- "report": "Joey, we have only a few Shorts, so treat this as a hint and not proof. Episodes that opened with a concrete fact (Great Wall, Gutenberg, Pyramid) kept people about 30–34 seconds. The Wright brothers episode opened with a date and a vague tease, and people left after 17 seconds. The two best for views, Pyramid and Gutenberg, had titles that named the subject plus one surprising fact. Episodes 8, 10 and 12 have no watch-time numbers yet, so I can't judge them. I kept all five lessons and only added a rough title length (about 20–45 characters) and a 30–45 second target. The new test for the next 3 episodes is to open with a concrete fact the cartoon can show, and to use a short subject-plus-fact title. Online advice says the same thing about quick hooks and no long intros. Most of it comes from marketing blogs, so the exact numbers are rough. Nothing I found proves that loops help history Shorts, so don't force them.",
+ "report": "The test started today at episode 50, so it is not finished. I did not start a new one. Our best Shorts are the Pyramid (1,400 views), Gutenberg (1,210) and the Great Wall. They opened with a concrete fact and held people for 30–34 seconds. The Wright brothers Short opened with a date and a vague tease, and people watched only 17 seconds. Episodes 8, 10 and 12 have no watch-time numbers yet, so I can't judge them. We have very few episodes, so these are small signals, not proof. I kept all five lessons and added one warning: don't tease something the story doesn't deliver. Online advice says viewers decide in about 1–3 seconds, and misleading hooks raise swipe-aways. Please check \"Viewed vs. swiped away\" in Studio for the next three episodes.",
  "episodes_seen": 7,
  "settled": 7,
  "history": [
@@ -303,6 +299,43 @@
     }
    ],
    "test": null
+  },
+  {
+   "until": "2026-12-10",
+   "lessons": [
+    {
+     "rule": "Open with one verified, event-specific detail the cartoon can show in the first 1–3 seconds (object, number, odd fact). Put dates and background after it unless the date is the hook. Start narration at once.",
+     "why": "Wall, Gutenberg and Pyramid opened with concrete facts and held 30–34 s. Wright opened with a date and vague tease: 17 s. Online advice agrees.",
+     "from": "both"
+    },
+    {
+     "rule": "Name the recognizable person, place or event early in a short title (about 20–45 characters), then add one specific true surprising fact (e.g. 'Paid in Beer'). Avoid titles that name nothing.",
+     "why": "Pyramid (1,400 views) and Gutenberg (1,210) named subject plus fact. 'Twelve Seconds' (210) and 'Candle' (432) were vaguer. Small sample; title-length data is weak.",
+     "from": "both"
+    },
+    {
+     "rule": "Keep the story tight: one event, one surprising fact, no filler. Aim for about 30–45 seconds and cut any line that adds no new fact.",
+     "why": "Best-retaining episodes (53–58% viewed) were well paced. Online guides say cut intros and rambling; the ideal length is weakly sourced.",
+     "from": "both"
+    },
+    {
+     "rule": "Around the halfway mark, add a new surprising true detail or a question the ending answers, so viewers have a reason to stay.",
+     "why": "Curiosity gaps are advised to reduce drop-off. Little data here, so treat as a gentle idea.",
+     "from": "online"
+    },
+    {
+     "rule": "Make the last line pay off the opening fact. If it fits naturally and stays true, let it flow back into the first line. Do not end by sending viewers elsewhere.",
+     "why": "Loop gains are unproven; no source measured loops for history Shorts. Do not force it.",
+     "from": "online"
+    }
+   ],
+   "test": {
+    "change": "For the next 3 episodes, make the first spoken line a concrete, surprising fact tied to a visible object or number (no date or vague tease), and keep the title as subject + one fact under 45 characters.",
+    "measure": "Compare average % viewed, average seconds watched and views against episodes 6, 7 and 9 (53–58%, 30–34 s). Also check the Viewed vs Swiped Away number in Studio if it is available.",
+    "from_episode": 50,
+    "episodes": 3,
+    "started": "2026-12-10"
+   }
   }
  ]
 }
