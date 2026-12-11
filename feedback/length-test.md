@@ -5,16 +5,16 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | Length | Videos compared | Average views | Average % viewed | Average seconds watched |
 |---|---|---|---|---|
 | long (61-72 s) | 0 | - | - | - |
-| short (30-45 s) | 0 | - | - | - |
+| short (35-45 s) | 0 | - | - | - |
 
 | Ep | Length | Seconds | Days posted | Views | % viewed | Title |
 |---|---|---|---|---|---|---|
-| 19 | long | 72 | - | - | - | Egypt's Tomb Builders Struck When Pay Ran 18 Days Late |
-| 21 | long | 79 | - | - | - | Columbus Packed an Interpreter for China's Great Khan |
-| 22 | long | 73 | - | - | - | Caesar Crossed the Rubicon With Just One Legion |
-| 23 | long | 80 | - | - | - | Vikings Were in Canada in 1021. A Tree Proves It. |
-| 25 | long | 68 | - | - | - | Boston's Molasses Wave: Why Did the Tank Burst? |
-| 26 | long | 65 | - | - | - | Magna Carta Failed in Ten Weeks. Why Is It Famous? |
+| 19 | long | 72 | - | - | 64 | Egypt's Tomb Builders Struck When Pay Ran 18 Days Late |
+| 21 | long | 79 | - | - | 45 | Columbus Packed an Interpreter for China's Great Khan |
+| 22 | long | 73 | - | - | 109 | Caesar Crossed the Rubicon With Just One Legion |
+| 23 | long | 80 | - | - | 84 | Vikings Were in Canada in 1021. A Tree Proves It. |
+| 25 | long | 68 | - | - | 50 | Boston's Molasses Wave: Why Did the Tank Burst? |
+| 26 | long | 65 | - | - | 59 | Magna Carta Failed in Ten Weeks. Why Is It Famous? |
 | 27 | long | 76 | - | - | - | Tenochtitlan Was Bigger Than London, Built on a Lake |
 | 29 | long | 74 | - | - | - | A Milkmaid's Sore Hand Led to the First Vaccine |
 | 30 | long | 84 | - | - | - | Mansa Musa Gave Away Gold Until Cairo's Price Fell |
@@ -27,7 +27,7 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 47 | long | 63 | - | - | - | Dickens' Christmas Carol Sold Out, Yet Disappointed Him |
 | 48 | long | 60 | - | - | - | A Pope Put a Corpse on Trial. It Backfired. |
 | 49 | long | 58 | - | - | - | Dogs Were Banned, So Lord Byron Got a Bear |
-| 20 | short | 52 | - | - | - | Strasbourg's Cure for Dancing Was More Dancing |
+| 20 | short | 52 | - | - | 52 | Strasbourg's Cure for Dancing Was More Dancing |
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | - | Marconi Held a Kite in a Gale to Hear England |
 | 32 | short | 44 | - | - | - | Ice Crushed Shackleton's Ship. All 28 Men Survived. |

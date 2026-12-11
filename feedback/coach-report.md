@@ -4,20 +4,20 @@ The Coach reads the Shorts' numbers and current online advice once a day, then c
 
 ## In short
 
-The test started today at episode 50, so it is not finished. I did not start a new one. Our best Shorts are the Pyramid (1,400 views), Gutenberg (1,210) and the Great Wall. They opened with a concrete fact and held people for 30–34 seconds. The Wright brothers Short opened with a date and a vague tease, and people watched only 17 seconds. Episodes 8, 10 and 12 have no watch-time numbers yet, so I can't judge them. We have very few episodes, so these are small signals, not proof. I kept all five lessons and added one warning: don't tease something the story doesn't deliver. Online advice says viewers decide in about 1–3 seconds, and misleading hooks raise swipe-aways. Please check "Viewed vs. swiped away" in Studio for the next three episodes.
+Joey, the hook test from episode 50 is still running, so I did not start a new one. Episodes that open on a concrete fact do best. Vikings in Canada held 84% and Caesar held 109%, and Napoleon and Pyramid got the most views. Titles with a clear subject plus one odd fact get more views than vague ones. Some recent long scripts (157–176 words) lost viewers, for example Columbus, Molasses and the Emu War, so I now say to keep scripts tight at about 110–150 words. The evidence is still small, so these are gentle changes. Online advice says the first 1–3 seconds decide whether people swipe away. Check Viewed vs Swiped Away in Studio. The numbers people quote online are not verified.
 
 ## What the writer is told now
 
-1. Open with one verified, event-specific detail the cartoon can show in the first 1–3 seconds (object, number, odd fact). Put dates and background after it unless the date is the hook. Start narration at once.  
-   _Why:_ Wall, Gutenberg and Pyramid opened with concrete facts and held 30–34 s. Wright opened with a date and vague tease: 17 s. Online advice agrees. (both)
-2. Name the recognizable person, place or event early in a short title (about 20–45 characters), then add one specific true surprising fact (e.g. 'Paid in Beer'). Avoid titles that name nothing.  
-   _Why:_ Pyramid (1,400 views) and Gutenberg (1,210) named subject plus fact. 'Twelve Seconds' (210) and 'Candle' (432) were vaguer. Small sample. (both)
-3. Keep the story tight: one event, one surprising fact, no filler. Aim for about 30–45 seconds and cut any line that adds no new fact.  
-   _Why:_ Best-retaining episodes (53–58% viewed) were well paced. Online guides say cut intros and rambling. (both)
+1. Open with one verified, event-specific detail the cartoon can show in the first 1–3 seconds (object, number, odd fact). Start narration at once. Put dates and background after it unless the date is the hook.  
+   _Why:_ Vikings-in-Canada (84% viewed) and Great Wall, Gutenberg, Pyramid opened on concrete facts and held well. Wright opened with a date: 17 s. Online advice agrees. (both)
+2. Name the recognizable person, place or event early in a short title (about 20–45 characters), then add one specific true surprising fact. Avoid titles that name nothing.  
+   _Why:_ Napoleon (1,618), Pyramid (1,410), Gutenberg (1,246), Vikings (1,212–1,259) named a subject plus a fact. Vague titles got fewer views. Small sample. (both)
+3. Keep the story tight: one event, one surprising fact, no filler. Aim for about 30–45 seconds (about 110–150 words) and cut any line that adds no new fact.  
+   _Why:_ The latest long scripts (157–176 words) were mixed: Caesar and Vikings held well, but Columbus, Molasses and Emu fell to 42–50%. Tighter is safer. (numbers)
 4. Around the halfway mark, add a new surprising true detail or a question the ending answers, so viewers have a reason to stay.  
    _Why:_ Curiosity gaps are advised to reduce drop-off. Little data here, so treat as a gentle idea. (online)
-5. Make the last line pay off the opening fact. If it fits naturally and stays true, let it flow back into the first line. Do not end by sending viewers elsewhere. Never tease something the story does not deliver.  
-   _Why:_ Loop gains are unproven. Sources warn that hooks that feel like clickbait raise swipe-aways. (online)
+5. Make the last line pay off the opening fact. If it fits naturally and stays true, let it flow back into the first line. Never tease something the story does not deliver.  
+   _Why:_ Episodes over 100% viewed (Titanic, Caesar) suggest replays or loops help. Sources warn clickbait hooks raise swipe-aways. (both)
 
 ## Test running
 
@@ -26,8 +26,7 @@ Measure: Compare average % viewed, average seconds watched and views against epi
 
 ## Found online
 
-- Viewed vs. swiped away is the key hook metric in Studio; decision happens in about 1–3 seconds, so speak at once and show the payoff object early. Benchmarks vary by source, so compare against our own episodes. (https://vidiq.com/blog/post/viral-video-hooks-youtube-shorts/)
-- Hook formulas for the first 3 seconds; misleading hooks hurt swipe-away rate. (https://www.opus.pro/blog/youtube-shorts-hook-formulas)
-- Faceless Shorts: concrete visual plus immediate narration in the first seconds. (https://shortsfast.com/blog/faceless-shorts-hooks-retention-2026/)
+- Early swipe-aways decide a Short's reach. Lead with the payoff or mid-action, and check Viewed vs Swiped Away in Studio. Benchmarks online are unverified blog numbers. (https://vidiq.com/blog/post/viral-video-hooks-youtube-shorts/)
+- Hooks should combine curiosity, emotion and relevance in the first 1–3 seconds. (https://www.opus.pro/blog/youtube-shorts-hook-formulas)
 
-Episodes with numbers: 7 (7 at least 2 days old).
+Episodes with numbers: 17 (17 at least 2 days old).
