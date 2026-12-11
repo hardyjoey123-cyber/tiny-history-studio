@@ -678,3 +678,27 @@ views; textbook events 45-430).
 - **Pace**: shots about 2-3 s, a new picture about every second in the first 10 s; the review's `long_shot` repair now fires
   at 2.5 s in the first 10 s and 4.5 s after (was 7.5 s).
 - Not changed: length (Joey wants 61-72 s; the long-vs-short test is still running, `feedback/length-test.md`).
+
+## Back to short episodes + Coach numbers fixed (2026-12-10, Joey: "views are down a lot why" -> "Yes, do both")
+
+- **Why:** Shorts from Dec 2-3 got 1,100-1,600 views; from Dec 5 most got 0-420. Most episodes then ran 63-84 s
+  (the 61-72 s "long" plan of 2026-11-30). Not proven, but the likeliest cause.
+- **Now every episode is SHORT, 35-45 s:** `[writer] short_every = 1`, short = 65-85 narration words (the voice says about
+  2.1 words a second: 75-115 words came out 41-52 s), `[video] max_seconds = 55` (longer is sent back as "shorter").
+  Episodes already finished before this (Ep 42-49, long) still post first.
+- **Coach numbers:** the cloud's watch-time fetch had silently written nothing since Dec 2 (the shift's log is not kept),
+  and the PC copies the cloud's `feedback/` over its own, so the Coach only ever saw 7 old episodes. The workflow now
+  has its own step "YouTube watch-time numbers" (`python -m toon analytics`) whose answer shows in the GitHub run log,
+  and a `numbers_only` button input that only fetches numbers and runs the Coach (`python -m toon coach now`).
+
+## Hands cut off at the wrist: the real cause (2026-12-10, Joey: "you keep saying your fixing it but it still happined")
+
+- **What was wrong:** every person is painted into their own layer (`render.py`, `saveLayer`), and the layer's box
+  (`person_box`) reached only 187 px either side of the body. A pointing, waving or reaching hand sits about 230 px out,
+  so its hand was cut off in a straight vertical line every time (Ep 48 Pope Stephen, Ep 49 the tutor). The earlier
+  fixes (cameras, `framecheck.py`) only looked at the frame edge, and framecheck draws people without that layer,
+  so it could never see this.
+- **Fix (RENDER_VERSION 25):** `render.layer_box` = the full reach of a stretched arm + hand + held thing + outline.
+  Shading still uses `person_box`, so the look is unchanged. Test: `tests/test_hands_in_layer.py` draws every gesture
+  for three body types and fails if any paint falls outside the layer, and proves the old box cut a point.
+- Episodes finished before this (up to Ep 49) still have the cut hands.

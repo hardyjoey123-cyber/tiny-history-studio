@@ -431,7 +431,7 @@ def _draw_world(c: skia.Canvas, tl: dict, sh: dict, t: float, info: dict | None 
         if p.get("seated"):                                               # a passenger shows only above the car's sill
             c.clipRect(skia.Rect.MakeLTRB(-1e5, -1e5, 1e5, p["y"] - 120 * p["scale"]))
         box = person_box(p)
-        c.saveLayer(box, outline_paint(z * p["scale"]))
+        c.saveLayer(layer_box(p), outline_paint(z * p["scale"]))   # 2026-12-10: the layer used `box` and cut off pointing hands
         c.save()
         c.translate(p["x"], p["y"] - p["lift"])
         fl = p["flip"]
@@ -545,6 +545,20 @@ def person_box(p: dict) -> skia.Rect:
     s_ = p["scale"]
     top = p["y"] - p["lift"] - (rig.height + 140) * s_
     return skia.Rect.MakeLTRB(p["x"] - rig.half_w * 2.4 * s_, top, p["x"] + rig.half_w * 2.4 * s_, p["y"] - p["lift"] + 40 * s_)
+
+
+def layer_box(p: dict) -> skia.Rect:
+    """Where a person may paint: the whole reach of a stretched arm with its hand, a held thing and the outline.
+    2026-12-10 (Joey: "fix the hands getting cut off"): the layer used person_box, 187 px each side, while a
+    pointing hand reaches about 230 px, so every point, wave or reach lost its hand at a straight vertical line."""
+    rig = CAST[p["who"]]
+    s_ = p["scale"] * max(1.0, abs(p.get("flip", 1.0)))
+    sx, sy = getattr(rig, "shoulder", (rig.half_w, -rig.height * 0.5))
+    reach = abs(sx) + getattr(rig, "arm_len", 150) + getattr(rig, "hand_r", 18) + 160     # + held thing, thumb, outline
+    side = max(rig.half_w * 2.4, reach) * s_
+    up = max(rig.height + 140, -sy + reach) * s_
+    top = p["y"] - p["lift"] - up
+    return skia.Rect.MakeLTRB(p["x"] - side, top, p["x"] + side, p["y"] - p["lift"] + 80 * s_)
 
 
 def shade_person(c, box: skia.Rect, light: int, night: bool = False) -> None:
