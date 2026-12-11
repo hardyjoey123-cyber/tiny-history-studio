@@ -685,6 +685,34 @@
    "pid": null,
    "finished": "2026-12-10T07:19:49",
    "output": "Ep 049 - Byron's Bear at Cambridge"
+  },
+  {
+   "number": 50,
+   "day_key": "2026-12-11",
+   "status": "done",
+   "created": "2026-12-11T01:31:31",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-11T01:57:07",
+   "output": "Ep 050 - Semmelweis Washing Hands Cut Deaths to 2"
+  },
+  {
+   "number": 51,
+   "day_key": "2026-12-11#2",
+   "status": "done",
+   "created": "2026-12-11T01:57:07",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-11T02:29:30",
+   "output": "Ep 051 - The Violin Came 1,400 Years After Nero"
   }
  ],
  "paused": false

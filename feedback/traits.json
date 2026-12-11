@@ -351,5 +351,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-10"
+ },
+ "50": {
+  "title": "Semmelweis: Washing Hands Cut Deaths to 2%",
+  "first_line": "In one Vienna ward, about one new mother in ten died.",
+  "screen_hook": "ONE MOTHER IN TEN",
+  "length": "long",
+  "lines": 9,
+  "words": 90,
+  "series": "almost-failed",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-10"
+ },
+ "51": {
+  "title": "The Violin Came 1,400 Years After Nero",
+  "first_line": "The violin wasn't invented until about fourteen hundred years after Nero.",
+  "screen_hook": "NO VIOLIN FOR 1,400 YEARS",
+  "length": "long",
+  "lines": 8,
+  "words": 82,
+  "series": "history-myths",
+  "era": "ancient",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-10"
  }
 }

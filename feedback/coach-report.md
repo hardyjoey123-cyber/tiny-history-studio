@@ -1,23 +1,23 @@
-# Shorts Coach report (2026-12-10)
+# Shorts Coach report (2026-12-11)
 
 The Coach reads the Shorts' numbers and current online advice once a day, then changes what the script writer is told. It never posts or changes posting times.
 
 ## In short
 
-Joey, the hook test from episode 50 is still running, so I did not start a new one. Episodes that open on a concrete fact do best. Vikings in Canada held 84% and Caesar held 109%, and Napoleon and Pyramid got the most views. Titles with a clear subject plus one odd fact get more views than vague ones. Some recent long scripts (157–176 words) lost viewers, for example Columbus, Molasses and the Emu War, so I now say to keep scripts tight at about 110–150 words. The evidence is still small, so these are gentle changes. Online advice says the first 1–3 seconds decide whether people swipe away. Check Viewed vs Swiped Away in Studio. The numbers people quote online are not verified.
+Joey, here is the update. Few episodes have settled, so treat all of this as early. The best views came from titles that named a clear subject plus one odd fact: Napoleon, the Pyramid, Gutenberg and the Vikings. Caesar and the Vikings in Canada held viewers best among the recent long scripts. The newest long ones (Columbus, Molasses, Magna Carta) got few views and only 45–59% viewed. So I now push harder for shorter scripts of about 110–150 words. The test from episode 50 is still running and ends with episode 52, so I started no new test. Online advice agrees on a fast first second, a tight length and endings that flow back to the start. Some benchmark numbers online are unverified, so use them only as rough guides. Please look at Viewed vs Swiped Away in Studio for episodes 50–52.
 
 ## What the writer is told now
 
 1. Open with one verified, event-specific detail the cartoon can show in the first 1–3 seconds (object, number, odd fact). Start narration at once. Put dates and background after it unless the date is the hook.  
-   _Why:_ Vikings-in-Canada (84% viewed) and Great Wall, Gutenberg, Pyramid opened on concrete facts and held well. Wright opened with a date: 17 s. Online advice agrees. (both)
-2. Name the recognizable person, place or event early in a short title (about 20–45 characters), then add one specific true surprising fact. Avoid titles that name nothing.  
-   _Why:_ Napoleon (1,618), Pyramid (1,410), Gutenberg (1,246), Vikings (1,212–1,259) named a subject plus a fact. Vague titles got fewer views. Small sample. (both)
-3. Keep the story tight: one event, one surprising fact, no filler. Aim for about 30–45 seconds (about 110–150 words) and cut any line that adds no new fact.  
-   _Why:_ The latest long scripts (157–176 words) were mixed: Caesar and Vikings held well, but Columbus, Molasses and Emu fell to 42–50%. Tighter is safer. (numbers)
-4. Around the halfway mark, add a new surprising true detail or a question the ending answers, so viewers have a reason to stay.  
-   _Why:_ Curiosity gaps are advised to reduce drop-off. Little data here, so treat as a gentle idea. (online)
-5. Make the last line pay off the opening fact. If it fits naturally and stays true, let it flow back into the first line. Never tease something the story does not deliver.  
-   _Why:_ Episodes over 100% viewed (Titanic, Caesar) suggest replays or loops help. Sources warn clickbait hooks raise swipe-aways. (both)
+   _Why:_ Vikings-in-Canada (84% viewed), Great Wall, Gutenberg held well; Wright opened with a date: 17 s. Online advice agrees: no slow start. (both)
+2. Name the recognizable person, place or event early in a short title (20–45 characters), then add one true surprising fact. Avoid titles that name nothing.  
+   _Why:_ Napoleon (1,618), Pyramid (1,410), Gutenberg (1,246), Vikings (~1,200) named a subject plus a fact. Magna Carta, Molasses, Columbus got 100–177 views. Small sample. (numbers)
+3. Keep scripts tight: one event, one surprising fact, no filler. Aim for 110–150 words (about 30–45 s). Cut any line that adds no new fact.  
+   _Why:_ Long scripts (157–176 words) were mixed: Caesar and Vikings held, but Columbus, Molasses, Magna Carta got 45–59%. Online sources favor tight Shorts. (both)
+4. About halfway, add a new surprising true detail or a question the ending answers, so viewers have a reason to stay. Never tease what the story does not deliver.  
+   _Why:_ Curiosity gaps reduce drop-off; sources warn that empty teases raise swipe-aways. Little data here, so a gentle idea. (online)
+5. Make the last line pay off the opening fact. If it stays true and natural, let it flow back into the first line so a replay feels smooth.  
+   _Why:_ Titanic and Caesar went over 100% viewed, which suggests replays. Looping advice online matches, but gains are not guaranteed. (both)
 
 ## Test running
 
@@ -26,7 +26,9 @@ Measure: Compare average % viewed, average seconds watched and views against epi
 
 ## Found online
 
-- Early swipe-aways decide a Short's reach. Lead with the payoff or mid-action, and check Viewed vs Swiped Away in Studio. Benchmarks online are unverified blog numbers. (https://vidiq.com/blog/post/viral-video-hooks-youtube-shorts/)
-- Hooks should combine curiosity, emotion and relevance in the first 1–3 seconds. (https://www.opus.pro/blog/youtube-shorts-hook-formulas)
+- Check Viewed vs Swiped Away in Studio's Reach tab with average view duration. Some sources say 70%+ is strong and under 60% hurts reach, but the figure is unverified. (https://vidiq.com/blog/post/get-more-views-youtube-shorts/)
+- Deliver the hook in the first second or two; slow setup, pauses and dead air cause swipe-aways. (https://www.opus.pro/blog/youtube-shorts-hook-formulas)
+- Shorter Shorts (about 15–40 s) often hold better. A tight Short most people finish can beat a longer one. Vendor opinion, not a YouTube rule. (https://www.opus.pro/blog/ideal-youtube-shorts-length-format-retention)
+- End where you began so the Short loops. Replays may add watch time, but not always double it. (https://vidiq.com/blog/post/double-youtube-watch-time-looping-shorts)
 
 Episodes with numbers: 17 (17 at least 2 days old).

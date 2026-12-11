@@ -27,6 +27,8 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 47 | long | 63 | - | - | - | Dickens' Christmas Carol Sold Out, Yet Disappointed Him |
 | 48 | long | 60 | - | - | - | A Pope Put a Corpse on Trial. It Backfired. |
 | 49 | long | 58 | - | - | - | Dogs Were Banned, So Lord Byron Got a Bear |
+| 50 | long | 43 | - | - | - | Semmelweis: Washing Hands Cut Deaths to 2% |
+| 51 | long | 36 | - | - | - | The Violin Came 1,400 Years After Nero |
 | 20 | short | 52 | - | - | 52 | Strasbourg's Cure for Dancing Was More Dancing |
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | - | Marconi Held a Kite in a Gale to Hear England |
