@@ -18,7 +18,7 @@ from . import paths
 FILE = paths.FEEDBACK / "length-test.json"
 MD = paths.FEEDBACK / "length-test.md"
 MIN_AGE_DAYS = 2
-TARGET = {"long": "61-72 s", "short": "30-45 s"}
+TARGET = {"long": "61-72 s", "short": "35-45 s"}
 
 
 def mode_for(number: int, cfg: dict | None = None) -> str:

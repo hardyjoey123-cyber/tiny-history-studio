@@ -103,7 +103,7 @@ class Captions(unittest.TestCase):
 
 class Writer(unittest.TestCase):
     def test_prompt_teaches_the_explainer_shape(self):
-        self.assertIn("30-45 seconds", writer.format_text("short"))
+        self.assertIn("35-45 seconds", writer.format_text("short"))
         for w in ("STRANGEST THING", "ANIMATED DEMONSTRATION", "HOLD THE REVEAL", "REACTION", "CUTAWAY",
                   "MOST OF THE FRAME", "CUT ON ACTION", "printing_press", '"by"', "versus"):
             self.assertIn(w, writer.format_text())
@@ -131,7 +131,7 @@ class LengthTest(unittest.TestCase):
                                                  encoding="utf-8")
             md = lengthtest.write_md(dt.date(2026, 12, 5))
             self.assertIn("| long (61-72 s) | 1 | 900 |", md)             # ep 21 is too new to count
-            self.assertIn("| short (30-45 s) | 1 | 500 |", md)
+            self.assertIn("| short (35-45 s) | 1 | 500 |", md)
 
 
 class Takes(unittest.TestCase):

@@ -198,33 +198,34 @@ class Pace(unittest.TestCase):
         self.assertIn("aim for 145-170 words", " | ".join(writer.pace_problems(vasa())))   # the Vasa preview is 107 words
         s = vasa()
         s["length"] = "short"
-        self.assertNotIn("words", " | ".join(writer.pace_problems(s)))     # fine as a short
+        self.assertIn("keep it to 65-85", " | ".join(writer.pace_problems(s)))   # too long for a 35-45 s short (2026-12-10)
         s, lines = self._long()
         s["length"] = "short"
-        self.assertIn("keep it to 75-115", " | ".join(writer.pace_problems(s)))
+        self.assertIn("keep it to 65-85", " | ".join(writer.pace_problems(s)))
 
     def test_missing_or_sparse_rehooks_are_found(self):
         s = vasa()
-        s["length"] = "short"                                                # 107 words: right for a short one
+        s["length"] = "short"                                                # 107 words: the word-count note is ignored here
         lines = [b for sh in s["shots"] for b in sh["beats"] if b.get("type") == "line"]
+        hooks = lambda: [e for e in writer.pace_problems(s) if "words (about" not in e]
         s["rehooks"] = []
-        self.assertIn("add 'rehooks'", " | ".join(writer.pace_problems(s)))
+        self.assertIn("add 'rehooks'", " | ".join(hooks()))
         s["rehooks"] = [len(lines)]
-        self.assertIn("without a re-hook", " | ".join(writer.pace_problems(s)))
+        self.assertIn("without a re-hook", " | ".join(hooks()))
         s["rehooks"] = list(range(2, len(lines) + 1, 2))
-        self.assertEqual(writer.pace_problems(s), [])
+        self.assertEqual(hooks(), [])
 
     def test_the_prompt_asks_for_a_minute_and_rehooks(self):
         txt = writer.format_text()
         for word in ("61-72 seconds", "RE-HOOKS", "rehooks", "comic_beat", "Never laugh", "HOLD THE REVEAL", "versus"):
             self.assertIn(word, txt)
-        self.assertIn("30-45 seconds", writer.format_text("short"))
+        self.assertIn("35-45 seconds", writer.format_text("short"))
         self.assertNotIn("__LENGTH__", txt)
 
     def test_the_length_limit_allows_a_minute_plus(self):
         import tomllib
         v = tomllib.loads((HERE / "config.toml").read_text(encoding="utf-8"))["video"]
-        self.assertGreaterEqual(v["max_seconds"], 72)
+        self.assertGreaterEqual(v["max_seconds"], 50)                          # 55 since 2026-12-10: all episodes 35-45 s
         self.assertLessEqual(v["max_seconds"], 180)                          # Buffer posts Shorts up to 3 minutes
 
 

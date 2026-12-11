@@ -13,6 +13,10 @@ on:
         description: "Test only: render the Wright brothers pilot (no AI calls, nothing posted)"
         type: boolean
         default: false
+      numbers_only:
+        description: "Only fetch YouTube watch-time numbers and run the Shorts Coach (no new episodes)"
+        type: boolean
+        default: false
 
 concurrency:
   group: studio
@@ -111,8 +115,19 @@ jobs:
           path: output/Pilots/cloud-test
           retention-days: 7
 
-      - name: The shift
+      # 2026-12-10: the shift's own numbers fetch failed silently from Dec 2 (its log is not kept), so the Coach only saw
+      # 7 old episodes. This step prints YouTube's answer in the run log, and the shift then skips the fetch (6-hour rule).
+      - name: YouTube watch-time numbers
         if: ${{ !inputs.test_render }}
+        continue-on-error: true
+        run: python -m toon analytics
+
+      - name: Shorts Coach only
+        if: ${{ inputs.numbers_only }}
+        run: python -m toon coach now
+
+      - name: The shift
+        if: ${{ !inputs.test_render && !inputs.numbers_only }}
         run: python -m toon cloud
 
       - name: Keep the finished episodes (one GitHub release each)

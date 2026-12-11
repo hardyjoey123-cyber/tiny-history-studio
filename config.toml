@@ -5,7 +5,7 @@ width = 1080
 height = 1920
 fps = 30
 min_seconds = 20          # the story sets the length (was 28 until 2026-11-28); shorter than this is stretched
-max_seconds = 90          # hard limit (60 until 2026-11-29, then 75; 90 since the review may slow the voice). The writer aims for 61-72 s, every 4th episode 30-45 s (short_every); Buffer allows Shorts up to 3 min
+max_seconds = 55          # hard limit. 55 since 2026-12-10 (all episodes short, 35-45 s); was 90 while most ran 61-72 s. Longer gets sent back as "shorter"
 
 [schedule]
 episodes_per_day = 2      # normal days: two new episodes (Buffer allows 2 YouTube posts a day; 3 was tried 2026-11-29)
@@ -23,8 +23,8 @@ engine = "claude_cli"
 model = "sonnet"
 codex_model = ""          # blank: use Codex's default model; the Claude model above is kept for switching back
 timeout_seconds = 900     # was 600; on 2026-11-26 a script took longer than that
-short_every = 4           # long-vs-short test (Joey 2026-11-30): every 4th episode number is SHORT (30-45 s), the rest LONG
-                          # (61-72 s). Results: feedback/length-test.md. 0 = all long.
+short_every = 1           # 1 = EVERY episode is SHORT (35-45 s). Joey 2026-12-10 after views fell on the 63-84 s episodes.
+                          # Was 4 (every 4th short, the rest 61-72 s) from 2026-11-30. 0 = all long.
 max_calls_per_day = 45    # shared hard cap on AI calls per day (writing + fact-check + frame review); 45 since 2026-11-29 for 3 a day (was 30)
 
 [codex]

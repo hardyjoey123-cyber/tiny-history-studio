@@ -354,10 +354,12 @@ def voice_acting_example() -> str:
 LENGTH_TEXT = {
     "long": "LENGTH: this is a LONG episode: aim for 61-72 seconds: 11-16 narration lines, 145-170 words. Fill the minute with "
             "MORE STORY (a second complication, a consequence, a surprising detail, a comparison), never with filler or slow talk.",
-    "short": "LENGTH: this is a SHORT episode (the long-vs-short test): aim for 30-45 seconds: 7-11 narration lines, 75-115 "
-             "words. Short and tight: cut background, keep the question, the problem and the answer you can SEE.",
+    "short": "LENGTH: this is a SHORT episode: aim for 35-45 seconds: 6-9 narration lines, 65-85 words. Short and tight: "
+             "cut background, keep the question, the problem and the answer you can SEE.",
 }
-WORDS_FOR = {"long": (140, 185, "145-170", "61-72 s"), "short": (70, 120, "75-115", "30-45 s")}
+# Joey 2026-12-10: views fell once episodes ran 63-84 s, so every episode is SHORT now ([writer] short_every = 1).
+# Shorts of 75-115 words came out 41-52 s (the voice says about 2.1 narration words a second), so 65-85 words = 35-45 s.
+WORDS_FOR = {"long": (140, 185, "145-170", "61-72 s"), "short": (60, 92, "65-85", "35-45 s")}
 
 
 def format_text(length: str = "long") -> str:
