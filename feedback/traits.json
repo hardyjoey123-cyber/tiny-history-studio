@@ -383,5 +383,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-10"
+ },
+ "53": {
+  "title": "Parliament Soaked Its Curtains to Fight a Smell",
+  "first_line": "Parliament soaked its curtains in chemicals to block one smell.",
+  "screen_hook": "CURTAINS SOAKED IN CHEMICALS",
+  "length": "short",
+  "lines": 8,
+  "words": 85,
+  "series": "strange-solutions",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-11"
+ },
+ "54": {
+  "title": "Wegener Said Continents Move. Experts Laughed.",
+  "first_line": "A weather scientist said the continents move. Geologists laughed.",
+  "screen_hook": "THE CONTINENTS MOVE?!",
+  "length": "short",
+  "lines": 8,
+  "words": 83,
+  "series": "almost-failed",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-11"
  }
 }

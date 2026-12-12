@@ -727,6 +727,34 @@
    "pid": null,
    "finished": null,
    "output": null
+  },
+  {
+   "number": 53,
+   "day_key": "2026-12-12",
+   "status": "done",
+   "created": "2026-12-12T01:27:03",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-12T01:42:05",
+   "output": "Ep 053 - The Great Stink"
+  },
+  {
+   "number": 54,
+   "day_key": "2026-12-12#2",
+   "status": "done",
+   "created": "2026-12-12T01:42:05",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-12T01:57:46",
+   "output": "Ep 054 - The Weather Man Who Said Continents Move"
   }
  ],
  "paused": false

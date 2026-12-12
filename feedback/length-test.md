@@ -11,11 +11,11 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 |---|---|---|---|---|---|---|
 | 19 | long | 72 | - | - | 64 | Egypt's Tomb Builders Struck When Pay Ran 18 Days Late |
 | 21 | long | 79 | - | - | 45 | Columbus Packed an Interpreter for China's Great Khan |
-| 22 | long | 73 | - | - | 109 | Caesar Crossed the Rubicon With Just One Legion |
+| 22 | long | 73 | - | - | 110 | Caesar Crossed the Rubicon With Just One Legion |
 | 23 | long | 80 | - | - | 84 | Vikings Were in Canada in 1021. A Tree Proves It. |
 | 25 | long | 68 | - | - | 50 | Boston's Molasses Wave: Why Did the Tank Burst? |
-| 26 | long | 65 | - | - | 59 | Magna Carta Failed in Ten Weeks. Why Is It Famous? |
-| 27 | long | 76 | - | - | - | Tenochtitlan Was Bigger Than London, Built on a Lake |
+| 26 | long | 65 | - | - | 62 | Magna Carta Failed in Ten Weeks. Why Is It Famous? |
+| 27 | long | 76 | - | - | 77 | Tenochtitlan Was Bigger Than London, Built on a Lake |
 | 29 | long | 74 | - | - | - | A Milkmaid's Sore Hand Led to the First Vaccine |
 | 30 | long | 84 | - | - | - | Mansa Musa Gave Away Gold Until Cairo's Price Fell |
 | 31 | long | 71 | - | - | - | Mud Swallowed Napoleon's Cannonballs at Waterloo |
@@ -31,9 +31,11 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 51 | long | 36 | - | - | - | The Violin Came 1,400 Years After Nero |
 | 20 | short | 52 | - | - | 52 | Strasbourg's Cure for Dancing Was More Dancing |
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
-| 28 | short | 56 | - | - | - | Marconi Held a Kite in a Gale to Hear England |
+| 28 | short | 56 | - | - | 55 | Marconi Held a Kite in a Gale to Hear England |
 | 32 | short | 44 | - | - | - | Ice Crushed Shackleton's Ship. All 28 Men Survived. |
 | 36 | short | 57 | - | - | - | The Lighthouse of Alexandria Fell Into the Sea |
 | 44 | short | 56 | - | - | - | Rome's Emperor Taxed Urine. His Son Was Disgusted |
+| 53 | short | 40 | - | - | - | Parliament Soaked Its Curtains to Fight a Smell |
+| 54 | short | 40 | - | - | - | Wegener Said Continents Move. Experts Laughed. |
 
 Not enough to decide yet: wait for at least 4 short and 8 long episodes.
