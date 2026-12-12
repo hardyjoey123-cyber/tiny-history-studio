@@ -29,6 +29,7 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 49 | long | 58 | - | - | - | Dogs Were Banned, So Lord Byron Got a Bear |
 | 50 | long | 43 | - | - | - | Semmelweis: Washing Hands Cut Deaths to 2% |
 | 51 | long | 36 | - | - | - | The Violin Came 1,400 Years After Nero |
+| 56 | long | 43 | - | - | - | Salem Never Burned a Single Witch |
 | 20 | short | 52 | - | - | 52 | Strasbourg's Cure for Dancing Was More Dancing |
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | 55 | Marconi Held a Kite in a Gale to Hear England |
@@ -37,5 +38,6 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 44 | short | 56 | - | - | - | Rome's Emperor Taxed Urine. His Son Was Disgusted |
 | 53 | short | 40 | - | - | - | Parliament Soaked Its Curtains to Fight a Smell |
 | 54 | short | 40 | - | - | - | Wegener Said Continents Move. Experts Laughed. |
+| 55 | short | 42 | - | - | - | Marie Antoinette Never Said 'Let Them Eat Cake' |
 
 Not enough to decide yet: wait for at least 4 short and 8 long episodes.

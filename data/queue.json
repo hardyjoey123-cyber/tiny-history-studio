@@ -755,6 +755,34 @@
    "pid": null,
    "finished": "2026-12-12T01:57:46",
    "output": "Ep 054 - The Weather Man Who Said Continents Move"
+  },
+  {
+   "number": 55,
+   "day_key": "2026-12-12#3",
+   "status": "done",
+   "created": "2026-12-12T06:26:22",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-12T06:46:41",
+   "output": "Ep 055 - Marie Antoinette Never Said 'Let Them Eat Cake'"
+  },
+  {
+   "number": 56,
+   "day_key": "2026-12-12#4",
+   "status": "done",
+   "created": "2026-12-12T06:46:41",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-12T07:03:12",
+   "output": "Ep 056 - Salem Never Burned a Single Witch"
   }
  ],
  "paused": false

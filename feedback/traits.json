@@ -415,5 +415,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-11"
+ },
+ "55": {
+  "title": "Marie Antoinette Never Said 'Let Them Eat Cake'",
+  "first_line": "“Let them eat cake” was written while Marie Antoinette was a child.",
+  "screen_hook": "SHE NEVER SAID IT",
+  "length": "short",
+  "lines": 9,
+  "words": 100,
+  "series": "history-myths",
+  "era": "early-modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-12"
+ },
+ "56": {
+  "title": "Salem Never Burned a Single Witch",
+  "first_line": "Salem burned its witches? Not one.",
+  "screen_hook": "SALEM NEVER BURNED ANYONE",
+  "length": "long",
+  "lines": 8,
+  "words": 91,
+  "series": "history-myths",
+  "era": "early-modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-12"
  }
 }
