@@ -783,6 +783,34 @@
    "pid": null,
    "finished": "2026-12-12T07:03:12",
    "output": "Ep 056 - Salem Never Burned a Single Witch"
+  },
+  {
+   "number": 57,
+   "day_key": "2026-12-12#5",
+   "status": "done",
+   "created": "2026-12-12T23:51:51",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-13T00:12:05",
+   "output": "Ep 057 - The London Beer Flood"
+  },
+  {
+   "number": 58,
+   "day_key": "2026-12-13",
+   "status": "done",
+   "created": "2026-12-13T00:12:08",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-13T00:29:29",
+   "output": "Ep 058 - One Tulip Bulb Cost Ten Years of Pay"
   }
  ],
  "paused": false

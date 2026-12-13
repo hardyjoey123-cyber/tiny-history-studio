@@ -447,5 +447,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-12"
+ },
+ "57": {
+  "title": "A Wave of Beer Flooded London. Who Paid?",
+  "first_line": "In 1814, a wave of beer burst through a London street.",
+  "screen_hook": "A WAVE OF BEER",
+  "length": "short",
+  "lines": 8,
+  "words": 86,
+  "series": "plans-went-wrong",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-12"
+ },
+ "58": {
+  "title": "One Tulip Bulb Cost Ten Years of Pay",
+  "first_line": "One tulip bulb cost more than ten years of pay.",
+  "screen_hook": "TEN YEARS OF PAY, ONE BULB",
+  "length": "short",
+  "lines": 8,
+  "words": 82,
+  "series": "history-myths",
+  "era": "early-modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-12"
  }
 }

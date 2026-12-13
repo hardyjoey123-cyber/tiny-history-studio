@@ -8,7 +8,7 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=U9A0GTIO-oA",
   "at": "2026-11-26T18:07:20",
-  "stats_at": 1796317606.3187501,
+  "stats_at": 1797141111.0695596,
   "stats": {
    "views": 210,
    "likes": 5,
@@ -35,7 +35,7 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=h7MBamEnDYo",
   "at": "2026-11-28T17:02:07",
-  "stats_at": 1796317606.3744895,
+  "stats_at": 1797141111.1688895,
   "stats": {
    "views": 260,
    "likes": 7,
@@ -68,7 +68,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/Z1I2rBv8RRA",
   "at": "2026-11-29T22:26:31",
-  "stats_at": 1796317606.1933177,
+  "stats_at": 1797141110.8615081,
   "stats": {
    "views": 1210,
    "likes": 47,
@@ -95,7 +95,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/4QK7GiT1m5o",
   "at": "2026-11-30T23:35:38",
-  "stats_at": 1796317606.1401877,
+  "stats_at": 1797141110.763696,
   "stats": {
    "views": 248,
    "likes": 7,
@@ -116,7 +116,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/DNIGgvfyDBA",
   "at": "2026-11-29T11:37:39",
-  "stats_at": 1796317606.2507288,
+  "stats_at": 1797141110.9660585,
   "stats": {
    "views": 1400,
    "likes": 36,
@@ -144,7 +144,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/H7iYBVwxdzg",
   "at": "2026-11-30T11:07:46",
-  "stats_at": 1796317606.4248476,
+  "stats_at": 1797141111.2702057,
   "stats": {
    "views": 432,
    "likes": 19,
@@ -165,7 +165,7 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=Vhp6yJONLk0",
   "at": "2026-12-02T06:57:30",
-  "stats_at": 1796317606.0243292,
+  "stats_at": 1797141110.5593784,
   "stats": {
    "views": 556,
    "likes": 15,
@@ -186,7 +186,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/w4mg68W9feY",
   "at": "2026-12-02T06:57:31",
-  "stats_at": 1796317606.0735734
+  "stats_at": 1797141110.6612797
  },
  "16": {
   "status": "published",
@@ -199,7 +199,8 @@
   "error": "",
   "at": "2026-12-02T11:00",
   "url": "https://youtube.com/shorts/k1W_Y39hJdo",
-  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)"
+  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)",
+  "stats_at": 1797141110.1364617
  },
  "17": {
   "status": "published",
@@ -212,7 +213,8 @@
   "error": "",
   "at": "2026-12-02T17:00",
   "url": "https://youtube.com/shorts/Pl2DTxjSXyY",
-  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)"
+  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)",
+  "stats_at": 1797141110.2708962
  },
  "19": {
   "status": "published",
@@ -225,7 +227,8 @@
   "error": "",
   "at": "2026-12-03T11:00",
   "url": "https://youtube.com/shorts/ox3earkjsz0",
-  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)"
+  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)",
+  "stats_at": 1797141110.370912
  },
  "20": {
   "status": "published",
@@ -238,7 +241,8 @@
   "error": "",
   "at": "2026-12-03T17:00",
   "url": "https://youtube.com/shorts/6CADcWV4vAY",
-  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)"
+  "manual": "posted by Buffer; marked published from the live channel page 2026-12-08 (Buffer API blocked)",
+  "stats_at": 1797141110.4571233
  },
  "21": {
   "status": "published",
@@ -389,5 +393,19 @@
   "url": "https://youtube.com/shorts/qZED-ikYH_4",
   "error": "",
   "manual": "cut-off fix remake scheduled by hand in YouTube Studio 2026-12-08 (Buffer blocked)"
+ },
+ "57": {
+  "status": "failed",
+  "day": "2026-12-13",
+  "slot": "2026-12-13T17:00",
+  "title": "A Wave of Beer Flooded London. Who Paid?",
+  "error": "Buffer rejected the API key (BUFFER_API_KEY)"
+ },
+ "58": {
+  "status": "failed",
+  "day": "2026-12-14",
+  "slot": "2026-12-14T11:00",
+  "title": "One Tulip Bulb Cost Ten Years of Pay",
+  "error": "Buffer rejected the API key (BUFFER_API_KEY)"
  }
 }
