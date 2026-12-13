@@ -479,5 +479,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-12"
+ },
+ "59": {
+  "title": "Vasa Sank After Sailing Just 1,300 Metres",
+  "first_line": "This warship sailed about thirteen hundred metres. Then it sank.",
+  "screen_hook": "SAILED 1,300 METRES. SANK.",
+  "length": "short",
+  "lines": 9,
+  "words": 78,
+  "series": "plans-went-wrong",
+  "era": "early-modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-13"
+ },
+ "60": {
+  "title": "The Pigeon Who Helped Stop America's Own Guns",
+  "first_line": "Shot through the chest, one pigeon still flew twenty-five miles.",
+  "screen_hook": "SHOT, YET FLEW 25 MILES",
+  "length": "long",
+  "lines": 10,
+  "words": 112,
+  "series": "standalone",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-13"
  }
 }

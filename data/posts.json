@@ -407,5 +407,19 @@
   "slot": "2026-12-14T11:00",
   "title": "One Tulip Bulb Cost Ten Years of Pay",
   "error": "Buffer rejected the API key (BUFFER_API_KEY)"
+ },
+ "59": {
+  "status": "failed",
+  "day": "2026-12-14",
+  "slot": "2026-12-14T17:00",
+  "title": "Vasa Sank After Sailing Just 1,300 Metres",
+  "error": "Buffer rejected the API key (BUFFER_API_KEY)"
+ },
+ "60": {
+  "status": "failed",
+  "day": "2026-12-15",
+  "slot": "2026-12-15T11:00",
+  "title": "The Pigeon Who Helped Stop America's Own Guns",
+  "error": "Buffer rejected the API key (BUFFER_API_KEY)"
  }
 }

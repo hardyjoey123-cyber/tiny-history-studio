@@ -30,6 +30,7 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 50 | long | 43 | - | - | - | Semmelweis: Washing Hands Cut Deaths to 2% |
 | 51 | long | 36 | - | - | - | The Violin Came 1,400 Years After Nero |
 | 56 | long | 43 | - | - | - | Salem Never Burned a Single Witch |
+| 60 | long | 49 | - | - | - | The Pigeon Who Helped Stop America's Own Guns |
 | 20 | short | 52 | - | - | 52 | Strasbourg's Cure for Dancing Was More Dancing |
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | 55 | Marconi Held a Kite in a Gale to Hear England |
@@ -41,5 +42,6 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 55 | short | 42 | - | - | - | Marie Antoinette Never Said 'Let Them Eat Cake' |
 | 57 | short | 38 | - | - | - | A Wave of Beer Flooded London. Who Paid? |
 | 58 | short | 40 | - | - | - | One Tulip Bulb Cost Ten Years of Pay |
+| 59 | short | 39 | - | - | - | Vasa Sank After Sailing Just 1,300 Metres |
 
 Not enough to decide yet: wait for at least 4 short and 8 long episodes.
