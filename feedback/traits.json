@@ -511,5 +511,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-13"
+ },
+ "61": {
+  "title": "Einstein Failed One Exam. It Wasn't Math.",
+  "first_line": "Einstein never failed math.",
+  "screen_hook": "EINSTEIN NEVER FAILED MATH",
+  "length": "short",
+  "lines": 8,
+  "words": 80,
+  "series": "history-myths",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-13"
+ },
+ "62": {
+  "title": "The Flat-Earth Myth Came from Rip Van Winkle's Author",
+  "first_line": "Medieval kings held a golden ball that stood for the world.",
+  "screen_hook": "THEY KNEW IT WAS ROUND",
+  "length": "short",
+  "lines": 8,
+  "words": 84,
+  "series": "history-myths",
+  "era": "medieval",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-13"
  }
 }

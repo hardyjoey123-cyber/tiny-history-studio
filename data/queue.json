@@ -839,6 +839,34 @@
    "pid": null,
    "finished": "2026-12-13T04:58:31",
    "output": "Ep 060 - The Pigeon Who Helped Stop America's Own Guns"
+  },
+  {
+   "number": 61,
+   "day_key": "2026-12-13#4",
+   "status": "done",
+   "created": "2026-12-13T23:29:52",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-13T23:41:49",
+   "output": "Ep 061 - Einstein Failed One Exam. It Wasn't Math."
+  },
+  {
+   "number": 62,
+   "day_key": "2026-12-13#5",
+   "status": "done",
+   "created": "2026-12-13T23:41:52",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-13T23:56:23",
+   "output": "Ep 062 - The Flat-Earth Myth"
   }
  ],
  "paused": false
