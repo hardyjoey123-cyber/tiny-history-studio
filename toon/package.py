@@ -8,12 +8,14 @@ from pathlib import Path
 import numpy as np
 import skia
 
-from . import paths
+from . import paths, show
 from .draw import INK, WHITE, font, text
 from .render import draw_logo, save_png
 
 BASE_TAGS = ["#history", "#historytok", "#animation", "#learnontiktok", "#shorts", "#tinyhistory"]
 ERA_TAGS = {"ancient": "#ancienthistory", "medieval": "#medievalhistory", "early-modern": "#earlymodernhistory", "modern": "#modernhistory"}
+# made-up weird stories (2026-12-14): no history tags; the show's own tag (#weirdlittlestories) goes first
+FICTION_TAGS = ["#weirdstories", "#storytime", "#animation", "#shorts"]
 
 
 
@@ -28,7 +30,18 @@ def youtube_title(s: dict) -> str:
     """The clickable title the writer made (curiosity, not the plain event name). No " | Tiny History" on the end since
     2026-11-29 (Joey: "do them all"): the Shorts feed shows only the first few words, so the show name only took space
     from the story. The channel name and #tinyhistory carry the brand."""
-    return (s.get("yt_title") or s.get("title") or "Tiny History").strip()[:100]
+    return (s.get("yt_title") or s.get("title") or show.title_name()).strip()[:100]
+
+
+def hashtags(s: dict) -> list[str]:
+    """The episode's hashtags (before the part / on-this-day extras)."""
+    fiction = show.episode_kind(s) == "fiction"
+    era = None if fiction else ERA_TAGS.get(str(s.get("era") or "").lower())
+    base = [show.tag()] + FICTION_TAGS if fiction else BASE_TAGS
+    own = [t if t.startswith("#") else "#" + t for t in (s.get("hashtags") or [])]
+    if fiction:                                                        # never a history or "true story" tag on a made-up story
+        own = [t for t in own if not any(w in t.lower() for w in ("histor", "truestory", "realstory", "facts"))]
+    return base + ([era] if era else []) + own[:5]
 
 
 def srt_time(t: float) -> str:
@@ -75,12 +88,12 @@ def deliver(ep) -> Path:
     title = s.get("title", f"Episode {ep.n}")
     folder = getattr(ep, "outdir", None) or paths.OUTPUT / f"Ep {ep.n:03d} - {_safe(title)}"
     folder.mkdir(parents=True, exist_ok=True)
-    video = folder / f"Tiny History Ep {ep.n:03d} - {_safe(title)}.mp4"
+    fiction = show.episode_kind(s) == "fiction"
+    video = folder / f"{show.title_name() if fiction else 'Tiny History'} Ep {ep.n:03d} - {_safe(title)}.mp4"
     shutil.copy2(ep.dir / "final.mp4", video)
     make_cover(ep, folder / "cover.png", title)
     (folder / "captions.srt").write_text(make_srt(tl), encoding="utf-8")
-    era = ERA_TAGS.get(str(s.get("era") or "").lower())
-    tags = BASE_TAGS + ([era] if era else []) + [t if t.startswith("#") else "#" + t for t in (s.get("hashtags") or [])][:5]
+    tags = hashtags(s)
     if s.get("cliffhanger"):
         tags.append("#tobecontinued")
     if s.get("part") in (1, 2):
@@ -94,12 +107,12 @@ def deliver(ep) -> Path:
     ask = str(s.get("comment_question") or "").strip()
     if ask:                                                            # the first line people read: invite a comment
         desc = f"{ask} Tell me in the comments! {desc}"
-    when = ", ".join(x for x in (s.get("date"), s.get("place")) if x)
+    when = "" if fiction else ", ".join(x for x in (s.get("date"), s.get("place")) if x)
     desc += (f" ({when})" if when else "")
     from .writer import series_name
     if series_name(s.get("series")):
         desc += f" Series: {series_name(s.get('series'))}."
-    desc += " Follow for a new true story every day."
+    desc += (" A made-up weird story. Follow for a new one every day." if fiction else " Follow for a new true story every day.")
     (folder / "post.txt").write_text(
         f"TITLE\n{post_title}\n\nDESCRIPTION\n{desc}\n\nHASHTAGS\n{' '.join(dict.fromkeys(tags))}\n", encoding="utf-8")
     (folder / "quality-report.md").write_text(report(ep, video), encoding="utf-8")
@@ -221,6 +234,10 @@ def shot_list_md(s: dict, tl: dict) -> str:
 
 
 def sources_md(s: dict) -> str:
+    if show.episode_kind(s) == "fiction":                              # 2026-12-14: made-up weird stories
+        return "\n".join([f"# Story notes: {s.get('title', '')}", "",
+                          "This is a made-up story (Joey 2026-12-14: they don't need to be true). No sources, no fact-check.",
+                          "", "## Key details", ""] + [f"- {f}" for f in s.get("facts") or ["(none listed)"]]) + "\n"
     out = [f"# Sources and accuracy notes: {s.get('title', '')}", "", "## Documented facts used", ""]
     srcs = s.get("sources") or []
     for f in s.get("facts", []):
@@ -364,6 +381,7 @@ def update_continuity(ep, s: dict) -> None:
                           "summary": s.get("summary") or s.get("premise"), "logline": s.get("logline", ""), "series": s.get("series"),
                           "idea": s.get("idea"), "reserve": s.get("reserve"), "jokes": s.get("jokes") or [],
                           "era": s.get("era"), "part": s.get("part") or 0, "next_part": s.get("next_part") or "",
+                          "kind": show.episode_kind(s),
                           "threads_opened": s.get("threads_opened") or [], "threads_closed": s.get("threads_closed") or []})
     c["episodes"].sort(key=lambda e: e["number"])
     # everything below is recomputed from the episode list, so making an episode twice never double-counts

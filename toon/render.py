@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import skia
 
-from . import paths
+from . import paths, show
 from .draw import INK, WHITE, clamp, ease_back, ease_in_out, ease_out, fill, font, line, linear, oval, poly, rrect, shade, shape, stroke, text, wobble
 from . import atlas, hscenes, things
 from .rigs import CAST, SPEAKER_COLORS
@@ -21,7 +21,8 @@ from .stage import H, SAFE, W, camera_at, hand_at, items_at, poses_at, prop_at, 
 
 SKIN = (244, 196, 160)
 SLEEVE = (96, 112, 178)
-SERIES_TITLE = "TINY HISTORY"
+SERIES_TITLE = show.name()     # [show] name in config.toml: "WEIRD LITTLE STORIES" since 2026-12-14 (was "TINY HISTORY")
+LOGO_MAX_W = 820               # a longer name gets a smaller font so the scroll stays the size of the old TINY HISTORY one
 SPEAKER_COLORS.setdefault("narrator", (255, 210, 90))
 CAPTION_KEY_COLOR = False      # 2026-11-30 brief: captions are bold white with a dark outline (key words were yellow 11-29 to 11-30)
 
@@ -180,13 +181,18 @@ def draw_logo(c, x, y, s=1.0, a=255.0):
     c.translate(x, y)
     c.scale(s, s)
     c.rotate(-3)
-    f = font("lilita", 128)
+    size = 128.0
+    f = font("lilita", size)
     w = f.measureText(SERIES_TITLE)
+    if w > LOGO_MAX_W:
+        size = 128.0 * LOGO_MAX_W / w
+        f = font("lilita", size)
+        w = f.measureText(SERIES_TITLE)
     paper, roll = (244, 228, 188), (214, 188, 140)
     shape(c, rrect(-w / 2 - 50, -132, w / 2 + 50, 30, 10), paper, outline=(110, 70, 40), w=10, a=a)   # an unrolled scroll
     for s_ in (-1, 1):
         shape(c, rrect(s_ * (w / 2 + 50) - 26, -150, s_ * (w / 2 + 50) + 26, 48, 26), roll, outline=(110, 70, 40), w=9, a=a)
-    text(c, SERIES_TITLE, 0, -6, f, (150, 54, 36), (90, 50, 30), 6, a=a)
+    text(c, SERIES_TITLE, 0, -51 + size * 0.352, f, (150, 54, 36), (90, 50, 30), 6, a=a)   # centred in the scroll
     c.restore()
 
 

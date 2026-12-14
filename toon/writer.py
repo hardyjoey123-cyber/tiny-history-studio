@@ -13,7 +13,7 @@ import datetime as dt
 import json
 import re
 
-from . import hscenes, paths, people, review
+from . import hscenes, paths, people, review, show
 from .rigs import EXPRESSIONS, GESTURES
 from .stage import ACTIONS, CAM_EASE, EASES, EMOTES, ITEMS, LOOKS, MOODS, ONESHOTS, SFX, tidy, validate
 from .things import KINDS as THING_KINDS
@@ -310,6 +310,107 @@ SYSTEM = ("You are the head writer and animation director of TINY HISTORY, a dai
           "doing what the narrator describes. Every fact must be true and sourced; staged details are listed as reconstructed. "
           "Answer with ONE JSON object only.")
 
+# ---------------------------------------------------------------- made-up weird stories (2026-12-14)
+# Joey: "random weird stories", "they don't need to be true", "nothing with history". [show] kind = "fiction" in config.toml.
+# The animation rules above stay; only the parts about real history, facts and sources are swapped for the fiction
+# versions below (tests/test_fiction.py checks every swap still finds its text).
+SYSTEM_FICTION = ("You are the head writer and animation director of __NAME__, a daily animated short (YouTube Shorts) that "
+                  "tells ONE made-up weird story. Each episode: an ordinary person meets one impossible or very strange thing, it "
+                  "gets stranger, and a twist ending pays off the first line. A narrator tells it in plain words; cartoon people "
+                  "act it out silently, physically doing what the narrator describes. It is fiction: invented people only, never "
+                  "a real person, never real history, never presented as true. Answer with ONE JSON object only.")
+
+FICTION_SWAPS = [   # (old text in FORMAT, fiction text)
+    ('"title": "short title", "event": "name of the event", "date": "when", "place": "where",',
+     '"title": "short title", "event": "the story\'s name", "date": "when it happens, made up and vague (\'one foggy '
+     'Tuesday\', \'last winter\') or \'\'", "place": "where it happens (a kind of place, never a real address)",'),
+    ('"hooks": ["five different possible opening lines, each true and checkable"],', '"hooks": ["five different possible opening lines"],'),
+    ('"hook_reason": "why it is the strongest accurate one",', '"hook_reason": "why it is the strongest one",'),
+    ("e.g. 'A COIN FLIP FOR HISTORY'", "e.g. 'HIS SHADOW LEFT FIRST'"),
+    ('"title_options": ["exactly three accurate title options, 4-9 words, max 55 characters each"],',
+     '"title_options": ["exactly three title options, 4-9 words, max 55 characters each"],'),
+    (' "facts": ["every factual claim the narration makes, one per item, precise"],',
+     ' "facts": ["the story\'s key details, one per item: the weird thing, each escalation, the twist (5-10 items)"],'),
+    (' "sources": [{"claim": "...", "source": "a reliable source (museum, national park service, encyclopedia, university, '
+     'primary document)", "url": "..."}],', ' "sources": [] (a made-up story has no sources),'),
+    (' "reconstructed": ["what is staged for the animation and not documented (who held what, gestures, exact positions)"],',
+     ' "reconstructed": [],'),
+    (' "era": one of ["ancient", "medieval", "early-modern", "modern"] (ancient = before AD 500, medieval = 500-1500, '
+     'early-modern = 1500-1800),', ' "era": "modern" (always: the stories happen in today\'s world),'),
+    ('Dress people as close to the real period as these options allow.',
+     'Dress people for today\'s world (suit, overalls, apron, dress, coat, cap, hardhat; spacesuit in space; nightgown in '
+     'bed). Never togas, armor, crowns, pharaohs or other history costumes unless the story is a fairy tale.'),
+    ('"label": {"text": "Pudding Lane", "sub": "2 September 1666"}   date and place, shown briefly over the action',
+     '"label": {"text": "3:00 A.M.", "sub": "Day 4"}   a short time or place label, only when it helps (never a real date or year)'),
+    ('(only for real photographs)', '(a snapshot moment)'),
+    ('ONLY WHEN THE MAP IS THE STORY (Joey: "not every post, only when it\'s needed"):',
+     'NEVER for the made-up stories (no atlas scenes at all); kept here only for the older show:'),
+    ('(when the history has one, a second complication after the first fix)',
+     '(when the story has one, a second complication after the first fix)'),
+    ('The asked line and the answer line must both be true; never ask a guess the story does not answer.',
+     'The answer must come later in the story; never ask a guess the story does not answer.'),
+    ('pick the strongest TRUE one;', 'pick the strongest one;'),
+    ('Center the episode on ONE verified question', 'Center the episode on ONE question'),
+    ('Never show a verb the history does not support; staged actions go in "reconstructed".', ''),
+    ('Never force it and never sacrifice accuracy.', 'Never force it.'),
+    ('a true, open question or turn', 'an open question or turn'),
+    ('(the event\'s "series" is a suggestion)', '(the idea\'s "series" is a suggestion)'),
+    ('Family-friendly: show battles, disasters and deaths with respect and without gore (smoke, ruins, sad faces). '
+     'No real modern brands.',
+     'Family-friendly: no gore, no weapons used on people, no real-world horror; spooky is fine, cruel is not.'),
+]
+FICTION_BLOCKS = [   # (first words, last words, fiction text): the whole paragraph from start to end is replaced
+    ('SHAPE (2026-11-30, explainer style):', 'before the next line.',
+     'SHAPE (made-up weird stories): open in the first second on the WEIRDEST THING THE VIEWER CAN SEE, already happening. '
+     'Ask ONE question (in "question", and out loud early: "So where was the line going?"). Each beat makes it STRANGER; '
+     'someone tries to fix or explain it. Then THE TWIST answers the question in a way nobody saw coming but that makes sense '
+     'looking back (plant one small clue early). Give the twist line tone "reveal" with a "stress" on the word that makes it '
+     'click, and HOLD THE REVEAL: a "pause" of 1.0-1.6 s (or "gap") right after it, on a close-up of the result, before the '
+     'last line.'),
+    ('FACTS (Joey 2026-11-29:', 'At least 10 items in "facts", every one checkable and sourced.',
+     'DETAILS: weird stories live on SPECIFIC details. Most lines carry one concrete thing: a number ("forty-two doors"), a '
+     'first name, a time ("at three in the morning"), an object, or a comparison everyone can picture ("as tall as the church"). '
+     'Prefer one vivid exact detail over a vague summary ("the bread lifted the bakery four feet off the ground" beats "the '
+     'bread got big"). Put the story\'s key details in "facts" (5-10 items).'),
+    ('VIEWS PLAYBOOK (2026-12-08,', 'if they would say "Oh, okay", find another.',
+     'VIEWS PLAYBOOK (2026-12-08, from YouTube Shorts research; kept for the made-up stories):\n'
+     '- MAKE THEM SAY "WAIT, WHAT?". Line 1 is a strange, specific, impossible-sounding situation the viewer can SEE. '
+     'Friend test: if a friend would say "Wait, what? Then what?", it is the right opening; if they would say "Oh, okay", '
+     'find a stranger one.'),
+    ('FUN: when the event allows it', 'leave "comic_beat" empty.',
+     'FUN: one light comic moment in every story unless it is a sad one: an exaggerated cartoon reaction (jaw drops, someone '
+     'falls over, a hat flies off), shown physically. Never cruel; for a sad story leave "comic_beat" empty.'),
+    ('PLACE AND BODY (2026-12-01): pick the "far" town', '"city_old" (other old towns).',
+     'PLACE AND BODY (2026-12-01): pick the "far" that fits: "city_modern" for a city or office story, "hills", "forest", '
+     '"mountains" or "sea" for the countryside, "city_old"/"city_timber"/"city_italian" for a cosy old-fashioned small town.'),
+    ('TITLES: three accurate options', 'yt_title is the strongest\none, copied exactly.',
+     'TITLES: three options that state the weirdest thing in the story and leave a question open in the viewer\'s head. '
+     'Weak: "A Strange Day". Strong: "His Shadow Left for Work Without Him". Weak: "The Bakery". Strong: "The Bread Rose Until '
+     'It Lifted the Bakery". Never claim it is true, real, news or "based on a true story". yt_title is the strongest one, '
+     'copied exactly.'),
+    ('ACCURACY: every claim in "facts", with "sources".', 'as digits in "caption".',
+     'MADE-UP, NOT HISTORY: the story is invented. Invented characters with ordinary first names; never a real person (no '
+     'celebrities, politicians, streamers, YouTubers or historical figures), never a real historical event, no real dates or '
+     'years, no real brands or companies. Never present it as true ("true story", "this really happened", "scientists '
+     'found"). Write numbers in "text" as words (the voice reads them) and as digits in "caption".'),
+]
+
+
+def fictionize(text: str) -> str:
+    """The FORMAT rules with the history parts swapped for the made-up-story versions."""
+    for old, new in FICTION_SWAPS:
+        text = text.replace(old, new)
+    for start, end, new in FICTION_BLOCKS:
+        i = text.find(start)
+        j = text.find(end, i) if i >= 0 else -1
+        if i >= 0 and j >= 0:
+            text = text[:i] + new + text[j + len(end):]
+    return text
+
+
+def system_prompt(cfg: dict | None = None) -> str:
+    return SYSTEM_FICTION.replace("__NAME__", show.name(cfg)) if show.fiction(cfg) else SYSTEM
+
 FACTCHECK_SCHEMA = {"type": "object", "properties": {
     "accurate": {"type": "boolean"},
     "problems": {"type": "array", "items": {"type": "object", "properties": {
@@ -332,7 +433,8 @@ PHYSICAL_BEATS = {"item", "prop", "effect", "photo", "compare", "shake"}
 
 
 def series_list() -> list[dict]:
-    return (paths.read_json(paths.SERIES / "series.json", {}) or {}).get("series") or [{"id": "standalone", "name": ""}]
+    f = (show.FICTION_DIR if show.fiction() else paths.SERIES) / "series.json"
+    return (paths.read_json(f, {}) or {}).get("series") or [{"id": "standalone", "name": ""}]
 
 
 def series_name(sid: str | None) -> str:
@@ -362,9 +464,10 @@ LENGTH_TEXT = {
 WORDS_FOR = {"long": (140, 185, "145-170", "61-72 s"), "short": (60, 92, "65-85", "35-45 s")}
 
 
-def format_text(length: str = "long") -> str:
+def format_text(length: str = "long", fiction: bool | None = None) -> str:
     opts = ", ".join(f'"{s["id"]}"' + (f' ({s["name"]}: {s.get("for", "")})' if s.get("name") else " (none fits)") for s in series_list())
-    return FORMAT.replace("__SERIES__", "[" + opts + "]").replace("__LENGTH__", LENGTH_TEXT.get(length, LENGTH_TEXT["long"]))
+    text = FORMAT.replace("__SERIES__", "[" + opts + "]").replace("__LENGTH__", LENGTH_TEXT.get(length, LENGTH_TEXT["long"]))
+    return fictionize(text) if (show.fiction() if fiction is None else fiction) else text
 
 
 def _line_is_acted(shot: dict, bi: int) -> bool:
@@ -460,8 +563,9 @@ CONCRETE = re.compile(r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|e
 def fact_problems(script: dict) -> list[str]:
     """Too few facts, or too many lines with nothing concrete in them (Joey 2026-11-29: "more facts")."""
     out = []
+    fiction = show.episode_kind(script) == "fiction"
     facts = [f for f in script.get("facts") or [] if str(f).strip()]
-    if len(facts) < 10:
+    if len(facts) < 10 and not fiction:                # a made-up story has no facts to count (2026-12-14)
         out.append(f"only {len(facts)} items in 'facts': weave in more true, specific, surprising details (at least 10)")
     lines = [str(b.get("text", "")) for sh in script.get("shots") or [] if isinstance(sh, dict)
              for b in sh.get("beats") or [] if isinstance(b, dict) and b.get("type") == "line"]
@@ -469,7 +573,7 @@ def fact_problems(script: dict) -> list[str]:
     vague = [t for t in lines if not CONCRETE.search(re.sub(r"(^|[.!?]\s+)\w+", " ", t))]
     if lines and len(vague) > len(lines) * 0.5:
         out.append(f"{len(vague)} of {len(lines)} lines have no concrete detail (number, name, date, object, comparison), e.g. '"
-                   + vague[0][:50] + "': give most lines one specific true fact")
+                   + vague[0][:50] + "': give most lines one specific " + ("detail" if fiction else "true fact"))
     return out
 
 
@@ -645,7 +749,7 @@ def pace_problems(script: dict) -> list[str]:
 
 
 def bible_text() -> str:
-    f = paths.SERIES / "bible.md"
+    f = (show.FICTION_DIR if show.fiction() else paths.SERIES) / "bible.md"
     return f.read_text(encoding="utf-8") if f.exists() else ""
 
 
@@ -658,6 +762,12 @@ def feedback_summary() -> str:
                 rows += [r for r in csv.DictReader(fh) if (r.get("episode") or "").strip()]
         except OSError:
             continue
+    if show.fiction():                                 # the true-history episodes say nothing about made-up stories
+        mine = {str(n) for n in show.same_kind_numbers()}
+        rows = [r for r in rows if str(r.get("episode", "")).strip() in mine]
+        if not rows:
+            return ("AUDIENCE DATA: none yet for the made-up stories (the older true-history episodes do not count). "
+                    "Do not assume anything about what the audience likes; rely on craft.")
     if not rows:
         return "AUDIENCE DATA: none yet. Do not assume anything about what the audience likes; rely on craft."
     lines = ["AUDIENCE DATA (real numbers; youtube.csv is filled in automatically from YouTube through Buffer). Notice which "
@@ -683,6 +793,10 @@ def continuity() -> dict:
 
 def covered_text(c: dict) -> str:
     eps = c.get("episodes", [])
+    if show.fiction():
+        mine = [e for e in eps if show.episode_kind(e) == "fiction"]
+        return "STORIES ALREADY TOLD (never reuse these premises or twists): " + (
+            "; ".join(f"{e.get('title') or e.get('event')}: {e.get('logline') or e.get('summary') or ''}".strip() for e in mine) or "none")
     return "EVENTS ALREADY COVERED (do not repeat): " + ("; ".join(f"{e.get('event') or e.get('title')} ({e.get('date', '')})" for e in eps) or "none")
 
 
@@ -694,7 +808,10 @@ def next_idea(c: dict, post_day: dt.date | None = None) -> dict | None:
     """The next unused event. One whose anniversary falls in the week the episode will be posted goes first;
     otherwise the backlog order (best-known topics are at the top)."""
     used = {e.get("idea") for e in c.get("episodes", [])} | {(paths.read_json(p, {}) or {}).get("idea") for p in paths.EPISODES.glob("ep*/script.json")}
-    eps = sorted(c.get("episodes", []), key=lambda e: e.get("number", 0))
+    fiction = show.fiction()
+    mine = [e for e in c.get("episodes", []) if show.episode_kind(e) == show.kind()]   # only this show's episodes (2026-12-14)
+    only = {int(e.get("number", 0)) for e in mine}
+    eps = sorted(mine, key=lambda e: e.get("number", 0))
     last = eps[-1] if eps else {}
     if last.get("part") == 1 and last.get("next_part") and f"{last.get('idea')}-part2" not in used:
         # a part 1 was just made: part 2 is next, so it posts right after it (added 2026-11-29)
@@ -703,8 +820,15 @@ def next_idea(c: dict, post_day: dt.date | None = None) -> dict | None:
                 "angle": f"PART 2 of 2 (set \"part\": 2). Part 1 (\"{last.get('title')}\") told: {last.get('summary')}. "
                          f"Part 2 tells: {last['next_part']}"}
     from . import audience
-    hit = audience.winner(c)
-    if hit and f"sequel-ep{hit['number']}" not in used:
+    hit = audience.winner(c, only=only)
+    if hit and fiction and f"sequel-ep{hit['number']}" not in used:
+        return {"id": f"sequel-ep{hit['number']}", "series": hit.get("series"), "sequel_of": hit["number"],
+                "angle": f"SEQUEL TO A HIT: episode {hit['number']} (\"{hit.get('title')}\") got {hit['views']} views, "
+                         f"{hit['times']} times the channel average. INVENT a NEW made-up weird story that the same viewers will "
+                         f"want next: the same series and the same kind of weirdness and twist, but a different premise and "
+                         f"new characters. It must work on its own; the description may say 'If you liked {hit.get('title')}, "
+                         f"you'll like this one'."}
+    if hit and not fiction and f"sequel-ep{hit['number']}" not in used:
         # a clear hit gets a follow-up while the algorithm is still pushing it (added 2026-11-29)
         return {"id": f"sequel-ep{hit['number']}", "series": hit.get("series"), "sequel_of": hit["number"],
                 "angle": f"SEQUEL TO A HIT: episode {hit['number']} (\"{hit.get('title')}\", about {hit.get('event')}) got "
@@ -712,6 +836,17 @@ def next_idea(c: dict, post_day: dt.date | None = None) -> dict | None:
                          f"yet, that the same viewers will want next: the same series and the same kind of surprise. Put that event "
                          f"in \"event\", \"date\" and \"place\". It must work on its own; the description may say "
                          f"'If you liked {hit.get('event')}, you'll like this one'."}
+    if fiction:                                      # made-up weird stories: the idea list, then brand-new inventions
+        ideas = paths.read_json(show.FICTION_DIR / "ideas.json", []) or []
+        free = audience.rank([i for i in ideas if i.get("id") not in used], c, only=only)
+        if free:
+            return free[0]
+        k = len(mine) + 1
+        while f"invented-{k}" in used:
+            k += 1
+        return {"id": f"invented-{k}", "series": "standalone",
+                "angle": "INVENT a brand-new weird story: an ordinary person, one impossible thing, it gets stranger, a twist "
+                         "ending. Pick a setting and a kind of weirdness the stories already told have not used."}
     free = audience.rank([i for i in paths.read_json(paths.SERIES / "backlog.json", []) or [] if i.get("id") not in used], c)
     if post_day:
         near = []
@@ -788,7 +923,7 @@ def story_problems(script: dict) -> list[str]:
         errs.append("'end_question' must be at most 28 characters")
     if len([h for h in script.get("hooks") or [] if str(h).strip()]) < 5:
         errs.append("add 'hooks': five possible opening lines; line 1 is the strongest true one")
-    if len(script.get("sources") or []) < 2:
+    if len(script.get("sources") or []) < 2 and show.episode_kind(script) != "fiction":   # made-up stories have none
         errs.append("add 'sources' for the important claims (reliable sources, with URLs where possible)")
     lines = [b for sh in script.get("shots") or [] for b in sh.get("beats") or [] if isinstance(b, dict) and b.get("type") == "line"]
     if lines and len(str(lines[0].get("text", "")).split()) > 14:
@@ -814,6 +949,8 @@ def fact_check(script: dict, take_budget, cfg: dict) -> dict:
 
 
 def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
+    fiction = show.fiction(cfg)
+    system = system_prompt(cfg)
     c = continuity()
     idea = next_idea(c, expected_post_day())
     if idea:
@@ -826,9 +963,15 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
         covered_text(c),
         feedback_summary(),
         coach_text(number),
+        ("STORY TO TELL (a made-up story: build it from this idea; the twist idea is only a suggestion, a better twist wins): "
+         + json.dumps(idea, ensure_ascii=False)) if fiction and idea else
         "EVENT TO TELL: " + (json.dumps(idea, ensure_ascii=False) if idea else "choose a famous, surprising real event not covered yet"),
-        format_text(length),
-        "EXAMPLE OF A FINISHED SCRIPT (the approved pilot; match its storytelling, acting and framing, not its topic):\n" + json.dumps(pilot, ensure_ascii=False),
+        format_text(length, fiction),
+        ("EXAMPLE OF A FINISHED SCRIPT (an older TRUE-HISTORY episode from this studio: copy its JSON format, storytelling, acting "
+         "and framing, NOT its topic, its history costumes or its facts and sources; ours are made-up stories now):\n"
+         if fiction else
+         "EXAMPLE OF A FINISHED SCRIPT (the approved pilot; match its storytelling, acting and framing, not its topic):\n")
+        + json.dumps(pilot, ensure_ascii=False),
         voice_acting_example(),
         f"Write episode {number}.",
     ])
@@ -837,10 +980,13 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
     for attempt in range(2):
         if not take_budget():
             raise WriterUnavailable("the daily limit of AI calls was reached")
-        script = _call(["--tools", ""], SYSTEM, prompt + feedback, cfg)
+        script = _call(["--tools", ""], system, prompt + feedback, cfg)
         tidy(script)                                                  # drop glances at nothing instead of failing
         if isinstance(script, dict):
             script["length"] = length
+            script["kind"] = show.kind(cfg)                           # fiction (made-up story) or history
+            if fiction:
+                script["era"] = "modern"
         similar = None if (idea or {}).get("part") == 2 else too_similar(script, c)          # a part 2 shares its event
         problems = validate(script) + story_problems(script) + ([similar] if similar else [])
         craft = craft_problems(script) + pace_problems(script) if isinstance(script, dict) else []
@@ -851,13 +997,14 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
     if problems:
         raise WriterUnavailable("the script still had problems after a correction: " + "; ".join(problems[:4]))
     script["_craft_open"] = craft                                   # storytelling points still open: shown in the quality report
-    fc = fact_check(script, take_budget, cfg)
+    fc = ({"done": False, "reason": "made-up story: nothing to fact-check (Joey 2026-12-14: they don't need to be true)"}
+          if fiction else fact_check(script, take_budget, cfg))
     if fc.get("done") and fc.get("problems") and take_budget():
         fix_prompt = (prompt + "\n\nYOUR SCRIPT:\n" + json.dumps(script, ensure_ascii=False)[:14000] +
                       "\n\nA FACT-CHECKER FOUND THESE PROBLEMS. Fix the narration, captions, labels and facts list, keep everything else, "
                       "and return the full corrected script:\n" + json.dumps(fc["problems"], ensure_ascii=False))
         try:
-            fixed = _call(["--tools", ""], SYSTEM, fix_prompt, cfg)
+            fixed = _call(["--tools", ""], system, fix_prompt, cfg)
             tidy(fixed)
             if not validate(fixed):
                 script = fixed
@@ -898,14 +1045,14 @@ def revise_staging(script: dict, notes: list[str], take_budget, cfg: dict) -> di
     body = {k: v for k, v in script.items() if k not in keep}
     prompt = "\n\n".join([
         format_text(script.get("length", "long")),
-        "THE SCRIPT, ALREADY FACT-CHECKED:\n" + json.dumps(body, ensure_ascii=False)[:16000],
+        ("THE SCRIPT (its words are final):\n" if show.episode_kind(script) == "fiction" else "THE SCRIPT, ALREADY FACT-CHECKED:\n") + json.dumps(body, ensure_ascii=False)[:16000],
         "A REVIEWER WATCHED THE RENDERED VIDEO AND FOUND:\n- " + "\n- ".join(notes[:10]),
         "Fix these by changing the STAGING only: shots, scenes, props, places, reactions, gestures, prop/item/action/effect beats, "
         "camera and labels. You may split a shot, add a shot or reorder beats inside a shot. Keep every narration line's 'text' word for "
         "word and in the same order, and keep facts, sources, titles and hooks. Return the full corrected script."])
     log = paths.log("studio")
     try:
-        new = _call(["--tools", ""], SYSTEM, prompt, cfg)
+        new = _call(["--tools", ""], system_prompt(cfg), prompt, cfg)
     except WriterUnavailable as e:
         log.warning("re-staging: the writer could not be reached (%s)", e)
         return None
@@ -962,6 +1109,8 @@ def reserve_script(number: int) -> dict | None:
         if f.stem in used:
             continue
         s = paths.read_json(f)
+        if s and show.episode_kind(s) != show.kind():      # a true-history reserve never stands in for a made-up story
+            continue
         if s and not validate(s) and not too_similar(s, c):
             s["number"] = number
             s["reserve"] = f.stem

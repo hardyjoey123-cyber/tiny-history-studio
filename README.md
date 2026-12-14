@@ -3,6 +3,30 @@
 A daily animated history short, made on this computer. Built 2026-11-17; switched to history on 2026-11-17 at Joey's request
 (narrator voice-over, characters don't talk, look modelled on the "Historically" channel's cartoons).
 
+## Now: WEIRD LITTLE STORIES, made-up weird stories (2026-12-14)
+
+Joey: "i want to change our shorts channel" -> "random weird stories", "they don't need to be true", "nothing with
+history"; name "Weird Little Stories" (his pick b), YouTube channel name left as it is for now (c).
+
+- Switch: `[show]` in `config.toml`: `kind = "fiction"` (made-up stories) or `"history"` (the old show, all its files
+  untouched); `name` = the small logo in every video, the hashtag (#weirdlittlestories) and the file names.
+- Code: `toon/show.py` (which show, its name, which episodes belong to it). The writer keeps every animation rule and
+  swaps only the history parts for fiction ones (`writer.FICTION_SWAPS` / `FICTION_BLOCKS`, checked by
+  `tests/test_fiction.py`): invented people only, never a real person or a real event, never "true story", today's
+  clothes and towns, a twist ending, no atlas maps. **No fact-check** (nothing to check), so each episode uses one AI
+  call fewer.
+- Files: `series/fiction/bible.md` (what the show is), `series.json` (6 story types: Things That Shouldn't Move, Time Went
+  Wrong, The Strangest Town, Careful What You Wish For, Doors to Nowhere, Space Oddities), `ideas.json` (40 premises, each
+  with a twist idea the writer may beat). When they run out the writer invents new ones (`invented-N`).
+- Only the made-up episodes count for picking topics by views, for sequels to a hit, for the writer's audience data and
+  for the Shorts Coach (it starts with fresh lessons; the history lessons stay in `feedback/coach.json` "history").
+  True-history reserve scripts are never used for the new show.
+- Posts: hashtags `#weirdlittlestories #weirdstories #storytime #animation #shorts` + the episode's own (never history or
+  "true story" tags), description ends "A made-up weird story. Follow for a new one every day.", YouTube category Film &
+  Animation (was Education). The weekly long video says "Weird Stories" too. RENDER_VERSION 26 (the logo).
+- Episodes already finished or booked in Buffer are history ones and still go out first; the new show starts with the
+  next episode the cloud writes. The YouTube channel is still called "Tiny History Cartoons" (@tinyhistorycartoons).
+
 ### Codex connection (added 2026-11-28)
 
 Codex is selected for scriptwriting, web fact-checking and frame review. **Double-click

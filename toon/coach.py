@@ -21,7 +21,7 @@ import csv
 import datetime as dt
 import json
 
-from . import paths
+from . import paths, show
 
 STATE = paths.FEEDBACK / "coach.json"
 REPORT = paths.FEEDBACK / "coach-report.md"
@@ -57,6 +57,22 @@ Then return:
   changed, what you are testing and what you found online.
 Facts and history accuracy always beat growth tricks."""
 
+# 2026-12-14: the channel now makes made-up weird stories ([show] kind = "fiction"). The Coach then looks only at those
+# episodes (the true-history ones say nothing about them) and starts its lessons fresh; the old ones stay in "history".
+SYSTEM_FICTION = (SYSTEM
+                  .replace("TINY HISTORY, a YouTube Shorts channel of ~60-second code-drawn history cartoons\n(one real event per episode, "
+                           "narrator only, characters never talk)",
+                           "__NAME__, a YouTube Shorts channel of 35-45 second code-drawn cartoons that each tell ONE\nmade-up weird "
+                           "story with a twist ending (invented people, never real ones; narrator only, characters never talk)")
+                  .replace("series, era, extras", "series, extras")
+                  .replace("what history/education\n   Shorts channels do that works",
+                           "what animated story /\n   storytime Shorts channels do that works")
+                  .replace("Never ask for anything untrue, for fake facts, for talking characters",
+                           "Never ask for real people, real events, claims that a story is true, talking characters")
+                  .replace("Facts and history accuracy always beat growth tricks.",
+                           "Honesty (the stories are fiction and never pretend to be true) and family-friendly stories always "
+                           "beat growth tricks."))
+
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -87,6 +103,7 @@ def traits_of(script: dict) -> dict:
     return {"title": script.get("yt_title") or script.get("title"), "first_line": lines[0] if lines else "",
             "screen_hook": script.get("hook") or "", "length": script.get("length") or "long", "lines": len(lines),
             "words": sum(len(str(t).split()) for t in lines), "series": script.get("series"), "era": script.get("era"),
+            "kind": show.episode_kind(script),
             "extras": extras, "writer": script.get("_writer", "")[:40],
             "coach": (script.get("_coach") or {}).get("version")}
 
@@ -170,6 +187,9 @@ def gather(today: dt.date | None = None) -> list[dict]:
                     "subs_gained": _num(s.get("subs_gained")),
                     "series": tr.get("series") or c.get("series"), "era": tr.get("era") or c.get("era"),
                     **{k: tr.get(k) for k in ("first_line", "screen_hook", "length", "words", "extras", "coach") if tr.get(k) is not None}})
+    if show.fiction():                                         # only the made-up stories count (2026-12-14)
+        mine = show.same_kind_numbers()
+        out = [r for r in out if r["episode"] in mine]
     return sorted(out, key=lambda x: x["episode"])
 
 
@@ -185,6 +205,8 @@ def _clean(text) -> str:
 def prompt_text(number: int | None = None) -> str:
     """The block the writer adds to its prompt. Empty when the Coach has nothing yet."""
     st = load()
+    if (st.get("kind") or "history") != show.kind():          # lessons learned on the other show do not apply (2026-12-14)
+        return ""
     lessons = [l for l in st.get("lessons") or [] if l.get("rule")][:MAX_LESSONS]
     test = st.get("test") or {}
     in_test = bool(test.get("change")) and number is not None and int(test.get("from_episode", 0)) <= number < \
@@ -274,6 +296,11 @@ def run(take_budget, cfg: dict | None = None, force: bool = False, today: dt.dat
     rows = gather(today)
     settled = [r for r in rows if r["settled"]]
     st = load()
+    kind = show.kind(cfg)
+    if (st.get("kind") or "history") != kind:                   # the show changed: start fresh, keep the old lessons on file
+        hist = list(st.get("history") or []) + [{"until": today.isoformat(), "kind": st.get("kind") or "history",
+                                                 "lessons": st.get("lessons"), "test": st.get("test")}]
+        st = {**st, "lessons": [], "test": None, "history": hist[-KEEP_HISTORY:]}
     if not take_budget():
         return "no AI calls left today"
     note = ("" if len(settled) >= MIN_EPISODES else
@@ -285,12 +312,13 @@ def run(take_budget, cfg: dict | None = None, force: bool = False, today: dt.dat
               f"\nNext episode to be written: {next_episode_number()}." + note)
     try:
         ans = writer._call(["--tools", "WebSearch", "--allowedTools", "WebSearch", "--json-schema", json.dumps(SCHEMA)],
-                           SYSTEM, prompt, cfg)
+                           SYSTEM_FICTION.replace("__NAME__", show.name(cfg)) if kind == "fiction" else SYSTEM, prompt, cfg)
     except writer.WriterUnavailable as e:
         return f"coach call failed: {e}"
     if not isinstance(ans, dict):
         return "coach answer was not usable"
     new = accept(ans, st, rows, today)
+    new["kind"] = kind
     paths.write_json(STATE, new)
     write_report(new)
     return f"{len(new['lessons'])} lessons, test={'yes' if new.get('test') else 'no'}, {len(new['online'])} online ideas"

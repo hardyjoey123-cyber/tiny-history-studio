@@ -1,0 +1,40 @@
+{
+ "_about": "Recognisable series for WEIRD LITTLE STORIES (made-up weird stories, added 2026-12-14). Every episode still has to work on its own. The writer picks one of these ids for 'series' (or 'standalone' when none fits). ideas.json suggests one per idea.",
+ "series": [
+  {
+   "id": "things-alive",
+   "name": "Things That Shouldn't Move",
+   "for": "an everyday object (bread, a scarecrow, a statue, a hat, a car, a painting) that starts acting alive"
+  },
+  {
+   "id": "time-wrong",
+   "name": "Time Went Wrong",
+   "for": "clocks, days, mirrors or shadows that run early, late or backwards"
+  },
+  {
+   "id": "strange-town",
+   "name": "The Strangest Town",
+   "for": "a whole town or crowd caught up in one strange thing"
+  },
+  {
+   "id": "wish-wrong",
+   "name": "Careful What You Wish For",
+   "for": "a wish, a lucky find or a deal that works too well or in the wrong way"
+  },
+  {
+   "id": "doors-nowhere",
+   "name": "Doors to Nowhere",
+   "for": "a door, room, floor or space that should not exist"
+  },
+  {
+   "id": "space-oddities",
+   "name": "Space Oddities",
+   "for": "something strange on a spaceship, on the Moon or in the sky"
+  },
+  {
+   "id": "standalone",
+   "name": "",
+   "for": "a good weird story that fits none of the series"
+  }
+ ]
+}

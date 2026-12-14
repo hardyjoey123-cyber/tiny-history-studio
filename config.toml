@@ -1,5 +1,12 @@
 # Cartoon Studio settings. Change a value, then stop and start the studio.
 
+[show]
+# What the Shorts are about (2026-12-14, Joey: "random weird stories", "they don't need to be true", "nothing with history").
+#   "fiction" = made-up weird stories (series/fiction/: bible.md, series.json, ideas.json); no fact-check, no real people
+#   "history" = the old TINY HISTORY show (one real event per episode, fact-checked; series/bible.md, backlog.json)
+kind = "fiction"
+name = "WEIRD LITTLE STORIES"   # Joey's pick (b). The small logo in every video, the hashtag #weirdlittlestories, file names
+
 [video]
 width = 1080
 height = 1920
@@ -58,7 +65,7 @@ first_episode = 5         # episodes 1-4 were posted by hand on 2026-11-24
 days_ahead = 3            # book today + the next 2 days (6 slots) in Buffer, so posts go out even when this PC is off
 env_file = "../clipper/.env"   # Buffer + Cloudinary keys are shared with the clipper
 privacy = "public"
-category_id = "27"        # YouTube category: Education
+category_id = "1"         # YouTube category: Film & Animation (made-up stories since 2026-12-14; was 27 Education for history)
 extra_channels = []       # the same video as a Reel/TikTok at the same time (2026-11-29). Add Buffer channels that belong to
                           # Tiny History as "instagram:<id>", "facebook:<id>" or "tiktok:<id>". NEVER the TikTok already in
                           # Buffer (clutchclipsdaily4 = the clips account). Buffer's free plan allows 3 channels; all 3 are used.

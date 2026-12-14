@@ -65,9 +65,14 @@ def _kinds(c: dict) -> dict[int, dict]:
     return out
 
 
-def weights(c: dict) -> dict[tuple[str, str], float]:
+def _only(views: dict[int, float], only: set[int] | None) -> dict[int, float]:
+    """Just these episodes (2026-12-14: the made-up stories are judged only against each other, not the history ones)."""
+    return views if only is None else {n: v for n, v in views.items() if n in only}
+
+
+def weights(c: dict, only: set[int] | None = None) -> dict[tuple[str, str], float]:
     """{("series", "plans-went-wrong"): 1.4, ("era", "modern"): 0.8, ...}; empty while there is too little data."""
-    views = _views()
+    views = _only(_views(), only)
     kinds = _kinds(c)
     rows = [(views[n], kinds.get(n, {})) for n in views]
     if len(rows) < MIN_EPISODES:
@@ -85,12 +90,12 @@ def weights(c: dict) -> dict[tuple[str, str], float]:
     return out
 
 
-def rank(free: list[dict], c: dict) -> list[dict]:
+def rank(free: list[dict], c: dict, only: set[int] | None = None) -> list[dict]:
     """The backlog's free topics, best bet first. Keeps the backlog order when there is no data or on an explore turn."""
     # Strange true stories first, famous textbook events last (2026-12-08, YouTube Shorts research + the channel's own
     # numbers: Napoleon myth 1,615 views, Magna Carta 45, Columbus 129). Backlog ideas carry "pull": "strange" | "famous".
     pull = lambda idea: PULL.get(idea.get("pull"), 1.0)
-    w = weights(c)
+    w = weights(c, only)
     if not w or len(c.get("episodes", [])) % EXPLORE == EXPLORE - 1:
         return [idea for _, idea in sorted(enumerate(free), key=lambda x: -(pull(x[1]) - 0.02 * x[0]))]
 
@@ -107,10 +112,10 @@ HIT_MIN_VIEWS = 300  # ... and at least this many views, so one lucky small numb
 SEQUEL_EVERY = 5     # at most one sequel in this many episodes
 
 
-def winner(c: dict) -> dict | None:
+def winner(c: dict, only: set[int] | None = None) -> dict | None:
     """The posted episode that clearly beat the rest and has no sequel yet, or None.
     {"number", "title", "event", "series", "views", "times"}."""
-    views = _views()
+    views = _only(_views(), only)
     eps = {int(e.get("number", 0)): e for e in c.get("episodes", [])}
     if len(views) < MIN_EPISODES:
         return None

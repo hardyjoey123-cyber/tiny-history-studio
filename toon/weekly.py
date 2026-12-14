@@ -79,6 +79,20 @@ def upload_text(items: list[dict], posts: dict) -> tuple[str, str]:
     """(title, description). The title leads with the week's most-viewed story."""
     best = max(items, key=lambda i: ((posts.get(str(i["n"])) or {}).get("stats") or {}).get("views") or 0)
     more = len(items) - 1
+    from . import show
+    if show.fiction():                                      # 2026-12-14: made-up weird stories
+        name = show.title_name()
+        title = f"{best['title']} + {more} More Weird Stories | {name}"
+        if len(title) > 100:
+            title = f"{len(items)} Weird Little Stories, Animated | {name}"
+        t, chapters = 0.0, []
+        for i in items:
+            chapters.append(f"{stamp(t)} {i['title']}")
+            t += i["seconds"]
+        desc = (f"{len(items)} made-up weird stories, animated, in one video.\n\nChapters:\n" + "\n".join(chapters) +
+                f"\n\nWhich one was the weirdest? Tell me in the comments!\nA new weird story every day.\n\n"
+                f"{show.tag()} #weirdstories #storytime #animation")
+        return title, desc
     title = f"{best['title']} + {more} More True Stories | Tiny History"
     if len(title) > 100:
         title = f"{len(items)} True Stories From History | Tiny History"

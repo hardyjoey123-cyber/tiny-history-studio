@@ -510,7 +510,13 @@ def vision_review(review_dir: Path, sheets: list[str], cfg: dict, budget, shot_i
     files = (["reference.png"] if ref.exists() else []) + sheets
     if not sheets:
         return {"done": False, "reason": "no review images were supplied"}
-    prompt = VISION_PROMPT.replace("__SHOTS__", ", ".join(shot_ids) or "the first word of the label") + \
+    prompt = VISION_PROMPT.replace("__SHOTS__", ", ".join(shot_ids) or "the first word of the label")
+    from . import show
+    if show.fiction():                                      # 2026-12-14: made-up weird stories set in today's world
+        prompt = (prompt.replace("TINY HISTORY, a 2D history cartoon", f"{show.name()}, a 2D cartoon of made-up weird stories")
+                  .replace("chunky outlined bodies in period costume", "chunky outlined bodies")
+                  .replace("obviously wrong for the period", "obviously wrong for a story set in today's world"))
+    prompt = prompt + \
         (("\n\nTHE STORY\n" + story) if story else "") + "\n\nImages (in the current folder): " + ", ".join(files)
     if engine == "codex_cli":
         from . import codex_cli

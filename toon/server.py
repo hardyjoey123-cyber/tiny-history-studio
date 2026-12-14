@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import paths, worker
+from . import paths, show, worker
 
 TOKEN = ""
 
@@ -65,7 +65,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         if u.path == "/":
-            return self._send(200, PAGE.replace("__TOKEN__", TOKEN).encode(), "text/html; charset=utf-8")
+            return self._send(200, PAGE.replace("__TOKEN__", TOKEN).replace("__SHOWNAME__", show.name()).encode(), "text/html; charset=utf-8")
         if u.path == "/api/status":
             return self._send(200, json.dumps(worker.status()).encode())
         if u.path.startswith("/files/"):
@@ -165,7 +165,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 pre{white-space:pre-wrap;font:13px/1.4 Consolas,monospace;background:var(--bg);padding:10px;border-radius:8px}
 #msg{min-height:20px}
 </style></head><body>
-<header><span class="logo">TINY HISTORY</span><b>Cartoon Studio</b><span id="state" class="state"></span><span style="flex:1"></span>
+<header><span class="logo">__SHOWNAME__</span><b>Cartoon Studio</b><span id="state" class="state"></span><span style="flex:1"></span>
 <button id="pause">Pause</button><button id="make" class="primary">Make the next episode now</button><button id="stop">Stop the studio</button></header>
 <main>
 <div id="msg" class="muted"></div>
