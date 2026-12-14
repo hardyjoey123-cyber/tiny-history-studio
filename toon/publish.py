@@ -45,6 +45,16 @@ class Unsure(Exception):
     """The request may or may not have reached the other side."""
 
 
+class KeyRejected(PublishError):
+    """Buffer says the key itself is bad (HTTP 401/403), e.g. "Access token is not valid". Buffer keys expire (the first one,
+    made Nov 12, ran out Dec 12, 2026 and 8 finished episodes were marked failed). Never the episode's fault: keep it
+    waiting and tell Joey to make a new key and run "Update Buffer key.bat"."""
+
+
+KEY_HELP = "make a new key in Buffer (Settings > API) and double-click \"Update Buffer key.bat\" in the New Project folder"
+ACCOUNT = "query { account { id } }"
+
+
 class BufferRefused(PublishError):
     """Not sent at all: Buffer blocked us or today's allowance is used. `until` = when to try again."""
 
@@ -172,7 +182,8 @@ def gql(k: dict, query: str, variables: dict, extra: bool = False) -> dict:
     if code >= 500:
         raise Unsure(f"HTTP {code}")
     if code in (401, 403):
-        raise PublishError("Buffer rejected the API key (BUFFER_API_KEY)")
+        why = str((j.get("errors") or [{}])[0].get("message", f"HTTP {code}"))[:160]
+        raise KeyRejected(f"Buffer rejected the API key (BUFFER_API_KEY): {why}; {KEY_HELP}")
     if code != 200 or j.get("errors"):
         raise PublishError(str((j.get("errors") or [{}])[0].get("message", f"HTTP {code}"))[:300])
     return j.get("data") or {}
@@ -439,6 +450,24 @@ def write_feedback(state: dict) -> None:
                             s.get("views"), s.get("likes"), s.get("comments"), s.get("checked")])
 
 
+def key_problem(cfg: dict) -> str:
+    """'' when Buffer accepts the key (one counted call), else what is wrong. Used before the cloud makes episodes, so a
+    dead key stops the shift (and turns the GitHub run red) instead of making videos that cannot be booked."""
+    p = settings(cfg)
+    if not p["enabled"]:
+        return ""
+    k = keys(p)
+    if not k.get("BUFFER_API_KEY"):
+        return "BUFFER_API_KEY is not set"
+    try:
+        gql(k, ACCOUNT, {})
+    except KeyRejected as e:
+        return str(e)
+    except (BufferRefused, Unsure, PublishError):               # busy / allowance / network: not a key problem
+        return ""
+    return ""
+
+
 def tick(cfg: dict, now: dt.datetime | None = None) -> str:
     """Called from the publisher loop every 20 s. Returns a short note of what happened (for logs and tests)."""
     p = settings(cfg)
@@ -510,6 +539,12 @@ def tick(cfg: dict, now: dt.datetime | None = None) -> str:
         save(state)
         log.warning("ep%d: Buffer did not answer; stopped so it cannot post twice", n)
         return "check"
+    except KeyRejected as e:                                    # a dead key is not the episode's fault: keep it waiting
+        del state[str(n)]                                        # (Ep 57-64 were lost as "failed" this way, 2026-12-13/14)
+        save(state)
+        unhost(f"tinyhistory/ep{n:03d}", k)
+        log.error("ep%d: %s; kept waiting", n, e)
+        return "key rejected"
     except BufferRefused as e:                                  # not the episode's fault: keep it waiting (Ep 21/22 were lost
         del state[str(n)]                                        # as "failed" this way on 2026-12-02)
         save(state)

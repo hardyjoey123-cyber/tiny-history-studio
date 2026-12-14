@@ -61,3 +61,18 @@ class Cloud(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeadBufferKey(unittest.TestCase):
+    """2026-12-14: with a dead Buffer key the shift makes nothing (videos would be lost) and the run goes red."""
+
+    def test_dead_key_stops_the_shift(self):
+        from unittest import mock
+        from toon import analytics, cloud, coach, publish, weekly
+        with mock.patch.object(publish, "key_problem", return_value="Buffer rejected the API key (BUFFER_API_KEY): x"), \
+                mock.patch.object(cloud, "settle", return_value=[]), \
+                mock.patch.object(cloud, "make_one", side_effect=AssertionError("must not make episodes")), \
+                mock.patch.object(analytics, "refresh", return_value="skipped"), \
+                mock.patch.object(coach, "run", return_value="skipped"), \
+                mock.patch.object(weekly, "make", return_value=None):
+            self.assertEqual(cloud.run(), 1)

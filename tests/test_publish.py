@@ -264,3 +264,31 @@ class BuffersDailyLimit(TwoADay):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeadKey(Base):
+    """2026-12-14: Buffer's key expired (made Nov 12, ran out Dec 12) and every new episode was marked failed for good."""
+
+    @staticmethod
+    def dead(url, body, headers, timeout):
+        if "cloudinary" in url:
+            return (200, {"secure_url": "https://res.cloudinary.com/x/video/upload/ep.mp4"}) if url.endswith("/upload") \
+                else (200, {"result": "ok"})
+        return 401, {"errors": [{"message": "Access token is not valid", "extensions": {"code": "UNAUTHENTICATED"}}]}
+
+    def test_dead_key_keeps_the_episode_waiting(self):
+        notes = self.run_ticks(self.dead, times=1)
+        self.assertEqual(notes, ["key rejected"])
+        self.assertNotIn("2", publish.load())                 # not "failed": it is booked once the key works again
+        notes = self.run_ticks(Fake(), times=1)
+        self.assertEqual(notes, ["sent"])
+        self.assertEqual(publish.load()["2"]["status"], "sent_to_buffer")
+
+    def test_key_problem(self):
+        publish._post = self.dead
+        msg = publish.key_problem(CFG)
+        self.assertIn("Access token is not valid", msg)
+        self.assertIn("Update Buffer key.bat", msg)
+        publish._post = Fake()
+        self.assertEqual(publish.key_problem(CFG), "")
+        self.assertEqual(publish.key_problem({"publish": {**CFG["publish"], "enabled": False}}), "")

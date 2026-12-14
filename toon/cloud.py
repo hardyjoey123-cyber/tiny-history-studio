@@ -29,7 +29,7 @@ def settle(cfg: dict, rounds: int = 40) -> list[str]:
     for _ in range(rounds):
         n = publish.tick(cfg)
         notes.append(n)
-        if n in ("off", "nothing due", "waiting", "day full", "buffer allowance") or n.startswith("not set up"):
+        if n in ("off", "nothing due", "waiting", "day full", "buffer allowance", "key rejected") or n.startswith("not set up"):
             break
     return notes
 
@@ -75,6 +75,11 @@ def run() -> int:
     notes = settle(cfg)
     made = []
     q = worker.load()
+    key_bad = publish.key_problem(cfg)               # 2026-12-14: a dead Buffer key made and lost 8 episodes in 2 days
+    if key_bad:
+        log.error("cloud: no new episodes this shift: %s", key_bad)
+        print(f"::error title=Buffer key::{key_bad}")
+        per_shift = 0
     for _ in range(per_shift):
         today = dt.date.today().isoformat()
         if booked(publish.load(), today) >= target:
@@ -107,4 +112,4 @@ def run() -> int:
     log.info("cloud shift done: made %s; booked ahead %d; publisher said %s", [m["number"] for m in made],
              booked(st, dt.date.today().isoformat()), sorted(set(notes)))
     print(f"made {len(made)} episode(s); booked ahead: {booked(st, dt.date.today().isoformat())}")
-    return 0
+    return 1 if key_bad else 0                       # a red run: GitHub emails Joey
