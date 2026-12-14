@@ -25,7 +25,15 @@ history"; name "Weird Little Stories" (his pick b), YouTube channel name left as
   "true story" tags), description ends "A made-up weird story. Follow for a new one every day.", YouTube category Film &
   Animation (was Education). The weekly long video says "Weird Stories" too. RENDER_VERSION 26 (the logo).
 - Episodes already finished or booked in Buffer are history ones and still go out first; the new show starts with the
-  next episode the cloud writes. The YouTube channel is still called "Tiny History Cartoons" (@tinyhistorycartoons).
+  next episode the cloud writes.
+- **YouTube channel renamed 2026-12-14** (Joey: "get rid of the tiny history theme" -> name + handle + picture + banner):
+  now **Weird Little Stories**, handle **@weirdlittlestories3d** (@weirdlittlestories and @theweirdlittlestories were
+  taken), new description. Same channel id `UCr6hkJuEaOzyY8R8GVtTf_A`, same subscribers and videos; YouTube keeps the old
+  handle for 14 days. Name and handle can each change only twice in 14 days.
+  New channel picture and banner in the blocky 3D look: `assets/brand/` (made by `toon3d/blocky.py` with
+  `"story": "brand"`, name added by `toon3d/brand_text.py`).
+- **No show name in the videos** (Joey 2026-12-14: "Hide it in the videos"): `[show] logo = false`, so `draw_logo`
+  draws nothing (opening, ending, cover). RENDER_VERSION 27. The name stays on the channel, in hashtags and file names.
 
 ### Codex connection (added 2026-11-28)
 

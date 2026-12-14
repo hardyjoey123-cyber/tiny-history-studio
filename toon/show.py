@@ -33,6 +33,12 @@ def fiction(cfg: dict | None = None) -> bool:
     return kind(cfg) == "fiction"
 
 
+def logo(cfg: dict | None = None) -> bool:
+    """Draw the show's name in the videos? [show] logo = false since 2026-12-14 (Joey: "Hide it in the videos").
+    Without the setting the old show keeps its scroll logo."""
+    return bool(_show(cfg).get("logo", True))
+
+
 def name(cfg: dict | None = None) -> str:
     """The on-screen name in capitals: 'WEIRD LITTLE STORIES'."""
     return (str(_show(cfg).get("name") or "").strip() or HISTORY_NAME).upper()

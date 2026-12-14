@@ -21,6 +21,7 @@ from .stage import H, SAFE, W, camera_at, hand_at, items_at, poses_at, prop_at, 
 
 SKIN = (244, 196, 160)
 SLEEVE = (96, 112, 178)
+SHOW_LOGO = show.logo()        # [show] logo = false (2026-12-14, Joey: "Hide it in the videos"): no name in the videos
 SERIES_TITLE = show.name()     # [show] name in config.toml: "WEIRD LITTLE STORIES" since 2026-12-14 (was "TINY HISTORY")
 LOGO_MAX_W = 820               # a longer name gets a smaller font so the scroll stays the size of the old TINY HISTORY one
 SPEAKER_COLORS.setdefault("narrator", (255, 210, 90))
@@ -177,6 +178,8 @@ def draw_emote(c, kind, x, y, u, z):
 
 
 def draw_logo(c, x, y, s=1.0, a=255.0):
+    if not SHOW_LOGO:
+        return
     c.save()
     c.translate(x, y)
     c.scale(s, s)

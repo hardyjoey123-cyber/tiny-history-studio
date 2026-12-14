@@ -174,3 +174,32 @@ class Coach(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoNameInVideos(unittest.TestCase):
+    """Joey 2026-12-14: "Hide it in the videos" -> [show] logo = false, draw_logo draws nothing."""
+
+    def test_setting(self):
+        from toon import show
+        self.assertTrue(show.logo({"show": {}}))
+        self.assertFalse(show.logo({"show": {"logo": False}}))
+        import tomllib
+        from pathlib import Path
+        real = tomllib.loads((Path(__file__).resolve().parent.parent / "config.toml").read_text(encoding="utf-8"))
+        self.assertFalse(show.logo(real))
+
+    def test_draw_logo_off(self):
+        import skia
+        from toon import render
+        old = render.SHOW_LOGO
+        try:
+            for on, expect_ink in ((True, True), (False, False)):
+                render.SHOW_LOGO = on
+                surf = skia.Surface(1080, 600)
+                c = surf.getCanvas()
+                c.clear(skia.ColorTRANSPARENT)
+                render.draw_logo(c, 540, 330, 0.9)
+                px = surf.makeImageSnapshot().toarray()
+                self.assertEqual(bool(px[..., 3].max() > 0), expect_ink)
+        finally:
+            render.SHOW_LOGO = old

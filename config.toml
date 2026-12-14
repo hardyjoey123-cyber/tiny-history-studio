@@ -5,6 +5,7 @@
 #   "fiction" = made-up weird stories (series/fiction/: bible.md, series.json, ideas.json); no fact-check, no real people
 #   "history" = the old TINY HISTORY show (one real event per episode, fact-checked; series/bible.md, backlog.json)
 kind = "fiction"
+logo = false                    # Joey 2026-12-14: "Hide it in the videos" -> no show name drawn in the videos or covers
 name = "WEIRD LITTLE STORIES"   # Joey's pick (b). The small logo in every video, the hashtag #weirdlittlestories, file names
 
 [video]
