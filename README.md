@@ -34,6 +34,12 @@ history"; name "Weird Little Stories" (his pick b), YouTube channel name left as
   `"story": "brand"`, name added by `toon3d/brand_text.py`).
 - **No show name in the videos** (Joey 2026-12-14: "Hide it in the videos"): `[show] logo = false`, so `draw_logo`
   draws nothing (opening, ending, cover). RENDER_VERSION 27. The name stays on the channel, in hashtags and file names.
+- **3D blocky look, test only** (Joey 2026-12-14: "a 3D animation style like Roblox"; picked "Blender 3D, automatic").
+  Blender 5.3 is installed on the PC. `toon3d/blocky.py` builds our own blocky people + a colourful town inside Blender
+  (not Roblox's characters or name); `toon3d/faces.py` draws the faces; `toon3d/test_clip.py <folder> [--keep-voice]`
+  records the narrator, renders and adds captions. Test: `output/Pilots/3d-test/line-test-3d.mp4` (14 s, ~25 min to
+  render on the PC). The studio still makes 2D episodes until Joey approves the look; switching means teaching the
+  writer a 3D scene format and installing Blender in the cloud workflow.
 
 ### Codex connection (added 2026-11-28)
 

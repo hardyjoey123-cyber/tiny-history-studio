@@ -1,0 +1,54 @@
+# 3D speed test (2026-12-14): can GitHub's free computers (no graphics chip) draw the blocky 3D look fast enough?
+# Run by hand only (Actions > "3D speed test" > Run workflow). Makes and posts nothing; keeps two test frames per engine.
+name: 3D speed test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Blender (kept between runs)
+        id: blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-5.3.1-linux-x64
+
+      - name: Download Blender if it is not cached
+        if: steps.blender.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -fsSL https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1
+          ls ~/blender | head
+
+      - name: Libraries Blender needs without a screen
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libglx-mesa0 libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers \
+            libxkbcommon0 libxi6 libxrender1 libsm6 libxxf86vm1 libxfixes3 libxkbcommon-x11-0 xvfb > /dev/null
+          pip install -q skia-python numpy
+
+      - name: Faces
+        run: python toon3d/faces.py "$HOME/faces"
+
+      - name: Speed test
+        run: python toon3d/bench/run.py "$HOME/blender/blender" "$HOME/faces" bench-out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench3d
+          path: bench-out
+          retention-days: 7

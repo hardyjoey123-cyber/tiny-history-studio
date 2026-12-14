@@ -110,7 +110,7 @@ def empty(name, loc=(0, 0, 0), parent=None):
     return ob
 
 
-def box(name, size, loc, color, parent=None, bevel=0.06, rough=0.55, mat=None):
+def box(name, size, loc, color, parent=None, bevel=0.06, rough=0.55, mat=None, soft=False):
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
@@ -129,10 +129,10 @@ def box(name, size, loc, color, parent=None, bevel=0.06, rough=0.55, mat=None):
     if bevel:
         mod = ob.modifiers.new("bevel", "BEVEL")
         mod.width = bevel
-        mod.segments = 3
+        mod.segments = 5 if soft else 3
         mod.limit_method = "NONE"
         try:
-            mod.harden_normals = True
+            mod.harden_normals = not soft          # soft: rounded toy edges that catch the light smoothly
         except AttributeError:
             pass
     return ob
@@ -208,29 +208,30 @@ class Person:
         self.root.rotation_euler.z = math.radians(facing)
         self.pelvis = empty(name + "_pelvis", (0, 0, 2.0), self.root)
         self.waist = empty(name + "_waist", (0, 0, 0), self.pelvis)
-        box(name + "_torso", (2, 1, 2), (0, 0, 1), shirt, self.waist, 0.1)
-        box(name + "_belt", (2.04, 1.04, 0.25), (0, 0, 0.12), pants, self.waist, 0.05)
+        box(name + "_torso", (2, 1, 2), (0, 0, 1), shirt, self.waist, 0.3, soft=True)
+        box(name + "_belt", (2.0, 1.02, 0.26), (0, 0, 0.13), pants, self.waist, 0.12, soft=True)
         self.neck = empty(name + "_neck", (0, 0, 2.0), self.waist)
-        box(name + "_head", (1.3, 1.2, 1.2), (0, 0, 0.66), skin, self.neck, 0.26)
+        box(name + "_neckpiece", (0.62, 0.6, 0.3), (0, 0, 0.1), skin, self.neck, 0.12, soft=True)
+        box(name + "_head", (1.32, 1.22, 1.22), (0, 0, 0.68), skin, self.neck, 0.42, soft=True)
         self.faces = {}
         for ex in EXPRESSIONS:
-            self.faces[ex] = plane(f"{name}_face_{ex}", 1.06, 1.06, (0, -0.612, 0.64), face_mat(ex), self.neck)
-        box(name + "_hair", (1.38, 1.28, 0.36), (0, 0.02, 1.2), hair, self.neck, 0.12)
-        box(name + "_hairback", (1.38, 0.4, 0.9), (0, 0.46, 0.86), hair, self.neck, 0.12)
+            self.faces[ex] = plane(f"{name}_face_{ex}", 1.04, 1.04, (0, -0.618, 0.64), face_mat(ex), self.neck)
+        box(name + "_hair", (1.4, 1.3, 0.38), (0, 0.03, 1.22), hair, self.neck, 0.17, soft=True)
+        box(name + "_hairback", (1.4, 0.42, 0.95), (0, 0.46, 0.86), hair, self.neck, 0.17, soft=True)
         if long_hair:
-            box(name + "_hairlong", (1.42, 0.5, 1.4), (0, 0.42, 0.35), hair, self.neck, 0.15)
+            box(name + "_hairlong", (1.44, 0.5, 1.45), (0, 0.43, 0.35), hair, self.neck, 0.2, soft=True)
         if hat == "cap":
-            box(name + "_cap", (1.4, 1.3, 0.42), (0, 0.02, 1.36), "#DC2626", self.neck, 0.12)
-            box(name + "_capbrim", (1.2, 0.6, 0.12), (0, -0.78, 1.2), "#DC2626", self.neck, 0.05)
+            box(name + "_cap", (1.44, 1.34, 0.44), (0, 0.02, 1.38), "#DC2626", self.neck, 0.18, soft=True)
+            box(name + "_capbrim", (1.2, 0.62, 0.12), (0, -0.8, 1.2), "#DC2626", self.neck, 0.05, soft=True)
         self.arms, self.legs = [], []
         for side in (-1, 1):
-            sh = empty(f"{name}_shoulder{side}", (1.5 * side, 0, 1.92), self.waist)
-            box(f"{name}_arm{side}", (0.96, 0.96, 1.55), (0, 0, -0.72), shirt, sh, 0.1)
-            box(f"{name}_hand{side}", (0.9, 0.9, 0.5), (0, 0, -1.72), skin, sh, 0.14)
+            sh = empty(f"{name}_shoulder{side}", (1.5 * side, 0, 1.9), self.waist)
+            box(f"{name}_arm{side}", (0.94, 0.94, 1.55), (0, 0, -0.72), shirt, sh, 0.32, soft=True)
+            box(f"{name}_hand{side}", (0.86, 0.86, 0.52), (0, 0, -1.72), skin, sh, 0.3, soft=True)
             self.arms.append(sh)
             hp = empty(f"{name}_hip{side}", (0.5 * side, 0, 0), self.pelvis)
-            box(f"{name}_leg{side}", (0.98, 0.98, 1.75), (0, 0, -0.86), pants, hp, 0.08)
-            box(f"{name}_shoe{side}", (1.0, 1.15, 0.36), (0, -0.07, -1.82), shoes, hp, 0.1)
+            box(f"{name}_leg{side}", (0.96, 0.96, 1.75), (0, 0, -0.86), pants, hp, 0.3, soft=True)
+            box(f"{name}_shoe{side}", (0.98, 1.16, 0.36), (0, -0.08, -1.82), shoes, hp, 0.16, soft=True)
             self.legs.append(hp)
         self.expr = None
         self.set_face("neutral", 1)
@@ -277,41 +278,221 @@ class Person:
             self.key(f, hp, "rotation_euler")
 
 
-# ------------------------------------------------------------------ the town
+# ------------------------------------------------------------------ the town (2026-12-14 v2, Joey: "more stuff in the background")
+BUILDING_COLORS = ["#F59E0B", "#EF4444", "#3B82F6", "#10B981", "#A855F7", "#F97316", "#14B8A6", "#EAB308", "#EC4899", "#F1F5F9"]
+ROOFS = ["#7C2D12", "#1E3A8A", "#374151", "#991B1B", "#065F46"]
+CAR_COLORS = ["#DC2626", "#2563EB", "#FACC15", "#F8FAFC", "#16A34A", "#111827", "#F97316"]
+
+
+def house(name, x, y, rot, rnd, w=8.0, d=7.0, h=None, color=None, shop=None):
+    """A building facing -Y (before turning): windows with frames, a door with a step, maybe a shop front with a sign
+    board and a striped awning, flower boxes, a chimney."""
+    h = h or rnd.choice([7.0, 8.0, 10.0, 12.0, 14.0])
+    root = empty(name, (x, y, 0))
+    root.rotation_euler.z = math.radians(rot)
+    c = color or rnd.choice(BUILDING_COLORS)
+    box(name + "_body", (w, d, h), (0, 0, h / 2), c, root, 0.14)
+    box(name + "_base", (w + 0.2, d + 0.2, 0.7), (0, 0, 0.35), "#E5E7EB", root, 0.08)
+    if rnd.random() < 0.6:
+        wedge(name + "_roof", w + 0.6, d + 0.8, rnd.choice([2.4, 3.0, 3.6]), (0, 0, h), rnd.choice(ROOFS), root)
+        if rnd.random() < 0.6:
+            box(name + "_chimney", (0.9, 0.9, 2.2), (w * 0.28, d * 0.15, h + 2.0), "#7F1D1D", root, 0.08)
+    else:
+        box(name + "_ledge", (w + 0.4, d + 0.4, 0.45), (0, 0, h + 0.2), "#E5E7EB", root, 0.08)
+    front = -d / 2
+    shop = rnd.random() < 0.5 if shop is None else shop
+    box(name + "_door", (1.7, 0.3, 3.1), (-w * 0.28 if shop else 0, front - 0.05, 1.55 + 0.3), "#5B3A1E", root, 0.06)
+    box(name + "_knob", (0.2, 0.2, 0.2), ((-w * 0.28 if shop else 0) + 0.55, front - 0.25, 1.7), "#FCD34D", root, 0.06)
+    box(name + "_step", (2.4, 0.9, 0.3), (-w * 0.28 if shop else 0, front - 0.45, 0.15), "#D1D5DB", root, 0.05)
+    if shop:
+        box(name + "_shopwin", (w * 0.42, 0.25, 2.4), (w * 0.18, front - 0.05, 1.9), "#BFE3F5", root, 0.05, rough=0.12)
+        box(name + "_shopframe", (w * 0.46, 0.2, 2.7), (w * 0.18, front + 0.02, 1.9), "#FFFFFF", root, 0.05)
+        box(name + "_sign", (w * 0.7, 0.3, 1.0), (0, front - 0.12, 4.0), rnd.choice(["#1F2937", "#7C2D12", "#FFFFFF", "#1E3A8A"]), root, 0.08)
+        box(name + "_signtxt", (w * 0.5, 0.1, 0.4), (0, front - 0.3, 4.0), rnd.choice(["#FDE68A", "#F87171", "#60A5FA", "#34D399"]), root, 0.05)
+        stripes = 7
+        a, b = rnd.choice([("#EF4444", "#FFFFFF"), ("#22C55E", "#FFFFFF"), ("#3B82F6", "#FFFFFF"), ("#F59E0B", "#FFFFFF")])
+        for k in range(stripes):
+            sx = -w * 0.4 + (k + 0.5) * w * 0.8 / stripes
+            box(f"{name}_awn{k}", (w * 0.8 / stripes, 1.6, 0.22), (sx, front - 0.8, 3.25), a if k % 2 == 0 else b, root, 0.03)
+    floors = range(1 if not shop else 2, int((h - 1) // 3) + 1)
+    for fl in floors:
+        wz = fl * 3.0 + 1.2 if shop else fl * 3.0 + 0.6
+        if wz > h - 1.2:
+            continue
+        for wx in (-w * 0.3, w * 0.3) if w < 9 else (-w * 0.33, 0, w * 0.33):
+            if not shop and fl == 1 and abs(wx) < 1.5:
+                continue
+            box(f"{name}_wf{fl}_{wx:.1f}", (1.8, 0.2, 2.0), (wx, front + 0.02, wz), "#FFFFFF", root, 0.04)
+            box(f"{name}_wg{fl}_{wx:.1f}", (1.45, 0.25, 1.65), (wx, front - 0.05, wz), "#A5D8F3", root, 0.04, rough=0.12)
+            if rnd.random() < 0.35:
+                box(f"{name}_fb{fl}_{wx:.1f}", (1.8, 0.5, 0.35), (wx, front - 0.35, wz - 1.05), "#7C4A21", root, 0.05)
+                for q in range(3):
+                    box(f"{name}_fl{fl}_{wx:.1f}_{q}", (0.38, 0.38, 0.38), (wx - 0.55 + q * 0.55, front - 0.35, wz - 0.75),
+                        rnd.choice(["#F43F5E", "#FACC15", "#A855F7", "#FB923C"]), root, 0.12, soft=True)
+    if rnd.random() < 0.7:
+        for side in (-1, 1):
+            bush(f"{name}_bush{side}", (side * (w / 2 - 0.9), front - 1.0), rnd, parent=root, small=True)
+    return root
+
+
+def bush(name, xy, rnd, parent=None, small=False):
+    r = empty(name, (xy[0], xy[1], 0), parent)
+    k = 0.7 if small else 1.0
+    g = rnd.choice(["#2F9E44", "#37B24D", "#40C057", "#2B8A3E"])
+    box(name + "_a", (1.6 * k, 1.4 * k, 1.2 * k), (0, 0, 0.6 * k), g, r, 0.5 * k, soft=True)
+    box(name + "_b", (1.1 * k, 1.0 * k, 0.9 * k), (0.5 * k, 0.1, 1.15 * k), g, r, 0.4 * k, soft=True)
+    return r
+
+
+def tree(name, x, y, rnd, kind="round", s=1.0):
+    t = empty(name, (x, y, 0))
+    t.scale = (s, s, s)
+    box(name + "_trunk", (0.9, 0.9, 4), (0, 0, 2), "#7C4A21", t, 0.12)
+    if kind == "pine":
+        for k, (w_, z) in enumerate(((4.6, 4.4), (3.4, 6.2), (2.2, 7.8))):
+            box(f"{name}_p{k}", (w_, w_, 2.0), (0, 0, z), "#1F7A3A", t, 0.35, soft=True)
+    else:
+        g = rnd.choice(["#2F9E44", "#37B24D", "#40C057"])
+        box(name + "_leaves", (4.4, 4.4, 3.6), (0, 0, 5.4), g, t, 0.9, soft=True)
+        box(name + "_top", (3.0, 3.0, 2.2), (0.3, -0.2, 7.6), g, t, 0.7, soft=True)
+        box(name + "_side", (2.2, 2.2, 2.0), (-1.9, 0.4, 5.0), g, t, 0.6, soft=True)
+    return t
+
+
+def car(name, x, y, rot, color):
+    r = empty(name, (x, y, 0))
+    r.rotation_euler.z = math.radians(rot)
+    box(name + "_body", (5.6, 2.6, 1.3), (0, 0, 1.15), color, r, 0.35, soft=True)
+    box(name + "_cab", (3.0, 2.3, 1.2), (-0.3, 0, 2.3), color, r, 0.35, soft=True)
+    box(name + "_glass", (3.04, 2.34, 0.75), (-0.3, 0, 2.35), "#9FD3F0", r, 0.2, rough=0.1)
+    for wx in (-1.8, 1.8):
+        for wy in (-1.25, 1.25):
+            box(f"{name}_wheel{wx}{wy}", (1.15, 0.5, 1.15), (wx, wy, 0.58), "#1F2937", r, 0.4, soft=True)
+    box(name + "_light1", (0.15, 0.6, 0.35), (2.82, -0.75, 1.35), "#FEF3C7", r, 0.05)
+    box(name + "_light2", (0.15, 0.6, 0.35), (2.82, 0.75, 1.35), "#FEF3C7", r, 0.05)
+    return r
+
+
+def bench(name, x, y, rot):
+    r = empty(name, (x, y, 0))
+    r.rotation_euler.z = math.radians(rot)
+    for k in range(3):
+        box(f"{name}_slat{k}", (3.6, 0.35, 0.18), (0, -0.4 + k * 0.4, 1.0), "#B45309", r, 0.05)
+    box(name + "_back", (3.6, 0.18, 0.9), (0, 0.55, 1.6), "#B45309", r, 0.05)
+    for lx in (-1.5, 1.5):
+        box(f"{name}_leg{lx}", (0.2, 1.2, 1.0), (lx, 0, 0.5), "#374151", r, 0.04)
+    return r
+
+
+def street_bits(rnd):
+    """Things along the pavement: hydrants, bins, a mailbox, flower beds, a market stall, balloons."""
+    hy = empty("hydrant", (-13.5, -3.6, 0))
+    box("hydrant_body", (0.7, 0.7, 1.2), (0, 0, 0.6), "#DC2626", hy, 0.2, soft=True)
+    box("hydrant_top", (0.5, 0.5, 0.35), (0, 0, 1.35), "#DC2626", hy, 0.15, soft=True)
+    for i, (x, y) in enumerate([(-6.5, 16.5), (12.5, -3.4), (24, 15)]):
+        b = empty(f"bin{i}", (x, y, 0))
+        box(f"bin{i}_body", (1.0, 1.0, 1.4), (0, 0, 0.7), "#15803D", b, 0.12)
+        box(f"bin{i}_lid", (1.15, 1.15, 0.18), (0, 0, 1.45), "#166534", b, 0.06)
+    mb = empty("mailbox", (16.5, -3.3, 0))
+    box("mailbox_post", (0.25, 0.25, 1.5), (0, 0, 0.75), "#374151", mb, 0.04)
+    box("mailbox_box", (0.8, 1.2, 0.8), (0, 0, 1.8), "#2563EB", mb, 0.25, soft=True)
+    for i, x in enumerate((-17, 17)):                                        # flower beds at the plaza corners
+        fb = empty(f"bed{i}", (x, 13, 0))
+        box(f"bed{i}_edge", (5, 3, 0.6), (0, 0, 0.3), "#9CA3AF", fb, 0.1)
+        box(f"bed{i}_soil", (4.6, 2.6, 0.62), (0, 0, 0.32), "#5B3A1E", fb, 0.05)
+        for q in range(10):
+            box(f"bed{i}_f{q}", (0.5, 0.5, 0.5), (-1.9 + (q % 5) * 0.95, -0.6 + (q // 5) * 1.2, 0.85),
+                rnd.choice(["#F43F5E", "#FACC15", "#A855F7", "#FB923C", "#F8FAFC"]), fb, 0.16, soft=True)
+    st = empty("stall", (21, 4, 0))                                             # a market stall with fruit
+    st.rotation_euler.z = math.radians(-90)
+    box("stall_table", (4.6, 2.2, 1.4), (0, 0, 0.7), "#92400E", st, 0.1)
+    for k in range(6):
+        box(f"stall_fruit{k}", (0.55, 0.55, 0.55), (-1.8 + k * 0.72, 0, 1.7), rnd.choice(["#EF4444", "#F97316", "#FACC15", "#84CC16"]), st, 0.2, soft=True)
+    for px in (-2.1, 2.1):
+        box(f"stall_pole{px}", (0.18, 0.18, 3.6), (px, 0.8, 1.8), "#F8FAFC", st, 0.03)
+    for k in range(6):
+        box(f"stall_roof{k}", (4.8 / 6, 3.0, 0.2), (-2.4 + (k + 0.5) * 0.8, 0.2, 3.7), "#EF4444" if k % 2 else "#FFFFFF", st, 0.03)
+    bl = empty("balloons", (-21, 6, 0))                                         # a bunch of balloons on a post
+    box("balloons_post", (0.12, 0.12, 4.5), (0, 0, 2.25), "#E5E7EB", bl, 0.02)
+    for k, (bx, bz, c) in enumerate([(0, 5.3, "#EF4444"), (0.7, 4.9, "#FACC15"), (-0.6, 5.0, "#3B82F6"), (0.2, 5.9, "#22C55E")]):
+        ball(f"balloon{k}", 0.55, (bx, 0, bz), c, bl)
+
+
+def far_away(rnd, sky="day"):
+    """Depth behind the town: a pale skyline, rolling hills, clouds."""
+    for i in range(16):                                                         # skyline (lighter = further away)
+        x = -110 + i * 15 + rnd.uniform(-3, 3)
+        h = rnd.uniform(14, 40)
+        box(f"sky{i}", (rnd.uniform(8, 13), 8, h), (x, rnd.uniform(95, 115), h / 2), rnd.choice(["#A7C4E5", "#B8D0EA", "#9DB8D9", "#C3D6EC"]), bevel=0.3)
+    for i in range(7):                                                          # hills
+        r = rnd.uniform(28, 46)
+        hl = ball(f"hill{i}", r, (-150 + i * 50 + rnd.uniform(-10, 10), rnd.uniform(150, 175), -r * 0.55), rnd.choice(["#7CC47F", "#86C98A", "#6FB873"]))
+        hl.scale = (1.4, 1.0, 0.75)
+    for i in range(9):                                                          # puffy clouds
+        cl = empty(f"cloud{i}", (-90 + i * 23 + rnd.uniform(-6, 6), rnd.uniform(70, 120), rnd.uniform(34, 58)))
+        for k in range(rnd.randint(3, 5)):
+            sz = rnd.uniform(4, 7)
+            box(f"cloud{i}_{k}", (sz * 1.4, sz, sz * 0.8), (k * 3.2 - 6, rnd.uniform(-1, 1), rnd.uniform(-0.6, 1.2)), "#FFFFFF", cl, sz * 0.38, soft=True)
+
+
 def town(seed=3):
     rnd = random.Random(seed)
-    ground = box("ground", (400, 400, 1), (0, 0, -0.5), "#6BBF59", bevel=0, rough=0.9)
+    ground = box("ground", (500, 500, 1), (0, 0, -0.5), "#6BBF59", bevel=0, rough=0.9)
     ground.modifiers.clear()
-    box("plaza", (48, 34, 0.3), (0, 6, 0.0), "#B8B1A2", bevel=0.05, mat=tile_material("#BDB6A6", "#8F887A", 0.25))
-    colors = ["#F59E0B", "#EF4444", "#3B82F6", "#10B981", "#A855F7", "#F97316", "#14B8A6", "#EAB308"]
-    roofs = ["#7C2D12", "#1E3A8A", "#374151", "#991B1B"]
-    # a row of shops behind the plaza and along both sides
-    spots = [(-18 + i * 9, 30, 0) for i in range(5)] + [(-30, 22 - i * 10, 90) for i in range(4)] + [(30, 22 - i * 10, -90) for i in range(4)]
-    for i, (x, y, rot) in enumerate(spots):
-        w, d, h = 8, 7, rnd.choice([7, 8, 10, 12])
-        root = empty(f"house{i}", (x, y, 0))
-        root.rotation_euler.z = math.radians(rot)
-        c = colors[i % len(colors)]
-        box(f"house{i}_body", (w, d, h), (0, 0, h / 2), c, root, 0.12)
-        wedge(f"house{i}_roof", w + 0.6, d + 0.8, 3, (0, 0, h), roofs[i % len(roofs)], root)
-        box(f"house{i}_door", (1.8, 0.3, 3.2), (0, -d / 2 - 0.05, 1.6), "#5B3A1E", root, 0.06)
-        for wx in (-2.6, 2.6):
-            for wz in range(4, int(h) - 1, 3):
-                box(f"house{i}_win{wx}_{wz}", (1.6, 0.25, 1.8), (wx, -d / 2 - 0.05, wz), "#BFE3F5", root, 0.05, rough=0.15)
-        box(f"house{i}_awning", (w * 0.8, 1.4, 0.25), (0, -d / 2 - 0.6, 3.7), "#FFFFFF" if i % 2 else "#FDE68A", root, 0.05)
-    for i, (x, y) in enumerate([(-22, -6), (22, -6), (-22, 16), (22, 16), (-8, -14), (12, -16), (-40, -10), (40, 4)]):
-        t = empty(f"tree{i}", (x, y, 0))
-        box(f"tree{i}_trunk", (1.0, 1.0, 4), (0, 0, 2), "#7C4A21", t, 0.1)
-        box(f"tree{i}_leaves", (4.2, 4.2, 3.6), (0, 0, 5.4), "#2F9E44", t, 0.5)
-        box(f"tree{i}_top", (2.8, 2.8, 2.0), (0, 0, 7.6), "#37B24D", t, 0.4)
-    for i, (x, y) in enumerate([(-10, -2), (10, -2), (-10, 14), (10, 14)]):
+    box("plaza", (48, 30, 0.3), (0, 8, 0.0), "#B8B1A2", bevel=0.05, mat=tile_material("#C9C2B2", "#9A9384", 0.25))
+    box("pavement", (90, 5, 0.32), (0, -4.6, 0.0), "#D1D5DB", bevel=0.05, mat=tile_material("#D6D3CC", "#ABA69C", 0.5))
+    box("curb", (90, 0.5, 0.45), (0, -7.2, 0.0), "#E5E7EB", bevel=0.05)
+    box("road", (90, 10, 0.1), (0, -12.5, 0.0), "#4B5563", bevel=0, rough=0.85)
+    for k in range(18):                                                          # dashed middle line
+        box(f"dash{k}", (2.4, 0.3, 0.12), (-42 + k * 5, -12.5, 0.02), "#FDE68A", bevel=0)
+    for k in range(6):                                                           # zebra crossing
+        box(f"zebra{k}", (0.9, 8.6, 0.12), (-26 + k * 1.6, -12.5, 0.03), "#F8FAFC", bevel=0)
+    box("pavement_far", (90, 4, 0.32), (0, -19.5, 0.0), "#D1D5DB", bevel=0.05)
+    # buildings: a row behind the plaza, the sides, and a second taller row behind
+    for i in range(6):
+        house(f"back{i}", -22.5 + i * 9, 27, 0, rnd, w=8.6)
+    for i in range(4):
+        house(f"left{i}", -30, 19 - i * 9.4, 90, rnd, w=8.6)
+        house(f"right{i}", 30, 19 - i * 9.4, -90, rnd, w=8.6)
+    for i in range(7):
+        house(f"row2_{i}", -33 + i * 11, 42, 0, rnd, w=10, h=rnd.choice([15.0, 18.0, 21.0]), shop=False)
+    for i in range(5):                                                           # across the road (seen in wide shots)
+        house(f"front{i}", -30 + i * 15, -26, 180, rnd, w=10)
+    # trees, lamps, benches, cars
+    for i, (x, y) in enumerate([(-22, -3), (22, -3), (-23, 18), (23, 18), (-38, -2), (38, -2), (-45, 30), (45, 30), (-12, 21), (12, 21)]):
+        tree(f"tree{i}", x, y, rnd, "pine" if i in (6, 7) else "round", s=rnd.uniform(0.9, 1.15))
+    for i, (x, y) in enumerate([(-10, -3.8), (10, -3.8), (-10, 16), (10, 16), (-30, -3.8), (30, -3.8)]):
         lp = empty(f"lamp{i}", (x, y, 0))
         box(f"lamp{i}_pole", (0.35, 0.35, 6), (0, 0, 3), "#1F2937", lp, 0.05)
-        box(f"lamp{i}_light", (0.9, 0.9, 0.9), (0, 0, 6.3), "#FFF3B0", lp, 0.2)
-    fountain = empty("fountain", (0, 10, 0))
-    box("fountain_base", (7, 7, 1.0), (0, 0, 0.5), "#9CA3AF", fountain, 0.2)
+        box(f"lamp{i}_arm", (0.25, 1.2, 0.25), (0, -0.4, 6.0), "#1F2937", lp, 0.05)
+        box(f"lamp{i}_light", (0.9, 0.9, 0.7), (0, -0.9, 5.7), "#FFF3B0", lp, 0.2)
+    for i, (x, y, r) in enumerate([(-16, 16, 0), (16, 16, 0), (-6, -4.2, 180), (6, -4.2, 180)]):
+        bench(f"bench{i}", x, y, r)
+    for i, x in enumerate((-34, -18, 3, 20, 36)):
+        car(f"car{i}", x + rnd.uniform(-1, 1), -9.6 if i % 2 == 0 else -15.4, 0 if i % 2 == 0 else 180, CAR_COLORS[i % len(CAR_COLORS)])
+    fountain = empty("fountain", (0, 12, 0))
+    box("fountain_base", (7, 7, 1.0), (0, 0, 0.5), "#9CA3AF", fountain, 0.25, soft=True)
     box("fountain_water", (6.2, 6.2, 0.2), (0, 0, 0.95), "#60A5FA", fountain, 0.1, rough=0.1)
-    box("fountain_mid", (1.4, 1.4, 3.0), (0, 0, 2.0), "#9CA3AF", fountain, 0.2)
+    box("fountain_mid", (1.4, 1.4, 3.0), (0, 0, 2.0), "#9CA3AF", fountain, 0.25, soft=True)
+    box("fountain_bowl", (3.0, 3.0, 0.5), (0, 0, 3.4), "#9CA3AF", fountain, 0.2, soft=True)
+    box("fountain_spout", (0.6, 0.6, 0.9), (0, 0, 4.0), "#93C5FD", fountain, 0.25, soft=True)
+    street_bits(rnd)
+    far_away(rnd)
+
+
+def background_people(end, seed=21, fps=30):
+    """A few people strolling across the far side of the plaza and the pavement, so the town feels alive."""
+    rnd = random.Random(seed)
+    routes = [((-26, 22), (26, 22)), ((26, 19.5), (-26, 19.5)), ((-40, -5.2), (40, -5.2)), ((40, -4.0), (-40, -4.0))]
+    for i, (a, b) in enumerate(routes):
+        shirt, pants = PALETTE[(i * 3 + 1) % len(PALETTE)]
+        facing = 90 if b[0] > a[0] else -90
+        p = Person(f"bg{i}", a[0], a[1], facing=facing, shirt=shirt, pants=pants, skin=rnd.choice(SKINS),
+                   hair=rnd.choice(HAIRS), long_hair=rnd.random() < 0.4)
+        p.set_face(rnd.choice(["neutral", "happy"]), 1)
+        start = rnd.uniform(0, 0.5)
+        x0 = a[0] + (b[0] - a[0]) * start
+        walk(p, 1, end, x0, b[0], a[1], b[1], facing, speed_k=1.0)
 
 
 def sky_and_light():
@@ -414,6 +595,7 @@ def line_test(plan):
     end = F(plan["seconds"])
     town()
     sky_and_light()
+    background_people(end)
     # 1. Gus walks into the plaza and bends down to tie his shoe
     gus = Person("gus", -7, 2, facing=90, shirt="#F59E0B", pants="#1E40AF", hat="cap", hair="#4B2E1E")
     stop = F(L[0]["t0"] + 1.3)
@@ -470,7 +652,7 @@ def line_test(plan):
     cam_move(c1, t1, 1, F(L[1]["t0"]), (-1.5, -8.5, 3.9), (0.5, -7.2, 3.3), (-3, 2, 2.6), (0, 2, 1.8))
     cut(sc, 1, c1)
     c2, t2 = camera("cam2", 30)
-    cam_move(c2, t2, F(L[1]["t0"]), crowd_cut, (0, -14, 5), (-1, -16.5, 6), (-2.2, 2, 2.4), (-2.8, 2, 2.6))
+    cam_move(c2, t2, F(L[1]["t0"]), crowd_cut, (0.4, -16, 5), (-0.2, -18.5, 6), (-0.9, 2, 2.4), (-1.4, 2, 2.6))
     cut(sc, F(L[1]["t0"]), c2)
     c3, t3 = camera("cam3", 26)
     cam_move(c3, t3, crowd_cut, up0 - 1, (6, -30, 14), (4, -42, 38), (0, 2, 2), (-2, 6, 0))
@@ -527,12 +709,27 @@ def setup_render(plan, end):
     sc.render.resolution_percentage = int(plan.get("percent", 100))
     sc.render.image_settings.file_format = "PNG"
     sc.render.filepath = os.path.join(plan["out"], "f_")
-    for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
-        try:
-            sc.render.engine = engine
-            break
-        except TypeError:
-            continue
+    if plan.get("engine") == "CYCLES":                      # CPU path tracing: works on any computer, no graphics chip needed
+        sc.render.engine = "CYCLES"
+        cy = sc.cycles
+        cy.device = "CPU"
+        cy.samples = int(plan.get("samples", 16))
+        cy.use_denoising = True
+        for attr, val in (("use_adaptive_sampling", True), ("max_bounces", 3), ("diffuse_bounces", 2), ("glossy_bounces", 1),
+                          ("transmission_bounces", 2), ("transparent_max_bounces", 4), ("caustics_reflective", False),
+                          ("caustics_refractive", False)):
+            try:
+                setattr(cy, attr, val)
+            except (AttributeError, TypeError):
+                pass
+        sc.render.threads_mode = "AUTO"
+    else:
+        for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+            try:
+                sc.render.engine = engine
+                break
+            except TypeError:
+                continue
     ee = sc.eevee
     for attr, val in (("taa_render_samples", int(plan.get("samples", 32))), ("use_shadows", True), ("use_gtao", True),
                       ("shadow_ray_count", 2), ("shadow_step_count", 8), ("use_raytracing", False)):

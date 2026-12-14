@@ -69,7 +69,7 @@ def captions(lines: list[dict], path: Path) -> None:
             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
             "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
             "Style: Cap,Lilita One,96,&H00FFFFFF,&H00FFFFFF,&H00201A1A,&H64000000,0,0,0,0,100,100,0,0,1,9,4,2,70,70,520,1\n"
-            "Style: Hook,Lilita One,118,&H0046DEFF,&H0046DEFF,&H00201A1A,&H64000000,0,0,0,0,100,100,0,0,1,11,5,8,60,60,300,1\n\n"
+            "Style: Hook,Lilita One,118,&H0046DEFF,&H0046DEFF,&H00201A1A,&H64000000,0,0,0,0,100,100,0,0,1,11,5,8,60,60,190,1\n\n"
             "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
     ev = [f"Dialogue: 0,{ass_time(0.0)},{ass_time(2.0)},Hook,,0,0,0,,THE LINE\\NTO NOWHERE"]
     for ln in lines:
@@ -104,7 +104,14 @@ def main():
     samples = int(sys.argv[sys.argv.index("--samples") + 1]) if "--samples" in sys.argv else 32
     work.mkdir(parents=True, exist_ok=True)
     faces.write_all(work / "faces")
-    lines, voice_track = record(work)
+    saved = work / "voice" / "lines.json"
+    if "--keep-voice" in sys.argv and saved.exists():                 # re-render the picture only
+        lines = json.loads(saved.read_text(encoding="utf-8"))
+        voice_track = sf.read(str(work / "voice" / "narration.wav"), dtype="float32")[0]
+    else:
+        lines, voice_track = record(work)
+        saved.write_text(json.dumps(lines), encoding="utf-8")
+        sf.write(str(work / "voice" / "narration.wav"), voice_track, audio.SR)
     seconds = lines[-1]["t1"] + TAIL
     print("lines:", [(round(l["t0"], 2), round(l["t1"], 2)) for l in lines], "total", round(seconds, 2))
     frames = work / "frames"
