@@ -867,6 +867,34 @@
    "pid": null,
    "finished": "2026-12-13T23:56:23",
    "output": "Ep 062 - The Flat-Earth Myth"
+  },
+  {
+   "number": 63,
+   "day_key": "2026-12-14",
+   "status": "done",
+   "created": "2026-12-14T04:56:35",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-14T05:31:17",
+   "output": "Ep 063 - The Marathon Winner Who Rode in a Car"
+  },
+  {
+   "number": 64,
+   "day_key": "2026-12-14#2",
+   "status": "done",
+   "created": "2026-12-14T05:31:19",
+   "attempts": 0,
+   "write_attempts": 0,
+   "not_before": null,
+   "error": "",
+   "why": "cloud shift",
+   "pid": null,
+   "finished": "2026-12-14T05:48:48",
+   "output": "Ep 064 - Seven Prisoners Inside the Bastille"
   }
  ],
  "paused": false

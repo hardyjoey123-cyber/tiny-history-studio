@@ -45,5 +45,7 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 59 | short | 39 | - | - | - | Vasa Sank After Sailing Just 1,300 Metres |
 | 61 | short | 42 | - | - | - | Einstein Failed One Exam. It Wasn't Math. |
 | 62 | short | 38 | - | - | - | The Flat-Earth Myth Came from Rip Van Winkle's Author |
+| 63 | short | 40 | - | - | - | Fred Lorz Won an Olympic Marathon by Car. Almost. |
+| 64 | short | 39 | - | - | - | Why Storm the Bastille? It Held Seven Prisoners |
 
 Not enough to decide yet: wait for at least 4 short and 8 long episodes.

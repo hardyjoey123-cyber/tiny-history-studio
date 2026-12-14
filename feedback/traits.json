@@ -543,5 +543,37 @@
   ],
   "writer": "claude command (sonnet)",
   "coach": "2026-12-13"
+ },
+ "63": {
+  "title": "Fred Lorz Won an Olympic Marathon by Car. Almost.",
+  "first_line": "The man who finished first had ridden in a car.",
+  "screen_hook": "HE RODE IN A CAR",
+  "length": "short",
+  "lines": 9,
+  "words": 83,
+  "series": "plans-went-wrong",
+  "era": "modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-13"
+ },
+ "64": {
+  "title": "Why Storm the Bastille? It Held Seven Prisoners",
+  "first_line": "Thousands stormed the Bastille to free its prisoners. There were only seven.",
+  "screen_hook": "ONLY SEVEN PRISONERS",
+  "length": "short",
+  "lines": 8,
+  "words": 80,
+  "series": "history-myths",
+  "era": "early-modern",
+  "extras": [
+   "guess",
+   "mascot"
+  ],
+  "writer": "claude command (sonnet)",
+  "coach": "2026-12-13"
  }
 }

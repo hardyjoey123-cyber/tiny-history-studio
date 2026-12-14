@@ -8,7 +8,7 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=U9A0GTIO-oA",
   "at": "2026-11-26T18:07:20",
-  "stats_at": 1797141111.0695596,
+  "stats_at": 1797245795.5421777,
   "stats": {
    "views": 210,
    "likes": 5,
@@ -35,7 +35,7 @@
   "error": "",
   "link": "https://www.youtube.com/watch?v=h7MBamEnDYo",
   "at": "2026-11-28T17:02:07",
-  "stats_at": 1797141111.1688895,
+  "stats_at": 1797245795.6039178,
   "stats": {
    "views": 260,
    "likes": 7,
@@ -68,7 +68,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/Z1I2rBv8RRA",
   "at": "2026-11-29T22:26:31",
-  "stats_at": 1797141110.8615081,
+  "stats_at": 1797245795.3887103,
   "stats": {
    "views": 1210,
    "likes": 47,
@@ -116,7 +116,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/DNIGgvfyDBA",
   "at": "2026-11-29T11:37:39",
-  "stats_at": 1797141110.9660585,
+  "stats_at": 1797245795.499501,
   "stats": {
    "views": 1400,
    "likes": 36,
@@ -144,7 +144,7 @@
   "error": "",
   "link": "https://www.youtube.com/shorts/H7iYBVwxdzg",
   "at": "2026-11-30T11:07:46",
-  "stats_at": 1797141111.2702057,
+  "stats_at": 1797245795.653801,
   "stats": {
    "views": 432,
    "likes": 19,
@@ -427,6 +427,20 @@
   "day": "2026-12-15",
   "slot": "2026-12-15T17:00",
   "title": "Einstein Failed One Exam. It Wasn't Math.",
+  "error": "Buffer rejected the API key (BUFFER_API_KEY)"
+ },
+ "63": {
+  "status": "failed",
+  "day": "2026-12-16",
+  "slot": "2026-12-16T11:00",
+  "title": "Fred Lorz Won an Olympic Marathon by Car. Almost.",
+  "error": "Buffer rejected the API key (BUFFER_API_KEY)"
+ },
+ "64": {
+  "status": "failed",
+  "day": "2026-12-16",
+  "slot": "2026-12-16T17:00",
+  "title": "Why Storm the Bastille? It Held Seven Prisoners",
   "error": "Buffer rejected the API key (BUFFER_API_KEY)"
  }
 }
