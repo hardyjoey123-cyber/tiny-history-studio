@@ -13,13 +13,13 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 21 | long | 79 | - | - | 45 | Columbus Packed an Interpreter for China's Great Khan |
 | 22 | long | 73 | - | - | 110 | Caesar Crossed the Rubicon With Just One Legion |
 | 23 | long | 80 | - | - | 84 | Vikings Were in Canada in 1021. A Tree Proves It. |
-| 25 | long | 68 | - | - | 50 | Boston's Molasses Wave: Why Did the Tank Burst? |
+| 25 | long | 68 | - | - | 49 | Boston's Molasses Wave: Why Did the Tank Burst? |
 | 26 | long | 65 | - | - | 62 | Magna Carta Failed in Ten Weeks. Why Is It Famous? |
 | 27 | long | 76 | - | - | 77 | Tenochtitlan Was Bigger Than London, Built on a Lake |
 | 29 | long | 74 | - | - | 67 | A Milkmaid's Sore Hand Led to the First Vaccine |
 | 30 | long | 84 | - | - | 46 | Mansa Musa Gave Away Gold Until Cairo's Price Fell |
 | 31 | long | 71 | - | - | 49 | Mud Swallowed Napoleon's Cannonballs at Waterloo |
-| 33 | long | 70 | - | - | 195 | Twelve Vultures Decided Who Founded Rome |
+| 33 | long | 70 | - | - | 189 | Twelve Vultures Decided Who Founded Rome |
 | 34 | long | 79 | - | - | 38 | Digging a Well, Farmers Found the Terracotta Army |
 | 42 | long | 63 | - | - | - | Amundsen's Crew Thought They Were Going North |
 | 43 | long | 70 | - | - | - | Napoleon Was Chased Off by Hundreds of Rabbits |
@@ -35,7 +35,7 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | 55 | Marconi Held a Kite in a Gale to Hear England |
 | 32 | short | 44 | - | - | 49 | Ice Crushed Shackleton's Ship. All 28 Men Survived. |
-| 36 | short | 57 | - | - | - | The Lighthouse of Alexandria Fell Into the Sea |
+| 36 | short | 57 | - | - | 54 | The Lighthouse of Alexandria Fell Into the Sea |
 | 44 | short | 56 | - | - | - | Rome's Emperor Taxed Urine. His Son Was Disgusted |
 | 53 | short | 40 | - | - | - | Parliament Soaked Its Curtains to Fight a Smell |
 | 54 | short | 40 | - | - | - | Wegener Said Continents Move. Experts Laughed. |
