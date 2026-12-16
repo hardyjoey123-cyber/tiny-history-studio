@@ -15,11 +15,11 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 23 | long | 80 | - | - | 84 | Vikings Were in Canada in 1021. A Tree Proves It. |
 | 25 | long | 68 | - | - | 49 | Boston's Molasses Wave: Why Did the Tank Burst? |
 | 26 | long | 65 | - | - | 62 | Magna Carta Failed in Ten Weeks. Why Is It Famous? |
-| 27 | long | 76 | - | - | 77 | Tenochtitlan Was Bigger Than London, Built on a Lake |
+| 27 | long | 76 | - | - | 69 | Tenochtitlan Was Bigger Than London, Built on a Lake |
 | 29 | long | 74 | - | - | 67 | A Milkmaid's Sore Hand Led to the First Vaccine |
 | 30 | long | 84 | - | - | 46 | Mansa Musa Gave Away Gold Until Cairo's Price Fell |
 | 31 | long | 71 | - | - | 49 | Mud Swallowed Napoleon's Cannonballs at Waterloo |
-| 33 | long | 70 | - | - | 189 | Twelve Vultures Decided Who Founded Rome |
+| 33 | long | 70 | - | - | 184 | Twelve Vultures Decided Who Founded Rome |
 | 34 | long | 79 | - | - | 38 | Digging a Well, Farmers Found the Terracotta Army |
 | 42 | long | 63 | - | - | - | Amundsen's Crew Thought They Were Going North |
 | 43 | long | 70 | - | - | - | Napoleon Was Chased Off by Hundreds of Rabbits |
