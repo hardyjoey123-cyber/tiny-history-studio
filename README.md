@@ -73,7 +73,11 @@ there would cost several hundred dollars a month at 2 Shorts a day (see the chat
   `[voice] qwen_design`). Only voices free for commercial use: Kyutai's voice donations + Voice-Zero (CC0), VCTK
   (CC-BY); never the EARS or Expresso voices (non-commercial). "Huss" pants are left out of the take check
   (`voice.PANTS`). Samples Joey listened to: `output/Pilots/voice-free-test/` (made by `pilots/voice_free_*.py`).
-  The cloud only has `.venv-tts` so far: picking `pocket` or `qwen` means adding that Python to `studio.yml`.
+  **Joey picked voice 1** ("do voice 1"): `model = "qwen"`, `qwen_clone = "series/voices/qwen-narrator.wav"` (11 s of
+  the designed voice + its words in the .txt; Qwen's Base model reads every line in exactly that voice), speed 1.35
+  (as he heard it). If it cannot record, the episode stops (no Kokoro fallback; `[voice] kokoro_fallback = true`
+  allows it). The cloud installs it as `.venv-qwen` (`requirements-qwen.txt`); its 4 GB model downloads each run.
+  `pocket` would still need its Python added to `studio.yml`.
 - **Test video:** `python -m toon pilot pilots/brainrot-shrimp-mayor.json <name>` (Kevin the shrimp becomes mayor).
 
 ### Codex connection (added 2026-11-28)
