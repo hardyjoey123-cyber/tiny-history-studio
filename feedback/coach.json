@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-16",
- "last_run": "2026-12-16",
+ "updated": "2026-12-17",
+ "last_run": "2026-12-17",
  "lessons": [
   {
-   "rule": "Open with the strangest image or event in the first sentence (under 8 words). No setup, no greeting, no 'this is a story about'.",
-   "why": "Viewers decide in 1-2 seconds whether to swipe. Sources agree the first seconds matter most.",
+   "rule": "Open with the strangest image or event in the first sentence (under 8 words). No setup, no greeting, no 'this is a story about'. Avoid openers that promise more than the story pays off.",
+   "why": "Viewers choose in 1-2 seconds whether to swipe. Overpromising hooks make people leave.",
    "from": "online"
   },
   {
@@ -13,18 +13,18 @@
    "from": "online"
   },
   {
-   "rule": "Make the last line echo a word or image from the first line. This is the running test, so keep doing it for episodes 65-67.",
+   "rule": "Make the last line echo a word or image from the first line. Keep doing it for episodes 65-67 (the running test).",
    "why": "A loop ending can encourage replays. Evidence is thin, which is why we are testing it.",
    "from": "online"
   },
   {
    "rule": "Aim for 35-40 seconds. Cut any sentence that does not move the plot. Never add an outro or a fade to black.",
-   "why": "Tight stories are easier to finish. Sources say average view time should reach the video length.",
+   "why": "Tight stories are easier to finish. Average view time should get close to the video length.",
    "from": "online"
   },
   {
-   "rule": "Vary the story shape and twist type each episode. Do not reuse one plot formula with new names. Keep the content original and family-friendly.",
-   "why": "YouTube is cracking down on repetitive, templated animated content, and variety shows which twists work.",
+   "rule": "Change the story shape, setting and twist type every episode. Do not reuse one plot formula with new names. Stay original and family-friendly.",
+   "why": "YouTube's July 2026 policy update targets template-made, repetitive content. Variety also shows which twists work.",
    "from": "online"
   }
  ],
@@ -37,23 +37,19 @@
  },
  "online": [
   {
-   "idea": "Studio's Reach tab shows Viewed vs. Swiped Away. Blogs suggest aiming for about 70% or more viewed. The figure is unverified.",
+   "idea": "Check Viewed vs. Swiped Away and the retention graph. A drop in the first 2-3 seconds means the hook is the problem. Avoid hooks that overpromise. Benchmark numbers are rough.",
    "url": "https://vidiq.com/blog/post/viral-video-hooks-youtube-shorts/"
   },
   {
-   "idea": "Hooks in the first 1-3 seconds drive early retention. Early swipe-aways are said to hurt reach, but this is not confirmed by YouTube.",
+   "idea": "Hook formulas and 3-second holds: start fast, with no logo intro or slow lead-in.",
    "url": "https://www.opus.pro/blog/youtube-shorts-hook-formulas"
   },
   {
-   "idea": "Ideal Shorts length is disputed, with many hits at 20-45 seconds. Loop endings that circle back to the start are advised. Average view time at or above video length is a good sign.",
-   "url": "https://piktochart.com/blog/how-long-youtube-shorts/"
-  },
-  {
-   "idea": "YouTube Shorts can now run up to 3 minutes. Our 35-45 second length is fine.",
-   "url": "https://support.google.com/youtube/answer/15424877"
+   "idea": "YouTube's July 2026 clarification: template-made, repetitive content can lose monetization, judged at channel level. Vary the stories.",
+   "url": "https://techcrunch.com/2026/07/20/youtube-clarifies-policies-around-ai-slop-and-upsetting-videos/"
   }
  ],
- "report": "We have no settled episodes yet, so the numbers can't teach us anything. I kept all five lessons because the research still supports them. The first seconds matter most, so start with the strangest moment. The callback-ending test for episodes 65-67 is still running, so I did not start a new one. After those three, compare them with the next three episodes. Check average % viewed, average seconds watched, and Viewed vs. Swiped Away in Studio. Most of what I found online comes from marketing blogs, not YouTube, so treat the exact numbers as rough guides. One note: YouTube is cracking down on repetitive animated content, so keep each story different and original.",
+ "report": "We have no finished episodes with numbers yet, so I can't say what is working. I kept the five lessons and made two small changes. The first line must not promise more than the story gives. Each episode must also change its setting, not only its twist. The loop-ending test (episodes 65-67) is still running, so I added no new test. When those three have numbers, we will compare them with the next three episodes. Online advice agrees that the first 1-3 seconds matter most. It also says to use the Viewed vs. Swiped Away graph in Studio to check the hook. YouTube's July 2026 update says repetitive, template-like videos can hurt a channel, so variety matters. Most of the hook advice comes from marketing blogs, so we should treat it as a guide and not as proof.",
  "episodes_seen": 0,
  "settled": 0,
  "history": [
@@ -578,6 +574,43 @@
     {
      "rule": "Vary the story shape and the twist type between episodes. Do not reuse the same plot formula with new names.",
      "why": "YouTube flags templated, repetitive content as inauthentic, and variety shows which twists work.",
+     "from": "online"
+    }
+   ],
+   "test": {
+    "change": "For episodes 65-67, make the last narrator line echo a word or image from the first line (a callback loop ending), with no fade-out.",
+    "measure": "Compare average % viewed and average seconds watched to the next 3 episodes without the callback. Also check Viewed vs. Swiped Away in Studio.",
+    "from_episode": 65,
+    "episodes": 3,
+    "started": "2026-12-15"
+   }
+  },
+  {
+   "until": "2026-12-17",
+   "lessons": [
+    {
+     "rule": "Open with the strangest image or event in the first sentence (under 8 words). No setup, no greeting, no 'this is a story about'.",
+     "why": "Viewers decide in 1-2 seconds whether to swipe. Sources agree the first seconds matter most.",
+     "from": "online"
+    },
+    {
+     "rule": "Raise one clear question in the first 3 seconds and answer it only in the final twist.",
+     "why": "A curiosity gap keeps people watching to the end, which raises average % viewed.",
+     "from": "online"
+    },
+    {
+     "rule": "Make the last line echo a word or image from the first line. This is the running test, so keep doing it for episodes 65-67.",
+     "why": "A loop ending can encourage replays. Evidence is thin, which is why we are testing it.",
+     "from": "online"
+    },
+    {
+     "rule": "Aim for 35-40 seconds. Cut any sentence that does not move the plot. Never add an outro or a fade to black.",
+     "why": "Tight stories are easier to finish. Sources say average view time should reach the video length.",
+     "from": "online"
+    },
+    {
+     "rule": "Vary the story shape and twist type each episode. Do not reuse one plot formula with new names. Keep the content original and family-friendly.",
+     "why": "YouTube is cracking down on repetitive, templated animated content, and variety shows which twists work.",
      "from": "online"
     }
    ],

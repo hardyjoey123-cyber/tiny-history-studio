@@ -1,23 +1,23 @@
-# Shorts Coach report (2026-12-16)
+# Shorts Coach report (2026-12-17)
 
 The Coach reads the Shorts' numbers and current online advice once a day, then changes what the script writer is told. It never posts or changes posting times.
 
 ## In short
 
-We have no settled episodes yet, so the numbers can't teach us anything. I kept all five lessons because the research still supports them. The first seconds matter most, so start with the strangest moment. The callback-ending test for episodes 65-67 is still running, so I did not start a new one. After those three, compare them with the next three episodes. Check average % viewed, average seconds watched, and Viewed vs. Swiped Away in Studio. Most of what I found online comes from marketing blogs, not YouTube, so treat the exact numbers as rough guides. One note: YouTube is cracking down on repetitive animated content, so keep each story different and original.
+We have no finished episodes with numbers yet, so I can't say what is working. I kept the five lessons and made two small changes. The first line must not promise more than the story gives. Each episode must also change its setting, not only its twist. The loop-ending test (episodes 65-67) is still running, so I added no new test. When those three have numbers, we will compare them with the next three episodes. Online advice agrees that the first 1-3 seconds matter most. It also says to use the Viewed vs. Swiped Away graph in Studio to check the hook. YouTube's July 2026 update says repetitive, template-like videos can hurt a channel, so variety matters. Most of the hook advice comes from marketing blogs, so we should treat it as a guide and not as proof.
 
 ## What the writer is told now
 
-1. Open with the strangest image or event in the first sentence (under 8 words). No setup, no greeting, no 'this is a story about'.  
-   _Why:_ Viewers decide in 1-2 seconds whether to swipe. Sources agree the first seconds matter most. (online)
+1. Open with the strangest image or event in the first sentence (under 8 words). No setup, no greeting, no 'this is a story about'. Avoid openers that promise more than the story pays off.  
+   _Why:_ Viewers choose in 1-2 seconds whether to swipe. Overpromising hooks make people leave. (online)
 2. Raise one clear question in the first 3 seconds and answer it only in the final twist.  
    _Why:_ A curiosity gap keeps people watching to the end, which raises average % viewed. (online)
-3. Make the last line echo a word or image from the first line. This is the running test, so keep doing it for episodes 65-67.  
+3. Make the last line echo a word or image from the first line. Keep doing it for episodes 65-67 (the running test).  
    _Why:_ A loop ending can encourage replays. Evidence is thin, which is why we are testing it. (online)
 4. Aim for 35-40 seconds. Cut any sentence that does not move the plot. Never add an outro or a fade to black.  
-   _Why:_ Tight stories are easier to finish. Sources say average view time should reach the video length. (online)
-5. Vary the story shape and twist type each episode. Do not reuse one plot formula with new names. Keep the content original and family-friendly.  
-   _Why:_ YouTube is cracking down on repetitive, templated animated content, and variety shows which twists work. (online)
+   _Why:_ Tight stories are easier to finish. Average view time should get close to the video length. (online)
+5. Change the story shape, setting and twist type every episode. Do not reuse one plot formula with new names. Stay original and family-friendly.  
+   _Why:_ YouTube's July 2026 policy update targets template-made, repetitive content. Variety also shows which twists work. (online)
 
 ## Test running
 
@@ -26,9 +26,8 @@ Measure: Compare average % viewed and average seconds watched to the next 3 epis
 
 ## Found online
 
-- Studio's Reach tab shows Viewed vs. Swiped Away. Blogs suggest aiming for about 70% or more viewed. The figure is unverified. (https://vidiq.com/blog/post/viral-video-hooks-youtube-shorts/)
-- Hooks in the first 1-3 seconds drive early retention. Early swipe-aways are said to hurt reach, but this is not confirmed by YouTube. (https://www.opus.pro/blog/youtube-shorts-hook-formulas)
-- Ideal Shorts length is disputed, with many hits at 20-45 seconds. Loop endings that circle back to the start are advised. Average view time at or above video length is a good sign. (https://piktochart.com/blog/how-long-youtube-shorts/)
-- YouTube Shorts can now run up to 3 minutes. Our 35-45 second length is fine. (https://support.google.com/youtube/answer/15424877)
+- Check Viewed vs. Swiped Away and the retention graph. A drop in the first 2-3 seconds means the hook is the problem. Avoid hooks that overpromise. Benchmark numbers are rough. (https://vidiq.com/blog/post/viral-video-hooks-youtube-shorts/)
+- Hook formulas and 3-second holds: start fast, with no logo intro or slow lead-in. (https://www.opus.pro/blog/youtube-shorts-hook-formulas)
+- YouTube's July 2026 clarification: template-made, repetitive content can lose monetization, judged at channel level. Vary the stories. (https://techcrunch.com/2026/07/20/youtube-clarifies-policies-around-ai-slop-and-upsetting-videos/)
 
 Episodes with numbers: 0 (0 at least 2 days old).
