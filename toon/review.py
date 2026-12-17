@@ -374,14 +374,23 @@ def review_times(tl: dict) -> list[tuple[float, str]]:
     return dedup
 
 
-def review_frames(tl: dict, out_dir: Path) -> list[dict]:
+def review_frames(tl: dict, out_dir: Path, video: Path | None = None) -> list[dict]:
+    """Half-size frames at the review moments. With `video` (the 3D look, 2026-12-14) they are taken from that preview
+    video instead of being drawn again (a 3D frame takes Blender several seconds)."""
     if out_dir.exists():
         shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     frames = []
     import numpy as np
     for i, (t, label) in enumerate(review_times(tl)):
-        a = render_frame(tl, t, 0.5)
+        a = None
+        if video is not None:
+            from .package import video_frame
+            fr = video_frame(video, min(t, tl["duration"] - 0.05), 540, 960)
+            if fr is not None:
+                a = np.concatenate([fr[..., ::-1], np.full(fr.shape[:2] + (1,), 255, np.uint8)], axis=2)   # RGB -> BGRA
+        if a is None:
+            a = render_frame(tl, t, 0.5)
         g = a[::6, ::6, :3].astype(np.float32)
         name = f"f{i:02d}.jpg"
         save_png(a, out_dir / name, quality=88)

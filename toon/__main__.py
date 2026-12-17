@@ -7,6 +7,7 @@
   make <n> [script]   make episode n now, in this window (script: a JSON file; otherwise the writer makes one)
   pilot <script> <name>  a test episode kept apart in output/Pilots (never posted)
   cloud               one studio shift on GitHub Actions
+  farm-piece <job> <n> <folder>  (GitHub render farm, started by a shift) draw one piece of a 3D episode
   weekly [now]        join the week's Shorts into one long video for Joey to upload (the cloud does it on Sundays)
   sync                (this PC, when the cloud makes the episodes) fetch the cloud's memory and new episodes
   sheets              redraw the character and location sheets
@@ -98,6 +99,10 @@ def main(argv: list[str]) -> int:
         from . import sheets
         sheets.all_sheets()
         say("sheets drawn in", paths.SERIES)
+        return 0
+    if cmd == "farm-piece":                  # farm-piece <job.json> <piece> <folder>: one piece of a 3D render-farm job (GitHub)
+        from . import farm
+        farm.draw_piece(Path(argv[1]), int(argv[2]), Path(argv[3]))
         return 0
     if cmd == "cloud":                       # one shift on GitHub Actions (see toon/cloud.py and .github/workflows/studio.yml)
         from . import cloud

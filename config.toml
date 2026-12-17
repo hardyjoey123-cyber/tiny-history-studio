@@ -14,6 +14,14 @@ height = 1920
 fps = 30
 min_seconds = 20          # the story sets the length (was 28 until 2026-11-28); shorter than this is stretched
 max_seconds = 55          # hard limit. 55 since 2026-12-10 (all episodes short, 35-45 s); was 90 while most ran 61-72 s. Longer gets sent back as "shorter"
+style = "3d"              # 2026-12-14 Joey: "Yes, switch to 3D" -> blocky 3D people and places drawn by Blender
+                          # (toon/scene3d.py + toon3d/blocky.py); "2d" = the drawn look of before
+[video3d]
+samples = 16              # Blender EEVEE samples per frame on this PC (smoother edges and shadows with more)
+preview_samples = 4       # the half-size preview the review looks at
+render_scale = 1.0        # Blender draws at this share of the picture size (captions are always drawn sharp on top)
+walkers = 3               # people strolling in the background outdoors
+cloud = { samples = 4, preview_samples = 2 }   # GitHub has no graphics chip: 4 samples look almost the same, 3x faster
 
 [schedule]
 episodes_per_day = 2      # normal days: two new episodes (Buffer allows 2 YouTube posts a day; 3 was tried 2026-11-29)

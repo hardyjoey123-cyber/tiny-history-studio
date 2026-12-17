@@ -1,0 +1,4 @@
+numpy==2.5.4
+pillow==13.0.0
+skia-python==144.1
+soundfile==0.14.0

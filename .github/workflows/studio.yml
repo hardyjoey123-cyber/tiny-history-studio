@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       test_render:
-        description: "Test only: render the Wright brothers pilot (no AI calls, nothing posted)"
+        description: "Test only: make the 3D test story (pilots/weird-3d-test.json) with the render farm; nothing posted"
         type: boolean
         default: false
       numbers_only:
@@ -24,6 +24,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write          # 2026-12-14: the shift starts the 3D render farm (farm.yml) and collects its pieces
 
 jobs:
   shift:
@@ -41,6 +42,8 @@ jobs:
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       GH_TOKEN: ${{ github.token }}
+      TOON_FARM: github                                    # 3D shots are drawn by the render farm (toon/farm.py)
+      TOON_BLENDER: /home/runner/blender/blender           # the cover picture and checks are drawn here
     steps:
       - uses: actions/checkout@v4
 
@@ -60,6 +63,24 @@ jobs:
           sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libfontconfig1 > /dev/null   # libEGL: the drawing library (skia) needs it
           npm install -g @anthropic-ai/claude-code > /dev/null
           pip install -q -r requirements-cloud.txt
+
+      - name: Blender for the 3D look (kept between runs)
+        id: blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-5.3.1-linux-x64
+
+      - name: Download Blender if it is not cached
+        if: steps.blender.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -fsSL https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1
+
+      - name: Libraries Blender needs without a screen
+        run: |
+          sudo apt-get install -y -qq libglx-mesa0 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 libxi6 libxrender1 libsm6 \
+            libxxf86vm1 libxfixes3 libxkbcommon-x11-0 xvfb > /dev/null
 
       - name: Voice and speech-recognition models (kept between runs)
         uses: actions/cache@v4
@@ -103,9 +124,9 @@ jobs:
               print(f"::notice title=key check::{k} has {len(v)} characters" + (" - LOOKS WRONG (too short)" if len(v) < 5 else ""))
           EOF
 
-      - name: Test render (the Wright brothers pilot; nothing is posted)
+      - name: Test render (the 3D test story through the render farm; nothing is posted)
         if: ${{ inputs.test_render }}
-        run: python -m toon pilot pilots/wright-pilot-script.json cloud-test
+        run: python -m toon pilot pilots/weird-3d-test.json cloud-test
 
       - name: Keep the test video
         if: ${{ inputs.test_render }}

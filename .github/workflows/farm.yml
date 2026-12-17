@@ -1,0 +1,81 @@
+# Render farm for the 3D look (2026-12-14). Started by the studio shift (toon/farm.py), never by hand or by a schedule:
+# GitHub's free computers have no graphics chip, so a 3D episode is split into pieces and up to 16 computers draw one
+# piece each at the same time. The job (timeline + who draws what) waits on the branch "farm-jobs"; the drawn pieces go
+# back to the shift as artifacts. No keys are used here.
+name: farm
+run-name: farm ${{ inputs.job_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "the job file on the farm-jobs branch (set by the studio shift)"
+        required: true
+      sha:
+        description: "the commit whose code draws the pieces"
+        required: true
+      pieces:
+        description: "JSON list of piece numbers, e.g. [0,1,2]"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: true
+      max-parallel: 19
+      matrix:
+        piece: ${{ fromJSON(inputs.pieces) }}
+    env:
+      JOB_ID: ${{ inputs.job_id }}
+      PIECE: ${{ matrix.piece }}
+      TOON_BLENDER: /home/runner/blender/blender
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-farm.txt
+
+      - name: Blender (kept between runs)
+        id: blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-5.3.1-linux-x64
+
+      - name: Download Blender if it is not cached
+        if: steps.blender.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -fsSL https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1
+
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libglx-mesa0 libegl-mesa0 libgl1-mesa-dri libfontconfig1 \
+            libxkbcommon0 libxi6 libxrender1 libsm6 libxxf86vm1 libxfixes3 libxkbcommon-x11-0 xvfb > /dev/null
+          pip install -q -r requirements-farm.txt
+
+      - name: The job
+        run: |
+          [[ "$JOB_ID" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "bad job id"; exit 1; }
+          git fetch -q --depth 1 origin farm-jobs
+          git show "origin/farm-jobs:jobs/$JOB_ID.json" > "$RUNNER_TEMP/job.json"
+
+      - name: Draw this piece
+        run: python -m toon farm-piece "$RUNNER_TEMP/job.json" "$PIECE" parts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piece-${{ matrix.piece }}
+          path: parts
+          retention-days: 1

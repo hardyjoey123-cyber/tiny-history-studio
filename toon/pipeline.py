@@ -161,6 +161,9 @@ class Episode:
         fps = self.cfg["video"]["fps"]
         d = self.dir / "shots"
         d.mkdir(parents=True, exist_ok=True)
+        from . import scene3d
+        if scene3d.enabled(self.cfg):                           # 2026-12-14: the 3D look (Blender), own file names
+            return self.render_shots_3d(tl, d, kind, scale, step, label)
         jobs, files = [], []
         for i, sh in enumerate(tl["shots"]):
             f = d / f"{kind}_{i:02d}_{sh['hash']}.mp4"
@@ -195,6 +198,47 @@ class Episode:
                 except Exception as e:
                     raise EpisodeError(f"drawing a shot failed: {e}")
             paths.write_json(d / f"{kind}_stats.json", stats)
+        return files, stats
+
+    def render_shots_3d(self, tl: dict, d: Path, kind: str, scale: float, step: int, label: str) -> tuple[list[Path], dict]:
+        """3D shots, one at a time (Blender already uses the whole graphics chip / every core)."""
+        from . import scene3d
+        fps = self.cfg["video"]["fps"]
+        files, jobs = [], []
+        for i, sh in enumerate(tl["shots"]):
+            f = d / f"{kind}3d_{i:02d}_{sh['hash']}.mp4"
+            files.append(f)
+            if not f.exists():
+                jobs.append((i, f))
+        for f in d.glob(f"{kind}3d_*.mp4"):
+            if f not in files:
+                f.unlink(missing_ok=True)
+        stats = paths.read_json(d / f"{kind}3d_stats.json", {}) or {}
+        from . import farm
+        farm_jobs = [(i, f) for i, f in jobs if scene3d.is_3d_shot(tl["shots"][i])]
+        if farm_jobs and farm.enabled():                       # on GitHub: many computers draw at once (toon/farm.py)
+            try:
+                stats.update(farm.render(tl, farm_jobs, kind, scale, fps, step, kind == "prev",
+                                         progress=lambda pc, msg: self.progress(label, pc, msg),
+                                         log=lambda m: (self.log.info(m), print(m, flush=True))))
+            except Exception as e:
+                raise EpisodeError(f"the 3D render farm failed: {e}")
+            paths.write_json(d / f"{kind}3d_stats.json", stats)
+            jobs = [(i, f) for i, f in jobs if (i, f) not in farm_jobs]          # map and title cards: drawn here
+        frames = {i: b - a for i, (a, b) in enumerate(frame_ranges(tl, fps))}
+        total = sum(frames[i] for i, _ in jobs) or 1
+        done = 0
+        for i, f in jobs:
+            if self.should_stop():
+                raise Stopped()
+            try:
+                stats[tl["shots"][i]["hash"]] = scene3d.render_shot(str(self.dir / "timeline.json"), i, str(f), scale, fps, step,
+                                                                    preview=kind == "prev")
+            except Exception as e:
+                raise EpisodeError(f"drawing 3D shot {i + 1} failed: {e}")
+            done += frames[i]
+            self.progress(label, done / total * 100, f"3D shot {i + 1} of {len(tl['shots'])} drawn")
+            paths.write_json(d / f"{kind}3d_stats.json", stats)
         return files, stats
 
     def concat(self, files: list[Path], out: Path, audio_wav: Path | None, final: bool) -> None:
@@ -235,7 +279,7 @@ class Episode:
                 issues.append({"kind": "silence", "shot": None, "detail": f"the sound drops out from {a}s to {b}s", "fix": "none"})
         self.progress("review", 30, "drawing review frames")
         rdir = self.dir / "review"
-        frames = review.review_frames(tl, rdir)
+        frames = review.review_frames(tl, rdir, video=self.dir / "preview.mp4" if self.is_3d() else None)
         for f in frames:
             if f["std"] < 4 and "end card" not in f["label"]:
                 issues.append({"kind": "blank", "shot": f["label"].split()[0], "detail": f"frame at {f['t']}s looks blank", "fix": "none"})
@@ -461,7 +505,14 @@ class Episode:
             if n > score:
                 best, score = sh, n
         t = min(best["t1"] - 0.2, best["t0"] + (best["t1"] - best["t0"]) * 0.55)
+        if self.is_3d():
+            from . import scene3d
+            return scene3d.stills(tl, [t], 1.0, self.dir / "shots", overlays=False)[0]
         return render_frame(tl, t, 1.0, overlays=False)
+
+    def is_3d(self) -> bool:
+        from . import scene3d
+        return scene3d.enabled(self.cfg)
 
 
 def _as_completed(futs):

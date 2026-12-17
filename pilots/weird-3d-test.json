@@ -1,0 +1,110 @@
+{
+ "number": 900,
+ "title": "The Man Who Waves",
+ "yt_title": "My Neighbor Will Not Stop Waving",
+ "title_options": ["My Neighbor Will Not Stop Waving", "The Man Who Waves First", "I Ran From A Wave"],
+ "hook": "HE WILL NOT STOP WAVING",
+ "hook_line": "In this town, everybody waves back. Except Gus.",
+ "hooks": ["In this town, everybody waves back. Except Gus."],
+ "hook_reason": "a strange rule and one person who breaks it",
+ "question": "Why will Gus not stop waving?",
+ "premise": "A man named Gus waves at the narrator every morning. The narrator tries to escape the wave.",
+ "logline": "Some neighbors borrow sugar. Gus waves. Forever.",
+ "summary": "Gus waves at 6 a.m. every day; the narrator hides, then runs to the next town, where everybody waves.",
+ "music": "bouncy",
+ "hashtags": ["#weirdstories", "#storytime", "#animation"],
+ "facts": [],
+ "sources": [],
+ "reconstructed": ["the whole story is made up"],
+ "cast": {
+  "me": {"name": "the narrator", "skin": "tan", "hair": "curly", "hair_color": "black", "beard": "none", "hat": "none",
+         "outfit": "tunic", "color": "teal", "accent": "navy", "prop": "none", "size": "normal"},
+  "gus": {"name": "Gus, the neighbor", "skin": "light", "hair": "short", "hair_color": "brown", "beard": "mustache", "hat": "cap",
+          "outfit": "overalls", "color": "yellow", "accent": "blue", "prop": "none", "size": "normal"},
+  "nina": {"name": "a neighbor", "skin": "brown", "hair": "bun", "hair_color": "black", "beard": "none", "hat": "none",
+           "outfit": "dress", "color": "pink", "accent": "purple", "prop": "none", "size": "normal"},
+  "otto": {"name": "another neighbor", "skin": "medium", "hair": "bald", "hair_color": "grey", "beard": "beard", "hat": "none",
+           "outfit": "suit", "color": "grey", "accent": "red", "prop": "none", "size": "normal"}
+ },
+ "shots": [
+  {
+   "id": "street",
+   "does": "Wide street: two neighbors wave at each other; Gus stands still, deadpan, staring at the camera.",
+   "scene": {"type": "outdoor", "sky": "day", "far": "city_modern", "ground": "cobbles", "props": []},
+   "place": [
+    {"who": "nina", "x": 0.2, "facing": "right", "expr": "happy", "gesture": "wave"},
+    {"who": "gus", "x": 0.5, "facing": "left", "expr": "deadpan", "look": "camera"},
+    {"who": "otto", "x": 0.8, "facing": "left", "expr": "happy", "gesture": "wave"}
+   ],
+   "cam": {"on": "all", "zoom": 0.95},
+   "beats": [
+    {"type": "line", "who": "narrator", "text": "In this town, everybody waves back.", "tone": "hook",
+     "react": [{"who": "nina", "gesture": "wave", "at": 0.0}, {"who": "otto", "gesture": "wave", "at": 0.1}]},
+    {"type": "line", "who": "narrator", "text": "Except Gus.", "tone": "wry", "key": ["Gus"],
+     "cam": {"on": ["gus"], "zoom": 1.9, "frame": "face"},
+     "react": [{"who": "gus", "expr": "suspicious", "look": "camera", "at": 0.1}]}
+   ]
+  },
+  {
+   "id": "six-am",
+   "does": "Gus waves hard at the narrator, who yawns in his pajamas-colored tunic.",
+   "scene": {"type": "outdoor", "sky": "dawn", "far": "city_modern", "ground": "cobbles", "props": [{"kind": "lamp", "x": 0.85, "depth": "far"}]},
+   "place": [
+    {"who": "me", "x": 0.3, "facing": "right", "expr": "sleepy"},
+    {"who": "gus", "x": 0.72, "facing": "left", "expr": "excited", "gesture": "wave"}
+   ],
+   "cam": {"on": "all", "zoom": 1.3},
+   "beats": [
+    {"type": "line", "who": "narrator", "text": "Gus waves first. Every morning. Six a.m. exactly.", "caption": "Gus waves first. Every morning. 6 A.M. exactly.",
+     "key": ["6 A.M."], "tone": "quick",
+     "react": [{"who": "gus", "gesture": "wave", "at": 0.0}, {"who": "me", "gesture": "droop", "expr": "sleepy", "at": 0.2},
+               {"who": "me", "emote": "zzz", "at": 0.5}]}
+   ]
+  },
+  {
+   "id": "hide",
+   "does": "Inside: the narrator crouches behind the sofa, peeking, nervous.",
+   "scene": {"type": "indoor", "style": "room", "floor": "wood", "light": "day", "props": []},
+   "place": [{"who": "me", "x": 0.45, "facing": "right", "expr": "nervous", "gesture": "sneak"}],
+   "cam": {"on": ["me"], "zoom": 1.5},
+   "beats": [
+    {"type": "line", "who": "narrator", "text": "So one morning, I hid.", "tone": "tense",
+     "react": [{"who": "me", "do": "peek", "expr": "nervous", "at": 0.3}]},
+    {"type": "line", "who": "narrator", "text": "He waved at my house. For three hours.", "caption": "He waved at my house. For 3 hours.", "key": ["3 hours"],
+     "tone": "wry", "react": [{"who": "me", "expr": "scared", "gesture": "cover_eyes", "at": 0.4}]}
+   ]
+  },
+  {
+   "id": "run",
+   "does": "Park: the narrator runs from left to right, out of breath.",
+   "scene": {"type": "outdoor", "sky": "day", "far": "hills", "ground": "grass", "props": [{"kind": "tree", "x": 0.15, "depth": "far"}]},
+   "place": [{"who": "me", "x": 0.15, "facing": "right", "expr": "determined"}],
+   "cam": {"on": ["me"], "zoom": 1.2, "ease": "smooth"},
+   "beats": [
+    {"type": "action", "who": "me", "do": "run_to", "to": 0.85, "dur": 2.4, "wait": false},
+    {"type": "line", "who": "narrator", "text": "So today, I ran. Huss. Huss. Huss. Huss.", "tone": "excited", "stress": ["ran"],
+     "react": [{"who": "me", "expr": "strain", "at": 0.3}]}
+   ]
+  },
+  {
+   "id": "next-town",
+   "does": "A new town: the narrator arrives relieved; then everybody turns and waves at him; jaw drop.",
+   "scene": {"type": "outdoor", "sky": "day", "far": "city_old", "ground": "cobbles", "props": [{"kind": "stall", "x": 0.8, "depth": "far"}]},
+   "place": [
+    {"who": "me", "x": 0.5, "facing": "right", "expr": "relieved"},
+    {"who": "nina", "x": 0.15, "facing": "right", "expr": "neutral"},
+    {"who": "otto", "x": 0.85, "facing": "left", "expr": "neutral"}
+   ],
+   "cam": {"on": "all", "zoom": 1.0},
+   "beats": [
+    {"type": "line", "who": "narrator", "text": "I made it to the next town.", "tone": "calm",
+     "react": [{"who": "me", "gesture": "wipe_brow", "expr": "relieved", "at": 0.2}]},
+    {"type": "line", "who": "narrator", "text": "Everybody there was waving. At me.", "tone": "reveal", "stress": ["me"], "key": ["me"],
+     "react": [{"who": "nina", "gesture": "wave", "expr": "happy", "at": 0.1}, {"who": "otto", "gesture": "wave", "expr": "happy", "at": 0.15},
+               {"who": "me", "expr": "jaw_drop", "gesture": "gasp", "at": 0.55}],
+     "cam": {"on": ["me"], "zoom": 1.9, "frame": "face"}},
+    {"type": "pause", "dur": 1.0}
+   ]
+  }
+ ]
+}
