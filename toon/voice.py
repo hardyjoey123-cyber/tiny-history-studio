@@ -611,8 +611,9 @@ def _num_words(n: int) -> list[str]:
 
 
 # the narrator's running pants ("Huss. Huss. Huss.", Joey's trend voice, 2026-12-16): recognisers hear them as hus,
-# hush, us or hoss, so they are left out when a take is judged (no endless retakes over a breath)
-PANTS = {"huss", "hus", "hush", "hoss", "huh", "us", "hass"}
+# us or hoss, so they are left out when a take is judged (no endless retakes over a breath). "hush" is NOT one: a
+# take heard as "hush, hush" is a different word and gets another take (the shrimp test, 2026-12-16)
+PANTS = {"huss", "hus", "hoss", "huh", "us", "hass"}
 
 
 def _comparable(tokens: list[str]) -> list[str]:

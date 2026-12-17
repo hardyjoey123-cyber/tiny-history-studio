@@ -107,8 +107,10 @@ class Animals(unittest.TestCase):
 class Voices(unittest.TestCase):
     def test_pants_do_not_cause_retakes(self):
         from toon import voice
-        r = {"text": "So today, I ran. Huss. Huss. Huss.", "words": [(0, 1, w) for w in "so today i ran hush hus".split()]}
+        r = {"text": "So today, I ran. Huss. Huss. Huss.", "words": [(0, 1, w) for w in "so today i ran huss hus us".split()]}
         self.assertGreaterEqual(voice.take_score(r), voice.TAKE_MATCH)
+        r["words"] = [(0, 1, w) for w in "so today i ran hush hush hush".split()]
+        self.assertLess(voice.take_score(r), voice.TAKE_MATCH)
 
     def test_changing_the_voice_records_again(self):
         from toon import voice

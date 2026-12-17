@@ -763,6 +763,8 @@ views; textbook events 45-430).
 - **Now every episode is SHORT, 35-45 s:** `[writer] short_every = 1`, short = 65-85 narration words (the voice says about
   2.1 words a second: 75-115 words came out 41-52 s), `[video] max_seconds = 55` (longer is sent back as "shorter").
   Episodes already finished before this (Ep 42-49, long) still post first.
+  **2026-12-16:** voice 1 (Qwen) reads about 2.75 words a second (66 words = 24 s in the shrimp test), so a short is
+  95-115 words / 8-14 lines now (`writer.WORDS_FOR`).
 - **Coach numbers:** the cloud's watch-time fetch had silently written nothing since Dec 2 (the shift's log is not kept),
   and the PC copies the cloud's `feedback/` over its own, so the Coach only ever saw 7 old episodes. The workflow now
   has its own step "YouTube watch-time numbers" (`python -m toon analytics`) whose answer shows in the GitHub run log,
