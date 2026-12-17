@@ -2,7 +2,7 @@
 
 Runs in its OWN Python (.venv-tts: Chatterbox needs an older numpy than the studio), started by toon/voice.py:
     <.venv-tts python> toon/cb_worker.py job.json
-job.json = {"ref": "series/narrator-voice.wav", "seed": 7,
+job.json = {"ref": "series/narrator-voice.wav", "seed": 7, "model": "chatterbox" | "turbo",
             "items": [{"text": ..., "exaggeration": 0.5, "cfg": 0.5, "out": "path.wav"}, ...]}
 The model loads once per job; every item is written as a 24 kHz mono 16-bit wav. Prints one line per item.
 Imports nothing from the studio on purpose.
@@ -29,14 +29,23 @@ def main(job_path: str) -> int:
         except Exception:
             pass
     torch.set_num_threads(max(1, min(8, os.cpu_count() or 2)))
-    from chatterbox.tts import ChatterboxTTS
+    turbo = job.get("model") == "turbo"          # 2026-12-16: Chatterbox Turbo (acts [gasp], [laugh], [sigh] tags)
     t0 = time.time()
-    m = ChatterboxTTS.from_pretrained(device="cpu")
+    if turbo:
+        from chatterbox.tts_turbo import ChatterboxTurboTTS
+        m = ChatterboxTurboTTS.from_pretrained(device="cpu")
+        m.prepare_conditionals(job["ref"])
+    else:
+        from chatterbox.tts import ChatterboxTTS
+        m = ChatterboxTTS.from_pretrained(device="cpu")
     print(f"model ready {time.time() - t0:.0f}s", flush=True)
     for it in job["items"]:
         torch.manual_seed(int(it.get("seed", job.get("seed", 7))))
-        w = m.generate(it["text"], audio_prompt_path=job.get("ref"), exaggeration=float(it.get("exaggeration", 0.5)),
-                       cfg_weight=float(it.get("cfg", 0.5)))
+        if turbo:
+            w = m.generate(it["text"], temperature=0.8)
+        else:
+            w = m.generate(it["text"], audio_prompt_path=job.get("ref"), exaggeration=float(it.get("exaggeration", 0.5)),
+                           cfg_weight=float(it.get("cfg", 0.5)))
         x = w.squeeze(0).detach().cpu().numpy().astype(np.float32)
         if m.sr != 24000:
             import torchaudio

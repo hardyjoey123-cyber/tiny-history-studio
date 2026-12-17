@@ -60,7 +60,7 @@ jobs:
       - name: Tools (ffmpeg, the claude command)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libfontconfig1 > /dev/null   # libEGL: the drawing library (skia) needs it
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libfontconfig1 sox > /dev/null   # libEGL: the drawing library (skia) needs it
           npm install -g @anthropic-ai/claude-code > /dev/null
           pip install -q -r requirements-cloud.txt
 
@@ -105,6 +105,22 @@ jobs:
           fi
           .venv-tts/bin/python -c "import chatterbox; print('chatterbox ok')"
           echo "TOON_CB_PYTHON=$GITHUB_WORKSPACE/.venv-tts/bin/python" >> "$GITHUB_ENV"
+
+      - name: Voice 1's own Python (Qwen3-TTS, kept between runs; Joey's pick 2026-12-16)
+        uses: actions/cache@v4
+        with:
+          path: .venv-qwen
+          key: venv-qwen-${{ runner.os }}-py312-${{ hashFiles('requirements-qwen.txt') }}
+
+      - name: Install voice 1 if it is not cached (its 4 GB model downloads on first use)
+        run: |
+          if [ ! -x .venv-qwen/bin/python ]; then
+            python -m venv .venv-qwen
+            .venv-qwen/bin/pip install -q torch==2.15.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu
+            .venv-qwen/bin/pip install -q -r requirements-qwen.txt
+          fi
+          .venv-qwen/bin/python -c "import qwen_tts; print('qwen ok')"
+          echo "TOON_QWEN_PYTHON=$GITHUB_WORKSPACE/.venv-qwen/bin/python" >> "$GITHUB_ENV"
 
       - name: Download the voice model if it is not cached
         run: |

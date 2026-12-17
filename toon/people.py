@@ -38,6 +38,9 @@ OUTFITS = ["tunic", "robe", "coat", "dress", "uniform", "armor", "suit", "toga",
 PROPS = ["none", "bulb", "wrench", "sword", "flag", "scroll", "torch", "spear", "lantern", "quill", "telescope", "book", "bucket", "hammer", "shield",
          "map", "candle", "letter", "pickaxe", "cup", "cheese", "pointer"]
 SIZES = {"child": 0.74, "small": 0.88, "normal": 1.0, "tall": 1.08}
+# 2026-12-16 (Joey: "brain rot ideas"): a cast member can be a cartoon animal that stands and acts like a person.
+# Drawn only by the 3D look (toon3d/blocky.py SPECIES); the 2D look still draws a person.
+ANIMALS = ["cat", "dog", "goose", "duck", "frog", "shrimp", "pigeon", "hamster", "raccoon", "chicken", "cow", "shark"]
 # 2026-12-01 (second look upgrade): faces that are not all the same. Left out, each is picked from the person's id,
 # so the same person always looks the same and two people in a scene rarely match.
 AGES = ["young", "adult", "old"]
@@ -52,7 +55,7 @@ def validate_person(pid: str, p: dict) -> list[str]:
         return [f"cast {pid}: must be an object"]
     checks = [("skin", SKINS), ("hair", HAIRS), ("hair_color", HAIR_COLORS), ("beard", BEARDS), ("hat", HATS), ("outfit", OUTFITS),
               ("color", COLORS), ("accent", COLORS), ("prop", PROPS), ("size", SIZES), ("age", AGES), ("nose", NOSES),
-              ("face", FACES)]
+              ("face", FACES), ("animal", ANIMALS)]
     for k, allowed in checks:
         if k in p and p[k] not in allowed:
             errs.append(f"cast {pid}: {k} must be one of {sorted(allowed)}")

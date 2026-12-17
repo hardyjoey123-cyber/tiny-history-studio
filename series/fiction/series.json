@@ -1,6 +1,26 @@
 {
- "_about": "Recognisable series for WEIRD LITTLE STORIES (made-up weird stories, added 2026-12-14). Every episode still has to work on its own. The writer picks one of these ids for 'series' (or 'standalone' when none fits). ideas.json suggests one per idea.",
+ "_about": "Recognisable series for WEIRD LITTLE STORIES (made-up weird stories, added 2026-12-14). Every episode still has to work on its own. The writer picks one of these ids for 'series' (or 'standalone' when none fits). ideas.json suggests one per idea. 2026-12-16 brain-rot series added at the top (Joey: unique, funny, weird 'brain rot' ideas people click on).",
  "series": [
+  {
+   "id": "animal-jobs",
+   "name": "Animals With Jobs",
+   "for": "an animal with a human job or role (mayor, boss, landlord, driver, lifeguard) that is way too good or way too weird at it"
+  },
+  {
+   "id": "everybody-except",
+   "name": "Everybody Except Me",
+   "for": "trend-style first person: everybody in town has or does one normal thing, except me (or except one person), and it gets ridiculous"
+  },
+  {
+   "id": "glitch-world",
+   "name": "The World Glitched",
+   "for": "a rule of the world breaks: gravity takes days off, the sun oversleeps, sneezes change haircuts, someone moves at 10x speed"
+  },
+  {
+   "id": "too-far",
+   "name": "It Went Way Too Far",
+   "for": "a tiny silly thing (a rock video, a pet cloud, a queue) snowballs into something absurdly huge"
+  },
   {
    "id": "things-alive",
    "name": "Things That Shouldn't Move",

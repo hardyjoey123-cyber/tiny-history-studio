@@ -1,82 +1,258 @@
 [
- {"id": "line-to-nowhere", "event": "The Line That Led Nowhere", "place": "a busy town square", "series": "strange-town", "pull": "strange",
-  "angle": "a man stops to tie his shoe, someone queues behind him, then hundreds more, and nobody knows what the line is for; twist idea: when he stands up, the whole town is too proud to admit it and keeps queueing"},
- {"id": "early-shadow", "event": "The Shadow That Left Early", "place": "a small town street", "series": "time-wrong", "pull": "strange",
-  "angle": "Otis's shadow starts leaving the house five minutes before he does; he chases it to work every day; twist idea: it has been steering him away from trouble all along"},
- {"id": "rising-bread", "event": "The Bread That Wouldn't Stop Rising", "place": "a little bakery", "series": "things-alive", "pull": "strange",
-  "angle": "a baker's dough rises over the bowl, the counter, the roof, until the whole bakery floats; twist idea: the town follows it and it lands exactly where it is needed most"},
- {"id": "extra-door", "event": "The House That Grew a Door", "place": "an ordinary house", "series": "doors-nowhere", "pull": "strange",
-  "angle": "every morning Mabel finds one more door in her house; behind each one is a room she never built; twist idea: the last door opens onto her own front porch, from the outside"},
- {"id": "every-clock", "event": "The Town Where Every Clock Disagreed", "place": "a hill town with a clock tower", "series": "time-wrong", "pull": "strange",
-  "angle": "one morning every clock in town shows a different time and the mayor orders them all fixed; twist idea: the clocks were right, each person had been living on their own time"},
- {"id": "moving-scarecrow", "event": "The Scarecrow That Moved at Night", "place": "a farm", "series": "things-alive", "pull": "strange",
-  "angle": "each morning the farmer's scarecrow stands a little closer to the house; he moves it back, it comes closer; twist idea (funny): it was chasing off the crows that kept stealing his keys"},
- {"id": "thirteenth-floor", "event": "The Office With a Floor That Isn't There", "place": "a city office building", "series": "doors-nowhere", "pull": "strange",
-  "angle": "the elevator has a button for a floor the building does not have; Priya presses it; twist idea (funny): it is where every lost office pen, mug and stapler ends up"},
- {"id": "moon-letter", "event": "The Letter Addressed to the Moon", "place": "a post office, then the Moon", "series": "space-oddities", "pull": "strange",
-  "angle": "a postman gets a letter addressed only 'The Moon' and refuses to return it; he gets it there; twist idea: someone on the Moon has been waiting for it"},
- {"id": "luck-jar", "event": "The Man Who Borrowed Luck", "place": "a small town", "series": "wish-wrong", "pull": "strange",
-  "angle": "Gus borrows a jar of luck from his neighbour and everything goes right; then the jar is due back; twist idea: luck has to be paid back with interest"},
- {"id": "moving-painting", "event": "The Painting That Moved Every Night", "place": "a quiet museum", "series": "things-alive", "pull": "strange",
-  "angle": "the night guard notices the painted man is a little closer to the frame's edge each night; twist idea: he only wants to see the painting across the hall"},
- {"id": "late-mirror", "event": "The Mirror That Was One Second Late", "place": "a bathroom in an old house", "series": "time-wrong", "pull": "strange",
-  "angle": "Rosa's reflection copies her one second late; it gets later every day; twist idea: one morning it is one second early"},
- {"id": "windmill-wind", "event": "The Windmill That Made the Wind", "place": "a farm on the plains", "series": "things-alive", "pull": "strange",
-  "angle": "on a perfectly still day the windmill starts spinning and the town gets blown about; twist idea: it was never using the wind, it was making it"},
- {"id": "snoring-mountain", "event": "The Mountain That Snored", "place": "a village under a mountain", "series": "strange-town", "pull": "strange",
-  "angle": "every night the mountain snores and the village has learned to whisper; a visitor shouts; twist idea: the mountain wakes, yawns and asks them to keep it down"},
- {"id": "one-cloud", "event": "The Rain Cloud That Followed One Man", "place": "a sunny town", "series": "standalone", "pull": "strange",
-  "angle": "a tiny rain cloud follows Theo everywhere; everyone pities him, but his garden is the best in town; twist idea: one day it leaves him for someone who needs it more"},
- {"id": "bottle-ship", "event": "The Ship That Sailed Out of Its Bottle", "place": "a seaside house, then the sea", "series": "things-alive", "pull": "strange",
-  "angle": "a model ship in a bottle starts rocking, then sails out onto the floor and grows; twist idea: it has come back to take the old sailor on one last trip"},
- {"id": "home-car", "event": "The Car That Always Drove Home", "place": "a city, then a country road", "series": "things-alive", "pull": "strange",
-  "angle": "wherever Lena parks, her old car is back outside her grandma's empty house next morning; twist idea: it is trying to show her something she missed"},
- {"id": "shrunk-lab", "event": "The Scientist Who Shrank the Wrong Thing", "place": "a laboratory", "series": "wish-wrong", "pull": "strange",
-  "angle": "Dr. Ada builds a shrinking machine to make her coffee cup fit in her pocket; it shrinks everything except the cup; twist idea (funny)"},
- {"id": "space-knock", "event": "The Knock on the Spaceship Door", "place": "a spaceship far from Earth", "series": "space-oddities", "pull": "strange",
-  "angle": "an astronaut alone on her ship hears three knocks on the hatch from outside; twist idea: it is her own spacesuit she forgot to bring in, waving"},
- {"id": "moon-footprints", "event": "Footprints on the Moon That Weren't Theirs", "place": "the Moon", "series": "space-oddities", "pull": "strange",
-  "angle": "two astronauts find fresh footprints leading TO their lander; they follow them; twist idea: a stowaway, the mission's cleaner, who just wanted to see the Earth"},
- {"id": "book-writes-back", "event": "The Library Book That Wrote Back", "place": "a small library", "series": "standalone", "pull": "strange",
-  "angle": "a girl scribbles a question in a library book's margin and next day there is an answer in neat old handwriting; twist idea: the writer is the book"},
- {"id": "early-bell", "event": "The Bell That Rang Too Soon", "place": "a town with a bell tower", "series": "time-wrong", "pull": "strange",
-  "angle": "the town bell rings exactly one minute before anything big happens; the town learns to listen; twist idea: one day it rings and nothing happens... yet"},
- {"id": "endless-candle", "event": "The Birthday Candle That Wouldn't Go Out", "place": "a family kitchen", "series": "wish-wrong", "pull": "strange",
-  "angle": "Milo blows and blows but his candle keeps burning, so it stays his birthday, day after day; twist idea (funny): the family is sick of cake"},
- {"id": "tiny-door", "event": "The Tiny Door in the Old Tree", "place": "a forest path", "series": "doors-nowhere", "pull": "strange",
-  "angle": "a boy finds a tiny door in a tree and leaves a coin; next day there is a tiny key; twist idea: the key fits the door of his own house, and something small is inside"},
- {"id": "wrong-house", "event": "The Man Who Came Home to the Wrong House", "place": "a quiet street", "series": "doors-nowhere", "pull": "strange",
-  "angle": "every evening Walt's house is one street further away than in the morning; twist idea: the house is walking towards somewhere"},
- {"id": "lost-found", "event": "The Lost and Found That Found Too Much", "place": "a train station", "series": "wish-wrong", "pull": "strange",
-  "angle": "the station's lost-and-found box starts handing back things people lost years ago, then lost afternoons and lost friends; twist idea"},
- {"id": "statue-pose", "event": "The Statues That Played a Game", "place": "a city park", "series": "things-alive", "pull": "strange",
-  "angle": "two park statues are in a slightly different pose every morning; a gardener watches; twist idea (funny): they are playing the slowest game of tag in the world"},
- {"id": "sleepwalk-town", "event": "The Night the Whole Town Sleepwalked", "place": "a small town", "series": "strange-town", "pull": "strange",
-  "angle": "everyone wakes up in someone else's house; nobody remembers moving; twist idea: the town was quietly fixing what everyone was too shy to fix awake"},
- {"id": "canyon-echo", "event": "The Echo That Answered Back", "place": "a desert canyon", "series": "standalone", "pull": "strange",
-  "angle": "a hiker shouts 'hello' and the echo says 'finally'; twist idea"},
- {"id": "borrowing-fog", "event": "The Fog That Borrowed Things", "place": "a harbour town", "series": "strange-town", "pull": "strange",
-  "angle": "every time the fog rolls in, small things go missing; when it rolls out they are back, fixed; twist idea"},
- {"id": "master-key", "event": "The Key That Opened Every Door", "place": "a city", "series": "wish-wrong", "pull": "strange",
-  "angle": "Priya finds a key that opens every lock in town; she tries them all but one; twist idea: the one it won't open is her own front door"},
- {"id": "bridge-toll", "event": "The Bridge With the Strangest Toll", "place": "a bridge over a river", "series": "strange-town", "pull": "strange",
-  "angle": "the bridge keeper never asks for coins, only a secret, a laugh or a memory; twist idea"},
- {"id": "big-tent", "event": "The Tent That Was Bigger Inside", "place": "a campsite in the forest", "series": "doors-nowhere", "pull": "strange",
-  "angle": "a family's little tent has a hallway inside, then stairs, then a ballroom; twist idea"},
- {"id": "lighthouse-letters", "event": "The Lighthouse Keeper's Letters", "place": "a lighthouse on a rock", "series": "standalone", "pull": "strange",
-  "angle": "bottles wash up answering what the keeper said out loud the day before; twist idea"},
- {"id": "snowman-july", "event": "The Snowman That Never Melted", "place": "a town in summer", "series": "things-alive", "pull": "strange",
-  "angle": "a snowman is still standing in the middle of July while the town melts in the heat; twist idea"},
- {"id": "wishing-well", "event": "The Well That Granted Wishes Too Exactly", "place": "a village well", "series": "wish-wrong", "pull": "strange",
-  "angle": "the old well grants every wish word for word, so 'I wish it would rain money' ends very badly for the roofs; twist idea"},
- {"id": "train-no-stops", "event": "The Train That Wouldn't Stop", "place": "a commuter train", "series": "strange-town", "pull": "strange",
-  "angle": "the morning train rushes past every station while the passengers panic; twist idea"},
- {"id": "rocket-garden", "event": "The Rocket in the Back Garden", "place": "a back garden", "series": "space-oddities", "pull": "strange",
-  "angle": "a rocket lands in Mrs. Pell's vegetable patch and nobody comes out; twist idea"},
- {"id": "hat-chooses", "event": "The Hat That Picked Its Owner", "place": "a windy town", "series": "things-alive", "pull": "strange",
-  "angle": "a hat blows from head to head and whoever wears it gets one perfect day; twist idea"},
- {"id": "upside-down-day", "event": "The Day Everything Fell Up", "place": "a small town", "series": "strange-town", "pull": "strange",
-  "angle": "at noon everything that is dropped falls upwards; twist idea"},
- {"id": "second-sun", "event": "The Morning Two Suns Came Up", "place": "a farm", "series": "space-oddities", "pull": "strange",
-  "angle": "a farmer wakes up to two suns in the sky; one of them is slowly coming closer; twist idea"}
+ {
+  "id": "shrimp-mayor",
+  "event": "A Shrimp Ran For Mayor",
+  "place": "a small town square",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "first person: my pet shrimp Kevin runs for mayor as a joke and wins; he is weirdly great at it; twist: his first law bans Mondays and the whole town cheers"
+ },
+ {
+  "id": "goose-interview",
+  "event": "A Goose Took My Job Interview",
+  "place": "a city office",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "first person: I bring my goose to a job interview because nobody could watch him; the boss hires the goose; twist: the goose is now MY boss and makes me honk in meetings"
+ },
+ {
+  "id": "cat-house",
+  "event": "My Cat Bought A House",
+  "place": "a quiet street",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "first person: my cat outbids me at a house auction with money it found under the couch; twist: now I pay rent to my cat, in tuna"
+ },
+ {
+  "id": "fridge-podcast",
+  "event": "My Fridge Started A Podcast",
+  "place": "a kitchen at night",
+  "series": "things-alive",
+  "pull": "strange",
+  "angle": "first person: every night at 3 a.m. my fridge talks about the leftovers; it gets a million listeners; twist: the microwave starts a rival show and they beef live"
+ },
+ {
+  "id": "pizza-escape",
+  "event": "The Pizza Ran Away",
+  "place": "a town street",
+  "series": "things-alive",
+  "pull": "strange",
+  "angle": "first person: my pizza jumps out of the box and runs; I chase it across town (Huss. Huss. Huss.); twist: it was delivering itself to my neighbour, who tipped better"
+ },
+ {
+  "id": "everybody-dog",
+  "event": "Everybody Has A Dog Except Me",
+  "place": "a small town street",
+  "series": "everybody-except",
+  "pull": "strange",
+  "angle": "first person, trend-style hook: everybody on my street has a dog; I have a bird that barks; twist: the dogs got jealous and started meowing"
+ },
+ {
+  "id": "gravity-tuesday",
+  "event": "Gravity Takes Tuesdays Off",
+  "place": "a small town",
+  "series": "glitch-world",
+  "pull": "strange",
+  "angle": "every Tuesday everyone in town floats; people commute by kite and eat soup with straws; twist: I'm the only one who never floats, because I'm the one who unplugged gravity"
+ },
+ {
+  "id": "frog-landlord",
+  "event": "My Landlord Is A Frog",
+  "place": "an old apartment room",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "first person: my landlord is a frog who only takes rent in flies; I learn to catch flies; twist: he raises the rent to two flies"
+ },
+ {
+  "id": "pigeon-bank",
+  "event": "Pigeons Secretly Run The Bank",
+  "place": "a city street",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "a man notices every bank teller is a pigeon in a tiny tie; loans are paid in bread crumbs; twist: the bank manager is the biggest pigeon of all and he's bald"
+ },
+ {
+  "id": "grandma-speed",
+  "event": "Grandma Moves At 10x Speed",
+  "place": "a park",
+  "series": "glitch-world",
+  "pull": "strange",
+  "angle": "Grandma does everything ten times faster than anyone: knitting, walking, eating; she wins the town marathon before it starts; twist: she was only rushing to get to her nap"
+ },
+ {
+  "id": "statue-gym",
+  "event": "The Statue Does Push-ups At Night",
+  "place": "a town square at night",
+  "series": "things-alive",
+  "pull": "strange",
+  "angle": "the town statue gets more muscular every week; a guard stays up to watch; twist: it's training for the town bodybuilding contest, and it wins"
+ },
+ {
+  "id": "rock-influencer",
+  "event": "A Rock Got 2 Million Followers",
+  "place": "a park",
+  "series": "too-far",
+  "pull": "strange",
+  "angle": "first person: I post a video of a rock doing nothing; it goes viral; the rock gets sponsors and a manager; twist: the rock stopped answering my calls"
+ },
+ {
+  "id": "hamster-ceo",
+  "event": "My Hamster Became A CEO",
+  "place": "a city office",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "first person: my hamster runs a company from his wheel; the wheel powers the whole office building; twist: when he takes a day off, the whole city's lights go out"
+ },
+ {
+  "id": "raccoon-coworker",
+  "event": "My New Coworker Is Three Raccoons In A Suit",
+  "place": "a city office",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "first person: the new guy at work is suspiciously short, eats from the trash and wears a long coat; nobody says anything; twist: he gets promoted over me"
+ },
+ {
+  "id": "sneeze-haircut",
+  "event": "Every Time I Sneeze, Someone Gets A Haircut",
+  "place": "a town street",
+  "series": "glitch-world",
+  "pull": "strange",
+  "angle": "first person: whenever I sneeze, a random person in town gets a new haircut; allergy season is chaos; twist: the barber offers me a job"
+ },
+ {
+  "id": "duck-driver",
+  "event": "A Duck Passed His Driving Test",
+  "place": "a town street",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "a duck passes his driving test with a perfect score; he becomes the town bus driver; twist: every route ends at the pond"
+ },
+ {
+  "id": "vending-compliments",
+  "event": "The Vending Machine Gives Compliments",
+  "place": "an office hallway",
+  "series": "things-alive",
+  "pull": "strange",
+  "angle": "a vending machine compliments everyone but never gives the snack; people line up just for the compliments; twist: it's lonely and the snack was the bait"
+ },
+ {
+  "id": "sun-overslept",
+  "event": "The Sun Overslept",
+  "place": "a small town at dawn",
+  "series": "glitch-world",
+  "pull": "strange",
+  "angle": "one morning the sun just doesn't come up; the town tries alarm clocks, a rooster choir and a marching band; twist: a kid runs up the hill with a giant alarm clock (Huss. Huss.) and the sun wakes up grumpy"
+ },
+ {
+  "id": "cloud-pet",
+  "event": "I Adopted A Cloud",
+  "place": "a park",
+  "series": "too-far",
+  "pull": "strange",
+  "angle": "first person: a tiny cloud follows me home; it rains when I'm sad and makes rainbows when I'm happy; twist: it's a baby storm and its mom just showed up"
+ },
+ {
+  "id": "bed-commute",
+  "event": "My Bed Goes To Work Without Me",
+  "place": "a city office",
+  "series": "things-alive",
+  "pull": "strange",
+  "angle": "first person: one morning my bed walks to the office without me; my boss says it's the best worker they've ever had; twist: they fired me and kept the bed"
+ },
+ {
+  "id": "cat-moon",
+  "event": "My Cat Knocked The Moon Off The Sky",
+  "place": "a house at night",
+  "series": "space-oddities",
+  "pull": "strange",
+  "angle": "first person: cats knock things off shelves; mine knocked the Moon right out of the sky; nights are now very dark; twist: the cat is hiding it under the couch"
+ },
+ {
+  "id": "geese-toll",
+  "event": "The Geese Took Over The Park",
+  "place": "a park",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "first person: the geese now charge a toll to cross the park; one bread slice per person; I try to sprint past (Huss. Huss. Huss.); twist: they had a goose waiting at the other end too"
+ },
+ {
+  "id": "toaster-space",
+  "event": "My Toaster Launches Bread Into Space",
+  "place": "a kitchen",
+  "series": "space-oddities",
+  "pull": "strange",
+  "angle": "first person: my toaster shoots toast so high it reaches the Moon; astronauts call to say thanks for breakfast; twist: now they order every morning"
+ },
+ {
+  "id": "everybody-bald",
+  "event": "Everybody Woke Up Bald Except Gus",
+  "place": "a small town",
+  "series": "everybody-except",
+  "pull": "strange",
+  "angle": "trend-style hook: one morning the whole town wakes up bald; except Gus; Gus has ALL the hair now; twist: Gus opens a hair rental shop"
+ },
+ {
+  "id": "shark-pool",
+  "event": "There Is A Shark In The Kiddie Pool",
+  "place": "a beach",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "a tiny shark lives in the kiddie pool and takes it very seriously; the lifeguard is scared of it; twist: the shark IS the new lifeguard and has a whistle"
+ },
+ {
+  "id": "cow-moon",
+  "event": "The Cow That Actually Jumped Over The Moon",
+  "place": "a farm",
+  "series": "space-oddities",
+  "pull": "strange",
+  "angle": "a farmer's cow keeps practising jumps every night; the farmer laughs; twist: one night she clears the Moon and lands on it, and now she won't come home"
+ },
+ {
+  "id": "chicken-alarm",
+  "event": "Our Chicken Screams At 3 A.M.",
+  "place": "a farm",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "first person: our chicken screams at 3 a.m. every night; we try everything; twist: she's on a different time zone and she's been running a farm on the other side of the world"
+ },
+ {
+  "id": "everybody-tall",
+  "event": "Everybody In This Town Is 10 Feet Tall Except Me",
+  "place": "a small town",
+  "series": "everybody-except",
+  "pull": "strange",
+  "angle": "first person, trend-style hook: everyone in my town is ten feet tall; I need a ladder for everything; I move to the next town; twist: there, I'm the tall one"
+ },
+ {
+  "id": "escalator-sideways",
+  "event": "The Escalator Only Goes Sideways",
+  "place": "a shopping mall",
+  "series": "glitch-world",
+  "pull": "strange",
+  "angle": "a mall escalator that only moves sideways; shoppers end up in the wrong store; twist: one rider finds a secret store at the end that sells only left shoes"
+ },
+ {
+  "id": "bread-gym",
+  "event": "The Bread That Goes To The Gym",
+  "place": "a bakery",
+  "series": "things-alive",
+  "pull": "strange",
+  "angle": "a loaf of bread sneaks out every night to lift weights; the baker finds it buff; twist: it becomes a baguette and wins a strongman contest"
+ },
+ {
+  "id": "frog-singer",
+  "event": "A Frog Won The Talent Show",
+  "place": "a town hall stage",
+  "series": "animal-jobs",
+  "pull": "strange",
+  "angle": "a frog enters the town talent show; everyone laughs; it sings one perfect note and the windows shatter; twist: it signs a record deal and the judges become its backup dancers"
+ },
+ {
+  "id": "moon-wifi",
+  "event": "There Is Wi-Fi On The Moon But No Password",
+  "place": "the Moon",
+  "series": "space-oddities",
+  "pull": "strange",
+  "angle": "an astronaut finds a Wi-Fi signal on the Moon; she tries every password; twist: a frog in a space helmet runs the router and the password is 'ribbit'"
+ }
 ]

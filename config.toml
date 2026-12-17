@@ -105,5 +105,15 @@ models_dir = "../videos/tts-models"   # Kokoro voice model (already on this comp
 # "chatterbox" (Joey's choice, 2026-11-29) = the storyteller delivery read by Chatterbox copying the channel's voice
 # (series/narrator-voice.wav): more human. Needs .venv-tts; falls back to "storyteller" by itself if it fails.
 engine = "chatterbox"
-blend = { am_michael = 0.5, am_puck = 0.5 }   # Kokoro voices mixed into one narrator; am_michael alone = the old timbre
-speed = 1.0
+# 2026-12-16 Joey picked voice "A - fast storyteller" from 3 reads in the style of the "huss huss huss" story trend
+# (pilots/voice_huss_test.py, output/Pilots/voice-huss-test): Chatterbox copying a young Kokoro Puck voice
+# (series/narrator-voice-fast.wav, our own voice, not the trend creator's), read fast. Old narrator: blend
+# { am_michael = 0.5, am_puck = 0.5 }, speed 1.0, reference "series/narrator-voice.wav".
+# Later the same day Joey said every voice sounded "way too AI", heard 5 free voices (output/Pilots/voice-free-test)
+# and said "do voice 1": a voice Qwen3-TTS DESIGNED from a written description (copies nobody). Its 11 s sample is
+# series/voices/qwen-narrator.wav (+ .txt, its words); Qwen's Base model reads every line in exactly that voice.
+model = "qwen"            # chatterbox | turbo | pocket | qwen (toon/voice.py CB_MODELS)
+qwen_clone = "series/voices/qwen-narrator.wav"
+reference = "series/narrator-voice-fast.wav"   # used only by model chatterbox / turbo
+blend = { am_puck = 1.0 }  # Kokoro voice used when the narrator program is not available
+speed = 1.35               # Joey heard voice 1 at 1.35x

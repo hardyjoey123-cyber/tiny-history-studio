@@ -34,12 +34,47 @@ history"; name "Weird Little Stories" (his pick b), YouTube channel name left as
   `"story": "brand"`, name added by `toon3d/brand_text.py`).
 - **No show name in the videos** (Joey 2026-12-14: "Hide it in the videos"): `[show] logo = false`, so `draw_logo`
   draws nothing (opening, ending, cover). RENDER_VERSION 27. The name stays on the channel, in hashtags and file names.
-- **3D blocky look, test only** (Joey 2026-12-14: "a 3D animation style like Roblox"; picked "Blender 3D, automatic").
-  Blender 5.3 is installed on the PC. `toon3d/blocky.py` builds our own blocky people + a colourful town inside Blender
-  (not Roblox's characters or name); `toon3d/faces.py` draws the faces; `toon3d/test_clip.py <folder> [--keep-voice]`
-  records the narrator, renders and adds captions. Test: `output/Pilots/3d-test/line-test-3d.mp4` (14 s, ~25 min to
-  render on the PC). The studio still makes 2D episodes until Joey approves the look; switching means teaching the
-  writer a 3D scene format and installing Blender in the cloud workflow.
+- **3D look, switched on** (Joey 2026-12-14: "a 3D animation style like Roblox" -> "Blender 3D, automatic" -> "Yes,
+  switch to 3D"; then "the background needs to be better... smooth out the characters... more stuff in the background").
+  `[video] style = "3d"` (`"2d"` = the old drawn look). The writer, timeline, voice, captions and review are unchanged:
+  `toon/scene3d.py` samples the 2D timeline every frame (position, facing, walk, gesture, face, held thing, camera) and
+  sends Blender a plan; `toon3d/blocky.py` (shot mode) builds the place + our own rounded blocky people (no Roblox
+  assets or names) and draws the frames; Skia then draws the same 2D layers on top (hook, labels, captions, guess
+  badges, emotes, effects, ending). Map/title/atlas shots stay 2D. The 3D camera is placed so the stage line shows what
+  the 2D camera showed, so the framing rules still work. Places: town (shops, cars, benches, fountain or stall,
+  walkers, skyline, hills, clouds), countryside/forest/mountains, beach, desert, moon; 14 room styles (room, office,
+  lab, bakery, workshop, cabin, cell, palace, hall, church, spacecraft...). Unknown props become crates. 18 faces
+  (`toon3d/faces.py`, every writer expression maps to one). Settings: `[video3d]` (samples 16 on the PC, 4 in the cloud).
+  Speed: PC (Intel Arc) ~1-3 s a frame; GitHub (no graphics chip) 10-13 s a frame at 4 samples, so the cloud uses the
+  **render farm**: `toon/farm.py` + `.github/workflows/farm.yml` split each preview/final into up to 16 equal pieces
+  drawn at once on free GitHub computers (public repo), joined back into the shot files. The job file travels on the
+  branch `farm-jobs`; the shift needs `actions: write`. Speed tests: `.github/workflows/bench3d.yml` (by hand only).
+  Test story: `pilots/weird-3d-test.json` (`python -m toon pilot pilots/weird-3d-test.json <name>`; the cloud's
+  "test_render" input makes it through the farm). Tests: `tests/test_3d.py`. Old 3D test clip: `toon3d/test_clip.py`.
+
+### Brain rot, animals and free human voices (2026-12-16)
+
+Joey, after the first 3D look: "too bulky", "the voice sounds way too AI", "find unique, funny, weird ideas... brain
+rot ideas... things people are gonna click on". He chose the FREE path ("Try newer free voices", "Keep our own 3D,
+sharper", "Keep 35-45 seconds"); he asked about Higgsfield, but his account is free with 0 credits and real AI video
+there would cost several hundred dollars a month at 2 Shorts a day (see the chat of 2026-12-16).
+
+- **Ideas:** `series/fiction/bible.md` is now BRAIN ROT: one absurd, clickable premise (animals with jobs,
+  everybody-except-me, things alive, world glitches, way too far), fast escalation, a punchline twist; trend-style
+  first-person narrator ("In this town, everybody... Except me."), "Huss. Huss. Huss." pants at most once. 32 new
+  ideas in `series/fiction/ideas.json` (the old campfire ones are kept in `ideas-campfire.json`), 4 new series.
+- **Animals:** a cast entry may have `"animal"`: cat, dog, goose, duck, frog, shrimp, pigeon, hamster, raccoon, chicken,
+  cow, shark (`people.ANIMALS` = `blocky.SPECIES`). They stand and act like people, wear hats and outfits ("tunic" =
+  nothing), use the same faces. 3D only. People are slimmer (`blocky.TW, TD`). RENDER_VERSION 28.
+- **Voices:** `[voice] model` picks the program, each in its own Python, all driven like Chatterbox
+  (`voice.cb_batch` -> a worker writing 24 kHz wavs): `chatterbox` (`.venv-tts`, copies `[voice] reference`), `turbo`
+  (Chatterbox Turbo, same Python, copies the reference, acts [gasp]/[laugh]/[sigh]), `pocket` (Kyutai Pocket TTS,
+  `.venv-pocket`, `[voice] pocket_voice`), `qwen` (Qwen3-TTS, `.venv-qwen`, `[voice] qwen_speaker` or a new voice from
+  `[voice] qwen_design`). Only voices free for commercial use: Kyutai's voice donations + Voice-Zero (CC0), VCTK
+  (CC-BY); never the EARS or Expresso voices (non-commercial). "Huss" pants are left out of the take check
+  (`voice.PANTS`). Samples Joey listened to: `output/Pilots/voice-free-test/` (made by `pilots/voice_free_*.py`).
+  The cloud only has `.venv-tts` so far: picking `pocket` or `qwen` means adding that Python to `studio.yml`.
+- **Test video:** `python -m toon pilot pilots/brainrot-shrimp-mayor.json <name>` (Kevin the shrimp becomes mayor).
 
 ### Codex connection (added 2026-11-28)
 

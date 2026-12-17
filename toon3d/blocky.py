@@ -210,6 +210,9 @@ def face_mat(expr: str):
     return FACE_MATS[expr]
 
 
+TW, TD = 1.8, 0.92          # a person's torso width and depth (2.0 x 1.0 until 2026-12-16)
+
+
 class Person:
     """A blocky person about 5.2 units tall. Front = -Y before turning. Joints: waist (bend), neck, shoulders, hips."""
 
@@ -220,8 +223,8 @@ class Person:
         self.root.rotation_euler.z = math.radians(facing)
         self.pelvis = empty(name + "_pelvis", (0, 0, 2.0), self.root)
         self.waist = empty(name + "_waist", (0, 0, 0), self.pelvis)
-        box(name + "_torso", (2, 1, 2), (0, 0, 1), shirt, self.waist, 0.3, soft=True)
-        box(name + "_belt", (2.0, 1.02, 0.26), (0, 0, 0.13), pants, self.waist, 0.12, soft=True)
+        box(name + "_torso", (TW, TD, 2), (0, 0, 1), shirt, self.waist, 0.3, soft=True)          # slimmer since 2026-12-16
+        box(name + "_belt", (TW, TD + 0.02, 0.26), (0, 0, 0.13), pants, self.waist, 0.12, soft=True)
         self.neck = empty(name + "_neck", (0, 0, 2.0), self.waist)
         box(name + "_neckpiece", (0.62, 0.6, 0.3), (0, 0, 0.1), skin, self.neck, 0.12, soft=True)
         box(name + "_head", (1.32, 1.22, 1.22), (0, 0, 0.68), skin, self.neck, 0.42, soft=True)
@@ -250,13 +253,13 @@ class Person:
             box(name + "_capbrim", (1.2, 0.62, 0.12), (0, -0.8, 1.2), "#DC2626", self.neck, 0.05, soft=True)
         self.arms, self.legs = [], []
         for side in (-1, 1):
-            sh = empty(f"{name}_shoulder{side}", (1.5 * side, 0, 1.9), self.waist)
-            box(f"{name}_arm{side}", (0.94, 0.94, 1.55), (0, 0, -0.72), shirt, sh, 0.32, soft=True)
-            box(f"{name}_hand{side}", (0.86, 0.86, 0.52), (0, 0, -1.72), skin, sh, 0.3, soft=True)
+            sh = empty(f"{name}_shoulder{side}", ((TW / 2 + 0.42) * side, 0, 1.9), self.waist)
+            box(f"{name}_arm{side}", (0.8, 0.8, 1.55), (0, 0, -0.72), shirt, sh, 0.3, soft=True)
+            box(f"{name}_hand{side}", (0.74, 0.74, 0.5), (0, 0, -1.72), skin, sh, 0.28, soft=True)
             self.arms.append(sh)
-            hp = empty(f"{name}_hip{side}", (0.5 * side, 0, 0), self.pelvis)
-            box(f"{name}_leg{side}", (0.96, 0.96, 1.75), (0, 0, -0.86), pants, hp, 0.3, soft=True)
-            box(f"{name}_shoe{side}", (0.98, 1.16, 0.36), (0, -0.08, -1.82), shoes, hp, 0.16, soft=True)
+            hp = empty(f"{name}_hip{side}", (0.45 * side, 0, 0), self.pelvis)
+            box(f"{name}_leg{side}", (0.84, 0.84, 1.75), (0, 0, -0.86), pants, hp, 0.28, soft=True)
+            box(f"{name}_shoe{side}", (0.88, 1.08, 0.36), (0, -0.08, -1.82), shoes, hp, 0.16, soft=True)
             self.legs.append(hp)
         self.expr = None
         self.set_face("neutral", 1)
@@ -1457,65 +1460,232 @@ class Toon(Person):
             box(name + "_stache", (0.62, 0.16, 0.16), (0, -0.66, 0.5), hair, neck, 0.06, soft=True)
         elif b == "goatee":
             box(name + "_goatee", (0.4, 0.25, 0.4), (0, -0.62, 0.18), hair, neck, 0.1, soft=True)
-        hat = look.get("hat", "none")
-        H = 1.32
-        if hat in ("cap", "kepi"):
-            box(name + "_cap", (1.44, 1.34, 0.44), (0, 0.02, H + 0.06), acc, neck, 0.18, soft=True)
-            box(name + "_capbrim", (1.2, 0.62, 0.12), (0, -0.8, H - 0.12), acc, neck, 0.05, soft=True)
-        elif hat in ("tophat", "bobby"):
-            box(name + "_hatbrim", (1.9, 1.8, 0.14), (0, 0, H + 0.0), "#111827", neck, 0.06, soft=True)
-            box(name + "_hattop", (1.3, 1.25, 1.5 if hat == "tophat" else 1.1), (0, 0, H + 0.8), "#111827" if hat == "tophat" else "#1E3A8A", neck, 0.2 if hat == "tophat" else 0.5, soft=True)
-        elif hat in ("wide", "cowboy"):
-            box(name + "_hatbrim", (2.6, 2.4, 0.14), (0, 0, H + 0.0), acc if hat == "wide" else "#92400E", neck, 0.07, soft=True)
-            box(name + "_hattop", (1.4, 1.3, 0.75), (0, 0, H + 0.4), acc if hat == "wide" else "#92400E", neck, 0.3, soft=True)
-        elif hat == "crown":
-            box(name + "_crown", (1.46, 1.36, 0.45), (0, 0, H + 0.18), "#FACC15", neck, 0.06, mat=glow("#FACC15", 0.4))
-            for k in range(4):
-                box(f"{name}_point{k}", (0.25, 0.25, 0.35), (-0.55 + k * 0.37, -0.6, H + 0.55), "#FACC15", neck, 0.05)
-        elif hat in ("hardhat", "helmet", "roman", "space"):
-            c = {"hardhat": "#FACC15", "helmet": "#6B7280", "roman": "#A16207", "space": "#E5E7EB"}[hat]
-            box(name + "_helmet", (1.5, 1.42, 0.7), (0, 0.02, H + 0.12), c, neck, 0.34, soft=True)
-            if hat == "roman":
-                box(name + "_crest", (0.25, 1.4, 0.5), (0, 0, H + 0.6), "#DC2626", neck, 0.1, soft=True)
-        elif hat in ("baker", "nightcap", "fez", "turban", "headscarf", "hood", "bonnet", "laurel", "pharaoh", "tricorn", "bicorne"):
-            c = {"baker": "#FFFFFF", "nightcap": acc, "fez": "#B91C1C", "turban": "#F8FAFC", "headscarf": acc, "hood": acc,
-                 "bonnet": acc, "laurel": "#4D9A3A", "pharaoh": "#2563EB", "tricorn": "#111827", "bicorne": "#111827"}[hat]
-            hgt = {"baker": 1.1, "nightcap": 0.9, "fez": 0.6}.get(hat, 0.45)
-            box(name + "_hat", (1.46, 1.36, hgt), (0, 0.02, H + hgt / 2 - 0.05), c, neck, 0.25, soft=True)
-            if hat in ("hood", "headscarf", "pharaoh"):
-                box(name + "_hatback", (1.5, 0.5, 1.3), (0, 0.45, 0.7), c, neck, 0.2, soft=True)
-        out = look.get("outfit", "tunic")
-        if out in ("dress", "robe", "nightgown", "toga"):
-            box(name + "_skirt", (2.2, 1.3, 1.6 if out == "dress" else 2.0), (0, 0, -0.75 if out == "dress" else -0.95), look["shirt"], waist, 0.35, soft=True)
-        elif out == "coat":
-            box(name + "_coattail", (2.06, 1.06, 0.9), (0, 0, -0.3), look["shirt"], waist, 0.25, soft=True)
-        elif out == "suit":
-            box(name + "_shirtfront", (0.5, 0.06, 0.55), (0, -0.5, 1.68), "#F8FAFC", waist, 0.04)
-            box(name + "_tie", (0.2, 0.1, 0.85), (0, -0.53, 1.45), acc, waist, 0.05, soft=True)
-        elif out == "apron":
-            box(name + "_apron", (1.4, 0.1, 1.9), (0, -0.53, 0.65), "#F8FAFC", waist, 0.08)
-        elif out == "overalls":
-            box(name + "_bib", (1.2, 0.1, 0.9), (0, -0.53, 0.5), look["pants"], waist, 0.08)
-            for sx in (-0.5, 0.5):
-                box(f"{name}_strap{sx}", (0.22, 0.1, 1.2), (sx, -0.53, 1.3), look["pants"], waist, 0.04)
-        elif out in ("uniform", "armor"):
-            box(name + "_belt2", (2.04, 1.06, 0.3), (0, 0, 0.4), "#111827", waist, 0.06)
-            for k in range(3):
-                box(f"{name}_button{k}", (0.16, 0.08, 0.16), (0, -0.53, 0.8 + k * 0.4), "#FACC15", waist, 0.04)
+        put_hat(name, look.get("hat", "none"), acc, neck, 1.32)
+        put_outfit(name, look.get("outfit", "tunic"), look, waist, TW, TD, 2.0)
         # things in the hands: one copy per hand, shown by the frame handler
         self.held = {}
         for item in look.get("items") or []:
             for side_i, sh in enumerate(self.arms):
-                ob = held_item(f"{name}_{item}_{side_i}", item, sh)
+                ob = held_item(f"{name}_{item}_{side_i}", item, sh, getattr(self, "reach", 1.9))
                 ob.hide_render = True
                 for ch in ob.children_recursive:
                     ch.hide_render = True
                 self.held[(item, side_i)] = ob
 
 
-def held_item(name, kind, shoulder):
-    """A small thing in a hand (hand centre is 1.72 below the shoulder)."""
-    root = empty(name, (0, -0.15, -1.9), shoulder)
+def put_hat(name, hat, acc, neck, H, kx=1.0, ky=1.0):
+    """A hat on any head. H = top of the head above the neck pivot; kx, ky = head width/depth over a person's."""
+    if hat in ("cap", "kepi"):
+        box(name + "_cap", (1.44 * kx, 1.34 * ky, 0.44), (0, 0.02, H + 0.06), acc, neck, 0.18, soft=True)
+        box(name + "_capbrim", (1.2 * kx, 0.62, 0.12), (0, -0.8 * ky, H - 0.12), acc, neck, 0.05, soft=True)
+    elif hat in ("tophat", "bobby"):
+        box(name + "_hatbrim", (1.9 * kx, 1.8 * ky, 0.14), (0, 0, H + 0.0), "#111827", neck, 0.06, soft=True)
+        box(name + "_hattop", (1.3 * kx, 1.25 * ky, 1.5 if hat == "tophat" else 1.1), (0, 0, H + 0.8),
+            "#111827" if hat == "tophat" else "#1E3A8A", neck, 0.2 if hat == "tophat" else 0.5, soft=True)
+    elif hat in ("wide", "cowboy"):
+        c = acc if hat == "wide" else "#92400E"
+        box(name + "_hatbrim", (2.6 * kx, 2.4 * ky, 0.14), (0, 0, H + 0.0), c, neck, 0.07, soft=True)
+        box(name + "_hattop", (1.4 * kx, 1.3 * ky, 0.75), (0, 0, H + 0.4), c, neck, 0.3, soft=True)
+    elif hat == "crown":
+        box(name + "_crown", (1.46 * kx, 1.36 * ky, 0.45), (0, 0, H + 0.18), "#FACC15", neck, 0.06, mat=glow("#FACC15", 0.4))
+        for k in range(4):
+            box(f"{name}_point{k}", (0.25, 0.25, 0.35), ((-0.55 + k * 0.37) * kx, -0.6 * ky, H + 0.55), "#FACC15", neck, 0.05)
+    elif hat in ("hardhat", "helmet", "roman", "space"):
+        c = {"hardhat": "#FACC15", "helmet": "#6B7280", "roman": "#A16207", "space": "#E5E7EB"}[hat]
+        box(name + "_helmet", (1.5 * kx, 1.42 * ky, 0.7), (0, 0.02, H + 0.12), c, neck, 0.34, soft=True)
+        if hat == "roman":
+            box(name + "_crest", (0.25, 1.4 * ky, 0.5), (0, 0, H + 0.6), "#DC2626", neck, 0.1, soft=True)
+    elif hat in ("baker", "nightcap", "fez", "turban", "headscarf", "hood", "bonnet", "laurel", "pharaoh", "tricorn", "bicorne"):
+        c = {"baker": "#FFFFFF", "nightcap": acc, "fez": "#B91C1C", "turban": "#F8FAFC", "headscarf": acc, "hood": acc,
+             "bonnet": acc, "laurel": "#4D9A3A", "pharaoh": "#2563EB", "tricorn": "#111827", "bicorne": "#111827"}[hat]
+        hgt = {"baker": 1.1, "nightcap": 0.9, "fez": 0.6}.get(hat, 0.45)
+        box(name + "_hat", (1.46 * kx, 1.36 * ky, hgt), (0, 0.02, H + hgt / 2 - 0.05), c, neck, 0.25, soft=True)
+        if hat in ("hood", "headscarf", "pharaoh"):
+            box(name + "_hatback", (1.5 * kx, 0.5, 1.3), (0, 0.45 * ky, H - 0.62), c, neck, 0.2, soft=True)
+
+
+def put_outfit(name, out, look, waist, tw, td, th):
+    """Clothes on any torso (tw x td x th, standing on the waist pivot)."""
+    fy = -td / 2 - 0.03
+    if out in ("dress", "robe", "nightgown", "toga"):
+        box(name + "_skirt", (tw * 1.1, td * 1.3, 1.6 if out == "dress" else 2.0), (0, 0, -0.75 if out == "dress" else -0.95),
+            look["shirt"], waist, 0.35, soft=True)
+    elif out == "coat":
+        box(name + "_coattail", (tw + 0.06, td + 0.06, 0.9), (0, 0, -0.3), look["shirt"], waist, 0.25, soft=True)
+    elif out == "suit":
+        box(name + "_shirtfront", (tw * 0.25, 0.06, th * 0.275), (0, fy + 0.03, th * 0.84), "#F8FAFC", waist, 0.04)
+        box(name + "_tie", (0.2, 0.1, th * 0.425), (0, fy, th * 0.725), look["accent"], waist, 0.05, soft=True)
+    elif out == "apron":
+        box(name + "_apron", (tw * 0.7, 0.1, th * 0.95), (0, fy, th * 0.325), "#F8FAFC", waist, 0.08)
+    elif out == "overalls":
+        box(name + "_bib", (tw * 0.6, 0.1, th * 0.45), (0, fy, th * 0.25), look["pants"], waist, 0.08)
+        for sx in (-0.25, 0.25):
+            box(f"{name}_strap{sx}", (0.22, 0.1, th * 0.6), (sx * tw, fy, th * 0.65), look["pants"], waist, 0.04)
+    elif out in ("uniform", "armor"):
+        box(name + "_belt2", (tw + 0.04, td + 0.06, 0.3), (0, 0, th * 0.2), "#111827", waist, 0.06)
+        for k in range(3):
+            box(f"{name}_button{k}", (0.16, 0.08, 0.16), (0, fy, th * (0.4 + 0.2 * k)), "#FACC15", waist, 0.04)
+
+
+# ------------------------------------------------------------------ animals (2026-12-16, Joey: "brain rot ideas")
+# Cartoon animals that stand and act like people (a shrimp mayor, a goose boss). Same joints as a person, so the shot
+# handler moves them the same way. Our own blocky designs, not any game's or meme's characters.
+SPECIES = {
+    "cat": dict(body="#F59E0B", belly="#FDE7C4", paw="#FDE7C4", feet="#FDE7C4", hip=1.3, torso=(1.6, 1.1, 1.6),
+                head=(1.5, 1.25, 1.25), arm=(0.6, 1.25), leg=0.64, foot=(0.7, 0.85, 0.26)),
+    "dog": dict(body="#B7793E", belly="#F1D6B0", paw="#F1D6B0", feet="#F1D6B0", hip=1.35, torso=(1.65, 1.15, 1.65),
+                head=(1.45, 1.3, 1.25), arm=(0.62, 1.3), leg=0.66, foot=(0.72, 0.9, 0.26)),
+    "goose": dict(body="#F8FAFC", belly="#F8FAFC", wings=True, wing_c="#E5E7EB", leg_c="#F97316", feet="#F97316", hip=1.4,
+                  torso=(1.75, 1.6, 1.7), neck=1.0, neck_w=0.55, head=(0.98, 1.0, 0.95), arm=(0.6, 1.4), leg=0.28,
+                  foot=(0.9, 1.15, 0.16), beak="#F97316"),
+    "duck": dict(body="#FDE047", belly="#FEF08A", wings=True, wing_c="#FACC15", leg_c="#F97316", feet="#F97316", hip=1.2,
+                 torso=(1.7, 1.55, 1.6), neck=0.35, neck_w=0.6, head=(1.15, 1.1, 1.05), arm=(0.6, 1.3), leg=0.3,
+                 foot=(0.95, 1.15, 0.16), beak="#F97316"),
+    "frog": dict(body="#4ADE80", belly="#BBF7D0", paw="#4ADE80", feet="#22C55E", hip=1.15, torso=(1.9, 1.3, 1.45), neck=0.0,
+                 head=(2.1, 1.45, 1.15), arm=(0.62, 1.2), leg=0.78, foot=(1.25, 1.3, 0.18)),
+    "shrimp": dict(body="#FB7C5A", belly="#FDBA9A", paw="#F25F3A", feet="#F25F3A", hip=1.3, torso=(1.45, 1.2, 1.75),
+                   head=(1.35, 1.25, 1.2), arm=(0.36, 1.35), leg=0.34, foot=(0.42, 0.6, 0.2)),
+    "pigeon": dict(body="#9CA3AF", belly="#CBD5E1", wings=True, wing_c="#6B7280", leg_c="#F472B6", feet="#F472B6", hip=1.15,
+                   torso=(1.6, 1.5, 1.6), neck=0.3, neck_w=0.75, neck_c="#5B8A7D", head=(1.05, 1.05, 1.0), arm=(0.6, 1.25),
+                   leg=0.26, foot=(0.8, 1.0, 0.15), beak="#374151"),
+    "hamster": dict(body="#E9B872", belly="#FFF1DC", paw="#F9A8D4", feet="#F9A8D4", hip=0.9, torso=(2.0, 1.6, 1.8), neck=0.0,
+                    head=(1.6, 1.4, 1.35), arm=(0.48, 0.95), leg=0.55, foot=(0.62, 0.8, 0.22)),
+    "raccoon": dict(body="#8A8F98", belly="#D1D5DB", paw="#374151", feet="#374151", hip=1.3, torso=(1.6, 1.15, 1.6),
+                    head=(1.5, 1.3, 1.25), arm=(0.58, 1.25), leg=0.62, foot=(0.68, 0.85, 0.26)),
+    "chicken": dict(body="#FFFFFF", belly="#FFFFFF", wings=True, wing_c="#F1F5F9", leg_c="#FACC15", feet="#FACC15", hip=1.3,
+                    torso=(1.6, 1.5, 1.6), neck=0.25, neck_w=0.7, head=(1.0, 1.0, 1.0), arm=(0.58, 1.25), leg=0.26,
+                    foot=(0.85, 1.05, 0.15), beak="#FACC15"),
+    "cow": dict(body="#F8FAFC", belly="#F8FAFC", paw="#374151", feet="#374151", hip=1.5, torso=(1.9, 1.3, 1.8),
+                head=(1.5, 1.3, 1.3), arm=(0.66, 1.35), leg=0.7, foot=(0.76, 0.9, 0.3)),
+    "shark": dict(body="#64748B", belly="#F1F5F9", wings=True, wing_c="#56657A", leg_c="#64748B", feet="#56657A", hip=1.3,
+                  torso=(1.8, 1.4, 1.9), neck=0.0, head=(1.65, 1.6, 1.4), arm=(0.62, 1.2), leg=0.66, foot=(0.72, 0.9, 0.26)),
+}
+ANIMALS = tuple(SPECIES)                                        # = toon/people.py ANIMALS
+
+
+class Critter:
+    """A blocky cartoon animal dressed from the studio's cast entry (look["animal"] = its kind)."""
+
+    def __init__(self, name, look):
+        kind = look.get("animal") if look.get("animal") in SPECIES else "cat"
+        sp = SPECIES[kind]
+        self.name, self.look, self.kind = name, look, kind
+        body, belly = sp["body"], sp.get("belly", sp["body"])
+        tw, td, th = sp["torso"]
+        hw, hd, hh = sp["head"]
+        hip, nk = sp["hip"], sp.get("neck", 0.08)
+        self.hip_h = hip
+        self.root = empty(name, (0, 0, 0))
+        self.pelvis = empty(name + "_pelvis", (0, 0, hip), self.root)
+        self.waist = empty(name + "_waist", (0, 0, 0), self.pelvis)
+        box(name + "_torso", (tw, td, th), (0, 0, th / 2), body, self.waist, 0.34 * min(tw, td), soft=True)
+        if belly != body:
+            box(name + "_belly", (tw * 0.62, 0.1, th * 0.7), (0, -td / 2 + 0.02, th * 0.45), belly, self.waist, 0.04, soft=True)
+        self.neck = empty(name + "_neck", (0, 0, th + nk), self.waist)
+        if nk > 0.2:
+            nw = sp.get("neck_w", 0.55)
+            box(name + "_neckpiece", (nw, nw, nk + 0.45), (0, 0, -nk / 2), sp.get("neck_c", body), self.neck, 0.2, soft=True)
+        box(name + "_head", (hw, hd, hh), (0, 0, hh / 2 + 0.02), body, self.neck, 0.34 * min(hw, hd, hh), soft=True)
+        fs = 0.8 * min(hw, hh)
+        fo = 0.05 if kind == "raccoon" else 0.008                    # the raccoon's face sits in front of its mask
+        self.faces = {ex: plane(f"{name}_face_{ex}", fs, fs, (0, -hd / 2 - fo, hh / 2 + 0.06), face_mat(ex), self.neck)
+                      for ex in EXPRESSIONS}
+        for ex, ob in self.faces.items():
+            ob.hide_render = ex != "neutral"
+        aw, al = sp["arm"]
+        lw = sp["leg"]
+        fw, fd, fh = sp["foot"]
+        self.arms, self.legs = [], []
+        for side in (-1, 1):
+            sh = empty(f"{name}_shoulder{side}", ((tw / 2 + aw / 2 - 0.04) * side, 0, th - aw * 0.55), self.waist)
+            if sp.get("wings"):
+                box(f"{name}_wing{side}", (0.26, aw * 1.5, al), (0, 0.12, -al / 2 + 0.15), sp.get("wing_c", body), sh, 0.12, soft=True)
+            else:
+                box(f"{name}_arm{side}", (aw, aw, al), (0, 0, -al / 2 + 0.1), body, sh, 0.3 * aw, soft=True)
+                box(f"{name}_paw{side}", (aw * 0.98, aw * 0.98, aw * 0.6), (0, 0, -al + 0.05), sp.get("paw", body), sh, 0.3 * aw, soft=True)
+            self.arms.append(sh)
+            hp = empty(f"{name}_hip{side}", (tw * 0.26 * side, 0, 0), self.pelvis)
+            ll = hip - fh
+            box(f"{name}_leg{side}", (lw, lw, ll + 0.2), (0, 0, -ll / 2 + 0.1), sp.get("leg_c", body), hp, 0.3 * lw, soft=True)
+            box(f"{name}_foot{side}", (fw, fd, fh), (0, -fd * 0.18, -hip + fh / 2), sp.get("feet", body), hp, 0.3 * fh, soft=True)
+            self.legs.append(hp)
+        self.reach = al + 0.15
+        n, ne, wa, fy = name, self.neck, self.waist, -hd / 2
+        if sp.get("beak"):
+            bk = wedge(n + "_beak", hw * 0.5, hh * 0.34, 0.6, (0, fy - 0.02, hh * 0.34), sp["beak"], ne)
+            bk.rotation_euler.x = math.pi / 2
+            box(n + "_tail", (tw * 0.5, 0.7, 0.35), (0, td / 2 + 0.15, 0.35), sp.get("wing_c", body), wa, 0.12, soft=True).rotation_euler.x = -0.5
+        if kind in ("cat", "raccoon"):
+            for sx in (-1, 1):
+                e = wedge(f"{n}_ear{sx}", 0.24, 0.58, 0.55, (sx * hw * 0.3, 0.05, hh - 0.05), body, ne)
+                e.rotation_euler.z = math.pi / 2
+            if kind == "cat":
+                for sx in (-1, 1):
+                    for k in (-1, 1):
+                        w = box(f"{n}_whisker{sx}{k}", (0.6, 0.03, 0.03), (sx * hw * 0.48, fy - 0.03, hh * 0.32 + k * 0.08), "#3F3F46", ne, 0)
+                        w.rotation_euler.y = sx * k * 0.15
+            for k in range(4 if kind == "raccoon" else 3):
+                c = ("#374151" if k % 2 else body) if kind == "raccoon" else body
+                box(f"{n}_tail{k}", (0.42, 0.42, 0.45), (0, td / 2 + 0.2 + 0.28 * k, 0.25 + 0.32 * k), c, wa, 0.16, soft=True)
+            if kind == "raccoon":
+                box(n + "_mask", (hw + 0.03, 0.06, hh * 0.3), (0, fy - 0.005, hh * 0.64), "#1F2937", ne, 0.02)
+        elif kind == "dog":
+            box(n + "_snout", (hw * 0.55, 0.55, hh * 0.34), (0, fy - 0.22, hh * 0.3), "#F1D6B0", ne, 0.14, soft=True)
+            box(n + "_nose", (0.3, 0.2, 0.2), (0, fy - 0.5, hh * 0.42), "#1F2937", ne, 0.08, soft=True)
+            for sx in (-1, 1):
+                box(f"{n}_ear{sx}", (0.32, 0.55, 0.85), (sx * (hw / 2 + 0.1), 0.05, hh * 0.55), "#7C4A21", ne, 0.12, soft=True)
+            box(n + "_tail", (0.3, 0.3, 0.9), (0, td / 2 + 0.25, 0.55), body, wa, 0.12, soft=True).rotation_euler.x = -0.7
+        elif kind == "frog":
+            for sx in (-1, 1):
+                ball(f"{n}_eyebump{sx}", 0.4, (sx * hw * 0.27, fy + 0.35, hh - 0.02), body, ne)
+        elif kind == "shrimp":
+            for k in range(3):
+                box(f"{n}_band{k}", (tw + 0.02, td + 0.02, 0.07), (0, 0, th * (0.3 + 0.25 * k)), "#E4573A", wa, 0.03)
+            for k, rx in enumerate((-0.35, 0.0, 0.35)):
+                fan = box(f"{n}_fan{k}", (0.5, 0.95, 0.14), (rx, td / 2 + 0.45, 0.25), "#F25F3A", wa, 0.06, soft=True)
+                fan.rotation_euler = (-0.35, 0, rx * 0.9)
+            for sx in (-1, 1):
+                ant = box(f"{n}_antenna{sx}", (0.07, 0.07, 2.6), (sx * 0.3, fy + 0.15, hh + 1.1), "#E4573A", ne, 0.02)
+                ant.rotation_euler = (0.45, sx * 0.3, 0)
+                for k in range(2):
+                    box(f"{n}_leglet{sx}{k}", (0.16, 0.16, 0.55), (sx * 0.38, -td / 2 - 0.05, th * (0.2 + 0.2 * k)), "#F25F3A", wa, 0.05)
+        elif kind == "hamster":
+            for sx in (-1, 1):
+                ball(f"{n}_ear{sx}", 0.3, (sx * hw * 0.36, 0.05, hh + 0.05), "#F4C7A0", ne)
+                ball(f"{n}_cheek{sx}", 0.24, (sx * hw * 0.36, fy + 0.1, hh * 0.26), "#F4C29A", ne)
+        elif kind == "chicken":
+            for k, cx in enumerate((-0.22, 0.0, 0.22)):
+                box(f"{n}_comb{k}", (0.22, 0.42, 0.34 + 0.1 * (k == 1)), (cx, -0.1, hh + 0.12), "#EF4444", ne, 0.09, soft=True)
+            box(n + "_wattle", (0.22, 0.14, 0.3), (0, fy - 0.12, hh * 0.08), "#EF4444", ne, 0.07, soft=True)
+        elif kind == "cow":
+            box(n + "_snout", (hw * 0.7, 0.4, hh * 0.38), (0, fy - 0.12, hh * 0.24), "#F9A8D4", ne, 0.14, soft=True)
+            for sx in (-1, 1):
+                box(f"{n}_horn{sx}", (0.18, 0.18, 0.42), (sx * hw * 0.3, 0.0, hh + 0.15), "#FEF3C7", ne, 0.06, soft=True)
+                box(f"{n}_ear{sx}", (0.55, 0.3, 0.25), (sx * (hw / 2 + 0.2), 0.0, hh * 0.72), body, ne, 0.1, soft=True)
+            for k, (sx, sz) in enumerate(((-0.4, 0.5), (0.45, 1.2), (0.1, 1.45), (-0.5, 1.3))):
+                box(f"{n}_spot{k}", (0.55, td + 0.04, 0.45), (sx, 0.05, sz), "#1F2937", wa, 0.12, soft=True)
+            box(n + "_tail", (0.14, 0.14, 1.0), (0, td / 2 + 0.1, 0.6), body, wa, 0.04).rotation_euler.x = -0.3
+        elif kind == "shark":
+            fin = wedge(n + "_fin", 0.22, 1.0, 1.0, (0, td / 2 - 0.1, th * 0.62), "#56657A", wa)
+            fin.rotation_euler.x = -0.25
+            box(n + "_tailfin", (0.22, 0.9, 1.1), (0, td / 2 + 0.45, 0.2), "#56657A", wa, 0.08).rotation_euler.x = -0.5
+            box(n + "_teeth", (hw * 0.5, 0.05, 0.1), (0, fy - 0.012, hh * 0.22), "#FFFFFF", ne, 0.02)
+        put_hat(name, look.get("hat", "none"), look["accent"], self.neck, hh + 0.02, hw / 1.32, hd / 1.22)
+        put_outfit(name, look.get("outfit", "none"), look, self.waist, tw, td, th)
+        self.held = {}
+        for item in look.get("items") or []:
+            for side_i, sh in enumerate(self.arms):
+                ob = held_item(f"{name}_{item}_{side_i}", item, sh, self.reach)
+                ob.hide_render = True
+                for ch in ob.children_recursive:
+                    ch.hide_render = True
+                self.held[(item, side_i)] = ob
+
+
+
+def held_item(name, kind, shoulder, reach=1.9):
+    """A small thing in a hand (a person's hand centre is 1.72 below the shoulder)."""
+    root = empty(name, (0, -0.15, -reach), shoulder)
     c = {"sword": "#CBD5E1", "torch": "#7C4A21", "book": "#B91C1C", "cup": "#F8FAFC", "bucket": "#9CA3AF", "flag": "#DC2626",
          "scroll": "#FEF3C7", "letter": "#FFFFFF", "map": "#FDE68A", "bulb": "#FDE047", "key": "#FACC15"}.get(kind, "#F59E0B")
     if kind in ("sword", "spear", "pointer", "torch", "flag", "telescope", "quill", "pickaxe", "hammer", "wrench", "lantern", "candle"):
@@ -1545,7 +1715,7 @@ def shot_scene(plan):
         ob = build_prop(i, pr, rnd)
         if ob is not None and pr.get("id"):
             MOVERS[pr["id"]] = (ob, pr.get("y3", 4.0))
-    people = {who: Toon(who, look) for who, look in plan["people"].items()}
+    people = {who: (Critter(who, look) if look.get("animal") else Toon(who, look)) for who, look in plan["people"].items()}
     cam, tgt = camera("cam", 40)
     cam.data.sensor_fit = "VERTICAL"
     cam.data.sensor_height = 36
@@ -1576,7 +1746,7 @@ def shot_scene(plan):
             r.location = (x, y, z)
             r.rotation_euler = (0, math.radians(lean), math.radians(rot))
             r.scale = (sc_, sc_, sc_)
-            p.pelvis.location.z = 2.0 + bob
+            p.pelvis.location.z = getattr(p, "hip_h", 2.0) + bob
             p.waist.rotation_euler.x = math.radians(bend)
             p.neck.rotation_euler = (math.radians(hnod), 0, math.radians(hturn))
             for sh, a, o, sgn in ((p.arms[0], a0f, a0o, 1), (p.arms[1], a1f, a1o, -1)):

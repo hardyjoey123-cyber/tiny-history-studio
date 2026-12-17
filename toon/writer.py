@@ -63,7 +63,10 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
             "hair_color": one of {sorted(people.HAIR_COLORS)}, "beard": one of {people.BEARDS}, "hat": one of {people.HATS},
             "outfit": one of {people.OUTFITS}, "color": main colour, "accent": second colour, "prop": one of {people.PROPS},
             "size": one of {sorted(people.SIZES)}, "age": one of {people.AGES}, "nose": one of {people.NOSES},
-            "face": one of {people.FACES} }} }},
+            "face": one of {people.FACES},
+            "animal": one of {people.ANIMALS} (ONLY for a cartoon animal that stands and acts like a person; leave it out
+              for people. An animal still takes hat, outfit, color, accent and prop: a shrimp in a suit and a crown;
+              outfit "tunic" = no clothes on an animal) }} }},
    colours: {sorted(people.COLORS)}. Dress people as close to the real period as these options allow. At most 6 people.
    The same person keeps the same design in every shot. Give people different "face"/"nose"/"age" so no two look
    alike (grey or white hair makes someone "old" by default).
@@ -845,8 +848,9 @@ def next_idea(c: dict, post_day: dt.date | None = None) -> dict | None:
         while f"invented-{k}" in used:
             k += 1
         return {"id": f"invented-{k}", "series": "standalone",
-                "angle": "INVENT a brand-new weird story: an ordinary person, one impossible thing, it gets stranger, a twist "
-                         "ending. Pick a setting and a kind of weirdness the stories already told have not used."}
+                "angle": "INVENT a brand-new BRAIN-ROT premise (see the bible): one absurd, instantly clickable idea (an animal "
+                         "with a human job, a thing acting ridiculous, the world glitching, a tiny thing going way too far), "
+                         "fast escalation, a punchline twist. Pick a setting and a kind the stories already told have not used."}
     free = audience.rank([i for i in paths.read_json(paths.SERIES / "backlog.json", []) or [] if i.get("id") not in used], c)
     if post_day:
         near = []

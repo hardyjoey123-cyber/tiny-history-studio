@@ -1,0 +1,134 @@
+{
+ "number": 901,
+ "title": "My Shrimp Became Mayor",
+ "yt_title": "My Pet Shrimp Became Mayor",
+ "title_options": ["My Pet Shrimp Became Mayor", "Kevin The Shrimp Won The Election", "I Work For My Shrimp Now"],
+ "hook": "MY SHRIMP IS THE MAYOR",
+ "hook_line": "In this town, everybody has a normal pet. Except me.",
+ "hooks": ["In this town, everybody has a normal pet. Except me."],
+ "hook_reason": "a normal rule and one absurd exception, said fast",
+ "question": "How did a shrimp become mayor?",
+ "premise": "The narrator's pet shrimp Kevin runs for mayor as a joke and wins.",
+ "logline": "Some people have a dog. I have a shrimp. He's the mayor now.",
+ "summary": "Kevin the shrimp wins the election, hires a goose, bans Mondays; the narrator now works for his shrimp.",
+ "series": "animal-jobs",
+ "music": "bouncy",
+ "hashtags": ["#brainrot", "#funny", "#animation"],
+ "facts": [],
+ "sources": [],
+ "reconstructed": ["the whole story is made up"],
+ "cast": {
+  "me": {"name": "the narrator", "skin": "tan", "hair": "curly", "hair_color": "black", "beard": "none", "hat": "none",
+         "outfit": "tunic", "color": "teal", "accent": "navy", "prop": "none", "size": "normal"},
+  "kevin": {"name": "Kevin, my pet shrimp", "animal": "shrimp", "hat": "none", "outfit": "suit", "color": "grey", "accent": "red",
+            "prop": "none", "size": "normal"},
+  "linda": {"name": "Linda, the goose secretary", "animal": "goose", "hat": "none", "outfit": "suit", "color": "grey", "accent": "blue",
+            "prop": "none", "size": "normal"},
+  "gary": {"name": "Gary, the neighbour's dog", "animal": "dog", "hat": "cap", "outfit": "tunic", "color": "red", "accent": "red",
+           "prop": "none", "size": "normal"},
+  "rosa": {"name": "a neighbour", "skin": "brown", "hair": "bun", "hair_color": "black", "beard": "none", "hat": "none",
+           "outfit": "dress", "color": "pink", "accent": "purple", "prop": "none", "size": "normal"}
+ },
+ "shots": [
+  {
+   "id": "street",
+   "does": "A town street: a neighbour walks her dog; the narrator stands with a shrimp in a suit.",
+   "scene": {"type": "outdoor", "sky": "day", "far": "city_modern", "ground": "cobbles", "props": []},
+   "place": [
+    {"who": "rosa", "x": 0.15, "facing": "right", "expr": "happy"},
+    {"who": "gary", "x": 0.32, "facing": "right", "expr": "happy"},
+    {"who": "me", "x": 0.62, "facing": "left", "expr": "deadpan"},
+    {"who": "kevin", "x": 0.82, "facing": "left", "expr": "smug"}
+   ],
+   "cam": {"on": "all", "zoom": 0.95},
+   "beats": [
+    {"type": "line", "who": "narrator", "text": "In this town, everybody has a normal pet.", "tone": "hook",
+     "react": [{"who": "rosa", "gesture": "wave", "at": 0.1}, {"who": "gary", "do": "hop", "at": 0.3}]},
+    {"type": "line", "who": "narrator", "text": "Except me.", "tone": "wry", "key": ["me"],
+     "cam": {"on": ["me", "kevin"], "zoom": 1.5},
+     "react": [{"who": "me", "expr": "deadpan", "look": "camera", "at": 0.0}, {"who": "kevin", "gesture": "thumbs_up", "at": 0.3}]},
+    {"type": "line", "who": "narrator", "text": "My pet is a shrimp. His name is Kevin.", "tone": "quick", "key": ["Kevin"],
+     "cam": {"on": ["kevin"], "zoom": 1.9, "frame": "face"},
+     "react": [{"who": "kevin", "expr": "smug", "gesture": "hips", "look": "camera", "at": 0.2}]}
+   ]
+  },
+  {
+   "id": "election",
+   "does": "Town square: Kevin campaigns; the neighbours laugh, then Kevin wins and cheers.",
+   "scene": {"type": "outdoor", "sky": "day", "far": "city_old", "ground": "cobbles",
+             "props": [{"kind": "banner", "x": 0.5, "depth": "far", "color": "red"}, {"kind": "stall", "x": 0.85, "depth": "far"}]},
+   "place": [
+    {"who": "kevin", "x": 0.5, "facing": "right", "expr": "determined"},
+    {"who": "rosa", "x": 0.15, "facing": "right", "expr": "laugh"},
+    {"who": "gary", "x": 0.82, "facing": "left", "expr": "laugh"}
+   ],
+   "cam": {"on": "all", "zoom": 1.0},
+   "beats": [
+    {"type": "line", "who": "narrator", "text": "Last week, Kevin ran for mayor. As a joke.", "tone": "quick", "key": ["mayor"],
+     "react": [{"who": "kevin", "gesture": "point_up", "at": 0.1}, {"who": "rosa", "gesture": "facepalm", "expr": "laugh", "at": 0.5},
+               {"who": "gary", "expr": "laugh", "do": "bounce", "at": 0.55}]},
+    {"type": "line", "who": "narrator", "text": "Kevin won.", "tone": "reveal", "stress": ["won"], "key": ["won"],
+     "cam": {"on": ["kevin"], "zoom": 1.7},
+     "react": [{"who": "kevin", "expr": "excited", "gesture": "cheer", "do": "cheer_jump", "at": 0.0},
+               {"who": "kevin", "emote": "sparkle", "at": 0.3}]},
+    {"type": "effect", "kind": "fireworks", "x": 0.5, "y": 0.25, "dur": 1.2, "wait": false}
+   ]
+  },
+  {
+   "id": "office",
+   "does": "Kevin's new office: Kevin at a desk, a goose secretary in a suit beside him.",
+   "scene": {"type": "indoor", "style": "office", "floor": "wood", "light": "day",
+             "props": [{"kind": "desk", "x": 0.45}, {"kind": "flag", "x": 0.9, "depth": "far", "color": "red"}]},
+   "place": [
+    {"who": "kevin", "x": 0.4, "facing": "right", "expr": "smug"},
+    {"who": "linda", "x": 0.72, "facing": "left", "expr": "deadpan"}
+   ],
+   "cam": {"on": "all", "zoom": 1.25},
+   "beats": [
+    {"type": "line", "who": "narrator", "text": "Now he has an office. And a tie. And a secretary.", "tone": "quick",
+     "react": [{"who": "kevin", "gesture": "present", "at": 0.1}, {"who": "kevin", "gesture": "hips", "at": 0.5}]},
+    {"type": "line", "who": "narrator", "text": "She's a goose.", "tone": "wry", "key": ["goose"],
+     "cam": {"on": ["linda"], "zoom": 1.9, "frame": "face"},
+     "react": [{"who": "linda", "expr": "suspicious", "look": "camera", "at": 0.1}]}
+   ]
+  },
+  {
+   "id": "run",
+   "does": "A park: the narrator sprints across, out of breath.",
+   "scene": {"type": "outdoor", "sky": "day", "far": "hills", "ground": "grass",
+             "props": [{"kind": "tree", "x": 0.12, "depth": "far"}, {"kind": "lamp", "x": 0.7, "depth": "far"}]},
+   "place": [{"who": "me", "x": 0.12, "facing": "right", "expr": "determined"}],
+   "cam": {"on": ["me"], "zoom": 1.25, "ease": "smooth"},
+   "beats": [
+    {"type": "action", "who": "me", "do": "run_to", "to": 0.88, "dur": 2.6, "wait": false},
+    {"type": "line", "who": "narrator", "text": "So today, I ran to town hall. Huss. Huss. Huss. Huss.", "tone": "excited",
+     "react": [{"who": "me", "expr": "strain", "at": 0.3}, {"who": "me", "emote": "sweat_burst", "at": 0.6}]}
+   ]
+  },
+  {
+   "id": "crown",
+   "does": "Town square: Kevin stands on the steps in a tiny crown; the crowd cheers; the narrator arrives, panting.",
+   "scene": {"type": "outdoor", "sky": "day", "far": "city_old", "ground": "cobbles",
+             "props": [{"kind": "crowd", "x": 0.5, "depth": "far"}, {"kind": "banner", "x": 0.5, "depth": "far", "color": "gold"}]},
+   "place": [
+    {"who": "me", "x": 0.18, "facing": "right", "expr": "strain"},
+    {"who": "kevin", "x": 0.55, "facing": "left", "expr": "smug"},
+    {"who": "linda", "x": 0.82, "facing": "left", "expr": "deadpan"}
+   ],
+   "cam": {"on": "all", "zoom": 1.0},
+   "beats": [
+    {"type": "line", "who": "narrator", "text": "Kevin was already there.", "tone": "wry",
+     "react": [{"who": "me", "expr": "jaw_drop", "gesture": "gasp", "at": 0.3}]},
+    {"type": "line", "who": "narrator", "text": "First thing he did? He banned Mondays.", "tone": "reveal", "key": ["Mondays"],
+     "cam": {"on": ["kevin"], "zoom": 1.6},
+     "react": [{"who": "kevin", "gesture": "point_up", "expr": "determined", "at": 0.1},
+               {"who": "linda", "gesture": "cheer", "expr": "excited", "at": 0.55}]},
+    {"type": "effect", "kind": "fireworks", "x": 0.5, "y": 0.25, "dur": 1.2, "wait": false},
+    {"type": "line", "who": "narrator", "text": "Honestly? Best mayor we ever had.", "tone": "calm",
+     "cam": {"on": ["me"], "zoom": 1.9, "frame": "face"},
+     "react": [{"who": "me", "expr": "deadpan", "look": "camera", "at": 0.1}]},
+    {"type": "pause", "dur": 0.8}
+   ]
+  }
+ ]
+}

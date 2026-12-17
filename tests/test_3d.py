@@ -91,6 +91,54 @@ class People(unittest.TestCase):
         self.assertEqual(v[1], 1.4)                       # stands at its own depth
 
 
+class Animals(unittest.TestCase):
+    def test_the_writer_and_blender_know_the_same_animals(self):
+        src = (HERE / "toon3d" / "blocky.py").read_text(encoding="utf-8")
+        block = src[src.index("SPECIES = {"):src.index("ANIMALS = tuple(SPECIES)")]
+        self.assertEqual(set(re.findall(r'^    "(\w+)": dict\(', block, re.M)), set(people.ANIMALS))
+
+    def test_an_animal_is_checked_and_reaches_blender(self):
+        self.assertEqual(people.validate_person("k", {"name": "Kevin", "animal": "shrimp", "hat": "crown", "outfit": "suit"}), [])
+        self.assertTrue(people.validate_person("k", {"name": "Kevin", "animal": "dragon"}))
+        self.assertEqual(scene3d.look3d("k", {"animal": "goose"}, set())["animal"], "goose")
+        self.assertIsNone(scene3d.look3d("p", {"skin": "tan"}, set())["animal"])
+
+
+class Voices(unittest.TestCase):
+    def test_pants_do_not_cause_retakes(self):
+        from toon import voice
+        r = {"text": "So today, I ran. Huss. Huss. Huss.", "words": [(0, 1, w) for w in "so today i ran hush hus".split()]}
+        self.assertGreaterEqual(voice.take_score(r), voice.TAKE_MATCH)
+
+    def test_changing_the_voice_records_again(self):
+        from toon import voice
+        ids = set()
+        for c in ({"model": "pocket", "pocket_voice": "a"}, {"model": "pocket", "pocket_voice": "b"},
+                  {"model": "qwen", "qwen_speaker": "aiden"}, {"model": "qwen", "qwen_design": "a young man"}):
+            with mock.patch.object(voice, "_voice_cfg", lambda c=c: c):
+                ids.add(voice.cb_ref_id())
+                self.assertTrue(voice.CB_MODELS[voice.cb_model()][1].endswith("_worker.py"))
+        self.assertEqual(len(ids), 4)
+        with mock.patch.object(voice, "_voice_cfg", lambda: {"model": "nonsense"}):
+            self.assertEqual(voice.cb_model(), "chatterbox")
+
+    def test_voice_1_copies_its_sample(self):
+        from toon import voice
+        c = {"model": "qwen", "qwen_clone": "series/voices/qwen-narrator.wav"}
+        self.assertTrue((HERE / c["qwen_clone"]).is_file() and (HERE / "series/voices/qwen-narrator.txt").is_file())
+        with mock.patch.object(voice, "_voice_cfg", lambda: c):
+            a = voice.cb_ref_id()
+        with mock.patch.object(voice, "_voice_cfg", lambda: dict(c, qwen_clone="series/narrator-voice.wav")):
+            self.assertNotEqual(a, voice.cb_ref_id())
+        with mock.patch.object(voice, "_voice_cfg", lambda: dict(c, qwen_clone="series/voices/missing.wav")), \
+                mock.patch.object(voice, "cb_python", lambda: Path(sys.executable)):
+            self.assertIsNone(voice.cb_batch([("Hi.", "quick")], {}))
+
+    def test_workers_compile(self):
+        for f in ("cb_worker.py", "pocket_worker.py", "qwen_worker.py"):
+            py_compile.compile(str(HERE / "toon" / f), doraise=True)
+
+
 class Camera(unittest.TestCase):
     def test_the_3d_camera_shows_what_the_2d_camera_showed(self):
         for z in (0.7, 1.2, 2.4):

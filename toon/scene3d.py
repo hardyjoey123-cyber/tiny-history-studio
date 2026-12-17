@@ -125,7 +125,8 @@ def look3d(who: str, spec: dict, items: set[str]) -> dict:
             "hair": spec.get("hair", "short"), "hair_color": _hex(people.HAIR_COLORS.get(spec.get("hair_color", "brown"), (110, 72, 44))),
             "beard": spec.get("beard", "none"), "hat": spec.get("hat", "none"), "outfit": outfit,
             "shoes": _hex(shade(color, 0.35)) if outfit != "spacesuit" else "#E5E7EB",
-            "items": sorted(i for i in items if i and i != "none")}
+            "items": sorted(i for i in items if i and i != "none"),
+            "animal": spec.get("animal") if spec.get("animal") in people.ANIMALS else None}
 
 
 # ---------------------------------------------------------------- the place

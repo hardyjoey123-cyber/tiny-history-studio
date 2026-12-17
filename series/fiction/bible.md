@@ -4,18 +4,25 @@ Joey changed the Shorts on 2026-12-14: "random weird stories", "they don't need 
 
 **What it is.** A daily 35–45 second vertical cartoon that tells ONE made-up weird story. Not history: nothing from the
 past, no real events, no real people. A single narrator tells it; cartoon people act it out silently (no character
-dialogue). Same look as before: pale egg-shaped faces with small dark eyes and big eyebrows, chunky outlined bodies, soft
-painterly skies, warm light, film grain.
+dialogue). Since 2026-12-16 it is drawn in 3D: rounded blocky toy-like people in colourful 3D towns, parks, beaches,
+deserts and rooms (our own look, not any game's characters).
 
-**What a weird story is.** An ordinary person in an ordinary place (a small town, a bakery, an office, a farm, a train,
-a lighthouse, a spaceship) meets ONE impossible or very strange thing, takes it seriously, and it gets stranger until a
-twist ending. Like a campfire tale or a short spooky-funny fable, told fast and with a wink. The feel: a man's shadow
-starts leaving five minutes before he does; a town wakes up and every clock shows a different time; a baker's bread
-keeps rising until it lifts the shop off the ground.
+**What a weird story is (since 2026-12-16: BRAIN ROT).** Joey: "unique, funny, weird ideas... brain rot ideas... things
+people are gonna click on and watch", not real stories. Each episode is ONE absurd, instantly clickable premise that a
+viewer gets from the title alone and has to see: an animal with a human job (a shrimp is the mayor, a goose is my
+boss, my landlord is a frog), everyday things acting ridiculous (my fridge started a podcast, the pizza ran away), the
+world glitching (gravity takes Tuesdays off, the sun overslept), or a tiny thing going way too far (a rock got 2 million
+followers). It escalates fast, every beat dumber and funnier than the last, and ends on a twist that makes people laugh
+and rewatch. Think meme logic, not campfire tale: confident nonsense told with a straight face.
 
-**Tone.** Curious, quick, a little spooky or funny, never cruel. The twist makes people say "wait, what?" and want to
-watch again. Family-friendly: no gore, no real-world horror (no killings, no abuse, no weapons used on people), no
-mocking real groups of people.
+**Tone.** Funny first. Absurd, chaotic, deadpan, a little unhinged, never mean. Short punchy lines; the joke lands on
+the last word. Family-friendly: no gore, no real-world horror (no killings, no abuse, no weapons used on people), no
+mocking real groups of people, nothing gross-out for its own sake. Original characters only: never copy a meme's
+named characters (no famous brain-rot creatures, no other channels' mascots, no game characters).
+
+**Animals and creatures.** Any cast member can be an animal ("animal" in the cast entry): they stand and act like
+people (walk, point, wear hats and ties) and never talk on screen. Brain-rot gold: an animal in a human outfit doing a
+human job with total confidence. At most 3 animals an episode; give each a funny ordinary name (Kevin, Gary, Linda).
 
 **Honesty.** It is fiction and never pretends otherwise: no "true story", "this really happened", "based on real events",
 "scientists confirmed", no news style, no real dates or years. Characters are invented, with ordinary first names
@@ -28,15 +35,20 @@ overalls, aprons, dresses, coats, caps and hard hats, modern towns and offices. 
 anything that looks like a history lesson.
 
 **Structure of an episode.**
-1. Hook (0–2 s): the weirdest thing, already happening on screen ("Every morning, Otis found one more door in his house.").
-2. Who it happens to and what is at stake (one sentence).
-3. Escalation: 2–4 quick beats; it gets stranger each time; someone tries to fix or explain it.
-4. The twist: a reveal that changes what everything meant (what the weird thing really was, who was behind it, why it
-   happened to THEM).
-5. The last line pays off line 1, and when it fits, loops back into it.
+1. Hook (0–2 s): the absurd premise in one line, already happening on screen ("My landlord is a frog.").
+2. The rule of the joke, fast (one or two lines: "He only takes rent in flies.").
+3. Escalation: 3–5 quick beats, each one more ridiculous; a new visual gag every few seconds.
+4. The twist: the dumbest-smartest reveal ("He raised the rent. Two flies.").
+5. The last line is a punchline; when it fits, it loops back into line 1.
 
-**Narrator.** Same voice as before. Calm, warm, slightly amused, like telling a spooky story at a sleepover.
+**Narrator.** (2026-12-16, Joey: "the voice that goes huss, huss, huss... that trend right now".) A fast, young,
+deadpan storyteller, like the 3D story clips that are trending: short punchy sentences, said flat and quick, the funny
+part dropped without a pause. Often in FIRST PERSON: the narrator is the main character ("I", "me", "my"), still only a
+voice-over, the cartoon "me" acts it out silently; give that person a cast entry named "me". Hooks in that style work
+well ("In this town, everybody waves back. Except Gus." / "Everybody on my street has a dog. I have a bird that barks."),
+but do not start every episode the same way: at most every third episode uses the "everybody ... except" hook. When
+someone runs, panics or climbs, the narrator may pant "Huss. Huss. Huss." as its own short sentence (at most once an
+episode, written exactly like that). Never copy a real creator's lines, characters or catchphrases.
 
-**Variety.** Rotate settings (towns, farms, cities, offices, bakeries, the sea, space, forests, snow), kinds of weird
-(objects that act alive, time going wrong, doors to nowhere, wishes that go wrong, strange towns, space oddities), moods
-(funny, eerie, sweet) and kinds of ending. Never reuse a premise.
+**Variety.** Rotate settings (towns, parks, offices, kitchens, farms, beaches, the Moon), kinds of brain rot (animals
+with jobs, everybody-except-me, things alive, world glitches, way-too-far), and kinds of punchline. Never reuse a premise.

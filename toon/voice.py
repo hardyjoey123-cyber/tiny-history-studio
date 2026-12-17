@@ -488,6 +488,9 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
         if todo:
             got = cb_batch([(" ".join(lines[i]["text"] for i in idx), lines[idx[0]]["tone"], group_seed(idx)) for _, idx in todo],
                            lex, progress=progress)
+            if got is None and not _voice_cfg().get("kokoro_fallback", cb_model() == "chatterbox"):
+                # 2026-12-16: Joey called the Kokoro voices "so bad"; an episode is better not made than made in them
+                raise RuntimeError(f"the narrator voice ({cb_model()}) could not record; see data/chatterbox-error.txt")
             if got is None:                                  # Chatterbox failed: the whole episode in the Kokoro voice
                 voice["engine"] = "storyteller"
             else:
@@ -607,6 +610,11 @@ def _num_words(n: int) -> list[str]:
     return [str(n)]
 
 
+# the narrator's running pants ("Huss. Huss. Huss.", Joey's trend voice, 2026-12-16): recognisers hear them as hus,
+# hush, us or hoss, so they are left out when a take is judged (no endless retakes over a breath)
+PANTS = {"huss", "hus", "hush", "hoss", "huh", "us", "hass"}
+
+
 def _comparable(tokens: list[str]) -> list[str]:
     """Tokens in a form where the script and the speech recogniser agree: digits become words ("180" = "a hundred and
     eighty", "1500" = "fifteen hundred", "1450s" = "fourteen fifties"), and the little words "a", "and" and a leading
@@ -627,7 +635,7 @@ def _comparable(tokens: list[str]) -> list[str]:
         out += ws
     keep = []
     for i, t in enumerate(out):
-        if t in ("a", "and"):
+        if t in ("a", "and") or t in PANTS:
             continue
         if t == "one" and i + 1 < len(out) and out[i + 1] in ("hundred", "thousand"):
             continue
@@ -747,19 +755,53 @@ CB_TONES = {"hook": (0.45, 0.5), "tense": (0.45, 0.5), "reveal": (0.45, 0.5), "e
             "quick": (0.45, 0.5), "warm": (0.45, 0.5), "calm": (0.45, 0.5), "curious": (0.45, 0.5)}
 
 
+# 2026-12-16 (Joey: "the voice sounds way too AI", chose free voices): which program reads the narration.
+# [voice] model = "chatterbox" (the original, copies [voice] reference) | "turbo" (Chatterbox Turbo, copies the reference,
+# acts [gasp]/[laugh]/[sigh]) | "pocket" (Kyutai Pocket TTS catalogue voice [voice] pocket_voice) | "qwen" (Qwen3-TTS:
+# built-in [voice] qwen_speaker, or a new voice from the written [voice] qwen_design). Each runs in its own Python.
+CB_MODELS = {"chatterbox": (".venv-tts", "cb_worker.py", "TOON_CB_PYTHON"), "turbo": (".venv-tts", "cb_worker.py", "TOON_CB_PYTHON"),
+             "pocket": (".venv-pocket", "pocket_worker.py", "TOON_POCKET_PYTHON"),
+             "qwen": (".venv-qwen", "qwen_worker.py", "TOON_QWEN_PYTHON")}
+
+
+def _voice_cfg() -> dict:
+    return (paths.config().get("voice") or {}) if hasattr(paths, "config") else {}
+
+
+def cb_model() -> str:
+    m = _voice_cfg().get("model", "chatterbox")
+    return m if m in CB_MODELS else "chatterbox"
+
+
 def cb_python() -> Path | None:
     import os
-    if os.environ.get("TOON_CB_PYTHON"):
-        p = Path(os.environ["TOON_CB_PYTHON"])
+    venv, _, env = CB_MODELS[cb_model()]
+    if os.environ.get(env):
+        p = Path(os.environ[env])
     else:
-        v = paths.ROOT / ".venv-tts"
+        v = paths.ROOT / venv
         p = v / "Scripts" / "python.exe" if (v / "Scripts").exists() else v / "bin" / "python"
     return p if p.exists() else None
 
 
+def cb_ref() -> Path:
+    """The voice Chatterbox copies: [voice] reference in config.toml (2026-12-16, Joey picked voice A = the fast young
+    storyteller, series/narrator-voice-fast.wav), else the channel's old narrator voice (CB_REF)."""
+    cfg = (paths.config().get("voice") or {}) if hasattr(paths, "config") else {}
+    return paths.ROOT / (cfg.get("reference") or CB_REF)
+
+
 def cb_ref_id() -> str:
-    f = paths.ROOT / CB_REF
-    return hashlib.sha1(f.read_bytes()).hexdigest()[:8] if f.exists() else "none"
+    """Changes whenever the narrator's voice changes (so finished lines are recorded again)."""
+    model, c = cb_model(), _voice_cfg()
+    if model == "pocket":
+        return "pocket:" + str(c.get("pocket_voice", "peter_yearsley"))
+    if model == "qwen":
+        f = paths.ROOT / str(c.get("qwen_clone") or "-")
+        return "qwen:" + hashlib.sha1(json.dumps([c.get("qwen_speaker"), c.get("qwen_design"), c.get("qwen_style"), c.get("qwen_clone"),
+                                                  hashlib.sha1(f.read_bytes()).hexdigest() if f.is_file() else ""]).encode()).hexdigest()[:8]
+    f = cb_ref()
+    return (("turbo:" if model == "turbo" else "") + hashlib.sha1(f.read_bytes()).hexdigest()[:8]) if f.exists() else "none"
 
 
 def cb_say(lex: dict) -> dict:
@@ -802,11 +844,20 @@ def cb_batch(items: list[tuple], lex: dict, progress=None) -> list[np.ndarray] |
     import subprocess
     import tempfile
     py = cb_python()
-    if py is None or not (paths.ROOT / CB_REF).exists():
+    model, c = cb_model(), _voice_cfg()
+    if py is None or (model in ("chatterbox", "turbo") and not cb_ref().exists()):
         return None
+    (paths.ROOT / "data").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=paths.ROOT / "data") as tmp:
         tmp = Path(tmp)
-        job = {"ref": str(paths.ROOT / CB_REF), "seed": 7, "items": []}
+        job = {"ref": str(cb_ref()), "seed": 7, "items": [], "model": model,
+               "voice": str(c.get("pocket_voice", "peter_yearsley")), "speaker": str(c.get("qwen_speaker") or ""),
+               "design": str(c.get("qwen_design") or ""), "style": str(c.get("qwen_style") or "")}
+        if model == "qwen" and c.get("qwen_clone"):              # Joey's voice 1: read every line in this exact voice
+            ref = paths.ROOT / str(c["qwen_clone"])
+            if not ref.is_file() or not ref.with_suffix(".txt").is_file():
+                return None
+            job.update(clone=str(ref), clone_text=ref.with_suffix(".txt").read_text(encoding="utf-8").strip())
         for k, it in enumerate(items):
             text, tone = it[0], it[1]
             ex, cfg = CB_TONES.get(tone, CB_TONES["warm"])
@@ -817,7 +868,7 @@ def cb_batch(items: list[tuple], lex: dict, progress=None) -> list[np.ndarray] |
         try:
             # stderr goes to a file: Chatterbox prints progress bars there, and an unread pipe fills up and freezes it
             with open(tmp / "stderr.txt", "w", encoding="utf-8", errors="replace") as errf:
-                p = subprocess.Popen([str(py), str(Path(__file__).with_name("cb_worker.py")), str(tmp / "job.json")],
+                p = subprocess.Popen([str(py), str(Path(__file__).with_name(CB_MODELS[model][1])), str(tmp / "job.json")],
                                      stdout=subprocess.PIPE, stderr=errf, text=True, encoding="utf-8", errors="replace",
                                      env=env, creationflags=getattr(paths, "NO_WINDOW", 0))
                 n = 0
