@@ -18,7 +18,7 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 27 | long | 76 | - | - | 69 | Tenochtitlan Was Bigger Than London, Built on a Lake |
 | 29 | long | 74 | - | - | 65 | A Milkmaid's Sore Hand Led to the First Vaccine |
 | 30 | long | 84 | - | - | 46 | Mansa Musa Gave Away Gold Until Cairo's Price Fell |
-| 31 | long | 71 | - | - | 49 | Mud Swallowed Napoleon's Cannonballs at Waterloo |
+| 31 | long | 71 | - | - | 48 | Mud Swallowed Napoleon's Cannonballs at Waterloo |
 | 33 | long | 70 | - | - | 184 | Twelve Vultures Decided Who Founded Rome |
 | 34 | long | 79 | - | - | 38 | Digging a Well, Farmers Found the Terracotta Army |
 | 42 | long | 63 | - | - | - | Amundsen's Crew Thought They Were Going North |
