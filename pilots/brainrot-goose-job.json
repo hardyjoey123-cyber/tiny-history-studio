@@ -399,6 +399,13 @@
       "kind": "desk",
       "x": 0.55,
       "front": true
+     },
+     {
+      "kind": "sign",
+      "x": 0.45,
+      "depth": "far",
+      "text": "HIRED!",
+      "scale": 1.2
      }
     ]
    },
@@ -461,6 +468,12 @@
        "expr": "happy"
       }
      ]
+    },
+    {
+     "type": "effect",
+     "kind": "confetti",
+     "x": 0.5,
+     "wait": false
     },
     {
      "type": "effect",
