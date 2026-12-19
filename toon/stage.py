@@ -532,6 +532,23 @@ def caption_chunks(caption: str, t0: float, t1: float, voiced: list | None = Non
             chunks.append([prev.pop()] + cur)                    # 'and it came' + 'back up.': still 2-4 words each
         else:
             chunks.append(cur)
+    # 2026-12-19: a phrase said in under 0.3 s ('office.' after 'Now he has an') flashed by too fast to read, and the
+    # review then slowed the whole voice down; it joins a neighbour instead when the pair is still short
+    L = lambda c: sum(len(w) + 1 for w, _ in c)
+    i = 0
+    while len(chunks) > 1 and i < len(chunks):
+        c = chunks[i]
+        if c[-1][1][1] - c[0][1][0] >= 0.3:
+            i += 1
+            continue
+        prev = chunks[i - 1] if i else None
+        nxt = chunks[i + 1] if i + 1 < len(chunks) else None
+        if prev is not None and L(prev) + L(c) <= 25 and len(prev) + len(c) <= 5:
+            prev += chunks.pop(i)
+        elif nxt is not None and c[-1][0][-1] not in ".!?…" and L(nxt) + L(c) <= 25 and len(nxt) + len(c) <= 5:
+            chunks[i] = c + chunks.pop(i + 1)
+        else:
+            i += 1
     out = [{"t0": c[0][1][0], "t1": c[-1][1][1], "text": " ".join(w for w, _ in c),
             "words": [[round(a, 3), round(b, 3), w] for w, (a, b) in c]} for c in chunks]
     for a, b in zip(out, out[1:]):                               # no blank flicker between phrases of one line

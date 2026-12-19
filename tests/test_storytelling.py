@@ -106,6 +106,13 @@ class Captions(unittest.TestCase):
             for ch in stage.caption_chunks(text, 0, 4):
                 self.assertLessEqual(len(ch["text"].split()), 4, ch["text"])
 
+    def test_no_phrase_flashes_by(self):
+        """2026-12-19: 'office.' was on screen for 0.2 s, so the review slowed the whole voice down."""
+        heard = [[0, 0.12, "Now"], [0.12, 0.22, "he"], [0.22, 0.36, "has"], [0.36, 0.44, "an"], [0.44, 0.64, "office."],
+                 [0.8, 0.92, "And"], [0.92, 0.98, "a"], [0.98, 1.6, "secretary."]]
+        chunks = stage.caption_chunks("Now he has an office. And a secretary.", 0, 1.6, heard)
+        self.assertEqual([c["text"] for c in chunks], ["Now he has an office.", "And a secretary."])
+
     def test_only_key_words_or_numbers_are_highlighted(self):
         from toon.render import key_words
         ch = {"words": [[0, 1, "30"], [1, 2, "people"], [2, 3, "died."]]}
