@@ -901,10 +901,16 @@ def tempo(x: np.ndarray, sr: int, f: float) -> np.ndarray:
     if abs(f - 1.0) < 0.02:
         return x
     import subprocess
-    p = subprocess.run([str(paths.ffmpeg()), "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
-                        "-af", f"atempo={min(2.0, max(0.5, f)):.4f}", "-f", "f32le", "-"],
-                       input=x.astype(np.float32).tobytes(), capture_output=True, creationflags=getattr(paths, "NO_WINDOW", 0))
-    return np.frombuffer(p.stdout, dtype=np.float32).copy() if p.returncode == 0 and p.stdout else x
+    f = min(2.0, max(0.5, f))
+    # 2026-12-17 (Joey: the voice should "talk smoother"): rubberband keeps speech clean when sped up; atempo (the old
+    # way) smears it. atempo is still used where ffmpeg has no rubberband.
+    for af in (f"rubberband=tempo={f:.4f}:transients=mixed:detector=soft:pitchq=quality", f"atempo={f:.4f}"):
+        p = subprocess.run([str(paths.ffmpeg()), "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
+                            "-af", af, "-f", "f32le", "-"],
+                           input=x.astype(np.float32).tobytes(), capture_output=True, creationflags=getattr(paths, "NO_WINDOW", 0))
+        if p.returncode == 0 and p.stdout:
+            return np.frombuffer(p.stdout, dtype=np.float32).copy()
+    return x
 
 
 def _record_group_cb(texts: list[str], raw: np.ndarray, speed: float, tone: str, lex: dict) -> list[np.ndarray]:

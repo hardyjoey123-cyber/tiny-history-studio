@@ -187,6 +187,14 @@ def cuts_at(tl, sh, t, surf=None) -> list[dict]:
     poses, thing_now = _state(tl, sh, t)
     cam = camera_at(tl, sh, t, poses)
     out = []
+    if _is3d(sh):
+        # 2026-12-17: a 3D shot is checked with the real 3D bodies through the real 3D camera. The 2D drawings and
+        # perspective-free framing pulled almost every close-up back to a wide shot, so people looked tiny. Scenery
+        # may run past the edge like a real set; only people (with their hands and hats) are checked.
+        from . import scene3d
+        for w, side in scene3d.cuts3d(tl, sh, t, poses, cam):
+            out.append({"t": round(t, 2), "what": w, "kind": "person", "side": side})
+        return out
     holders = {}
     for tid, s_ in thing_now.items():
         if s_.get("mode") in ("carry", "grip") and s_.get("held_by"):
@@ -258,6 +266,14 @@ def prop_spans(sh, step: float = 0.5) -> dict:
         if lo is not None and hi - lo < WORLD_W * 0.9:                    # a whole-width backdrop cannot be kept whole
             out[p.get("id") or f"{p['kind']}#{i}"] = (float(lo), float(hi))
     return out
+
+
+def _is3d(sh) -> bool:
+    from . import paths, scene3d
+    try:
+        return scene3d.enabled(paths.config()) and scene3d.is_3d_shot(sh)
+    except Exception:
+        return False
 
 
 def shot_cuts(tl, sh, step: float = STEP) -> list[dict]:

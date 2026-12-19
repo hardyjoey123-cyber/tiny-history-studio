@@ -13,10 +13,10 @@
   "In this town, everybody has a normal pet. Except me."
  ],
  "hook_reason": "a normal rule and one absurd exception, said fast",
- "question": "How did a shrimp become mayor?",
+ "question": "Would you vote for a shrimp?",
  "premise": "The narrator's pet shrimp Kevin runs for mayor as a joke and wins.",
  "logline": "Some people have a dog. I have a shrimp. He's the mayor now.",
- "summary": "Kevin the shrimp wins the election, hires a biting goose, bans Mondays, gives every pet a job; the narrator now works for his shrimp.",
+ "summary": "Kevin the shrimp runs for mayor as a joke and wins by four thousand votes, hires a goose who bites, bans Mondays and gives every pet a job; then his last law makes the narrator his assistant.",
  "series": "animal-jobs",
  "music": "bouncy",
  "hashtags": [
@@ -179,7 +179,7 @@
     {
      "type": "line",
      "who": "narrator",
-     "text": "My pet is a shrimp. His name is Kevin.",
+     "text": "My pet is a shrimp named Kevin.",
      "tone": "quick",
      "key": [
       "Kevin"
@@ -286,13 +286,14 @@
      "react": [
       {
        "who": "rosa",
-       "at": 0.2,
-       "gesture": "shrug",
+       "at": 0.1,
+       "gesture": "cover_eyes",
        "expr": "embarrassed"
       },
       {
        "who": "gary",
-       "at": 0.3,
+       "at": 0.2,
+       "do": "turn",
        "expr": "nervous"
       }
      ]
@@ -300,19 +301,45 @@
     {
      "type": "line",
      "who": "narrator",
-     "text": "Kevin won.",
+     "text": "Be honest. Would you vote for him?",
+     "tone": "calm",
+     "cam": {
+      "on": [
+       "kevin"
+      ],
+      "zoom": 1.9,
+      "frame": "face"
+     },
+     "react": [
+      {
+       "who": "kevin",
+       "at": 0.1,
+       "expr": "hopeful",
+       "gesture": "plead",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.6
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Kevin won. By four thousand votes.",
      "tone": "reveal",
      "stress": [
-      "won"
+      "four"
      ],
      "key": [
-      "won"
+      "four thousand"
      ],
      "cam": {
       "on": [
        "kevin"
       ],
-      "zoom": 1.7
+      "zoom": 1.5
      },
      "react": [
       {
@@ -382,7 +409,7 @@
     {
      "type": "line",
      "who": "narrator",
-     "text": "Now he has an office. And a tie. And a secretary.",
+     "text": "Now he has an office. And a secretary.",
      "tone": "quick",
      "react": [
       {
@@ -392,7 +419,7 @@
       },
       {
        "who": "kevin",
-       "at": 0.5,
+       "at": 0.6,
        "gesture": "hips"
       }
      ]
@@ -440,6 +467,12 @@
        "who": "linda",
        "at": 0.4,
        "emote": "anger"
+      },
+      {
+       "who": "kevin",
+       "at": 0.5,
+       "expr": "nervous",
+       "do": "flinch"
       }
      ]
     }
@@ -514,27 +547,6 @@
      ]
     },
     {
-     "type": "line",
-     "who": "narrator",
-     "text": "Everybody cheered.",
-     "tone": "excited",
-     "react": [
-      {
-       "who": "rosa",
-       "at": 0.0,
-       "expr": "excited",
-       "gesture": "cheer",
-       "do": "cheer_jump"
-      },
-      {
-       "who": "gary",
-       "at": 0.2,
-       "expr": "excited",
-       "do": "bounce"
-      }
-     ]
-    },
-    {
      "type": "effect",
      "kind": "fireworks",
      "x": 0.5,
@@ -549,8 +561,14 @@
      "tone": "quick",
      "react": [
       {
+       "who": "rosa",
+       "at": 0.0,
+       "expr": "excited",
+       "gesture": "cheer"
+      },
+      {
        "who": "kevin",
-       "at": 0.2,
+       "at": 0.4,
        "gesture": "point"
       }
      ]
@@ -621,7 +639,7 @@
     {
      "type": "line",
      "who": "narrator",
-     "text": "This morning, Kevin texted me. Town hall. Now.",
+     "text": "Then Kevin texted me. Town hall. Now.",
      "tone": "quick",
      "react": [
       {
@@ -715,12 +733,18 @@
     {
      "type": "line",
      "who": "narrator",
-     "text": "Kevin was waiting for me.",
-     "tone": "wry",
+     "text": "Kevin had one more law.",
+     "tone": "calm",
      "react": [
       {
-       "who": "kevin",
+       "who": "me",
        "at": 0.2,
+       "expr": "nervous",
+       "do": "lean_in"
+      },
+      {
+       "who": "kevin",
+       "at": 0.3,
        "gesture": "hips"
       }
      ]
@@ -728,7 +752,7 @@
     {
      "type": "line",
      "who": "narrator",
-     "text": "I'm his new assistant. I work for my shrimp now.",
+     "text": "Every mayor needs an assistant. I work for my shrimp now.",
      "tone": "reveal",
      "key": [
       "assistant"
@@ -757,20 +781,24 @@
     {
      "type": "line",
      "who": "narrator",
-     "text": "Honestly? Best boss I ever had.",
-     "tone": "calm",
+     "text": "Team Kevin or team Linda? Choose carefully. She bites.",
+     "tone": "wry",
+     "key": [
+      "Team Kevin",
+      "team Linda"
+     ],
      "cam": {
       "on": [
-       "me"
+       "linda"
       ],
       "zoom": 1.9,
       "frame": "face"
      },
      "react": [
       {
-       "who": "me",
-       "at": 0.1,
-       "expr": "deadpan",
+       "who": "linda",
+       "at": 0.5,
+       "expr": "smug",
        "look": "camera"
       }
      ]
@@ -781,5 +809,13 @@
     }
    ]
   }
+ ],
+ "rehooks": [
+  6,
+  7,
+  11,
+  14,
+  16,
+  18
  ]
 }

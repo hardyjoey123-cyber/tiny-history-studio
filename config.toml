@@ -113,7 +113,8 @@ engine = "chatterbox"
 # and said "do voice 1": a voice Qwen3-TTS DESIGNED from a written description (copies nobody). Its 11 s sample is
 # series/voices/qwen-narrator.wav (+ .txt, its words); Qwen's Base model reads every line in exactly that voice.
 model = "qwen"            # chatterbox | turbo | pocket | qwen (toon/voice.py CB_MODELS)
-qwen_clone = "series/voices/qwen-narrator.wav"
+qwen_clone = "series/voices/qwen-narrator-fast.wav"   # 2026-12-17 (Joey: "talk smoother"): the sample sped up 1.3x
+# with rubberband, so voice 1 TALKS fast by itself (2.7 words/s instead of 2.3) and needs only a small clean speed-up
 reference = "series/narrator-voice-fast.wav"   # used only by model chatterbox / turbo
 blend = { am_puck = 1.0 }  # Kokoro voice used when the narrator program is not available
-speed = 1.35               # Joey heard voice 1 at 1.35x
+speed = 1.13               # Joey heard voice 1 at 1.35x; 1.19x of that now comes from the fast sample

@@ -1,13 +1,5 @@
 [
  {
-  "id": "shrimp-mayor",
-  "event": "A Shrimp Ran For Mayor",
-  "place": "a small town square",
-  "series": "animal-jobs",
-  "pull": "strange",
-  "angle": "first person: my pet shrimp Kevin runs for mayor as a joke and wins; he is weirdly great at it; twist: his first law bans Mondays and the whole town cheers"
- },
- {
   "id": "goose-interview",
   "event": "A Goose Took My Job Interview",
   "place": "a city office",

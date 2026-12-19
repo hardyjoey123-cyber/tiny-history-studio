@@ -1672,6 +1672,8 @@ class Critter:
             box(n + "_teeth", (hw * 0.5, 0.05, 0.1), (0, fy - 0.012, hh * 0.22), "#FFFFFF", ne, 0.02)
         put_hat(name, look.get("hat", "none"), look["accent"], self.neck, hh + 0.02, hw / 1.32, hd / 1.22)
         put_outfit(name, look.get("outfit", "none"), look, self.waist, tw, td, th)
+        self.wobblers = [w for w in (wobbler(bpy.data.objects.get(n + part), end, gain)
+                                     for part, end, gain in WOBBLY.get(kind, ())) if w]
         self.held = {}
         for item in look.get("items") or []:
             for side_i, sh in enumerate(self.arms):
@@ -1681,6 +1683,26 @@ class Critter:
                     ch.hide_render = True
                 self.held[(item, side_i)] = ob
 
+
+
+WOBBLY = {"shrimp": (("_antenna-1", -1, 1.0), ("_antenna1", -1, 1.0)),
+          "dog": (("_ear-1", 1, 0.8), ("_ear1", 1, 0.8), ("_tail", -1, 1.3)),
+          "cow": (("_tail", -1, 1.2),)}      # part, which end it hangs from (-1 bottom, 1 top of its length), how loose
+
+
+def wobbler(ob, end, gain):
+    """Puts a pivot at one end of a long part so it can swing from where it is attached: (pivot, rest angles, gain)."""
+    if ob is None or ob.type != "MESH":
+        return None
+    from mathutils import Vector
+    half = max(abs(v.co.z) for v in ob.data.vertices)
+    piv = empty(ob.name + "_pivot", (0, 0, 0), ob.parent)
+    piv.location = Vector(ob.location) + ob.rotation_euler.to_matrix() @ Vector((0, 0, end * half))
+    piv.rotation_euler = ob.rotation_euler.copy()
+    ob.parent = piv
+    ob.location = (0, 0, -end * half)
+    ob.rotation_euler = (0, 0, 0)
+    return piv, tuple(piv.rotation_euler), gain
 
 
 def held_item(name, kind, shoulder, reach=1.9):
@@ -1741,7 +1763,10 @@ def shot_scene(plan):
             if v is None:
                 p.root.location.x = -500
                 continue
-            (x, y, z, rot, sc_, bob, bend, lean, l0, l1, a0f, a0o, a1f, a1o, hturn, hnod, face, item, near) = v
+            (x, y, z, rot, sc_, bob, bend, lean, l0, l1, a0f, a0o, a1f, a1o, hturn, hnod, face, item, near) = v[:19]
+            wf, ws = (v[19], v[20]) if len(v) > 20 else (0.0, 0.0)
+            for piv, base, gain in getattr(p, "wobblers", ()):            # loose parts lag and bounce (2026-12-17)
+                piv.rotation_euler = (base[0] + math.radians(wf * gain), base[1] + math.radians(ws * gain), base[2])
             r = p.root
             r.location = (x, y, z)
             r.rotation_euler = (0, math.radians(lean), math.radians(rot))

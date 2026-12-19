@@ -459,7 +459,7 @@ def voice_acting_example() -> str:
 LENGTH_TEXT = {
     "long": "LENGTH: this is a LONG episode: aim for 61-72 seconds: 11-16 narration lines, 145-170 words. Fill the minute with "
             "MORE STORY (a second complication, a consequence, a surprising detail, a comparison), never with filler or slow talk.",
-    "short": "LENGTH: this is a SHORT episode: aim for 35-45 seconds: 8-14 narration lines, 95-115 words. Short and tight: "
+    "short": "LENGTH: this is a SHORT episode: aim for 35-45 seconds: 10-18 short narration lines, 95-120 words. Short and tight: "
              "cut background, keep the question, the problem and the answer you can SEE.",
 }
 # Joey 2026-12-10: views fell once episodes ran 63-84 s, so every episode is SHORT now ([writer] short_every = 1).
@@ -962,6 +962,9 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
     if idea:
         idea = {k: v for k, v in idea.items() if k != "anniversary"}
     pilot = paths.read_json(paths.SERIES / "pilot.json", {})
+    # 2026-12-17 (Joey: "make it more funny, more interactive, more engaging"): made-up stories copy a brain-rot example
+    # (Kevin the shrimp mayor), not the old history pilot that pulled them toward a history-lesson tone
+    fiction_example = paths.read_json(paths.SERIES / "fiction" / "example.json", {}) if fiction else {}
     from .lengthtest import mode_for
     length = mode_for(number, cfg)                                    # long, or a short for the long-vs-short test
     prompt = "\n\n".join([
@@ -973,12 +976,15 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
          + json.dumps(idea, ensure_ascii=False)) if fiction and idea else
         "EVENT TO TELL: " + (json.dumps(idea, ensure_ascii=False) if idea else "choose a famous, surprising real event not covered yet"),
         format_text(length, fiction),
+        ("EXAMPLE OF A FINISHED SCRIPT (a brain-rot test episode Joey saw: copy its JSON format, pace, jokes per second, "
+         "the question to the viewer, the callback and the comment question at the end, and its acting and framing; NEVER "
+         "its premise, its names or its lines):\n" + json.dumps(fiction_example, ensure_ascii=False)) if fiction_example else
         ("EXAMPLE OF A FINISHED SCRIPT (an older TRUE-HISTORY episode from this studio: copy its JSON format, storytelling, acting "
          "and framing, NOT its topic, its history costumes or its facts and sources; ours are made-up stories now):\n"
          if fiction else
          "EXAMPLE OF A FINISHED SCRIPT (the approved pilot; match its storytelling, acting and framing, not its topic):\n")
         + json.dumps(pilot, ensure_ascii=False),
-        voice_acting_example(),
+        "" if fiction_example else voice_acting_example(),
         f"Write episode {number}.",
     ])
     feedback, problems, craft = "", [], []

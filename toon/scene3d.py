@@ -186,6 +186,245 @@ def project(c3: list[float], pt: tuple[float, float, float]) -> tuple[float, flo
     return W / 2 + float(v @ r) / zc * k, H / 2 - float(v @ u) / zc * k, zc
 
 
+# ---------------------------------------------------------------- how big each body is in 3D (for the cut-off check)
+# measured in Blender 2026-12-17 (toon3d blocky Toon / Critter at rest, root at 0): x0, x1, y0, y1, z0, z1 in metres.
+# Arms are measured separately (ARM3D), hats add HAT3D.
+BODY3D = {"person": (-1.15, 1.15, -0.62, 0.68, 0.0, 5.41), "cat": (-1.0, 1.0, -0.67, 1.52, 0.0, 4.69),
+          "dog": (-1.05, 1.05, -1.25, 1.23, 0.0, 4.35), "goose": (-0.95, 0.95, -1.07, 1.34, 0.0, 5.07),
+          "duck": (-0.95, 0.95, -1.13, 1.32, 0.0, 4.22), "frog": (-1.2, 1.2, -0.88, 0.73, 0.0, 4.13),
+          "shrimp": (-0.8, 0.8, -1.07, 1.57, 0.0, 6.57), "pigeon": (-0.9, 0.9, -1.1, 1.29, 0.0, 4.07),
+          "hamster": (-1.1, 1.1, -0.88, 0.8, 0.0, 4.4), "raccoon": (-1.0, 1.0, -0.7, 1.83, 0.0, 4.69),
+          "chicken": (-0.9, 0.9, -1.07, 1.29, 0.0, 4.49), "cow": (-1.2, 1.2, -0.97, 0.96, 0.0, 5.04),
+          "shark": (-1.0, 1.0, -0.84, 1.81, 0.0, 4.62)}
+HEAD3D = {"person": 4.68, "cat": 3.62, "dog": 3.72, "goose": 4.6, "duck": 3.7, "frog": 3.2, "shrimp": 3.75,
+          "pigeon": 3.57, "hamster": 3.4, "raccoon": 3.62, "chicken": 3.67, "cow": 4.05, "shark": 3.92}   # head centre
+HAT3D = {"tophat": 1.5, "crown": 0.7, "cowboy": 0.9, "cap": 0.5, "helmet": 0.4, "hardhat": 0.5}
+ARM3D = 1.9                                           # shoulder to hand
+
+
+def person_points(tl: dict, sh: dict, who: str, p: dict, t: float) -> list[tuple[float, float, float]]:
+    """The corners of one person's 3D box, both hands and the hat top, in the world, as Blender will pose them at t."""
+    cast = tl.get("cast") or {}
+    order = list(cast.keys())
+    depth = DEPTHS[order.index(who) % len(DEPTHS)] if who in order else 0.0
+    v = person_frame(p, sh, who, depth, t)
+    spec = cast.get(who) or {}
+    x0, x1, y0, y1, z0, z1 = BODY3D.get(spec.get("animal") or "person", BODY3D["person"])
+    z1 += HAT3D.get(spec.get("hat") or "none", 0.0)
+    sc = float(v[4] or 1.0)
+    zs = z1 * 0.7                                     # shoulder height
+    local = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+    for side, a in ((1, v[10]), (-1, v[12])):         # arm raised forward by a degrees (0 = down, 90 = straight out)
+        a = math.radians(float(a))
+        local.append((side * (x1 * 0.9), -ARM3D * math.sin(a), zs - ARM3D * math.cos(a)))
+    kind = spec.get("animal") or "person"                 # last: the top of the head (or hat), antennae left out
+    local.append((0.0, 0.0, HEAD3D.get(kind, HEAD3D["person"]) + 0.61 + HAT3D.get(spec.get("hat") or "none", 0.0)))
+    r = math.radians(float(v[3]))
+    cr, sr = math.cos(r), math.sin(r)
+    return [(v[0] + sc * (lx * cr - ly * sr), v[1] + sc * (lx * sr + ly * cr), v[2] + sc * lz) for lx, ly, lz in local]
+
+
+def person_rect(tl: dict, sh: dict, who: str, p: dict, t: float, c3: list[float], k: float = 1.0) -> dict:
+    """The screen box of one 3D person, in the same terms as framecheck._measure (areas in mask pixels, k = mask scale)."""
+    pts = [project(c3, q) for q in person_points(tl, sh, who, p, t)]
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    a0, a1, b0, b1 = min(xs), max(xs), min(ys), max(ys)
+    w_, h_ = max(1.0, a1 - a0), max(1.0, b1 - b0)
+    k2 = k * k
+
+    def span(lo, hi, c0, c1):
+        return max(0.0, min(hi, c1) - max(lo, c0))
+    return {"total": w_ * h_ * k2, "inside": span(a0, a1, 0, W) * span(b0, b1, 0, H) * k2,
+            "left": span(a0, a1, -1e9, 0) * h_ * k2, "right": span(a0, a1, W, 1e9) * h_ * k2,
+            "top": span(a0, a1, 0, W) * span(b0, b1, -1e9, 0) * k2, "w": w_, "h": h_, "top_y": b0}
+
+
+# ---------------------------------------------------------------- framing for 3D (2026-12-17)
+# The old 2D framing measured the 2D drawings (wider bodies, longer arms) and pulled nearly every close-up back to a
+# wide shot, so the 3D people were small on a phone (Joey: "make it more engaging"). Here the camera frames the real 3D
+# bodies: one person fills most of the height of the picture, a face shot is head and shoulders, a group fits whole,
+# and anyone else is kept fully in or fully out of the frame. Returns the 2D camera (cx, cy, zoom); cam3d turns it 3D.
+FILL_H = 0.6              # a body shot: the tallest subject fills this share of the picture height
+FILL_W = 0.84             # and the subjects (with their hands) fill at most this share of the width
+FACE_W = 300.0            # world px a face shot shows across (head and shoulders of a 3D person)
+FACE_Y = 0.36             # the face's centre sits this far down the picture (above the captions)
+
+
+def _dims(tl: dict, who: str) -> tuple[float, float]:
+    """(half width, height) of a 3D person in world px."""
+    spec = (tl.get("cast") or {}).get(who) or {}
+    x0, x1, _, _, _, z1 = BODY3D.get(spec.get("animal") or "person", BODY3D["person"])
+    return max(-x0, x1) / S, (z1 + HAT3D.get(spec.get("hat") or "none", 0.0)) / S
+
+
+def _head_z(tl: dict, who: str) -> float:
+    """Height of the head's centre (world px above the floor) of a 3D person, measured in Blender."""
+    spec = (tl.get("cast") or {}).get(who) or {}
+    return HEAD3D.get(spec.get("animal") or "person", HEAD3D["person"]) / S
+
+
+def reach3d(tl: dict, sh: dict, who: str) -> float:
+    """How far (world px) this person's hands reach out sideways at any moment of the shot (measured once a shot)."""
+    cache = sh.setdefault("_reach3d", {})
+    if who not in cache:
+        t0, t1 = float(sh.get("t0", 0.0)), float(sh.get("t1", 0.0))
+        best = 0.0
+        for k in range(max(2, min(30, int((t1 - t0) / 0.3) + 1))):
+            t = t0 + (t1 - t0) * k / max(1, max(2, min(30, int((t1 - t0) / 0.3) + 1)) - 1)
+            p = stage.pose_at(tl, sh, who, t)
+            if p is None:
+                continue
+            v = person_frame(p, sh, who, 0.0, t)
+            side = abs(math.sin(math.radians(v[3])))                 # a 3/4 turn shows part of the reach sideways
+            for a in (v[10], v[12]):
+                best = max(best, ARM3D / S * abs(math.sin(math.radians(min(float(a), 180.0)))) * side)
+        cache[who] = best + 25.0
+    return cache[who]
+
+
+def _box(tl, sh, who, p, t, c3):
+    """Screen box of one 3D person: left, right, top, bottom, and the top of the head (or hat)."""
+    pts = [project(c3, q) for q in person_points(tl, sh, who, p, t)]
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    return min(xs), max(xs), min(ys), max(ys), pts[-1][1]
+
+
+def _bad(box, subject: bool, face: bool, strict: bool = False) -> int:
+    """1 when this screen box breaks the framing rules: a subject must be whole (in a face shot its head must not
+    leave the top), anyone else fully in or fully out (a sliver at the edge counts as out)."""
+    a0, a1, b0 = box[0], box[1], box[2]
+    w = max(1.0, a1 - a0)
+    inside = max(0.0, min(a1, W) - max(a0, 0.0)) / w
+    if subject:
+        if face:
+            return int(box[4] < (30 if strict else 0))      # the top of the head (or hat) stays in; antennae may not
+        m = 30 if strict else -6                           # the plan keeps a margin the check does not need
+        return int(a0 < m or a1 > W - m) + int(b0 < (40 if strict else 12))
+    # someone else may show a sliver at the edge (a shoulder, like an over-the-shoulder shot), never half a body
+    return int((0.2 if strict else 0.27) < inside < (0.99 if strict else 0.96))
+
+
+def _active_key(sh: dict, t: float) -> dict:
+    cur = sh["cam"][0]
+    for k in sh["cam"]:
+        if k["t"] <= t:
+            cur = k
+    return cur
+
+
+def _aim(tl, ps, names, z, face, dx):
+    """Camera centre (cx, cy) for these subjects at this zoom, clamped like stage.camera_at."""
+    if face:
+        heads = [(ps[w]["x"], FLOOR_Y - _head_z(tl, w) * float(ps[w].get("scale", 1.0) or 1.0)
+                  - float(ps[w].get("lift", 0.0) or 0.0)) for w in names]
+        x_ = sum(h[0] for h in heads) / len(heads) + dx
+        cy = sum(h[1] for h in heads) / len(heads) + (H / 2 - FACE_Y * H) / z
+    else:
+        spans = [(ps[w]["x"] - _dims(tl, w)[0], ps[w]["x"] + _dims(tl, w)[0]) for w in names]
+        x_ = (min(a for a, _ in spans) + max(b for _, b in spans)) / 2 + dx
+        tall = max(_dims(tl, w)[1] * float(ps[w].get("scale", 1.0) or 1.0) + float(ps[w].get("lift", 0.0) or 0.0)
+                   for w in names)
+        if tall * z <= stage.FEET_Y - 300:
+            cy = FLOOR_Y - (stage.FEET_Y - H / 2) / z                   # feet just above the captions
+        else:
+            cy = (FLOOR_Y - tall) + (H / 2 - 260) / z                   # too tall to fit: keep the head in frame
+    cx = clamp(x_, W / 2 / z, WORLD_W - W / 2 / z) if W / z <= WORLD_W else WORLD_W / 2
+    cy = clamp(cy, H / 2 / z, stage.WORLD_H - H / 2 / z) if H / z <= stage.WORLD_H else stage.WORLD_H / 2
+    return cx, cy
+
+
+def _want_zoom(tl, sh, key, ps, names, face) -> float:
+    lo_d, hi_d = stage._drift_range(sh)
+    if face:
+        return W / FACE_W
+    spans, tall = [], 0.0
+    for w in names:
+        hw, ht = _dims(tl, w)
+        r = reach3d(tl, sh, w)
+        s_ = float(ps[w].get("scale", 1.0) or 1.0)
+        spans.append((ps[w]["x"] - (hw + r) * s_, ps[w]["x"] + (hw + r) * s_))
+        tall = max(tall, ht * s_ + float(ps[w].get("lift", 0.0) or 0.0))
+    width = max(1.0, max(b for _, b in spans) - min(a for a, _ in spans))
+    z = min(W * FILL_W / width / hi_d, H * FILL_H / max(1.0, tall))
+    if key.get("zoom") and key.get("on") != "all":                       # the writer asked to go closer than the fit
+        z = min(z * max(1.0, float(key["zoom"]) / 1.3), W * 0.98 / width / hi_d)
+    return z
+
+
+def _plan_key(tl, sh, key, face) -> list:
+    """Zoom and sideways offset for one camera key, chosen once from several moments of the key's time so the
+    camera does not chase every wave: the closest framing where nobody is sliced (through the real 3D camera)."""
+    nxt = [k["t"] for k in sh["cam"] if k["t"] > key["t"]]
+    t0 = max(float(key["t"]), float(sh["t0"]))
+    t1 = min(min(nxt) if nxt else float(sh["t1"]), float(sh["t1"]))
+    n = max(3, min(9, int((t1 - t0) / 0.3) + 1))
+    ts = [t0 + (t1 - t0) * (i + 0.5) / n for i in range(n)] if t1 > t0 + 0.05 else [t0]
+    on = key.get("on")
+    posed = []
+    for tt in ts:
+        ps = stage.poses_at(tl, sh, tt)
+        names = [w for w in (list(ps) if on == "all" else on) if w in ps] or list(ps)
+        if names:
+            posed.append((tt, ps, names))
+    if not posed:
+        return [1.0, 0.0]
+    lo_d, hi_d = stage._drift_range(sh)
+    z0 = min(_want_zoom(tl, sh, key, ps, names, face) for _, ps, names in posed) * float(key.get("zk", 1.0) or 1.0)
+    idx = int(sh.get("index", 0) or 0)
+    best = None
+    for f in (1.0, 0.93, 0.86, 0.8, 0.74, 0.68, 0.62, 0.56, 0.5, 0.44, 0.38):
+        z = clamp(z0 * f, 0.68, 4.6)
+        for dx in (0.0, -40.0, 40.0, -90.0, 90.0, -150.0, 150.0, -220.0, 220.0):
+            score = 0
+            for tt, ps, names in posed:
+                cx, cy = _aim(tl, ps, names, z, face, dx / z)
+                for zz in (z * lo_d, z * (lo_d + hi_d) / 2, z * hi_d):          # the slow push-in, start to end
+                    c3 = cam3d((cx, cy, zz), idx)
+                    for w, p in ps.items():
+                        score += _bad(_box(tl, sh, w, p, tt, c3), w in names, face, strict=True)
+                if best is not None and score >= best[0]:
+                    break
+            if best is None or score < best[0]:
+                best = (score, z, dx)
+            if score == 0:
+                return [round(z, 4), dx]
+    return [round(best[1], 4), best[2]]
+
+
+def frame3d(tl: dict, sh: dict, key: dict, t: float, poses: dict):
+    on = key.get("on")
+    if on != "all" and any(isinstance(w, str) and (w.startswith("@") or w == "hand") for w in on or []):
+        return None                                                      # things and hands: the 2D framing knows them
+    names = [w for w in (list(poses) if on == "all" else on) if w in poses] or list(poses)
+    if not names:
+        return None
+    face = key.get("frame") == "face" and on != "all"
+    cache = sh.setdefault("_f3", {})
+    ck = json.dumps([key.get("t"), on, key.get("zoom"), key.get("zk", 1.0), key.get("frame")], default=str)
+    if ck not in cache:
+        cache[ck] = _plan_key(tl, sh, key, face)
+    z, dx = cache[ck]
+    cx, cy = _aim(tl, poses, names, z, face, dx / z)
+    return cx, cy, z
+
+
+def cuts3d(tl: dict, sh: dict, t: float, poses: dict, cam: tuple) -> list[tuple[str, str]]:
+    """Who is sliced by the frame edge at time t (the same rules the 3D framing uses): [(who, side)]."""
+    key = _active_key(sh, t)
+    if key is not sh["cam"][0] and t < float(key["t"]) + float(key.get("ease", 0.0) or 0.0):
+        return []                                    # the camera is moving between two framings: edges sweep past people
+    on = key.get("on")
+    face = key.get("frame") == "face" and on != "all"
+    names = [w for w in (list(poses) if on == "all" else on) if w in poses] or list(poses)
+    c3 = cam3d(cam, int(sh.get("index", 0) or 0))
+    out = []
+    for w, p in poses.items():
+        bx = _box(tl, sh, w, p, t, c3)
+        if _bad(bx, w in names, face):
+            out.append((w, "left" if bx[0] < 0 else "right" if bx[1] > W else "top"))
+    return out
+
+
 # ---------------------------------------------------------------- the people, one frame
 def _expr_name(sh: dict, who: str, t: float) -> str:
     ch = sh["chars"].get(who) or {}
@@ -216,6 +455,129 @@ def _arms(p: dict, t: float) -> tuple[float, float, float, float]:
     return v[0], v[1], v[2], v[3]
 
 
+# ---------------------------------------------------------------- smooth motion (2026-12-17)
+# Joey: "it looks like stop motion... it needs to be like a smooth animation". The 2D rig's gestures switch in one frame
+# (an arm jumped 65 degrees between two frames) and between gestures every joint froze. Now every joint FOLLOWS its
+# pose like a spring (it swings in, overshoots a little and settles: follow-through), and everybody breathes, shifts
+# weight and looks around a little (life()), so nothing is ever frozen or teleported.
+# channel index in a person_frame list -> (spring frequency Hz, damping 0-1; lower = more overshoot)
+SPRINGS = {3: (3.0, 0.8),                                   # body turn
+           5: (8.0, 0.9),                                   # bob (walk bounce passes, crouch drops ease)
+           6: (3.2, 0.7), 7: (2.5, 0.8),                    # waist bend, whole-body side lean
+           8: (7.0, 0.9), 9: (7.0, 0.9),                    # legs (walk cycles pass; sitting down eases)
+           10: (2.8, 0.6), 11: (2.8, 0.65), 12: (2.8, 0.6), 13: (2.8, 0.65),   # arms: quick, with a little overshoot
+           14: (2.6, 0.75), 15: (3.0, 0.75)}                # head turn and nod
+
+
+def life(who: str, t: float) -> tuple[float, float, float, float, float, float]:
+    """Small never-repeating idle motion for one person at time t (seconds): breathing (bob), side weight shift (lean,
+    degrees), waist sway, head turn, head nod, arm sway. Each person has their own rhythm (seeded by their id)."""
+    import zlib
+    sd = zlib.crc32(who.encode("utf-8"))
+    ph = [((sd >> (4 * i)) & 0xFF) / 255.0 * math.tau for i in range(7)]
+    tau = math.tau
+    breathe = 0.022 * math.sin(tau * 0.27 * t + ph[0])
+    lean = 1.7 * math.sin(tau * 0.19 * t + ph[1]) + 0.6 * math.sin(tau * 0.47 * t + ph[2])
+    sway = 1.3 * math.sin(tau * 0.15 * t + ph[3])
+    turn = 8.0 * math.sin(tau * 0.11 * t + ph[4]) + 3.0 * math.sin(tau * 0.33 * t + ph[5])
+    nod = 2.5 * math.sin(tau * 0.29 * t + ph[6]) + 1.2 * math.sin(tau * 0.27 * t + ph[0])
+    arm = 3.0 * math.sin(tau * 0.27 * t + ph[0] + 0.6)
+    return breathe, lean, sway, turn, nod, arm
+
+
+ANTICIPATE = (10, 12)      # arm swings get a small wind-up first (cartoon anticipation)
+WIND_UP = 0.16             # share of the swing the arm first moves the other way
+WIND_S = 0.2               # seconds the wind-up takes
+
+
+def anticipate(seq: list, dt: float) -> list:
+    """A big arm swing (a gesture change of 35 degrees or more) first moves a little the other way, like a cartoon
+    wind-up, instead of starting cold. Only frames where the arm was holding still are changed."""
+    n = max(2, int(round(WIND_S / dt)))
+    out = [list(v) if v is not None else None for v in seq]
+    for j in ANTICIPATE:
+        for i in range(1, len(seq)):
+            a, b = seq[i - 1], seq[i]
+            if a is None or b is None:
+                continue
+            d = float(b[j]) - float(a[j])
+            if abs(d) < 35:
+                continue
+            for k in range(1, n + 1):
+                c = seq[i - k] if i - k >= 0 else None
+                if c is None or abs(float(c[j]) - float(a[j])) > 4:
+                    break
+                ramp = math.sin(math.pi / 2 * (n - k + 1) / n)            # grows towards the swing
+                out[i - k][j] = float(out[i - k][j]) - WIND_UP * d * ramp
+    return out
+
+
+WOBBLE = (2.2, 0.32)       # antennae, tails and floppy ears: a loose, bouncy spring (Hz, damping)
+
+
+def wobble(seq: list, dt: float) -> list:
+    """Adds two follow-through angles (degrees: forward-back, side to side) to each frame for loose parts (a shrimp's
+    antennae, a dog's ears and tail): they lag behind when the body moves, turns or bobs and bounce when it stops."""
+    out, prev, st = [], None, None
+    sub = 4
+    h = dt / sub
+    w = math.tau * WOBBLE[0]
+    for v in seq:
+        if v is None:
+            out.append(None)
+            prev, st = None, None
+            continue
+        v = list(v)
+        if prev is None:
+            st = [[0.0, 0.0], [0.0, 0.0]]
+        else:
+            vx = (float(v[0]) - float(prev[0])) / dt                    # sideways speed on the stage (units/s)
+            yaw = math.radians(float(v[3]))
+            fwd = (-(float(v[15]) - float(prev[15])) * 0.12 - (float(v[5]) - float(prev[5])) * 75.0
+                   - (float(v[6]) - float(prev[6])) * 0.1) / dt - vx * math.sin(yaw) * 4.0     # walking: lean back
+            side = (-((float(v[3]) - float(prev[3])) + (float(v[14]) - float(prev[14]))) * 0.1
+                    - (float(v[7]) - float(prev[7])) * 0.2) / dt - vx * math.cos(yaw) * 4.0
+            for s_, drive in zip(st, (clamp(fwd, -28, 28), clamp(side, -28, 28))):
+                for _ in range(sub):
+                    s_[1] += (w * w * (drive - s_[0]) - 2 * WOBBLE[1] * w * s_[1]) * h
+                    s_[0] += s_[1] * h
+        v = v[:19] + [round(clamp(st[0][0], -35, 35), 2), round(clamp(st[1][0], -35, 35), 2)]
+        prev = v
+        out.append(v)
+    return out
+
+
+def follow(seq: list, dt: float) -> list:
+    """seq: one person's frame lists in time order (None while they are off stage). Each SPRINGS channel follows the
+    pose instead of jumping to it. Positions, faces and held things are left exactly as they are."""
+    out, state = [], None
+    sub = 4
+    h = dt / sub
+    for v in seq:
+        if v is None:
+            out.append(None)
+            state = None
+            continue
+        v = list(v)
+        if state is None:                                   # first frame on stage: start at rest in the pose
+            state = {j: [float(v[j]), 0.0] for j in SPRINGS}
+        else:
+            for j, (hz, zeta) in SPRINGS.items():
+                w = math.tau * hz
+                x, vel = state[j]
+                target = float(v[j])
+                if j == 3 and abs(target - x) > 120:           # an about-turn: no spin through the back
+                    x = target
+                    vel = 0.0
+                for _ in range(sub):                            # semi-implicit Euler, stable at these rates
+                    vel += (w * w * (target - x) - 2 * zeta * w * vel) * h
+                    x += vel * h
+                state[j] = [x, vel]
+                v[j] = round(x, 4 if j == 5 else 2)
+        out.append(v)
+    return out
+
+
 def person_frame(p: dict, sh: dict, who: str, depth: float, t: float) -> list:
     facing = 1 if p.get("facing", 1) >= 0 else -1
     fl = float(p.get("flip", facing) or facing)
@@ -238,6 +600,14 @@ def person_frame(p: dict, sh: dict, who: str, depth: float, t: float) -> list:
     lx, ly = p.get("look", (0.0, 0.0)) or (0.0, 0.0)
     hturn = clamp(float(lx) * 34 - rot * 0.15, -50, 50)
     hnod = clamp(float(ly) * 18, -20, 25)
+    breathe, lean, sway, look_t, look_n, arm = life(who, t)       # 2026-12-17: nobody stands frozen
+    still = 0.0 if p.get("seated") else (1.0 - wa)
+    bob += breathe * (0.5 + 0.5 * still)
+    bend += sway * still
+    hturn += look_t * (0.4 + 0.6 * still)
+    hnod += look_n
+    a0f += arm
+    a1f += arm * 0.8
     from toon3d.faces import FACES, face_name
     face = face_name(_expr_name(sh, who, t))
     if float(p.get("blink", 0.0) or 0.0) > 0.6 and FACES[face]["eyes"] in ("dot", "squint"):
@@ -247,7 +617,7 @@ def person_frame(p: dict, sh: dict, who: str, depth: float, t: float) -> list:
     x = (float(p["x"]) - X0) * S
     z = float(p.get("lift", 0.0) or 0.0) * S
     return [round(x, 4), depth, round(z, 4), round(rot, 2), round(float(p.get("scale", 1.0) or 1.0), 3), round(bob, 4),
-            round(bend, 2), 0.0, round(l0, 2), round(l1, 2), round(a0f, 2), round(a0o, 2), round(a1f, 2), round(a1o, 2),
+            round(bend, 2), round(lean * still, 2), round(l0, 2), round(l1, 2), round(a0f, 2), round(a0o, 2), round(a1f, 2), round(a1o, 2),
             round(hturn, 2), round(hnod, 2), face, hold, 0 if facing > 0 else 1]
 
 
@@ -265,17 +635,24 @@ def build_plan(tl: dict, index: int, fps: int, step: int, size: tuple[int, int],
     order = list((tl.get("cast") or {}).keys())
     depth = {w: DEPTHS[order.index(w) % len(DEPTHS)] if w in order else 0.0 for w in sh["chars"]}
     frames, items, times = {}, {w: set() for w in sh["chars"]}, []
-    fis = shot_frames(tl, index, fps, step)
-    if part is not None:
-        fis = fis[part[0]:part[1]]
-    for k, fi in enumerate(fis, start=1):
+    fis_all = shot_frames(tl, index, fps, step)
+    lo, hi = (part[0], part[1]) if part is not None else (0, len(fis_all))
+    # every frame of the shot is posed first (also when the farm draws only a piece), so the springs carry the same
+    # motion into every piece and the pieces join without a jump
+    raw = [stage.poses_at(tl, sh, fi / fps) for fi in fis_all[:hi]]
+    who_all = sorted({w for ps in raw for w in ps})
+    track = {w: wobble(follow(anticipate([person_frame(ps[w], sh, w, depth.get(w, 0.0), fi / fps) if w in ps else None
+                                          for ps, fi in zip(raw, fis_all)], step / fps), step / fps), step / fps)
+             for w in who_all}
+    for k, n in enumerate(range(lo, min(hi, len(fis_all))), start=1):
+        fi = fis_all[n]
         t = fi / fps
         times.append(t)
-        poses = stage.poses_at(tl, sh, t)
+        poses = raw[n]
         cam2 = stage.camera_at(tl, sh, t, poses)
         pp = {}
-        for w, p in poses.items():
-            v = person_frame(p, sh, w, depth.get(w, 0.0), t)
+        for w in poses:
+            v = track[w][n]
             if v[17]:
                 items.setdefault(w, set()).add(v[17])
             pp[w] = v

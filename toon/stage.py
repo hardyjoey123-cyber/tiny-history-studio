@@ -14,6 +14,7 @@ import json
 import math
 import random
 import re
+import time
 
 from .draw import bounce_out, clamp, ease_back, ease_in, ease_in_out, ease_out, lerp, wobble
 from . import hscenes, people
@@ -25,7 +26,7 @@ NARRATOR = "narrator"          # the only voice: characters act, the narrator te
 SCREEN_SCENES = ("map", "title")
 
 W, H = 1080, 1920
-RENDER_VERSION = 28     # 28 (2026-12-16): the 3D look ([video] style = "3d", toon/scene3d.py + toon3d/blocky.py: slimmer people, 12 animals). 27 (2026-12-14): no show name in the videos ([show] logo = false; Joey: "Hide it in the videos"). 26 (2026-12-14): the logo shows the show's name from config ([show] name, WEIRD LITTLE STORIES), shrunk to fit the scroll. 25 (2026-12-10): each person's paint layer is wide enough for a stretched arm (render.layer_box); before, every pointing or reaching hand was cut off at the wrist. 24 (2026-12-07): cut-off check measures every person and prop from its drawing; shots that slice anything are re-framed (framecheck.py). 23 (2026-12-04): close-ups keep other people, hands and held letters fully in or out; small props are not sliced by the edge. 22 (2026-12-03): the camera frames arms that reach out, not just bodies (Joey: arms were cut off). 21 (2026-12-01): second look upgrade (richer rooms, varied faces, background life, smoother camera + reveal push-in, paper texture + heavier outer line, time-of-day light, small reactions). 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
+RENDER_VERSION = 30     # 30 (2026-12-17): 3D shots are framed with the real 3D bodies through the real 3D camera (scene3d.frame3d): close-ups are close, one person fills the picture, others fully in or out (the 2D framing pulled nearly every shot back to a wide shot). 29 (2026-12-17): smooth 3D motion (joints follow like springs, idle breathing, weight shift and head motion; Joey: "looks like stop motion"). 28 (2026-12-16): the 3D look ([video] style = "3d", toon/scene3d.py + toon3d/blocky.py: slimmer people, 12 animals). 27 (2026-12-14): no show name in the videos ([show] logo = false; Joey: "Hide it in the videos"). 26 (2026-12-14): the logo shows the show's name from config ([show] name, WEIRD LITTLE STORIES), shrunk to fit the scroll. 25 (2026-12-10): each person's paint layer is wide enough for a stretched arm (render.layer_box); before, every pointing or reaching hand was cut off at the wrist. 24 (2026-12-07): cut-off check measures every person and prop from its drawing; shots that slice anything are re-framed (framecheck.py). 23 (2026-12-04): close-ups keep other people, hands and held letters fully in or out; small props are not sliced by the edge. 22 (2026-12-03): the camera frames arms that reach out, not just bodies (Joey: arms were cut off). 21 (2026-12-01): second look upgrade (richer rooms, varied faces, background life, smoother camera + reveal push-in, paper texture + heavier outer line, time-of-day light, small reactions). 20 (2026-12-01): calmer hands (smaller, slower gesture wiggles that settle after 1.5 s; Joey said the hands moved too much). 19 (2026-12-01): look upgrade (painted towns city_old/city_timber/city_italian, parallax far layer, quieter cobbles + horizon haze, blurred foreground, character shading, mood colour, reveal glow, crowds of little people, dance/collapse/cheer_jump, whip cuts). 18 (2026-11-30): working machines (printing press, lever, type case) with hands on the handle, print_shop and scriptorium sets, prop shadows and window light, versus panels, page item. 17 (2026-11-29): Professor Hoot the owl, guess/answer badges, shocked + jaw_drop faces, 4 new emotes. 16 (2026-11-29): follow-through (hats, hair, hems trail and settle), standing weight shifts, weight per thing. 15 (2026-11-29): spacecraft interior, control_panel, crater, boulder, alarm effect, moon craters. 14 (2026-11-29): knees, waist bend, planted-foot walks, things held in the hands, close-ups. 13 (2026-11-29): no opening logo, key-word captions, small labels, captions dodge faces; bump when drawing code changes, so cached shots are drawn again
 DRIFT = {"push": 0.09, "pull": -0.09, "none": 0.03}   # how much the camera creeps in (or out) over a shot
 # ---------------------------------------------------------------- words the script may use
 MOVES = {"walk_to", "run_to", "hop_to", "slide_to", "enter", "exit", "sneak_to", "drag_to", "back_to"}
@@ -2114,7 +2115,31 @@ def arm_reach(tl, sh, who) -> tuple[float, float]:
     return cache[who]
 
 
+def _framer3d(sh):
+    """The 3D framing (scene3d.frame3d) when this shot is drawn in 3D, else None. The style is read again every
+    few seconds (a style switch in config.toml takes effect without a restart)."""
+    global _F3D
+    now = time.monotonic()
+    if _F3D[1] is None or now - _F3D[0] > 5:
+        try:
+            from . import paths as _paths, scene3d as _s3
+            _F3D = (now, _s3.frame3d if _s3.enabled(_paths.config()) else False)
+        except Exception:
+            _F3D = (now, False)
+    if not _F3D[1] or sh.get("screen") or sh["scene"].get("type") in ("atlas", "map", "title"):
+        return None
+    return _F3D[1]
+
+
+_F3D = (0.0, None)
+
+
 def _cam_target(tl, sh, key, t, poses):
+    f3 = _framer3d(sh) if key["on"] != "map" else None
+    if f3:                                    # 2026-12-17: 3D shots are framed with the 3D bodies (scene3d.frame3d)
+        r = f3(tl, sh, key, t, poses)
+        if r is not None:
+            return r
     if key["on"] == "map":                                                # a map-only shot: the map moves, the camera holds
         from .atlas import MAP_CAM
         return MAP_CAM
@@ -2346,7 +2371,7 @@ def camera_at(tl: dict, sh: dict, t: float, poses: dict) -> tuple[float, float, 
             cy += math.cos(d * 63) * k
     if cur["on"] == "map":                                                # the map has no edges: no clamping
         return cx, cy, z
-    z = clamp(z, 0.68, 3.4)
+    z = clamp(z, 0.68, 4.6 if _framer3d(sh) else 3.4)           # 3D face shots go closer (2026-12-17)
     cx = clamp(cx, W / 2 / z, WORLD_W - W / 2 / z) if W / z <= WORLD_W else WORLD_W / 2
     cy = clamp(cy, H / 2 / z, WORLD_H - H / 2 / z) if H / z <= WORLD_H else WORLD_H / 2
     return cx, cy, z

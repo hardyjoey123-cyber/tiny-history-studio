@@ -50,5 +50,27 @@ but do not start every episode the same way: at most every third episode uses th
 someone runs, panics or climbs, the narrator may pant "Huss. Huss. Huss." as its own short sentence (at most once an
 episode, written exactly like that). Never copy a real creator's lines, characters or catchphrases.
 
+**Funnier (2026-12-17, Joey: "make it more funny, make it more interactive, make it more engaging").**
+- Exact silly details beat vague ones: "four thousand votes", "rent in flies, exactly fourteen", "a tie, no shirt".
+- Rule of three: two normal things, then a dumb one ("an office, a desk, and a secretary. She's a goose.").
+- Deadpan: the craziest thing is said flattest, as if it were normal ("Gary sells hot dogs now.").
+- Callback: plant a small detail early and pay it off in the last line (the goose bites -> "Choose carefully. She bites.").
+- The picture disagrees with the narrator: "Nobody noticed." while everybody stares; "He stayed calm." while he flails.
+- Something new happens on screen every 3-4 seconds: an entrance, a fall, a reveal, an effect, a close-up reaction.
+- End on the biggest laugh. Never on a moral, a lesson or a summary.
+
+**Interactive (talk to the viewer).**
+- Once an episode, ask the viewer something and let them guess: "Be honest. Would you vote for him?" + `pause` 0.5-0.8 s
+  + the answer; or "Guess what he did next." Characters look at the camera at that moment (`look: camera`).
+- End most episodes on a line people answer in the comments: pick a side ("Team Kevin or team Linda?"), "what job would
+  YOUR pet have?", "would you take the deal?". Vary it; at most one an episode. Never "like and subscribe", never beg.
+- When it fits, make the last line lead straight back into the first line so the Short loops.
+
+**Engaging.**
+- The first line IS the premise, said while the picture already shows it. Never open with "So", "One day", "Today".
+- Every line sets up a joke, lands one or raises the stakes; cut anything else.
+- Each beat is bigger than the last (one goose -> every bird in town -> the Moon).
+- A small cliffhanger near the middle ("Then Kevin texted me.").
+
 **Variety.** Rotate settings (towns, parks, offices, kitchens, farms, beaches, the Moon), kinds of brain rot (animals
 with jobs, everybody-except-me, things alive, world glitches, way-too-far), and kinds of punchline. Never reuse a premise.

@@ -76,8 +76,8 @@ class People(unittest.TestCase):
         l = scene3d.person_frame(self._pose(facing=-1, flip=-1, gb="point"), sh, "a", 0.0, 1.0)
         self.assertGreater(r[3], 20)                      # turned toward screen right
         self.assertLess(l[3], -20)
-        self.assertAlmostEqual(r[10], 88, delta=1)        # facing right: arm 0 (near the camera) points
-        self.assertAlmostEqual(l[12], 88, delta=1)        # facing left: arm 1 is the near one
+        self.assertAlmostEqual(r[10], 88, delta=3.5)      # facing right: arm 0 (near the camera) points (+ idle sway, 2026-12-17)
+        self.assertAlmostEqual(l[12], 88, delta=3.5)      # facing left: arm 1 is the near one
         self.assertEqual(r[16], "shocked")                # jaw_drop -> the shocked face
         self.assertEqual(r[0], 0.0)                       # x 800 is the middle of the stage
 
@@ -136,9 +136,145 @@ class Voices(unittest.TestCase):
                 mock.patch.object(voice, "cb_python", lambda: Path(sys.executable)):
             self.assertIsNone(voice.cb_batch([("Hi.", "quick")], {}))
 
+    def test_speed_up_keeps_the_length_right(self):
+        from toon import voice
+        import numpy as np
+        x = (0.1 * np.sin(np.arange(24000 * 2) / 24000 * 2 * np.pi * 220)).astype(np.float32)
+        y = voice.tempo(x, 24000, 1.25)
+        self.assertAlmostEqual(len(x) / len(y), 1.25, delta=0.05)
+
     def test_workers_compile(self):
         for f in ("cb_worker.py", "pocket_worker.py", "qwen_worker.py"):
             py_compile.compile(str(HERE / "toon" / f), doraise=True)
+
+
+class SmoothMotion(unittest.TestCase):
+    """2026-12-17, Joey: "it looks like stop motion... it needs to be like a smooth animation"."""
+
+    def _frame(self, arm):
+        v = [0.0, 1.4, 0.0, 46.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, arm, 20.0, 0.0, 20.0, 0.0, 0.0, "smug", None, 0]
+        return v
+
+    def test_a_gesture_swings_in_instead_of_jumping(self):
+        seq = [self._frame(-12.0)] * 10 + [self._frame(160.0)] * 40
+        out = scene3d.follow(seq, 1 / 30)
+        arm = [v[10] for v in out]
+        steps = [abs(b - a) for a, b in zip(arm, arm[1:])]
+        self.assertLess(max(steps), 60)                          # was one 172-degree jump
+        self.assertGreater(sum(1 for d in steps if d > 1), 5)     # spread over many frames
+        self.assertGreater(max(arm), 160)                         # a little overshoot (follow-through)
+        self.assertAlmostEqual(arm[-1], 160, delta=2)             # and it settles in the pose
+        self.assertEqual([v[0] for v in out], [v[0] for v in seq])   # positions are never delayed
+
+    def test_off_stage_resets(self):
+        out = scene3d.follow([self._frame(0.0), None, self._frame(90.0)], 1 / 30)
+        self.assertIsNone(out[1])
+        self.assertEqual(out[2][10], 90.0)                         # comes back on stage already in its pose
+
+    def test_a_big_swing_winds_up_first(self):
+        seq = [self._frame(-12.0)] * 20 + [self._frame(160.0)] * 30
+        arm = [v[10] for v in scene3d.follow(scene3d.anticipate(seq, 1 / 30), 1 / 30)]
+        self.assertLess(min(arm[:20]), -25)                        # dips back before it swings up
+        self.assertAlmostEqual(arm[-1], 160, delta=2)
+        small = [self._frame(0.0)] * 10 + [self._frame(20.0)] * 10   # small moves get no wind-up
+        self.assertEqual([v[10] for v in scene3d.anticipate(small, 1 / 30)], [v[10] for v in small])
+
+    def test_loose_parts_lag_and_settle(self):
+        walk = [self._frame(0.0) for _ in range(30)]
+        for i, v in enumerate(walk):
+            v[0], v[3] = 0.1 * i, 80.0
+        stop = [self._frame(0.0) for _ in range(60)]
+        for v in stop:
+            v[0], v[3] = 3.0, 80.0
+        out = scene3d.wobble(walk + stop, 1 / 30)
+        self.assertEqual(len(out[0]), 21)
+        self.assertLess(out[25][19], -5)                           # leans back while walking
+        self.assertGreater(max(v[19] for v in out[30:50]), 1)      # swings forward when it stops
+        self.assertLess(abs(out[-1][19]), 0.5)                     # and settles
+        self.assertIsNone(scene3d.wobble([None], 1 / 30)[0])
+
+    def test_nobody_stands_frozen_and_each_has_a_rhythm(self):
+        a = [scene3d.life("kevin", t / 30) for t in range(90)]
+        b = [scene3d.life("linda", t / 30) for t in range(90)]
+        self.assertNotEqual(a, b)
+        for ch in range(6):
+            vals = [x[ch] for x in a]
+            self.assertGreater(max(vals) - min(vals), 0.001)       # it moves
+        self.assertLess(max(abs(x[3]) for x in a), 12)            # but only a little (head turn under 12 degrees)
+
+
+class Framing3D(unittest.TestCase):
+    """2026-12-17: the 2D framing measured the 2D drawings and pulled close-ups back to wide shots, so the 3D people
+    were tiny on a phone. The 3D framing measures the real 3D bodies through the real 3D camera."""
+
+    @classmethod
+    def setUpClass(cls):
+        ex = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        audio = []
+        for sh in ex["shots"]:
+            for b in sh["beats"]:
+                if b.get("type") == "line":
+                    ws = b["text"].split()
+                    audio.append({"dur": 0.36 * len(ws), "wav": "", "env": [], "visemes": [],
+                                  "words": [[i * 0.36, i * 0.36 + 0.3, w.strip(".,:?!")] for i, w in enumerate(ws)]})
+        cls.patch = mock.patch.object(scene3d, "enabled", lambda cfg=None: True)
+        cls.patch.start()
+        stage._F3D = (0.0, None)
+        cls.tl = stage.compile_timeline(ex, audio)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.patch.stop()
+        stage._F3D = (0.0, None)
+
+    def _keys(self, want):
+        for sh in self.tl["shots"]:
+            for i, k in enumerate(sh["cam"]):
+                if want(k):
+                    nxt = sh["cam"][i + 1]["t"] if i + 1 < len(sh["cam"]) else sh["t1"]
+                    t = (max(k["t"], sh["t0"]) + nxt) / 2 + k.get("ease", 0) / 2
+                    yield sh, k, min(t, sh["t1"] - 0.05)
+
+    def test_face_close_ups_stay_close(self):
+        zs = [stage.camera_at(self.tl, sh, t, stage.poses_at(self.tl, sh, t))[2]
+              for sh, k, t in self._keys(lambda k: k.get("frame") == "face" and k["on"] != "all")]
+        self.assertTrue(zs)
+        self.assertGreater(sorted(zs)[len(zs) // 2], 2.5)            # was pulled back to about 0.8
+
+    def test_one_person_fills_the_picture(self):
+        zs = [stage.camera_at(self.tl, sh, t, stage.poses_at(self.tl, sh, t))[2]
+              for sh, k, t in self._keys(lambda k: k["on"] != "all" and len(k["on"]) == 1 and k.get("frame") != "face")]
+        self.assertTrue(zs)
+        self.assertGreater(sorted(zs)[len(zs) // 2], 1.3)
+
+    def test_nobody_is_sliced_in_half(self):
+        from toon import framecheck
+        bad = 0
+        for sh in self.tl["shots"]:
+            if scene3d.is_3d_shot(sh):
+                bad += len(framecheck.shot_cuts(self.tl, sh))
+        self.assertLessEqual(bad, 2)
+
+    def test_a_subject_is_whole_on_screen(self):
+        for sh, k, t in self._keys(lambda k: k["on"] != "all" and k.get("frame") != "face"):
+            poses = stage.poses_at(self.tl, sh, t)
+            c3 = scene3d.cam3d(stage.camera_at(self.tl, sh, t, poses), sh["index"])
+            for w in k["on"]:
+                if w in poses:
+                    x0, x1, y0, _, _ = scene3d._box(self.tl, sh, w, poses[w], t, c3)
+                    self.assertGreater(x0, -30, (sh["id"], w, t))
+                    self.assertLess(x1, stage.W + 30, (sh["id"], w, t))
+                    self.assertGreater(y0, -10, (sh["id"], w, t))
+
+
+class Example(unittest.TestCase):
+    def test_the_writers_brain_rot_example_is_a_valid_short(self):
+        from toon import writer
+        ex = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        self.assertEqual(stage.validate(ex), [])
+        self.assertEqual(writer.pace_problems(dict(ex, length="short")), [])
+        lines = [b["text"] for sh in ex["shots"] for b in sh["beats"] if b.get("type") == "line"]
+        self.assertTrue(any("?" in t for t in lines[-2:]))          # it ends on a question people answer in comments
 
 
 class Camera(unittest.TestCase):
