@@ -110,7 +110,15 @@ usage... just keep fixing things". What was found and changed:
   a comment question at the end, a loop ending, something new every 3-4 s). The writer copies the format and pace of
   `series/fiction/example.json` (the improved shrimp script) and `writer.fiction_problems` sends a script back when it
   asks the viewer nothing, does not end on a comment question, or copies 3-word phrases from the example.
-- **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, FictionChecks, Voices). Scratch tools used: a per-line zoom
+- **Later the same round (12-19):** voice 1 reads two neighbouring lines of a shot in one breath (`voice.plan`: tone
+  speeds do not split groups for the copying voices), so lines flow instead of each restarting its melody; the take
+  check understands "4,000" = "four thousand" and counts "Huss." pants as time (no more pointless retakes); a 3D run
+  swings legs and arms harder with no hunch (`scene3d._gait_k`, RENDER_VERSION 31); caption phrases said in under 0.3 s
+  join a neighbour (the review used to slow the whole voice for one flashing word); the AI review judges 3D episodes as
+  3D (it compared them with the old 2D style sheet); in 3D framing someone else may be up to half out at the edge; the
+  writer gets `writer.framing3d_problems` (open close, at most two "all" lines, people close together in them) and a
+  "Camera (3D)" part in the bible. Tried and dropped: Blender motion blur (with 4-16 samples it gave double images).
+- **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 
 ### Codex connection (added 2026-11-28)
