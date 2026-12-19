@@ -880,5 +880,10 @@
   14,
   16,
   18
- ]
+ ],
+ "guess": {
+  "line": 6,
+  "answer_line": 7,
+  "text": "WOULD YOU VOTE?"
+ }
 }
