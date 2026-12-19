@@ -1,71 +1,71 @@
 {
  "number": 999,
- "title": "My Goose Got the Job",
+ "title": "My Goose Got The Job",
  "event": "A Goose Took My Job Interview",
  "date": "",
  "place": "a city office",
- "question": "Who gets the job when you bring your goose to your interview?",
+ "question": "Who gets hired when you bring your goose to a job interview?",
  "story": {
   "want": "The narrator wants a job.",
-  "problem": "Nobody else could watch his goose Gerald, so Gerald comes to the nine o'clock interview.",
-  "attempt": "The narrator tries to interview while Gerald stands beside him.",
-  "turn": "Gerald honks once, very confidently, and the boss hires him as Vice President of Honking.",
-  "second_complication": "The narrator only gets a sticker that says Gerald's guest.",
-  "result": "Gerald needs someone to honk for him in his Monday meetings, so the narrator becomes his honker while Gerald gets an eleven percent raise."
+  "problem": "Nobody could watch his goose Gordon, so Gordon comes to the nine o'clock interview.",
+  "attempt": "The narrator tries to answer questions while Gordon honks and eats the application.",
+  "turn": "The boss hires Gordon instead, at ninety thousand a year, with a desk, a badge and dental.",
+  "second_complication": "The narrator is left with a handshake and the door.",
+  "result": "Gordon needs someone to watch him at work, so the narrator is hired to watch the goose."
  },
- "payoff": "The narrator sits in Gerald's meetings and honks on his nod, and the last line loops back to the interview by asking who should have won it.",
+ "payoff": "Line 1 said nobody could watch my goose. The last lines say watching him is now my whole job, then ask the viewer if they would take it.",
  "series": "animal-jobs",
  "part": 0,
  "next_part": "",
- "end_question": "WHO SHOULD'VE GOT IT?",
- "comment_question": "Be honest: who deserved the job more, me or Gerald the goose?",
+ "end_question": "WOULD YOU TAKE THE JOB?",
+ "comment_question": "Would you take a job where all you do is watch a goose for eight hours a day? Tell me in the comments!",
  "hooks": [
-  "I brought my goose to my nine o'clock interview.",
-  "My goose is better at interviews than me.",
-  "The boss read my résumé. Then she looked at my goose.",
-  "I went to a job interview. My goose got hired.",
-  "Gerald honked once, and the boss wrote it down."
+  "Nobody could watch my goose, so he took my nine o'clock interview.",
+  "My goose sat in the leather chair at my job interview.",
+  "I brought a goose to a job interview. He got hired.",
+  "Gordon ate my three-page application. The boss said, \"Bold.\"",
+  "The boss shook my goose's wing. Not mine."
  ],
- "hook_line": "I brought my goose to my nine o'clock interview.",
- "hook_reason": "One absurd image said flat, with the goose already on screen, and it raises the question of who gets the job.",
- "hook": "I BROUGHT MY GOOSE",
+ "hook_line": "Nobody could watch my goose, so he took my nine o'clock interview.",
+ "hook_reason": "A goose in the interview chair is a strange picture you can see at once, and it raises the question of why he is there. The word 'goose' and the idea of watching come back in the last lines.",
+ "hook": "MY GOOSE TOOK MY INTERVIEW",
  "rehooks": [
   4,
-  6,
+  5,
   8,
-  10,
-  11
+  11,
+  12
  ],
- "comic_beat": "Line 4: Gerald honks once, very confidently, and the boss flinches backwards in awe, then writes it down.",
+ "comic_beat": "Line 5: Gordon eats the application, all three pages, while Dennis calmly says 'Bold.'",
  "guess": {
-  "line": 8,
-  "answer_line": 9,
-  "text": "GUESS WHAT I GOT?"
+  "line": 7,
+  "answer_line": 8,
+  "text": "WHO GOT HIRED?"
  },
  "mascot": {
-  "line": 11,
-  "mood": "laugh"
+  "line": 12,
+  "mood": "gasp"
  },
  "title_options": [
-  "My Goose Got the Job Instead",
-  "I Brought My Goose to My Interview",
-  "Now I Honk for My Goose"
+  "My Goose Got The Job Instead",
+  "I Brought My Goose To An Interview",
+  "Gordon The Goose Got Hired"
  ],
- "yt_title": "My Goose Got the Job Instead",
- "title_reason": "It states the weirdest result and leaves the viewer asking how a goose got the job.",
- "premise": "A man brings his goose Gerald to a job interview because nobody else could watch him. The boss hires the goose, and the man ends up honking for him in meetings.",
- "logline": "I brought my goose to my job interview. Now I honk when he nods.",
- "summary": "The narrator has to bring Gerald the goose to his nine o'clock interview. Gerald honks once and becomes Vice President of Honking, with a desk, a tie and the narrator's chair. The narrator gets a sticker that says Gerald's guest, then gets pulled into Gerald's Monday meetings to honk whenever Gerald nods, while Gerald gets an eleven percent raise.",
+ "yt_title": "My Goose Got The Job Instead",
+ "title_reason": "It states the funniest outcome and leaves open what happens to the narrator.",
+ "premise": "A man has nobody to watch his goose, so he brings Gordon to his nine o'clock job interview. The boss hires the goose.",
+ "logline": "I brought my goose to my job interview. He got the job.",
+ "summary": "The narrator brings Gordon the goose to an interview. Gordon honks, eats the three-page application and gets hired at ninety thousand a year with a desk, a badge and dental. Then the boss hires the narrator to watch Gordon eight hours a day, which is the problem he started with.",
  "facts": [
-  "The narrator brings his goose Gerald to a nine o'clock interview because nobody else could watch him",
-  "Boss Dolores reads both pages of the résumé, then looks at Gerald",
-  "Gerald honks once, very confidently, and she writes something down",
-  "Gerald is hired as Vice President of Honking",
-  "He gets a desk, a tie and the narrator's chair",
-  "The narrator gets a sticker that says Gerald's guest",
-  "Gerald points at the narrator: he must honk whenever Gerald nods in the forty-minute Monday meetings",
-  "Everybody nods and Gerald gets an eleven percent raise",
-  "Last line loops back to the interview and asks who should have won it"
+  "Gordon the goose comes to the nine o'clock interview because nobody can watch him",
+  "Gordon gets the good leather chair",
+  "The narrator's greatest strength is spreadsheets",
+  "Gordon honks once and the boss writes it down",
+  "Gordon eats all three pages of the application",
+  "The boss says 'Bold.'",
+  "Gordon is hired at ninety thousand a year with a desk, a badge and dental",
+  "The narrator gets a handshake and the door",
+  "The narrator is hired to watch Gordon eight hours a day"
  ],
  "sources": [],
  "reconstructed": [],
@@ -76,15 +76,13 @@
   "#funny",
   "#animation"
  ],
- "pronounce": {
-  "résumé": "rez-oo-may"
- },
+ "pronounce": {},
  "cast": {
   "me": {
-   "name": "the narrator, job seeker",
+   "name": "the narrator",
    "skin": "tan",
-   "hair": "short",
-   "hair_color": "brown",
+   "hair": "curly",
+   "hair_color": "black",
    "beard": "none",
    "hat": "none",
    "outfit": "suit",
@@ -93,56 +91,40 @@
    "prop": "none",
    "size": "normal",
    "age": "young",
-   "nose": "button",
-   "face": "round"
+   "nose": "round",
+   "face": "oval"
   },
-  "gerald": {
-   "name": "Gerald, my goose",
+  "gordon": {
+   "name": "Gordon, my goose",
    "animal": "goose",
    "hat": "none",
    "outfit": "suit",
    "color": "white",
-   "accent": "red",
+   "accent": "orange",
    "prop": "none",
    "size": "normal"
   },
-  "dolores": {
-   "name": "Dolores, the boss",
-   "skin": "brown",
-   "hair": "bun",
+  "dennis": {
+   "name": "Dennis, the boss",
+   "skin": "fair",
+   "hair": "short",
    "hair_color": "grey",
-   "beard": "none",
+   "beard": "mustache",
    "hat": "none",
    "outfit": "suit",
-   "color": "maroon",
-   "accent": "gold",
+   "color": "grey",
+   "accent": "red",
    "prop": "none",
-   "size": "normal",
-   "age": "adult",
-   "nose": "pointed",
-   "face": "long"
-  },
-  "priya": {
-   "name": "Priya, an office worker",
-   "skin": "medium",
-   "hair": "long",
-   "hair_color": "black",
-   "beard": "none",
-   "hat": "none",
-   "outfit": "dress",
-   "color": "teal",
-   "accent": "white",
-   "prop": "none",
-   "size": "normal",
-   "age": "adult",
-   "nose": "round",
-   "face": "oval"
+   "size": "tall",
+   "age": "old",
+   "nose": "long",
+   "face": "square"
   }
  },
  "shots": [
   {
-   "id": "arrive",
-   "does": "In an office, the narrator stands nervously while Gerald the goose in a tie hops and stares at the camera.",
+   "id": "interview",
+   "does": "Gordon sits in the interview chair; the narrator stands beside him, nervous; the boss sits behind his desk.",
    "scene": {
     "type": "indoor",
     "style": "office",
@@ -151,43 +133,51 @@
     "props": [
      {
       "kind": "desk",
-      "x": 0.85,
+      "x": 0.75,
       "front": true
      },
      {
-      "kind": "window",
-      "x": 0.5,
-      "depth": "far"
+      "kind": "sign",
+      "x": 0.7,
+      "depth": "far",
+      "text": "Interview",
+      "scale": 1.1
      }
     ]
    },
    "place": [
     {
      "who": "me",
-     "x": 0.25,
+     "x": 0.15,
      "facing": "right",
      "expr": "nervous"
     },
     {
-     "who": "gerald",
-     "x": 0.6,
+     "who": "gordon",
+     "x": 0.42,
      "facing": "right",
      "expr": "smug"
+    },
+    {
+     "who": "dennis",
+     "x": 0.78,
+     "facing": "left",
+     "expr": "neutral"
     }
    ],
    "cam": {
     "on": [
-     "me",
-     "gerald"
+     "gordon",
+     "me"
     ],
-    "zoom": 1.4
+    "zoom": 1.5
    },
    "beats": [
     {
      "type": "line",
      "who": "narrator",
-     "text": "I brought my goose to my nine o'clock interview.",
-     "caption": "I brought my goose to my 9 o'clock interview.",
+     "text": "Nobody could watch my goose, so he took my nine o'clock interview.",
+     "caption": "Nobody could watch my goose, so he took my 9 o'clock interview.",
      "tone": "hook",
      "key": [
       "goose"
@@ -197,26 +187,449 @@
      ],
      "react": [
       {
-       "who": "gerald",
-       "at": 0.0,
-       "do": "hop",
+       "who": "gordon",
+       "at": 0.1,
+       "gesture": "hips",
        "look": "camera"
       },
       {
        "who": "me",
        "at": 0.3,
-       "expr": "nervous",
-       "gesture": "wipe_brow"
+       "expr": "embarrassed",
+       "gesture": "shrug"
       }
      ]
     },
     {
      "type": "line",
      "who": "narrator",
-     "text": "Nobody else could watch him.",
-     "tone": "wry",
+     "text": "His name is Gordon. He got the good chair, the leather one.",
+     "tone": "quick",
+     "key": [
+      "Gordon"
+     ],
      "stress": [
-      "Nobody"
+      "leather"
+     ],
+     "cam": {
+      "on": [
+       "gordon"
+      ],
+      "zoom": 1.9,
+      "frame": "face"
+     },
+     "react": [
+      {
+       "who": "gordon",
+       "at": 0.1,
+       "expr": "smug",
+       "do": "nod"
+      },
+      {
+       "who": "me",
+       "at": 0.6,
+       "expr": "deadpan",
+       "look": "gordon"
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Dennis, the boss, asked my greatest strength. I said, \"Spreadsheets.\"",
+     "tone": "quick",
+     "key": [
+      "Dennis",
+      "Spreadsheets"
+     ],
+     "stress": [
+      "Spreadsheets"
+     ],
+     "cam": {
+      "on": [
+       "dennis",
+       "me"
+      ],
+      "zoom": 1.3
+     },
+     "react": [
+      {
+       "who": "dennis",
+       "at": 0.1,
+       "gesture": "point",
+       "expr": "neutral",
+       "look": "me"
+      },
+      {
+       "who": "me",
+       "at": 0.6,
+       "expr": "thinking",
+       "gesture": "think"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "honk",
+   "does": "Gordon honks in the boss's face; Dennis calmly writes it down; Gordon eats the application.",
+   "scene": {
+    "type": "indoor",
+    "style": "office",
+    "floor": "carpet",
+    "light": "day",
+    "props": [
+     {
+      "kind": "desk",
+      "x": 0.75,
+      "front": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "gordon",
+     "x": 0.35,
+     "facing": "right",
+     "expr": "determined"
+    },
+    {
+     "who": "dennis",
+     "x": 0.7,
+     "facing": "left",
+     "expr": "neutral"
+    },
+    {
+     "who": "me",
+     "x": 0.12,
+     "facing": "right",
+     "expr": "worried"
+    }
+   ],
+   "cam": {
+    "on": [
+     "gordon",
+     "dennis"
+    ],
+    "zoom": 1.5
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Gordon honked once, loudly. Dennis wrote that down.",
+     "tone": "wry",
+     "key": [
+      "honked"
+     ],
+     "stress": [
+      "down"
+     ],
+     "react": [
+      {
+       "who": "gordon",
+       "at": 0.05,
+       "gesture": "flail",
+       "expr": "angry",
+       "do": "lean_in"
+      },
+      {
+       "who": "dennis",
+       "at": 0.5,
+       "gesture": "write",
+       "expr": "neutral",
+       "do": "nod"
+      },
+      {
+       "who": "me",
+       "at": 0.6,
+       "expr": "surprised",
+       "do": "double_take"
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Then Gordon ate my application. All three pages.",
+     "caption": "Then Gordon ate my application. All 3 pages.",
+     "tone": "tense",
+     "key": [
+      "three pages"
+     ],
+     "stress": [
+      "ate"
+     ],
+     "cam": {
+      "on": [
+       "gordon",
+       "me"
+      ],
+      "zoom": 1.6
+     },
+     "react": [
+      {
+       "who": "gordon",
+       "at": 0.2,
+       "expr": "smug",
+       "gesture": "squeeze",
+       "emote": "note"
+      },
+      {
+       "who": "me",
+       "at": 0.4,
+       "expr": "jaw_drop",
+       "gesture": "gasp",
+       "emote": "!"
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Dennis said, \"Bold.\"",
+     "tone": "wry",
+     "key": [
+      "Bold"
+     ],
+     "cam": {
+      "on": [
+       "dennis"
+      ],
+      "zoom": 1.9,
+      "frame": "face"
+     },
+     "react": [
+      {
+       "who": "dennis",
+       "at": 0.2,
+       "expr": "awe",
+       "gesture": "thumbs_up",
+       "look": "gordon"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guess",
+   "does": "Close on the narrator, who looks at the camera and asks; then Gordon gets the handshake and the HIRED sign appears.",
+   "scene": {
+    "type": "indoor",
+    "style": "office",
+    "floor": "carpet",
+    "light": "day",
+    "props": [
+     {
+      "kind": "sign",
+      "x": 0.55,
+      "depth": "far",
+      "text": "HIRED",
+      "scale": 1.3
+     },
+     {
+      "kind": "desk",
+      "x": 0.85,
+      "front": true
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "me",
+     "x": 0.15,
+     "facing": "right",
+     "expr": "suspicious"
+    },
+    {
+     "who": "gordon",
+     "x": 0.5,
+     "facing": "right",
+     "expr": "smug"
+    },
+    {
+     "who": "dennis",
+     "x": 0.78,
+     "facing": "left",
+     "expr": "happy"
+    }
+   ],
+   "cam": {
+    "on": [
+     "me"
+    ],
+    "zoom": 1.9,
+    "frame": "face"
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Be honest. Who would you hire?",
+     "tone": "calm",
+     "key": [
+      "hire"
+     ],
+     "react": [
+      {
+       "who": "me",
+       "at": 0.1,
+       "expr": "hopeful",
+       "look": "camera",
+       "gesture": "plead"
+      }
+     ]
+    },
+    {
+     "type": "pause",
+     "dur": 0.6,
+     "react": [
+      {
+       "who": "gordon",
+       "expr": "smug",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Gordon. Obviously. Ninety thousand a year.",
+     "caption": "Gordon. Obviously. $90,000 a year.",
+     "tone": "reveal",
+     "key": [
+      "Gordon",
+      "Ninety thousand"
+     ],
+     "stress": [
+      "Obviously"
+     ],
+     "cam": {
+      "on": [
+       "gordon",
+       "dennis"
+      ],
+      "zoom": 1.4
+     },
+     "react": [
+      {
+       "who": "dennis",
+       "at": 0.1,
+       "gesture": "hold_out",
+       "expr": "happy",
+       "do": "lean_in"
+      },
+      {
+       "who": "gordon",
+       "at": 0.3,
+       "expr": "excited",
+       "gesture": "cheer",
+       "do": "cheer_jump"
+      },
+      {
+       "who": "me",
+       "at": 0.4,
+       "expr": "shocked",
+       "do": "startle"
+      }
+     ]
+    },
+    {
+     "type": "effect",
+     "kind": "confetti",
+     "x": 0.5,
+     "y": 0.25,
+     "dur": 1.2,
+     "wait": false
+    }
+   ]
+  },
+  {
+   "id": "perks",
+   "does": "Gordon sits at a new desk with a badge; the narrator stands by the door with a handshake and nothing else.",
+   "scene": {
+    "type": "indoor",
+    "style": "office",
+    "floor": "carpet",
+    "light": "day",
+    "props": [
+     {
+      "kind": "desk",
+      "x": 0.62,
+      "front": true
+     },
+     {
+      "kind": "door",
+      "x": 0.1,
+      "depth": "far"
+     }
+    ]
+   },
+   "place": [
+    {
+     "who": "gordon",
+     "x": 0.62,
+     "facing": "left",
+     "expr": "smug",
+     "gesture": "present"
+    },
+    {
+     "who": "me",
+     "x": 0.2,
+     "facing": "right",
+     "expr": "sad"
+    }
+   ],
+   "cam": {
+    "on": [
+     "gordon",
+     "me"
+    ],
+    "zoom": 1.3
+   },
+   "beats": [
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "He got a desk, a badge, and dental.",
+     "tone": "quick",
+     "key": [
+      "dental"
+     ],
+     "stress": [
+      "dental"
+     ],
+     "cam": {
+      "on": [
+       "gordon"
+      ],
+      "zoom": 1.7
+     },
+     "react": [
+      {
+       "who": "gordon",
+       "at": 0.1,
+       "gesture": "present",
+       "expr": "smug",
+       "look": "camera"
+      },
+      {
+       "who": "gordon",
+       "at": 0.7,
+       "gesture": "hips"
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "I got a handshake and the door.",
+     "tone": "wry",
+     "key": [
+      "door"
+     ],
+     "stress": [
+      "door"
      ],
      "cam": {
       "on": [
@@ -228,332 +641,67 @@
       {
        "who": "me",
        "at": 0.1,
-       "gesture": "shrug",
-       "expr": "embarrassed",
-       "look": "camera"
-      },
-      {
-       "who": "gerald",
-       "at": 0.5,
-       "gesture": "hips",
-       "expr": "smug"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "boss",
-   "does": "Dolores reads the résumé, looks at Gerald, Gerald honks, Dolores flinches and writes something down.",
-   "scene": {
-    "type": "indoor",
-    "style": "office",
-    "floor": "carpet",
-    "light": "day",
-    "props": [
-     {
-      "kind": "desk",
-      "x": 0.7,
-      "front": true
-     },
-     {
-      "kind": "bookshelf",
-      "x": 0.2,
-      "depth": "far"
-     }
-    ]
-   },
-   "place": [
-    {
-     "who": "dolores",
-     "x": 0.75,
-     "facing": "left",
-     "expr": "neutral",
-     "hold": "letter"
-    },
-    {
-     "who": "gerald",
-     "x": 0.4,
-     "facing": "right",
-     "expr": "determined"
-    },
-    {
-     "who": "me",
-     "x": 0.1,
-     "facing": "right",
-     "expr": "hopeful"
-    }
-   ],
-   "cam": {
-    "on": [
-     "dolores",
-     "gerald"
-    ],
-    "zoom": 1.3
-   },
-   "beats": [
-    {
-     "type": "line",
-     "who": "narrator",
-     "text": "Dolores, the boss, read my résumé. Both pages. Then she looked at Gerald.",
-     "tone": "quick",
-     "stress": [
-      "Gerald"
-     ],
-     "react": [
-      {
-       "who": "dolores",
-       "at": 0.1,
-       "expr": "neutral"
-      },
-      {
-       "who": "dolores",
-       "at": 0.7,
-       "expr": "suspicious",
-       "look": "gerald"
-      },
-      {
-       "who": "gerald",
-       "at": 0.75,
-       "expr": "smug",
-       "look": "dolores"
-      }
-     ]
-    },
-    {
-     "type": "line",
-     "who": "narrator",
-     "text": "Gerald honked once. Very confidently.",
-     "tone": "excited",
-     "stress": [
-      "confidently"
-     ],
-     "cam": {
-      "on": [
-       "gerald"
-      ],
-      "zoom": 1.9,
-      "frame": "face"
-     },
-     "react": [
-      {
-       "who": "gerald",
-       "at": 0.2,
-       "gesture": "point_up",
-       "expr": "smug",
-       "do": "lean_in"
-      },
-      {
-       "who": "dolores",
-       "at": 0.6,
-       "do": "flinch",
-       "expr": "awe"
-      }
-     ]
-    },
-    {
-     "type": "line",
-     "who": "narrator",
-     "text": "She wrote something down.",
-     "tone": "tense",
-     "cam": {
-      "on": [
-       "dolores"
-      ],
-      "zoom": 1.6
-     },
-     "react": [
-      {
-       "who": "dolores",
-       "at": 0.1,
-       "gesture": "write",
-       "expr": "thinking",
-       "hold": "quill"
+       "expr": "sad",
+       "gesture": "droop"
       },
       {
        "who": "me",
-       "at": 0.5,
-       "expr": "worried",
-       "emote": "sweat_burst"
+       "at": 0.6,
+       "do": "slump",
+       "emote": "..."
       }
      ]
     }
    ]
   },
   {
-   "id": "hired",
-   "does": "Dolores shakes Gerald's wing while the narrator stands shocked; then Gerald sits behind a desk in a tie, in the narrator's chair.",
+   "id": "callback",
+   "does": "The boss calls the narrator back; he turns with hope. The reveal: a sign says WATCH GORDON and the narrator is stunned. Then he shrugs at the camera and asks the viewer.",
    "scene": {
     "type": "indoor",
     "style": "office",
     "floor": "carpet",
     "light": "day",
     "props": [
-     {
-      "kind": "flag",
-      "x": 0.85,
-      "depth": "far",
-      "color": "red"
-     },
-     {
-      "kind": "desk",
-      "x": 0.55,
-      "front": true
-     },
      {
       "kind": "sign",
-      "x": 0.45,
+      "x": 0.4,
       "depth": "far",
-      "text": "HIRED!",
-      "scale": 1.2
-     }
-    ]
-   },
-   "place": [
-    {
-     "who": "gerald",
-     "x": 0.45,
-     "facing": "right",
-     "expr": "smug"
-    },
-    {
-     "who": "dolores",
-     "x": 0.78,
-     "facing": "left",
-     "expr": "happy"
-    },
-    {
-     "who": "me",
-     "x": 0.1,
-     "facing": "right",
-     "expr": "jaw_drop"
-    }
-   ],
-   "cam": {
-    "on": [
-     "me",
-     "gerald"
-    ],
-    "zoom": 1.4
-   },
-   "beats": [
-    {
-     "type": "line",
-     "who": "narrator",
-     "text": "Gerald got the job. Vice President of Honking.",
-     "tone": "reveal",
-     "stress": [
-      "Honking"
-     ],
-     "key": [
-      "Honking"
-     ],
-     "react": [
-      {
-       "who": "gerald",
-       "at": 0.2,
-       "do": "cheer_jump",
-       "expr": "excited"
-      },
-      {
-       "who": "me",
-       "at": 0.2,
-       "expr": "jaw_drop",
-       "gesture": "gasp"
-      },
-      {
-       "who": "dolores",
-       "at": 0.3,
-       "gesture": "present",
-       "expr": "happy"
-      }
-     ]
-    },
-    {
-     "type": "effect",
-     "kind": "confetti",
-     "x": 0.5,
-     "wait": false
-    },
-    {
-     "type": "effect",
-     "kind": "sparkle",
-     "x": 0.45,
-     "dur": 1.0,
-     "wait": false
-    },
-    {
-     "type": "line",
-     "who": "narrator",
-     "text": "He got a desk, a tie, and my chair.",
-     "tone": "quick",
-     "stress": [
-      "my chair"
-     ],
-     "cam": {
-      "on": [
-       "gerald"
-      ],
-      "zoom": 1.7
+      "text": "WATCH GORDON",
+      "scale": 1.3
      },
-     "react": [
-      {
-       "who": "gerald",
-       "at": 0.2,
-       "gesture": "present",
-       "expr": "smug",
-       "look": "camera"
-      },
-      {
-       "who": "me",
-       "at": 0.7,
-       "expr": "worried",
-       "gesture": "point_down",
-       "look": "gerald"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "sticker",
-   "does": "Dolores turns to the narrator, who hopes for a job; she hands him a sticker.",
-   "scene": {
-    "type": "indoor",
-    "style": "office",
-    "floor": "carpet",
-    "light": "day",
-    "props": [
      {
       "kind": "desk",
-      "x": 0.85,
+      "x": 0.88,
       "front": true
-     },
-     {
-      "kind": "door",
-      "x": 0.15,
-      "depth": "far"
      }
     ]
    },
    "place": [
     {
-     "who": "dolores",
-     "x": 0.7,
-     "facing": "left",
-     "expr": "happy"
+     "who": "me",
+     "x": 0.25,
+     "facing": "right",
+     "expr": "surprised"
     },
     {
-     "who": "me",
-     "x": 0.35,
-     "facing": "right",
-     "expr": "hopeful"
+     "who": "dennis",
+     "x": 0.62,
+     "facing": "left",
+     "expr": "neutral",
+     "gesture": "point"
+    },
+    {
+     "who": "gordon",
+     "x": 0.88,
+     "facing": "left",
+     "expr": "deadpan"
     }
    ],
    "cam": {
     "on": [
      "me",
-     "dolores"
+     "dennis"
     ],
     "zoom": 1.4
    },
@@ -561,60 +709,39 @@
     {
      "type": "line",
      "who": "narrator",
-     "text": "Then Dolores turned to me. Guess what I got.",
-     "tone": "curious",
+     "text": "Then Dennis called me back in.",
+     "tone": "tense",
      "stress": [
-      "Guess"
+      "back"
      ],
+     "flow": true,
      "react": [
       {
-       "who": "dolores",
+       "who": "dennis",
        "at": 0.1,
-       "do": "turn",
-       "expr": "happy"
+       "gesture": "point",
+       "look": "me"
       },
       {
        "who": "me",
-       "at": 0.5,
-       "expr": "excited",
-       "gesture": "plead",
-       "look": "camera"
-      },
-      {
-       "who": "dolores",
-       "at": 0.7,
-       "gesture": "hold_out"
-      }
-     ]
-    },
-    {
-     "type": "pause",
-     "dur": 0.6,
-     "react": [
-      {
-       "who": "me",
+       "at": 0.4,
        "expr": "hopeful",
-       "look": "camera"
+       "do": "turn"
       }
      ]
-    },
-    {
-     "type": "item",
-     "id": "ticket",
-     "kind": "ticket",
-     "do": "give",
-     "who": "dolores"
     },
     {
      "type": "line",
      "who": "narrator",
-     "text": "A sticker. It says: Gerald's guest.",
-     "tone": "wry",
-     "stress": [
-      "guest"
-     ],
+     "text": "\"Gordon needs someone to watch him. Eight hours a day. It's paid.\"",
+     "caption": "\"Gordon needs someone to watch him. 8 hours a day. It's paid.\"",
+     "tone": "reveal",
      "key": [
-      "Gerald's guest"
+      "watch",
+      "paid"
+     ],
+     "stress": [
+      "watch"
      ],
      "cam": {
       "on": [
@@ -625,103 +752,84 @@
      },
      "react": [
       {
-       "who": "me",
+       "who": "dennis",
        "at": 0.1,
+       "gesture": "present",
+       "expr": "happy"
+      },
+      {
+       "who": "me",
+       "at": 0.4,
        "expr": "jaw_drop",
        "gesture": "gasp",
-       "look": "hand"
+       "emote": "!"
       },
       {
-       "who": "me",
+       "who": "gordon",
        "at": 0.6,
-       "expr": "deadpan",
-       "emote": "..."
+       "expr": "smug",
+       "look": "camera"
       }
      ]
-    }
-   ]
-  },
-  {
-   "id": "meeting",
-   "does": "At a Monday meeting, Gerald nods and the narrator honks loudly; Priya nods seriously and takes notes.",
-   "scene": {
-    "type": "indoor",
-    "style": "office",
-    "floor": "carpet",
-    "light": "day",
-    "props": [
-     {
-      "kind": "table",
-      "x": 0.5
-     },
-     {
-      "kind": "banner",
-      "x": 0.5,
-      "depth": "far",
-      "color": "blue"
-     }
-    ]
-   },
-   "place": [
-    {
-     "who": "gerald",
-     "x": 0.2,
-     "facing": "right",
-     "expr": "determined"
     },
     {
-     "who": "me",
-     "x": 0.52,
-     "facing": "left",
-     "expr": "nervous"
-    },
-    {
-     "who": "priya",
-     "x": 0.85,
-     "facing": "left",
-     "expr": "neutral"
-    }
-   ],
-   "cam": {
-    "on": [
-     "gerald",
-     "me"
-    ],
-    "zoom": 1.3
-   },
-   "beats": [
-    {
-     "type": "line",
-     "who": "narrator",
-     "text": "Then Gerald pointed at me.",
-     "tone": "tense",
+     "type": "pause",
+     "dur": 1.3,
      "react": [
       {
-       "who": "gerald",
-       "at": 0.2,
-       "gesture": "point",
-       "look": "me",
-       "expr": "determined"
-      },
-      {
        "who": "me",
-       "at": 0.5,
-       "do": "startle",
-       "expr": "worried"
+       "expr": "deadpan",
+       "look": "camera"
       }
      ]
     },
     {
      "type": "line",
      "who": "narrator",
-     "text": "Now I sit in his Monday meetings, all forty minutes. When he nods, I honk.",
-     "caption": "Now I sit in his Monday meetings, all 40 minutes. When he nods, I honk.",
-     "tone": "reveal",
-     "stress": [
-      "honk"
-     ],
+     "text": "Nobody could watch my goose. Now it's my whole job.",
+     "tone": "wry",
      "key": [
-      "honk"
+      "whole job"
+     ],
+     "stress": [
+      "job"
+     ],
+     "flow": true,
+     "cam": {
+      "on": [
+       "me",
+       "gordon"
+      ],
+      "zoom": 1.4
+     },
+     "react": [
+      {
+       "who": "me",
+       "at": 0.2,
+       "expr": "deadpan",
+       "gesture": "shrug",
+       "look": "gordon"
+      },
+      {
+       "who": "gordon",
+       "at": 0.5,
+       "gesture": "flail",
+       "expr": "angry",
+       "emote": "anger"
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "who": "narrator",
+     "text": "Would you take the job? One goose, eight hours.",
+     "caption": "Would you take the job? 1 goose, 8 hours.",
+     "tone": "wry",
+     "key": [
+      "Would you"
+     ],
+     "stress": [
+      "goose"
      ],
      "cam": {
       "on": [
@@ -732,140 +840,18 @@
      },
      "react": [
       {
-       "who": "gerald",
-       "at": 0.5,
-       "do": "nod",
-       "expr": "smug"
-      },
-      {
        "who": "me",
        "at": 0.1,
-       "expr": "deadpan",
-       "look": "camera"
+       "expr": "hopeful",
+       "look": "camera",
+       "gesture": "plead"
       },
       {
-       "who": "me",
-       "at": 0.8,
-       "expr": "strain",
-       "gesture": "cheer",
-       "emote": "note"
-      }
-     ]
-    },
-    {
-     "type": "pause",
-     "dur": 1.2,
-     "react": [
-      {
-       "who": "me",
-       "expr": "deadpan",
-       "look": "camera"
-      }
-     ]
-    },
-    {
-     "type": "line",
-     "who": "narrator",
-     "text": "Everybody nods. Gerald just got an eleven percent raise.",
-     "caption": "Everybody nods. Gerald just got an 11% raise.",
-     "tone": "wry",
-     "key": [
-      "eleven percent"
-     ],
-     "cam": {
-      "on": [
-       "priya",
-       "gerald"
-      ],
-      "zoom": 1.2
-     },
-     "react": [
-      {
-       "who": "priya",
-       "at": 0.1,
-       "do": "nod",
-       "gesture": "write",
-       "expr": "awe"
-      },
-      {
-       "who": "gerald",
+       "who": "gordon",
        "at": 0.6,
-       "gesture": "hips",
-       "expr": "smug"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "end",
-   "does": "The narrator wears the sticker and looks deadpan at the camera while Gerald stands proudly behind him.",
-   "scene": {
-    "type": "indoor",
-    "style": "office",
-    "floor": "carpet",
-    "light": "day",
-    "props": [
-     {
-      "kind": "desk",
-      "x": 0.8,
-      "depth": "far"
-     },
-     {
-      "kind": "window",
-      "x": 0.3,
-      "depth": "far"
-     }
-    ]
-   },
-   "place": [
-    {
-     "who": "me",
-     "x": 0.3,
-     "facing": "right",
-     "expr": "deadpan"
-    },
-    {
-     "who": "gerald",
-     "x": 0.7,
-     "facing": "left",
-     "expr": "smug"
-    }
-   ],
-   "cam": {
-    "on": [
-     "me",
-     "gerald"
-    ],
-    "zoom": 1.4
-   },
-   "beats": [
-    {
-     "type": "line",
-     "who": "narrator",
-     "text": "So who should've won that interview? Me, or Gerald?",
-     "tone": "curious",
-     "key": [
-      "Gerald"
-     ],
-     "stress": [
-      "Gerald"
-     ],
-     "react": [
-      {
-       "who": "me",
-       "at": 0.1,
-       "expr": "deadpan",
-       "gesture": "shrug",
-       "look": "camera"
-      },
-      {
-       "who": "gerald",
-       "at": 0.7,
-       "gesture": "point_up",
-       "do": "bounce",
-       "expr": "smug",
-       "look": "camera"
+       "expr": "angry",
+       "do": "lean_in",
+       "emote": "anger"
       }
      ]
     }
@@ -874,9 +860,7 @@
  ],
  "length": "short",
  "kind": "fiction",
- "_craft_open": [
-  "ask the viewer one short question in the middle ('Guess what he did.', 'Would you vote for him?') and leave a pause after it"
- ],
+ "_craft_open": [],
  "idea": "goose-interview",
  "_writer": "claude command (sonnet)",
  "_factcheck": {
