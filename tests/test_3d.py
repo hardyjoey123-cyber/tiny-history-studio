@@ -377,6 +377,29 @@ class FirstFrame(unittest.TestCase):
         self.assertTrue(moving, "nobody is acting on the first frame")
 
 
+class SquashStretch(unittest.TestCase):
+    """2026-12-19: 3D bodies only scaled evenly; now they squash on a landing and stretch on a jump, like the 2D ones."""
+
+    def test_squash_is_kept_and_limited(self):
+        self.assertAlmostEqual(scene3d.squash3d({"squash": 0.2}), 0.16, places=3)
+        self.assertEqual(scene3d.squash3d({}), 0.0)
+        self.assertLessEqual(scene3d.squash3d({"squash": 5}), 0.25)
+        self.assertGreaterEqual(scene3d.squash3d({"squash": -5}), -0.2)
+
+    def test_the_plan_carries_it_and_blender_reads_it(self):
+        from toon import stage
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        audio = [{"dur": 1.6, "wav": "", "env": [], "visemes": []} for sh in sc["shots"] for b in sh["beats"]
+                 if b.get("type") == "line"]
+        tl = stage.compile_timeline(sc, audio, {})
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(scene3d, "faces_dir", lambda: Path(d)):
+            plan = scene3d.build_plan(tl, 0, 30, 1, (270, 480), 4, Path(d), part=(0, 30))
+        v = next(iter(plan["frames"]["1"]["p"].values()))
+        self.assertEqual(len(v), 22)
+        src = (HERE / "toon3d" / "blocky.py").read_text(encoding="utf-8")
+        self.assertIn("v[21] if len(v) > 21", src)
+
+
 class Confetti(unittest.TestCase):
     def test_confetti_covers_the_picture_and_is_gone_after(self):
         """2026-12-19: a win showed only small sparkles up in the sky, out of the close-up."""

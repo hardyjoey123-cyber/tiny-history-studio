@@ -644,6 +644,14 @@ def person_frame(p: dict, sh: dict, who: str, depth: float, t: float) -> list:
             round(hturn, 2), round(hnod, 2), face, hold, 0 if facing > 0 else 1]
 
 
+SQUASH3D = 0.8                       # share of the 2D squash a 3D body shows (2026-12-19)
+
+
+def squash3d(p: dict) -> float:
+    """The 2D squash (positive = squashed flat, negative = stretched tall), only at hops, jumps and big reactions."""
+    return round(clamp(float(p.get("squash", 0.0) or 0.0), -0.25, 0.3) * SQUASH3D, 3)
+
+
 # ---------------------------------------------------------------- one shot -> a Blender plan
 def shot_frames(tl: dict, index: int, fps: int, step: int) -> list[int]:
     from .render import frame_ranges
@@ -667,6 +675,10 @@ def build_plan(tl: dict, index: int, fps: int, step: int, size: tuple[int, int],
     track = {w: wobble(follow(anticipate([person_frame(ps[w], sh, w, depth.get(w, 0.0), fi / fps) if w in ps else None
                                           for ps, fi in zip(raw, fis_all)], step / fps), step / fps), step / fps)
              for w in who_all}
+    for w in who_all:                                    # squash on a landing, stretch on a jump or a big reaction
+        for v, ps in zip(track[w], raw):
+            if v is not None and w in ps:
+                v.append(squash3d(ps[w]))
     for k, n in enumerate(range(lo, min(hi, len(fis_all))), start=1):
         fi = fis_all[n]
         t = fi / fps

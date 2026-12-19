@@ -1815,7 +1815,8 @@ def shot_scene(plan):
             r = p.root
             r.location = (x, y, z)
             r.rotation_euler = (0, math.radians(lean), math.radians(rot))
-            r.scale = (sc_, sc_, sc_)
+            sq = v[21] if len(v) > 21 else 0.0                              # squash and stretch (2026-12-19)
+            r.scale = (sc_ * (1 + sq * 0.5), sc_ * (1 + sq * 0.5), sc_ * (1 - sq))
             p.pelvis.location.z = getattr(p, "hip_h", 2.0) + bob
             p.waist.rotation_euler.x = math.radians(bend)
             p.neck.rotation_euler = (math.radians(hnod), 0, math.radians(hturn))
