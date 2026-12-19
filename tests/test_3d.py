@@ -377,6 +377,27 @@ class FirstFrame(unittest.TestCase):
         self.assertTrue(moving, "nobody is acting on the first frame")
 
 
+class Confetti(unittest.TestCase):
+    def test_confetti_covers_the_picture_and_is_gone_after(self):
+        """2026-12-19: a win showed only small sparkles up in the sky, out of the close-up."""
+        import skia
+        from toon import hscenes
+        W, H = 270, 480
+
+        def drawn(u):
+            surf = skia.Surface(W, H)
+            c = surf.getCanvas()
+            c.clear(skia.Color(0, 0, 0))
+            hscenes.screen_effect(c, u, [[0.0, "confetti", 500]], W, H)
+            a = surf.makeImageSnapshot().toarray()[:, :, :3].max(axis=2) > 0
+            return a
+        a = drawn(0.8)
+        self.assertTrue(a[: H // 2].any() and a[H // 2:].any())      # top and bottom half
+        self.assertTrue(a[:, : W // 2].any() and a[:, W // 2:].any())
+        self.assertFalse(drawn(3.0).any())
+        self.assertIn("confetti", hscenes.EFFECTS)
+
+
 class Signs(unittest.TestCase):
     def test_sign_words_fit_two_short_lines(self):
         self.assertEqual(scene3d.sign_words("Vote Kevin!"), "VOTE\nKEVIN!")

@@ -42,7 +42,8 @@ PROPS = ["castle", "house_old", "house", "cottage", "tent", "pyramid", "temple",
 ANIMATED = {"ship", "boat", "windmill", "fire", "campfire", "crowd", "flag", "factory", "lighthouse", "oven", "rocket", "lamp",
             "control_panel", "scribe_desk"}
 BIG = {"pisa_tower", "castle", "pyramid", "temple", "factory", "tower", "lighthouse", "windmill", "cathedral", "church", "ship", "bridge", "ruins", "dune"}
-EFFECTS = ["explosion", "fireworks", "flash", "smoke_puff", "splash", "sparkle", "dust", "lightning", "gust", "ash", "sand", "alarm"]
+EFFECTS = ["explosion", "fireworks", "flash", "smoke_puff", "splash", "sparkle", "dust", "lightning", "gust", "ash", "sand", "alarm",
+           "confetti"]
 PROP_H = {"pisa_tower": 600, "printing_press": 680, "type_line": 420, "type_case": 470, "scribe_desk": 300, "lever": 330, "car": 390, "coronation_chair": 560, "altar": 160, "wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
           "cannon": 160, "wagon": 260, "barrel": 120, "shed": 420, "control_panel": 430, "crater": 60, "boulder": 150,
           "sign": 580, "podium": 330}
@@ -2268,6 +2269,33 @@ def _weather_burst(c, u, kind, x):
             c.drawCircle(px, py, r.uniform(5, 10), fill((214, 186, 130), 255 * (1 - u / 1.2)))
 
 
+CONFETTI = [(255, 82, 82), (255, 206, 60), (64, 196, 255), (120, 220, 110), (240, 110, 220), (255, 255, 255)]
+
+
+def _confetti(c, u, W, H):
+    """A shower of paper bits over the whole picture (2.8 s): some already falling at the first frame, fluttering as
+    they turn edge-on, gone at the bottom."""
+    rnd = random.Random(7)
+    fade_ = clamp((2.8 - u) / 0.6) * clamp(u / 0.08)
+    for i in range(130):
+        x = rnd.uniform(-0.02, 1.02) * W
+        y0 = rnd.uniform(-0.7, 0.25) * H
+        speed = rnd.uniform(0.42, 0.75) * H
+        y = y0 + speed * u
+        if y < -40 or y > H + 40:
+            continue
+        x += math.sin(u * rnd.uniform(2.5, 4.5) + i) * rnd.uniform(18, 40)
+        w, h = rnd.uniform(22, 38), rnd.uniform(12, 18)
+        spin = u * rnd.uniform(3, 7) + i
+        col = CONFETTI[rnd.randrange(len(CONFETTI))]
+        c.save()
+        c.translate(x, y)
+        c.rotate(math.degrees(spin) * 0.5)
+        c.scale(1.0, abs(math.cos(spin)) * 0.85 + 0.15)
+        c.drawRect(skia.Rect.MakeXYWH(-w / 2, -h / 2, w, h), fill(col, 255 * fade_))
+        c.restore()
+
+
 def screen_effect(c, t, effects, W, H):
     """Effects that cover the whole picture (flash, lightning)."""
     for t0, kind, x in effects or []:
@@ -2277,6 +2305,8 @@ def screen_effect(c, t, effects, W, H):
             fade_ = min(1.0, (3.0 - u) / 0.5)
             c.drawRect(skia.Rect.MakeWH(W, H), radial((W / 2, H * 0.4), H * 0.8, [(255, 40, 30, 0), (255, 30, 20, int(120 * pulse * fade_))]))
             c.drawRect(skia.Rect.MakeWH(W, H), fill((255, 40, 30), 34 * pulse * fade_))
+        if kind == "confetti" and 0 <= u < 2.8:                            # 2026-12-19: a win you can see in any close-up
+            _confetti(c, u, W, H)
         if kind in ("flash", "lightning") and 0 <= u < 0.6:
             c.drawRect(skia.Rect.MakeWH(W, H), fill(WHITE, 230 * (1 - u / 0.6) if kind == "flash" else 200 * (u < 0.08 or 0.16 < u < 0.22)))
 

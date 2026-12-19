@@ -379,7 +379,7 @@
     },
     {
      "type": "effect",
-     "kind": "fireworks",
+     "kind": "confetti",
      "x": 0.5,
      "y": 0.25,
      "dur": 1.2,

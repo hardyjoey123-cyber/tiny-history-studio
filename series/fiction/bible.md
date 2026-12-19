@@ -79,6 +79,8 @@ with jobs, everybody-except-me, things alive, world glitches, way-too-far), and 
 - Open CLOSE: the first line's camera is on one or two people ("cam": {"on": [...]}) and one of them is already moving.
 - Put the situation in words the viewer can read: a "sign" or "podium" prop with "text" ("Vote Kevin!", "HIRED",
   "Employee of the Month") stands behind the main person, "depth": "far", near their "x".
+- A win, a hire or a party gets an effect you see in any close-up: {"type": "effect", "kind": "confetti"} (fireworks
+  happen up in the sky, out of a close shot).
 - A camera on "all" must fit everybody, so everyone becomes tiny on a phone: at most two lines show everyone, and then
   people stand within 0.45 of each other. Most lines: one or two people, often a face close-up for a reaction.
 
