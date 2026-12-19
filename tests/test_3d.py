@@ -141,7 +141,19 @@ class Voices(unittest.TestCase):
         import numpy as np
         x = (0.1 * np.sin(np.arange(24000 * 2) / 24000 * 2 * np.pi * 220)).astype(np.float32)
         y = voice.tempo(x, 24000, 1.25)
-        self.assertAlmostEqual(len(x) / len(y), 1.25, delta=0.05)
+        self.assertAlmostEqual(len(y) / 24000, 2 / 1.25 + 0.15, delta=0.06)     # sped up, plus 0.15 s of air
+
+    def test_speed_up_keeps_the_last_word(self):
+        """2026-12-19: the speed-up held back its last 0.1 s, so every line ended in a hard cut."""
+        from toon import voice
+        import numpy as np
+        sr = 24000
+        x = np.concatenate([0.2 * np.sin(np.arange(sr) / sr * 2 * np.pi * 220), np.zeros(int(sr * 0.03))]).astype(np.float32)
+        y = voice.tempo(x, sr, 1.13)
+        loud = np.where(np.abs(y) > 0.05)[0]
+        self.assertGreater(loud[-1] / sr, 1.0 / 1.13 - 0.03)          # the sound runs to its real end
+        fr = int(sr * 0.02)
+        self.assertLess(float(np.sqrt(np.mean(y[-fr:] ** 2))), 0.01)  # and the line ends in quiet, not mid-sound
 
     def test_workers_compile(self):
         for f in ("cb_worker.py", "pocket_worker.py", "qwen_worker.py"):
@@ -275,6 +287,32 @@ class Example(unittest.TestCase):
         self.assertEqual(writer.pace_problems(dict(ex, length="short")), [])
         lines = [b["text"] for sh in ex["shots"] for b in sh["beats"] if b.get("type") == "line"]
         self.assertTrue(any("?" in t for t in lines[-2:]))          # it ends on a question people answer in comments
+
+
+class FictionChecks(unittest.TestCase):
+    """2026-12-19: made-up stories ask the viewer something, end on a comment question and copy nothing from the example."""
+
+    def setUp(self):
+        from toon import writer
+        self.w = writer
+        self.ex = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+
+    def _script(self, lines):
+        return {"shots": [{"beats": [{"type": "line", "text": t} for t in lines]}]}
+
+    def test_the_example_itself_passes(self):
+        self.assertEqual(self.w.fiction_problems(self.ex, {}), [])
+
+    def test_copied_lines_are_sent_back(self):
+        s = self._script(["My cat opened a bank.", "Guess who robbed it? You?", "Team cat or team dog?",
+                          "So I ran. Huss. Huss. Huss.", "Who wins?"])
+        self.assertTrue(any("copies the example" in e for e in self.w.fiction_problems(s, self.ex)))
+
+    def test_no_comment_question_is_sent_back(self):
+        s = self._script(["My cat opened a bank.", "Guess who robbed it? You?", "It was the cat.", "The end."])
+        errs = self.w.fiction_problems(s, self.ex)
+        self.assertTrue(any("comments" in e for e in errs))
+        self.assertFalse(any("middle" in e for e in errs))
 
 
 class Camera(unittest.TestCase):

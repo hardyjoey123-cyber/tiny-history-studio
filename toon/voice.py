@@ -466,7 +466,7 @@ def record(script: dict, d: Path, speed_k: float = 1.0, redo: set | None = None,
         texts = [lines[i]["text"] for i in idx]
         if voice["engine"] == "chatterbox":
             sp = voice["speed"] * speed_k                    # tone is acted by the voice itself, not by a speed change
-            sig = [texts, round(sp, 3), lines[idx[0]]["tone"], cb_ref_id(), {w: cb_say(lex)[w] for w in sorted(cb_say(lex))}, "cb1"]
+            sig = [texts, round(sp, 3), lines[idx[0]]["tone"], cb_ref_id(), {w: cb_say(lex)[w] for w in sorted(cb_say(lex))}, "cb2"]   # cb2 (2026-12-19): line ends no longer cut by the speed-up
             tk = max(takes.get(i, 0) for i in idx)
             if tk:
                 sig.append(f"take{tk}")
@@ -904,12 +904,17 @@ def tempo(x: np.ndarray, sr: int, f: float) -> np.ndarray:
     f = min(2.0, max(0.5, f))
     # 2026-12-17 (Joey: the voice should "talk smoother"): rubberband keeps speech clean when sped up; atempo (the old
     # way) smears it. atempo is still used where ffmpeg has no rubberband.
+    # 2026-12-19: the filters hold back their last ~0.1 s, so a line ending soon after its last word lost the end of
+    # that word (every line ended in a hard cut). Silence is added first and taken off again after.
+    pad = int(sr * 0.4)
+    xp = np.concatenate([x.astype(np.float32), np.zeros(pad, dtype=np.float32)])
     for af in (f"rubberband=tempo={f:.4f}:transients=mixed:detector=soft:pitchq=quality", f"atempo={f:.4f}"):
         p = subprocess.run([str(paths.ffmpeg()), "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
                             "-af", af, "-f", "f32le", "-"],
-                           input=x.astype(np.float32).tobytes(), capture_output=True, creationflags=getattr(paths, "NO_WINDOW", 0))
+                           input=xp.tobytes(), capture_output=True, creationflags=getattr(paths, "NO_WINDOW", 0))
         if p.returncode == 0 and p.stdout:
-            return np.frombuffer(p.stdout, dtype=np.float32).copy()
+            y = np.frombuffer(p.stdout, dtype=np.float32).copy()
+            return y[:int(len(x) / f + sr * 0.15)]                  # the padding off, a little air left
     return x
 
 

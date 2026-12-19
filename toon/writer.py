@@ -920,6 +920,41 @@ def _call(cmd_extra: list, system: str, prompt: str, cfg: dict) -> dict:
         raise WriterUnavailable(f"the answer was not valid JSON ({e})")
 
 
+_STOP = set("a an the and or but so to of in on at for with is was are were be been it its he she they i me my you "
+             "your his her their we our this that then now just one".split())
+
+
+def fiction_problems(script: dict, example: dict | None = None) -> list[str]:
+    """Made-up brain-rot stories (2026-12-19, Joey: "more funny, more interactive, more engaging"): the viewer is asked
+    something mid-story, the last lines ask a comment question, and nothing is copied from the writer's example."""
+    lines = [str(b.get("text", "")) for sh in script.get("shots") or [] if isinstance(sh, dict)
+             for b in sh.get("beats") or [] if isinstance(b, dict) and b.get("type") == "line"]
+    if not lines:
+        return []
+    errs = []
+    if not any("?" in t for t in lines[-2:]):
+        errs.append("end on a question viewers answer in the comments (one of the last two lines, e.g. 'Would you take "
+                    "the job?' or 'Team A or team B?'), never 'like and subscribe'")
+    mid = lines[1:max(2, int(len(lines) * 0.75))]
+    if not any("?" in t and re.search(r"\b(you|your|guess|who|which|would)\b", t, re.I) for t in mid):
+        errs.append("ask the viewer one short question in the middle ('Guess what he did.', 'Would you vote for him?') "
+                    "and leave a pause after it")
+    words = lambda t: re.findall(r"[a-z']+", t.lower())
+    ex = [str(b.get("text", "")) for sh in (example or {}).get("shots") or [] for b in sh.get("beats") or []
+          if isinstance(b, dict) and b.get("type") == "line"]
+    grams = set()
+    for t in ex:
+        w = words(t)
+        grams |= {tuple(w[i:i + 3]) for i in range(len(w) - 2) if sum(x not in _STOP for x in w[i:i + 3]) >= 2}
+    for t in lines:
+        w = words(t)
+        hit = next((g for g in (tuple(w[i:i + 3]) for i in range(len(w) - 2)) if g in grams), None)
+        if hit:
+            errs.append(f"'{t[:60]}' copies the example ('{' '.join(hit)}'): write your own line")
+            break
+    return errs
+
+
 def story_problems(script: dict) -> list[str]:
     """What the new storytelling standard asks for beyond what the animator needs (2026-11-28)."""
     errs = []
@@ -978,7 +1013,8 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
         format_text(length, fiction),
         ("EXAMPLE OF A FINISHED SCRIPT (a brain-rot test episode Joey saw: copy its JSON format, pace, jokes per second, "
          "the question to the viewer, the callback and the comment question at the end, and its acting and framing; NEVER "
-         "its premise, its names or its lines):\n" + json.dumps(fiction_example, ensure_ascii=False)) if fiction_example else
+         "its premise, its names, its lines or its beats: no running to a meeting, no 'Huss' run, no 'I work for my "
+         "... now' ending, no animal boss; invent your own gags):\n" + json.dumps(fiction_example, ensure_ascii=False)) if fiction_example else
         ("EXAMPLE OF A FINISHED SCRIPT (an older TRUE-HISTORY episode from this studio: copy its JSON format, storytelling, acting "
          "and framing, NOT its topic, its history costumes or its facts and sources; ours are made-up stories now):\n"
          if fiction else
@@ -1001,7 +1037,8 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
                 script["era"] = "modern"
         similar = None if (idea or {}).get("part") == 2 else too_similar(script, c)          # a part 2 shares its event
         problems = validate(script) + story_problems(script) + ([similar] if similar else [])
-        craft = craft_problems(script) + pace_problems(script) if isinstance(script, dict) else []
+        craft = (craft_problems(script) + pace_problems(script)
+                 + (fiction_problems(script, fiction_example) if fiction else [])) if isinstance(script, dict) else []
         if not problems and not craft:
             break
         feedback = ("\n\nYOUR PREVIOUS SCRIPT:\n" + json.dumps(script, ensure_ascii=False)[:14000] +
