@@ -396,7 +396,8 @@ FICTION_BLOCKS = [   # (first words, last words, fiction text): the whole paragr
      'MADE-UP, NOT HISTORY: the story is invented. Invented characters with ordinary first names; never a real person (no '
      'celebrities, politicians, streamers, YouTubers or historical figures), never a real historical event, no real dates or '
      'years, no real brands or companies. Never present it as true ("true story", "this really happened", "scientists '
-     'found"). Write numbers in "text" as words (the voice reads them) and as digits in "caption".'),
+     'found"). Write numbers in "text" as words (the voice reads them) and as digits in "caption" (big amounts and '
+     'counts: "$90,000", "40 minutes"; but "one" and "a" stay words: "One goose", never "1 goose").'),
 ]
 
 
