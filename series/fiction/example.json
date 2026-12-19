@@ -486,22 +486,36 @@
      "react": [
       {
        "who": "linda",
-       "at": 0.2,
+       "at": 0.15,
        "expr": "angry",
-       "do": "shake"
+       "look": "kevin",
+       "do": "lean_close"
       },
       {
        "who": "linda",
-       "at": 0.4,
+       "at": 0.3,
        "emote": "anger"
       },
       {
        "who": "kevin",
-       "at": 0.5,
+       "at": 0.38,
+       "expr": "shocked",
+       "do": "startle"
+      },
+      {
+       "who": "kevin",
+       "at": 0.7,
        "expr": "nervous",
-       "do": "flinch"
+       "gesture": "tremble"
       }
-     ]
+     ],
+     "cam": {
+      "on": [
+       "linda",
+       "kevin"
+      ],
+      "zoom": 1.5
+     }
     }
    ]
   },
