@@ -156,6 +156,13 @@ class Voices(unittest.TestCase):
         fr = int(sr * 0.02)
         self.assertLess(float(np.sqrt(np.mean(y[-fr:] ** 2))), 0.01)  # and the line ends in quiet, not mid-sound
 
+    def test_oclock_heard_split_is_not_retaken(self):
+        """2026-12-19: '9 o 'clock' was heard for 'nine o'clock', so a right take was recorded 3 more times."""
+        from toon import voice
+        r = {"text": "Nobody could watch my goose, so he took my nine o'clock interview.", "dur": 2.5,
+             "words": [[0, 1, w] for w in "Nobody could watch my goose, so he took my 9 o 'clock interview.".split()]}
+        self.assertGreaterEqual(voice.take_score(r), voice.TAKE_MATCH)
+
     def test_numbers_heard_as_digits_are_not_retaken(self):
         """2026-12-19: 'four thousand votes' was heard as '4,000' and re-recorded again and again."""
         from toon import voice

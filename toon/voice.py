@@ -635,6 +635,8 @@ def _comparable(tokens: list[str]) -> list[str]:
     for t in tokens:                                       # "4,000" is heard as "4" "000": one number again
         if merged and re.fullmatch(r"\d{3}s?", t) and re.fullmatch(r"\d{1,6}", merged[-1]):
             merged[-1] += t
+        elif merged and t.startswith("'") and len(t) > 1:   # "o 'clock", "rock 'n": the recogniser split one word
+            merged[-1] += t
         else:
             merged.append(t)
     for t in merged:
