@@ -605,8 +605,10 @@ def _num_words(n: int) -> list[str]:
         return [tens] + ([ONES[n % 10]] if n % 10 else [])
     if n < 1000:
         return [ONES[n // 100], "hundred"] + (_num_words(n % 100) if n % 100 else [])
-    if n < 10000 and n % 1000 == 0:
-        return [ONES[n // 1000], "thousand"]
+    if n < 1_000_000:                                       # 2026-12-19: "four thousand votes" (brain-rot numbers)
+        return _num_words(n // 1000) + ["thousand"] + (_num_words(n % 1000) if n % 1000 else [])
+    if n < 1_000_000_000:
+        return _num_words(n // 1_000_000) + ["million"] + (_num_words(n % 1_000_000) if n % 1_000_000 else [])
     return [str(n)]
 
 
@@ -621,8 +623,14 @@ def _comparable(tokens: list[str]) -> list[str]:
     eighty", "1500" = "fifteen hundred", "1450s" = "fourteen fifties"), and the little words "a", "and" and a leading
     "one" before hundred/thousand are dropped (people and recognisers use them freely)."""
     out = []
-    for t in tokens:
-        m = re.fullmatch(r"(\d{1,4})(s?)", t)
+    merged = []
+    for t in tokens:                                       # "4,000" is heard as "4" "000": one number again
+        if merged and re.fullmatch(r"\d{3}s?", t) and re.fullmatch(r"\d{1,6}", merged[-1]):
+            merged[-1] += t
+        else:
+            merged.append(t)
+    for t in merged:
+        m = re.fullmatch(r"(\d{1,9})(s?)", t)
         if not m:
             out.append(t)
             continue

@@ -155,6 +155,14 @@ class Voices(unittest.TestCase):
         fr = int(sr * 0.02)
         self.assertLess(float(np.sqrt(np.mean(y[-fr:] ** 2))), 0.01)  # and the line ends in quiet, not mid-sound
 
+    def test_numbers_heard_as_digits_are_not_retaken(self):
+        """2026-12-19: 'four thousand votes' was heard as '4,000' and re-recorded again and again."""
+        from toon import voice
+        r = {"text": "Kevin won. By four thousand votes.", "words": [[0, 0.3, "Kevin"], [0.3, 0.5, "won"], [0.5, 0.6, "by"],
+                                                                     [0.6, 1.0, "4,000"], [1.0, 1.4, "votes."]]}
+        self.assertGreater(voice.take_score(r), 0.9)
+        self.assertEqual(voice._comparable(voice._tokens("12,500 dollars")), ["twelve", "thousand", "five", "hundred", "dollars"])
+
     def test_workers_compile(self):
         for f in ("cb_worker.py", "pocket_worker.py", "qwen_worker.py"):
             py_compile.compile(str(HERE / "toon" / f), doraise=True)
