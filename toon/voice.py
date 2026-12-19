@@ -428,11 +428,19 @@ def plan(script: dict) -> list[dict]:
             out.append({"text": b["text"], "tone": tone, "speed": round(sp * float(b.get("speed", 1.0)), 3),
                         "pause_before": float(b.get("pause_before", before)), "after": after,
                         "stress": list(b.get("stress") or []), "flow": b.get("flow"), "shot": si})
-    # group: consecutive lines in one shot, same speed, no beat before the next one, short enough
+    # group: consecutive lines in one shot, same speed, no beat before the next one, short enough.
+    # 2026-12-19 (Joey: "it needs to talk smoother"): the copying voices (chatterbox, turbo, pocket, qwen) do not change
+    # speed by tone, so for them the speed does not split a group: two neighbouring lines are read in one breath and
+    # flow into each other instead of each line starting its melody from scratch
+    try:
+        any_speed = settings()["engine"] == "chatterbox"
+    except Exception:
+        any_speed = False
     gid, cur = 0, None
     for i, ln in enumerate(out):
         prev = out[i - 1] if i else None
-        joins = prev is not None and prev["shot"] == ln["shot"] and prev["speed"] == ln["speed"] and ln["pause_before"] < 0.15 \
+        joins = prev is not None and prev["shot"] == ln["shot"] and (any_speed or prev["speed"] == ln["speed"]) \
+            and ln["pause_before"] < 0.15 \
             and prev.get("flow") is not False and ln.get("flow") is not False and cur is not None \
             and len(cur) < GROUP_MAX_LINES and sum(len(out[j]["text"]) for j in cur) + len(ln["text"]) <= GROUP_MAX_CHARS
         if prev is not None and prev.get("flow") is True and prev["speed"] == ln["speed"] and cur is not None and len(cur) < GROUP_MAX_LINES:
@@ -665,7 +673,10 @@ def take_score(r: dict | None) -> float:
     if not heard:
         return 0.5                                           # recognition unavailable or silent: cannot judge, do not loop
     sim = difflib.SequenceMatcher(None, mine, heard, autojunk=False).ratio()
-    need = sum(len(w) for w in mine) / 13.0 + 0.4            # about 13 letters a second for a storyteller
+    # about 13 letters a second for a storyteller; a written pant ("Huss.") takes about half a second to say
+    # (2026-12-19: without it every "So I ran. Huss. Huss. Huss." line looked too long and was re-recorded 3 times)
+    pants = sum(1 for t in _tokens(r.get("text", "")) if t in PANTS)
+    need = sum(len(w) for w in mine) / 13.0 + 0.4 + 0.5 * pants
     if r.get("dur") and r["dur"] > need * 1.9:
         sim -= 0.15
     return max(0.0, min(1.0, sim))

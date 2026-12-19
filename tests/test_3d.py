@@ -163,6 +163,21 @@ class Voices(unittest.TestCase):
         self.assertGreater(voice.take_score(r), 0.9)
         self.assertEqual(voice._comparable(voice._tokens("12,500 dollars")), ["twelve", "thousand", "five", "hundred", "dollars"])
 
+    def test_a_panting_line_is_not_too_long(self):
+        from toon import voice
+        r = {"text": "So I ran. Huss. Huss. Huss. Huss.", "dur": 2.6,
+             "words": [[0, 0.2, "So"], [0.2, 0.3, "I"], [0.3, 0.6, "ran"], [0.8, 1.2, "huss"], [1.3, 1.7, "huss"]]}
+        self.assertGreater(voice.take_score(r), 0.9)
+
+    def test_voice_1_reads_neighbouring_lines_together(self):
+        """2026-12-19 (Joey: "talk smoother"): lines of one shot are read in one breath, whatever their tone."""
+        from toon import voice
+        ex = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        with mock.patch.object(voice, "settings", lambda: {"engine": "chatterbox"}):
+            groups = [ln["group"] for ln in voice.plan(ex)]
+        self.assertLess(len(set(groups)), len(groups) * 0.8)
+        self.assertLessEqual(max(groups.count(g) for g in set(groups)), voice.GROUP_MAX_LINES)
+
     def test_workers_compile(self):
         for f in ("cb_worker.py", "pocket_worker.py", "qwen_worker.py"):
             py_compile.compile(str(HERE / "toon" / f), doraise=True)
