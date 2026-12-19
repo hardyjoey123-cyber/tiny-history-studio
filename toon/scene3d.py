@@ -300,8 +300,9 @@ def _bad(box, subject: bool, face: bool, strict: bool = False) -> int:
             return int(box[4] < (30 if strict else 0))      # the top of the head (or hat) stays in; antennae may not
         m = 30 if strict else -6                           # the plan keeps a margin the check does not need
         return int(a0 < m or a1 > W - m) + int(b0 < (40 if strict else 12))
-    # someone else may show a sliver at the edge (a shoulder, like an over-the-shoulder shot), never half a body
-    return int((0.2 if strict else 0.27) < inside < (0.99 if strict else 0.96))
+    # someone else may be partly at the edge (an over-the-shoulder shot, 2026-12-19: up to about half of them), but not
+    # mostly in with a slice cut off, which looks like a mistake
+    return int((0.42 if strict else 0.5) < inside < (0.99 if strict else 0.96))
 
 
 def _active_key(sh: dict, t: float) -> dict:

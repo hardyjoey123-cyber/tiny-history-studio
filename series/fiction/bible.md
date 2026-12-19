@@ -74,3 +74,9 @@ episode, written exactly like that). Never copy a real creator's lines, characte
 
 **Variety.** Rotate settings (towns, parks, offices, kitchens, farms, beaches, the Moon), kinds of brain rot (animals
 with jobs, everybody-except-me, things alive, world glitches, way-too-far), and kinds of punchline. Never reuse a premise.
+## Camera (3D)
+
+- Open CLOSE: the first line's camera is on one or two people ("cam": {"on": [...]}) and one of them is already moving.
+- A camera on "all" must fit everybody, so everyone becomes tiny on a phone: at most two lines show everyone, and then
+  people stand within 0.45 of each other. Most lines: one or two people, often a face close-up for a reaction.
+

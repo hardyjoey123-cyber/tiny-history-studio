@@ -352,6 +352,29 @@ class FictionChecks(unittest.TestCase):
         self.assertFalse(any("middle" in e for e in errs))
 
 
+class Framing3DWriter(unittest.TestCase):
+    """2026-12-19: wide 'all' shots made everyone tiny in 3D; the writer opens close and keeps wide shots rare."""
+
+    def _shot(self, cam, xs, lines):
+        return {"cam": cam, "place": [{"who": f"p{i}", "x": x} for i, x in enumerate(xs)],
+                "beats": [{"type": "line", "text": t} for t in lines]}
+
+    def test_the_example_passes(self):
+        from toon import writer
+        ex = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        self.assertEqual(writer.framing3d_problems(ex), [])
+
+    def test_a_wide_opening_and_many_wide_lines_are_sent_back(self):
+        from toon import writer
+        s = {"shots": [self._shot({"on": "all"}, [0.15, 0.5, 0.85], ["One.", "Two.", "Three."])]}
+        errs = writer.framing3d_problems(s)
+        self.assertTrue(any("open close" in e for e in errs))
+        self.assertTrue(any("at most two" in e for e in errs))
+        self.assertTrue(any("too far apart" in e for e in errs))
+        ok = {"shots": [self._shot({"on": ["p0"]}, [0.4, 0.6], ["One.", "Two."])]}
+        self.assertEqual(writer.framing3d_problems(ok), [])
+
+
 class Camera(unittest.TestCase):
     def test_the_3d_camera_shows_what_the_2d_camera_showed(self):
         for z in (0.7, 1.2, 2.4):

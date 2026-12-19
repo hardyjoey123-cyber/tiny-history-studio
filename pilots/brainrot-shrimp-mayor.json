@@ -243,20 +243,22 @@
     },
     {
      "who": "rosa",
-     "x": 0.15,
+     "x": 0.3,
      "facing": "right",
      "expr": "laugh"
     },
     {
      "who": "gary",
-     "x": 0.82,
+     "x": 0.7,
      "facing": "left",
      "expr": "laugh"
     }
    ],
    "cam": {
-    "on": "all",
-    "zoom": 1.0
+    "on": [
+     "kevin"
+    ],
+    "zoom": 1.4
    },
    "beats": [
     {
@@ -305,7 +307,11 @@
        "do": "turn",
        "expr": "nervous"
       }
-     ]
+     ],
+     "cam": {
+      "on": "all",
+      "zoom": 1.0
+     }
     },
     {
      "type": "line",
@@ -516,26 +522,29 @@
    "place": [
     {
      "who": "kevin",
-     "x": 0.2,
+     "x": 0.3,
      "facing": "right",
      "expr": "determined"
     },
     {
      "who": "rosa",
-     "x": 0.45,
+     "x": 0.5,
      "facing": "left",
      "expr": "neutral"
     },
     {
      "who": "gary",
-     "x": 0.8,
+     "x": 0.72,
      "facing": "left",
      "expr": "neutral"
     }
    ],
    "cam": {
-    "on": "all",
-    "zoom": 1.0
+    "on": [
+     "kevin",
+     "rosa"
+    ],
+    "zoom": 1.4
    },
    "beats": [
     {

@@ -955,6 +955,37 @@ def fiction_problems(script: dict, example: dict | None = None) -> list[str]:
     return errs
 
 
+def framing3d_problems(script: dict) -> list[str]:
+    """The 3D look (2026-12-19): a camera on 'all' must fit everyone whole, so people spread over the street became tiny
+    on a phone (the review: 'the main person fills only 18% of the screen'). Open close, few wide shots."""
+    errs, wide, first = [], [], None
+    for sh in script.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        cam = sh.get("cam") if isinstance(sh.get("cam"), dict) else {"on": "all"}
+        xs = [float(p.get("x", 0.5)) for p in sh.get("place") or [] if isinstance(p, dict) and isinstance(p.get("x"), (int, float))]
+        for b in sh.get("beats") or []:
+            if not isinstance(b, dict) or b.get("type") != "line":
+                continue
+            if isinstance(b.get("cam"), dict):
+                cam = b["cam"]
+            is_all = cam.get("on") == "all" and len(xs) >= 2
+            if first is None:
+                first = is_all and len(xs) >= 3
+            if is_all:
+                wide.append((str(b.get("text", ""))[:40], max(xs) - min(xs) if xs else 0.0))
+    if first:
+        errs.append("the first line shows everyone from far away: open close, with 'cam': {'on': [one or two people]} "
+                    "and one of them already moving")
+    if len(wide) > 2:
+        errs.append(f"{len(wide)} lines show everyone ('on': 'all'), so everybody is tiny on a phone: keep at most two "
+                    "and give the others 'cam': {'on': [one or two people]}")
+    spread = [t for t, w in wide if w > 0.5]
+    if spread:
+        errs.append(f"in the wide shot of '{spread[0]}' people stand too far apart: place them within 0.45 of each other")
+    return errs
+
+
 def story_problems(script: dict) -> list[str]:
     """What the new storytelling standard asks for beyond what the animator needs (2026-11-28)."""
     errs = []
@@ -1038,7 +1069,9 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
         similar = None if (idea or {}).get("part") == 2 else too_similar(script, c)          # a part 2 shares its event
         problems = validate(script) + story_problems(script) + ([similar] if similar else [])
         craft = (craft_problems(script) + pace_problems(script)
-                 + (fiction_problems(script, fiction_example) if fiction else [])) if isinstance(script, dict) else []
+                 + (fiction_problems(script, fiction_example) if fiction else [])
+                 + (framing3d_problems(script) if str(cfg.get("video", {}).get("style", "")).lower() == "3d" else [])
+                 ) if isinstance(script, dict) else []
         if not problems and not craft:
             break
         feedback = ("\n\nYOUR PREVIOUS SCRIPT:\n" + json.dumps(script, ensure_ascii=False)[:14000] +
