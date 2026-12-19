@@ -14,6 +14,7 @@ import math
 import os
 import random
 import sys
+from pathlib import Path
 
 import bmesh
 import bpy
@@ -1379,6 +1380,48 @@ def car_prop(name, x, y, color=None, rnd=None):
     return car(name, x, y, 0, color or "#DC2626")
 
 
+FONT_FILE = Path(__file__).resolve().parent.parent / "assets" / "fonts" / "LilitaOne-Regular.ttf"
+
+
+def words3d(name, text, width, loc, color, parent=None):
+    """Raised capitals standing up and facing the camera, sized to fit `width` (2026-12-19: signs with words)."""
+    lines = str(text).split("\n")
+    cu = bpy.data.curves.new(name, "FONT")
+    cu.body = str(text)
+    try:
+        cu.font = bpy.data.fonts.load(str(FONT_FILE), check_existing=True)
+    except (RuntimeError, OSError):
+        pass
+    cu.align_x, cu.align_y = "CENTER", "CENTER"
+    cu.size = min(1.5, width / max(1.0, 0.56 * max(len(x) for x in lines)))
+    cu.space_line = 0.9
+    cu.extrude = 0.06
+    cu.materials.append(material(color, 0.5))
+    ob = link(bpy.data.objects.new(name, cu))
+    ob.parent = parent
+    ob.location = loc
+    ob.rotation_euler = (math.pi / 2, 0, 0)
+    return ob
+
+
+def sign3d(name, x, y, text, color="#F8FAFC"):
+    d = empty(name, (x, y, 0))
+    box(name + "_post", (0.3, 0.3, 5.4), (0, 0.15, 2.7), "#7C4A21", d, 0.05)
+    box(name + "_board", (5.4, 0.25, 3.0), (0, 0, 6.1), color, d, 0.12)
+    if text:
+        words3d(name + "_words", text, 4.6, (0, -0.2, 6.1), "#DC2626" if color != "#DC2626" else "#FFFFFF", d)
+    return d
+
+
+def podium3d(name, x, y, text, color="#3B5BA9"):
+    d = empty(name, (x, y, 0))
+    box(name + "_body", (3.4, 2.2, 3.4), (0, 0, 1.7), color, d, 0.15)
+    box(name + "_top", (3.9, 2.6, 0.35), (0, 0.1, 3.55), "#E5E7EB", d, 0.08).rotation_euler = (math.radians(-12), 0, 0)
+    if text:
+        words3d(name + "_words", text, 2.9, (0, -1.15, 1.9), "#FDE68A", d)
+    return d
+
+
 def build_prop(i, pr, rnd):
     """One scene prop from the writer's list (x 0-1 across the stage, depth near/far/front). Unknown kinds become crates."""
     kind = pr.get("kind", "box")
@@ -1407,6 +1450,8 @@ def build_prop(i, pr, rnd):
         "oven": lambda: box(name, (4, 3, 4), (x, y, 2), "#78716C", bevel=0.2),
         "flag": lambda: [cyl(name + "_pole", 0.12, 8, (x, y, 0), "#E5E7EB"), box(name + "_cloth", (3, 0.1, 2), (x + 1.6, y, 7), col or "#DC2626", bevel=0.03)],
         "banner": lambda: box(name, (3, 0.2, 7), (x, 9.2, 9), col or "#DC2626", bevel=0.05),
+        "sign": lambda: sign3d(name, x, y, pr.get("text"), col or "#F8FAFC"),
+        "podium": lambda: podium3d(name, x, y, pr.get("text"), col or "#3B5BA9"),
     }.get(kind)
     ob = fn() if fn else generic_prop(name, x, y, col or "#B07A4A")
     if isinstance(ob, list):

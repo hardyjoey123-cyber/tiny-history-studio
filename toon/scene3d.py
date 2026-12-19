@@ -130,6 +130,17 @@ def look3d(who: str, spec: dict, items: set[str]) -> dict:
 
 
 # ---------------------------------------------------------------- the place
+def sign_words(text) -> str:
+    """At most two short lines of capitals that fit a sign: 'Vote Kevin!' -> 'VOTE\nKEVIN!'."""
+    words = str(text).upper().split()[:4]
+    if not words:
+        return ""
+    if len(" ".join(words)) <= 9 or len(words) == 1:
+        return " ".join(words)[:12]
+    best = min(range(1, len(words)), key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:]))))
+    return (" ".join(words[:best])[:12] + "\n" + " ".join(words[best:])[:12])
+
+
 def set_spec(sh: dict) -> dict:
     spec = dict(sh["scene"])
     indoor = spec.get("type") == "indoor"
@@ -144,6 +155,8 @@ def set_spec(sh: dict) -> dict:
             y3 = 4.2
         col = pr.get("color")
         q = {k: pr.get(k) for k in ("kind", "scale", "flip", "id", "lit", "open")}
+        if pr.get("text"):                                  # words on a sign or podium (2026-12-19)
+            q["text"] = sign_words(pr["text"])
         q.update(x3=round(x3, 3), y3=y3, color3=_hex(people.COLORS[col]) if col in people.COLORS else None)
         out.append(q)
     spec["props3d"] = out

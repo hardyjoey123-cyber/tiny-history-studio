@@ -352,6 +352,17 @@ class FictionChecks(unittest.TestCase):
         self.assertFalse(any("middle" in e for e in errs))
 
 
+class Signs(unittest.TestCase):
+    def test_sign_words_fit_two_short_lines(self):
+        self.assertEqual(scene3d.sign_words("Vote Kevin!"), "VOTE\nKEVIN!")
+        self.assertEqual(scene3d.sign_words("hired"), "HIRED")
+        self.assertTrue(all(len(x) <= 12 for x in scene3d.sign_words("Employee of the Month forever").split("\n")))
+
+    def test_a_sign_carries_its_words_into_the_3d_set(self):
+        sh = {"scene": {"type": "outdoor", "props": [{"kind": "sign", "x": 0.4, "text": "Vote Kevin!"}]}}
+        self.assertEqual(scene3d.set_spec(sh)["props3d"][0]["text"], "VOTE\nKEVIN!")
+
+
 class GuessCounts(unittest.TestCase):
     def test_guess_what_with_a_full_stop_asks_the_viewer(self):
         from toon import writer

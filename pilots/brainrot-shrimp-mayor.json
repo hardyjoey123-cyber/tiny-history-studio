@@ -222,10 +222,16 @@
     "ground": "cobbles",
     "props": [
      {
-      "kind": "banner",
-      "x": 0.5,
+      "kind": "sign",
+      "x": 0.44,
       "depth": "far",
-      "color": "red"
+      "text": "Vote Kevin!",
+      "scale": 1.2
+     },
+     {
+      "kind": "podium",
+      "x": 0.6,
+      "text": "Kevin"
      },
      {
       "kind": "stall",

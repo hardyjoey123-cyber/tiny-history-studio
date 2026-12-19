@@ -104,6 +104,7 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
         "light": "day"|"candle"|"night" (candle = warm, dark-cornered evening room), "props": [PROP, ...]}}
       PROP = {{"kind": one of {hscenes.PROPS}, "x": 0-1, "depth": "near"|"far", "scale": 0.5-2, "color": colour, "flip": true,
                "lit": true (windows lit, engine running), "size": 0.5-1.5 (fire), "air": height above ground, "rot": degrees,
+               "text": 1-3 words on a sign or podium, shown in big letters ("Vote Kevin!", "HIRED", "Closed"),
                "id": "name" (gives the prop a name so prop beats can MOVE it and the camera can follow it as "@name"),
                "pilot": cast id (wright_flyer: drawn lying on the wing), "open": 0-1 (chest lid), "broken": true, "dolly": true,
                "dry": true (a ship on show indoors, no water), "saltire": true (flag: Scotland's white X on blue),
