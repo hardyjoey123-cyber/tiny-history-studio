@@ -448,11 +448,22 @@ def _arms(p: dict, t: float) -> tuple[float, float, float, float]:
             v[i] += amp * math.sin(t * sp + i)
     wa = float(p.get("walk_amt", 0.0) or 0.0)
     if wa > 0.01:                                        # arms swing while walking unless they are busy
-        sw = 28 * math.sin(p.get("walk", 0.0)) * wa
+        sw = 28 * math.sin(p.get("walk", 0.0)) * wa * _gait_k(p)          # a run pumps the arms
         busy = 1.0 if g == "rest" else 0.25
         v[0] -= sw * busy
         v[2] += sw * busy
     return v[0], v[1], v[2], v[3]
+
+
+def _gait_k(p: dict) -> float:
+    """How hard this gait swings, 1 = a walk. 2026-12-19: a run looked like a walk in 3D (the review: "no clear running
+    movement"); the 2D gait's arm swing (walk 0.8, run 1.5) now scales legs, arms and bounce."""
+    sw = p.get("swing")
+    try:
+        amp = float(sw[1]) / max(1e-3, float(p.get("walk_amt", 0.0) or 0.0)) if sw else 0.8
+    except (TypeError, ValueError, IndexError):
+        amp = 0.8
+    return clamp(amp / 0.8, 0.0, 2.0) if amp > 0.01 else 1.0
 
 
 # ---------------------------------------------------------------- smooth motion (2026-12-17)
@@ -587,10 +598,12 @@ def person_frame(p: dict, sh: dict, who: str, depth: float, t: float) -> list:
     base = (52 - 46 * turn) * (1 - wa) + 80 * wa                   # 3/4 view standing, nearly side-on walking
     rot = base * (fl if abs(fl) < 1 else facing)
     crouch = float(p.get("crouch", 0.0) or 0.0)
+    crouch *= 1.0 - 0.75 * wa              # a 2D gait crouches at each footfall; in 3D that hunched a runner over 36 degrees
     ph = float(p.get("walk", 0.0) or 0.0)
-    bob = 0.12 * abs(math.sin(ph)) * wa - crouch * S * 1.6
+    gk = _gait_k(p) if wa > 0.01 else 1.0
+    bob = 0.12 * abs(math.sin(ph)) * wa * gk - crouch * S * 1.6
     bend = float(p.get("bend", 0.0) or 0.0) + float(p.get("lean", 0.0) or 0.0) * facing + crouch * 0.9
-    sw = 34 * math.sin(ph) * wa
+    sw = 34 * math.sin(ph) * wa * (1 + 0.6 * (gk - 1))                  # a run: about 52 degrees each way
     l0, l1 = sw + crouch * 1.4, -sw - crouch * 0.4
     if p.get("seated"):
         l0 = l1 = 86

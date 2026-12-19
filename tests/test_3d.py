@@ -3,6 +3,7 @@ characters"). Blender itself is not started here; these check the studio's side:
 people become a 3D plan, the render farm's split, and that the pipeline picks the 3D path. TOON_ROOT is a temporary
 folder, nothing real is touched."""
 import json
+import math
 import os
 import py_compile
 import re
@@ -227,6 +228,19 @@ class SmoothMotion(unittest.TestCase):
         self.assertGreater(max(v[19] for v in out[30:50]), 1)      # swings forward when it stops
         self.assertLess(abs(out[-1][19]), 0.5)                     # and settles
         self.assertIsNone(scene3d.wobble([None], 1 / 30)[0])
+
+    def test_a_run_swings_harder_than_a_walk_and_stays_upright(self):
+        """2026-12-19, the review: "no clear running movement is visible" (a run looked like a hunched walk)."""
+        def pose(swing, crouch):
+            return {"x": 800, "facing": 1, "walk": math.pi / 2, "walk_amt": 1.0, "swing": (math.pi / 2, swing),
+                    "crouch": crouch, "bend": 8.0, "lean": 8.0, "turn": 0.3}
+        sh = {"scene": {"type": "outdoor"}, "id": "x", "expr": {}}
+        with mock.patch.object(scene3d, "_expr_name", lambda *a: "neutral"):
+            walk = scene3d.person_frame(pose(0.8, 6.0), sh, "me", 0.0, 1.0)
+            run = scene3d.person_frame(pose(1.5, 22.0), sh, "me", 0.0, 1.0)
+        self.assertGreater(abs(run[8] - run[9]), abs(walk[8] - walk[9]) * 1.3)     # wider strides
+        self.assertGreater(abs(run[10] - run[12]), abs(walk[10] - walk[12]) * 1.3) # arms pump
+        self.assertLess(run[6], 26)                                                # leaning in, not folded over
 
     def test_nobody_stands_frozen_and_each_has_a_rhythm(self):
         a = [scene3d.life("kevin", t / 30) for t in range(90)]
