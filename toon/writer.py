@@ -936,7 +936,9 @@ def fiction_problems(script: dict, example: dict | None = None) -> list[str]:
         errs.append("end on a question viewers answer in the comments (one of the last two lines, e.g. 'Would you take "
                     "the job?' or 'Team A or team B?'), never 'like and subscribe'")
     mid = lines[1:max(2, int(len(lines) * 0.75))]
-    if not any("?" in t and re.search(r"\b(you|your|guess|who|which|would)\b", t, re.I) for t in mid):
+    asks = lambda t: ("?" in t and re.search(r"\b(you|your|guess|who|which|would)\b", t, re.I)) or \
+        re.search(r"(^|[.!?]\s+)(guess|take a guess|be honest)\b", t, re.I)       # 'Guess what I got.' asks too
+    if not any(asks(t) for t in mid):
         errs.append("ask the viewer one short question in the middle ('Guess what he did.', 'Would you vote for him?') "
                     "and leave a pause after it")
     words = lambda t: re.findall(r"[a-z']+", t.lower())

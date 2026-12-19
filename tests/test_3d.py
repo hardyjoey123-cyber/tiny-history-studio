@@ -352,6 +352,14 @@ class FictionChecks(unittest.TestCase):
         self.assertFalse(any("middle" in e for e in errs))
 
 
+class GuessCounts(unittest.TestCase):
+    def test_guess_what_with_a_full_stop_asks_the_viewer(self):
+        from toon import writer
+        s = {"shots": [{"beats": [{"type": "line", "text": t} for t in
+                                  ("One.", "Then she turned to me. Guess what I got.", "Three.", "Four.", "Me or him?")]}]}
+        self.assertEqual(writer.fiction_problems(s, {}), [])
+
+
 class Framing3DWriter(unittest.TestCase):
     """2026-12-19: wide 'all' shots made everyone tiny in 3D; the writer opens close and keeps wide shots rare."""
 
