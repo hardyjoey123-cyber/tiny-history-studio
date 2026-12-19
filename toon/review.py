@@ -483,6 +483,26 @@ Only report real problems you can see. If everything is fine, return an empty is
 Answer with the JSON object only."""
 
 
+def vision_prompt(shot_ids, cfg: dict) -> tuple[str, bool]:
+    """The reviewer's instructions for this show and look, and whether the 2D style sheet goes with them."""
+    prompt = VISION_PROMPT.replace("__SHOTS__", ", ".join(shot_ids) or "the first word of the label")
+    from . import scene3d, show
+    if show.fiction():                                      # 2026-12-14: made-up weird stories set in today's world
+        prompt = (prompt.replace("TINY HISTORY, a 2D history cartoon", f"{show.name()}, a 2D cartoon of made-up weird stories")
+                  .replace("chunky outlined bodies in period costume", "chunky outlined bodies")
+                  .replace("obviously wrong for the period", "obviously wrong for a story set in today's world"))
+    if not scene3d.enabled(cfg):
+        return prompt, True
+    # 2026-12-19: the 3D look was judged against the old 2D style sheet ("unlike the 2D outlined characters in the
+    # reference"), so every episode "broke the style". 3D episodes are described in words and get no style sheet.
+    prompt = re.sub(r"- reference\.png: the style sheet \(.*?captions\)\.\n",
+                    "- The look (there is no style sheet): rounded blocky 3D people and animals (the animals stand, act and "
+                    "dress like people), bright toy-like 3D towns, rooms and parks, white captions. This look is intended.\n",
+                    prompt, flags=re.S)
+    prompt = prompt.replace(", a 2D cartoon", ", a 3D cartoon").replace("a 2D history cartoon", "a 3D history cartoon")
+    return prompt, False
+
+
 def story_brief(script: dict, tl: dict) -> str:
     """What the reviewer needs to judge the checklist: the question, the promised payoff and the narration with times."""
     out = []
@@ -513,18 +533,13 @@ def vision_review(review_dir: Path, sheets: list[str], cfg: dict, budget, shot_i
         return {"done": False, "reason": "the claude command was not found"}
     if not budget():
         return {"done": False, "reason": "the daily limit of AI calls was reached"}
-    ref = paths.SERIES / "reference" / "reference.png"
-    if ref.exists():
-        shutil.copy(ref, review_dir / "reference.png")
-    files = (["reference.png"] if ref.exists() else []) + sheets
     if not sheets:
         return {"done": False, "reason": "no review images were supplied"}
-    prompt = VISION_PROMPT.replace("__SHOTS__", ", ".join(shot_ids) or "the first word of the label")
-    from . import show
-    if show.fiction():                                      # 2026-12-14: made-up weird stories set in today's world
-        prompt = (prompt.replace("TINY HISTORY, a 2D history cartoon", f"{show.name()}, a 2D cartoon of made-up weird stories")
-                  .replace("chunky outlined bodies in period costume", "chunky outlined bodies")
-                  .replace("obviously wrong for the period", "obviously wrong for a story set in today's world"))
+    prompt, use_ref = vision_prompt(shot_ids, cfg)
+    ref = paths.SERIES / "reference" / "reference.png"
+    if use_ref and ref.exists():
+        shutil.copy(ref, review_dir / "reference.png")
+    files = (["reference.png"] if use_ref and ref.exists() else []) + sheets
     prompt = prompt + \
         (("\n\nTHE STORY\n" + story) if story else "") + "\n\nImages (in the current folder): " + ", ".join(files)
     if engine == "codex_cli":

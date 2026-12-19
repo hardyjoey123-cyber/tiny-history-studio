@@ -421,6 +421,17 @@ class Pipeline(unittest.TestCase):
         self.assertFalse(scene3d.enabled({"video": {"style": "2d"}}))
         self.assertFalse(scene3d.enabled({"video": {}}))
 
+    def test_the_reviewer_judges_3d_as_3d(self):
+        """2026-12-19: the AI review compared 3D frames with the old 2D style sheet and called them off-style."""
+        from toon import review
+        p3, ref3 = review.vision_prompt(["a"], {"video": {"style": "3d"}})
+        p2, ref2 = review.vision_prompt(["a"], {"video": {"style": "2d"}})
+        self.assertFalse(ref3)
+        self.assertTrue(ref2)
+        self.assertNotIn("reference.png", p3)
+        self.assertNotIn("2D", p3)
+        self.assertIn("3D", p3)
+
     def test_cloud_settings_override(self):
         cfg = {"video3d": {"samples": 16, "cloud": {"samples": 4}}}
         with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
