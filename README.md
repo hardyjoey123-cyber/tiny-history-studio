@@ -118,6 +118,12 @@ usage... just keep fixing things". What was found and changed:
   3D (it compared them with the old 2D style sheet); in 3D framing someone else may be up to half out at the edge; the
   writer gets `writer.framing3d_problems` (open close, at most two "all" lines, people close together in them) and a
   "Camera (3D)" part in the bible. Tried and dropped: Blender motion blur (with 4-16 samples it gave double images).
+- **Then (12-19, RENDER_VERSION 32-34):** `sign` and `podium` props with real raised words in 3D (`"text": "Vote
+  Kevin!"`, `scene3d.sign_words`, `blocky.words3d` with the Lilita One font) so the situation reads at a glance; a
+  full-picture `confetti` effect for wins (fireworks sit up in the sky, out of a close-up); the first frame already
+  shows action (the first line's moves start up to 0.45 s before the video, `stage.cam_keys_at` makes camera keys at
+  one moment count as one, so the opening no longer glides in from a wide shot). Checked: the finished shrimp test has
+  no repeated frames (every one of its 1176 frames moves).
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 
