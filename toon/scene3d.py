@@ -319,11 +319,7 @@ def _bad(box, subject: bool, face: bool, strict: bool = False) -> int:
 
 
 def _active_key(sh: dict, t: float) -> dict:
-    cur = sh["cam"][0]
-    for k in sh["cam"]:
-        if k["t"] <= t:
-            cur = k
-    return cur
+    return stage.cam_keys_at(sh, t)[1]
 
 
 def _aim(tl, ps, names, z, face, dx):
@@ -425,7 +421,7 @@ def frame3d(tl: dict, sh: dict, key: dict, t: float, poses: dict):
 def cuts3d(tl: dict, sh: dict, t: float, poses: dict, cam: tuple) -> list[tuple[str, str]]:
     """Who is sliced by the frame edge at time t (the same rules the 3D framing uses): [(who, side)]."""
     key = _active_key(sh, t)
-    if key is not sh["cam"][0] and t < float(key["t"]) + float(key.get("ease", 0.0) or 0.0):
+    if stage.cam_keys_at(sh, t)[0] is not None and t < float(key["t"]) + float(key.get("ease", 0.0) or 0.0):
         return []                                    # the camera is moving between two framings: edges sweep past people
     on = key.get("on")
     face = key.get("frame") == "face" and on != "all"

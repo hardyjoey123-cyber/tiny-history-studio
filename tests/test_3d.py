@@ -352,6 +352,31 @@ class FictionChecks(unittest.TestCase):
         self.assertFalse(any("middle" in e for e in errs))
 
 
+class FirstFrame(unittest.TestCase):
+    """2026-12-19, the review: 'the first frame is an idle wide shot'."""
+
+    def test_keys_at_one_moment_count_as_one(self):
+        from toon import stage
+        sh = {"cam": [{"t": 0.12, "on": "all", "ease": 0.0}, {"t": 0.12, "on": ["gary"], "ease": 0.3},
+                      {"t": 2.0, "on": ["me"], "ease": 0.9}]}
+        for t in (0.0, 0.12, 0.2):
+            prev, cur = stage.cam_keys_at(sh, t)
+            self.assertIsNone(prev)
+            self.assertEqual(cur["on"], ["gary"])                 # no glide in from the wide shot
+        prev, cur = stage.cam_keys_at(sh, 2.1)
+        self.assertEqual((prev["on"], cur["on"]), (["gary"], ["me"]))
+
+    def test_the_first_moves_are_under_way_on_frame_0(self):
+        from toon import stage
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        audio = [{"dur": 1.6, "wav": "", "env": [], "visemes": []} for sh in sc["shots"] for b in sh["beats"]
+                 if b.get("type") == "line"]
+        tl = stage.compile_timeline(sc, audio, {})
+        ps = stage.poses_at(tl, tl["shots"][0], 0.0)
+        moving = [w for w, p in ps.items() if p["gb"] != "rest" or abs(p["lift"]) > 5]
+        self.assertTrue(moving, "nobody is acting on the first frame")
+
+
 class Signs(unittest.TestCase):
     def test_sign_words_fit_two_short_lines(self):
         self.assertEqual(scene3d.sign_words("Vote Kevin!"), "VOTE\nKEVIN!")
