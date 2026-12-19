@@ -75,10 +75,43 @@ there would cost several hundred dollars a month at 2 Shorts a day (see the chat
   (`voice.PANTS`). Samples Joey listened to: `output/Pilots/voice-free-test/` (made by `pilots/voice_free_*.py`).
   **Joey picked voice 1** ("do voice 1"): `model = "qwen"`, `qwen_clone = "series/voices/qwen-narrator.wav"` (11 s of
   the designed voice + its words in the .txt; Qwen's Base model reads every line in exactly that voice), speed 1.35
-  (as he heard it). If it cannot record, the episode stops (no Kokoro fallback; `[voice] kokoro_fallback = true`
+  (as he heard it; since 2026-12-17 a 1.3x sped-up copy of the sample + speed 1.13, see "Smoother, closer, funnier"). If it cannot record, the episode stops (no Kokoro fallback; `[voice] kokoro_fallback = true`
   allows it). The cloud installs it as `.venv-qwen` (`requirements-qwen.txt`); its 4 GB model downloads each run.
   `pocket` would still need its Python added to `studio.yml`.
 - **Test video:** `python -m toon pilot pilots/brainrot-shrimp-mayor.json <name>` (Kevin the shrimp becomes mayor).
+
+### Smoother, closer, funnier (2026-12-17 to 12-19)
+
+Joey on the first shrimp video: "less robotic... smoother... it kind of looks like stop motion... The voice needs to
+talk smoother. Stories need to be better. Make it more funny, more interactive, more engaging", then "use all the
+usage... just keep fixing things". What was found and changed:
+
+- **Stop-motion look, real cause:** the 2D rig switches gestures in one frame (an arm jumped 65 degrees between two
+  frames) and holds joints frozen in between. `scene3d.follow` now makes body turn, bob, bend, lean, legs, arms and
+  head follow their pose like springs (`SPRINGS`: Hz + damping, arms overshoot a little); `scene3d.life` adds idle
+  breathing, weight shift, sway and head motion per person; `scene3d.anticipate` gives big arm swings a small wind-up
+  the other way first; `scene3d.wobble` adds two follow-through angles (plan values 19-20) that `blocky` applies to
+  loose parts on pivots at their roots (`blocky.WOBBLY`: shrimp antennae, dog ears and tail, cow tail). Every frame of a
+  shot is posed before the farm piece is cut, so farm pieces join without a jump. Positions, faces, items never lag.
+- **People tiny on a phone, real cause:** the camera and the cut-off check measured the 2D drawings (wider, longer
+  arms), so almost every close-up was pulled back to a wide shot (zoom 0.7-0.9). 3D shots are now framed by
+  `scene3d.frame3d` with the real 3D bodies (`BODY3D` sizes and `HEAD3D` head heights measured in Blender) through the
+  real 3D camera: a face shot shows head and shoulders (face in the upper third, antennae may leave the top), one
+  person fills ~60% of the height, anyone else is fully in, fully out or a sliver at the edge; it tries closer framings
+  first and keeps the closest one where nobody is sliced (`_plan_key`, checked over the key's whole time and the slow
+  push-in). `framecheck` uses the same rules for 3D (`scene3d.cuts3d`) and ignores the moments the camera is moving.
+  Close-ups went from ~0.8 to 2-4.6. RENDER_VERSION 30.
+- **Choppy voice, real cause:** the speed-up filter (rubberband/atempo) held back its last ~0.1 s, so every line lost
+  the end of its last word (lines ended mid-sound). `voice.tempo` now pads silence first. Voice cache key "cb2" so old
+  takes are re-recorded. Also: voice 1 now copies a sample already sped up 1.3x (`series/voices/qwen-narrator-fast.wav`,
+  rubberband), so it talks fast by itself and needs only `speed = 1.13` (was 1.35, which smeared it).
+- **Funnier, interactive stories:** `series/fiction/bible.md` has "Funnier", "Interactive" and "Engaging" rules (exact
+  silly details, rule of three, deadpan, callback, the picture disagrees with the narrator, a viewer question + pause,
+  a comment question at the end, a loop ending, something new every 3-4 s). The writer copies the format and pace of
+  `series/fiction/example.json` (the improved shrimp script) and `writer.fiction_problems` sends a script back when it
+  asks the viewer nothing, does not end on a comment question, or copies 3-word phrases from the example.
+- **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, FictionChecks, Voices). Scratch tools used: a per-line zoom
+  printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 
 ### Codex connection (added 2026-11-28)
 
