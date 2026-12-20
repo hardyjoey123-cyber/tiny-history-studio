@@ -148,19 +148,19 @@
    "place": [
     {
      "who": "me",
-     "x": 0.15,
+     "x": 0.28,
      "facing": "right",
      "expr": "nervous"
     },
     {
      "who": "gordon",
-     "x": 0.42,
+     "x": 0.48,
      "facing": "right",
      "expr": "smug"
     },
     {
      "who": "dennis",
-     "x": 0.78,
+     "x": 0.7,
      "facing": "left",
      "expr": "neutral"
     }
@@ -188,9 +188,14 @@
      "react": [
       {
        "who": "gordon",
-       "at": 0.1,
-       "gesture": "hips",
+       "at": 0.0,
+       "do": "hop",
        "look": "camera"
+      },
+      {
+       "who": "gordon",
+       "at": 0.35,
+       "gesture": "hips"
       },
       {
        "who": "me",
@@ -369,18 +374,31 @@
      },
      "react": [
       {
+       "who": "me",
+       "at": 0.0,
+       "hold": "letter",
+       "gesture": "hold_out",
+       "look": "gordon"
+      },
+      {
        "who": "gordon",
-       "at": 0.2,
+       "at": 0.25,
        "expr": "smug",
-       "gesture": "squeeze",
-       "emote": "note"
+       "do": "lean_close",
+       "look": "me"
       },
       {
        "who": "me",
-       "at": 0.4,
+       "at": 0.45,
+       "hold": "none",
        "expr": "jaw_drop",
        "gesture": "gasp",
        "emote": "!"
+      },
+      {
+       "who": "gordon",
+       "at": 0.55,
+       "emote": "note"
       }
      ]
     },
@@ -640,13 +658,19 @@
      "react": [
       {
        "who": "me",
-       "at": 0.1,
+       "at": 0.05,
+       "expr": "hopeful",
+       "gesture": "hold_out"
+      },
+      {
+       "who": "me",
+       "at": 0.5,
        "expr": "sad",
        "gesture": "droop"
       },
       {
        "who": "me",
-       "at": 0.6,
+       "at": 0.75,
        "do": "slump",
        "emote": "..."
       }
