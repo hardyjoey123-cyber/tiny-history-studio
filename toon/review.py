@@ -168,13 +168,22 @@ def tech_checks(tl: dict, cfg: dict) -> list[dict]:
         on_keys = [k for k in sh["cam"] if k["t"] <= t] or sh["cam"][:1]
         on = on_keys[-1]["on"]
         in_transit = on_keys[-1]["t"] <= t < on_keys[-1]["t"] + on_keys[-1]["ease"]
+        cut3d = None
+        if not in_transit and _is_3d(sh):                 # 2026-12-19: 3D bodies are measured in 3D; the 2D drawings
+            from .framecheck import cuts_at               # reported slices that were not there, and the 'fix' moved
+            cut3d = {c_["what"] for c_ in cuts_at(tl, sh, t) if c_["kind"] == "person"}   # the camera for nothing
         for w, c in ({} if in_transit else g["chars"]).items():
             x0, y0, x1, y1 = c["box"]
             width = x1 - x0
             inside = max(0.0, min(x1, W) - max(x0, 0))
             focus = on == "all" or w in on
             moving = _moving(sh, w, t)
-            if focus and not moving and not c["carried"] and width > 0 and inside / width < 1 - FRAME_MARGIN:
+            if cut3d is not None:
+                if w in cut3d and not moving:
+                    add("out_of_frame" if focus else "edge_slice", sh, f"{w} is "
+                        + ("partly outside the frame" if focus else "cut in half by the frame edge") + f" at {t:.1f}s",
+                        "zoom_out" if focus else "zoom_in", t)
+            elif focus and not moving and not c["carried"] and width > 0 and inside / width < 1 - FRAME_MARGIN:
                 add("out_of_frame", sh, f"{w} is partly outside the frame at {t:.1f}s", "zoom_out", t)
             elif not focus and not moving and width > 0 and 0.2 < inside / width < 0.8:
                 add("edge_slice", sh, f"{w} is cut in half by the frame edge at {t:.1f}s", "zoom_in", t)
@@ -197,8 +206,9 @@ def tech_checks(tl: dict, cfg: dict) -> list[dict]:
                             r = sp["face_r"] * 0.8
                             if bx0 - r < fx < bx1 + r and by0 - r * 0.6 < fy < by1 + r * 0.3:
                                 add("caption_on_face", sh, f"caption covers {who}'s face at {t:.1f}s", "zoom_out", t)
-                        if len(ch["text"].split()) > 4:
-                            add("caption_long", sh, f"caption '{ch['text']}' has more than 4 words", "none", t)
+                        n_w = len(ch["text"].split())                # 5 short words is one quick phrase joined
+                        if n_w > 5 or (n_w == 5 and len(ch["text"]) > 25):   # so it does not flash by (2026-12-19)
+                            add("caption_long", sh, f"caption '{ch['text']}' is too long to read at a glance", "none", t)
                         break
         t += 0.2
     # nobody standing on top of anybody else
@@ -501,6 +511,14 @@ def vision_prompt(shot_ids, cfg: dict) -> tuple[str, bool]:
                     prompt, flags=re.S)
     prompt = prompt.replace(", a 2D cartoon", ", a 3D cartoon").replace("a 2D history cartoon", "a 3D history cartoon")
     return prompt, False
+
+
+def _is_3d(sh: dict) -> bool:
+    from . import scene3d, stage
+    try:
+        return bool(stage._framer3d(sh)) and scene3d.is_3d_shot(sh)
+    except Exception:                                    # no 3D settings readable: judge it as 2D, as before
+        return False
 
 
 def story_brief(script: dict, tl: dict) -> str:

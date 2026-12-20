@@ -407,6 +407,14 @@ class SquashStretch(unittest.TestCase):
         self.assertIn("v[21] if len(v) > 21", src)
 
 
+class Review3D(unittest.TestCase):
+    def test_the_review_measures_3d_bodies_for_cut_offs(self):
+        """2026-12-19: the review's edge check used the 2D drawings and 'fixed' slices that were not there in 3D."""
+        src = (HERE / "toon" / "review.py").read_text(encoding="utf-8")
+        self.assertIn("cuts_at(tl, sh, t)", src)
+        self.assertIn("_is_3d(sh)", src)
+
+
 class Confetti(unittest.TestCase):
     def test_confetti_covers_the_picture_and_is_gone_after(self):
         """2026-12-19: a win showed only small sparkles up in the sky, out of the close-up."""
@@ -444,7 +452,14 @@ class GuessCounts(unittest.TestCase):
         from toon import writer
         s = {"shots": [{"beats": [{"type": "line", "text": t} for t in
                                   ("One.", "Then she turned to me. Guess what I got.", "Three.", "Four.", "Me or him?")]}]}
+        s["shots"][0]["beats"][0]["react"] = [{"who": "a", "at": 0.0, "do": "hop"}]
         self.assertEqual(writer.fiction_problems(s, {}), [])
+
+    def test_the_first_line_needs_a_move(self):
+        from toon import writer
+        s = {"shots": [{"beats": [{"type": "line", "text": t, "react": [{"who": "a", "at": 0.1, "gesture": "hips"}]}
+                                  for t in ("One.", "Guess what I got.", "Three.", "Four.", "Me or him?")]}]}
+        self.assertTrue(any("first frame" in e for e in writer.fiction_problems(s, {})))
 
 
 class Framing3DWriter(unittest.TestCase):

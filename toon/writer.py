@@ -943,6 +943,12 @@ def fiction_problems(script: dict, example: dict | None = None) -> list[str]:
     if not any(asks(t) for t in mid):
         errs.append("ask the viewer one short question in the middle ('Guess what he did.', 'Would you vote for him?') "
                     "and leave a pause after it")
+    first = next((b for sh in script.get("shots") or [] if isinstance(sh, dict) for b in sh.get("beats") or []
+                  if isinstance(b, dict) and b.get("type") == "line"), None)
+    if first is not None and not any(isinstance(r, dict) and r.get("do") and float(r.get("at", 0) or 0) <= 0.2
+                                     for r in first.get("react") or []):
+        errs.append("the very first frame must show a move: give the first line a react with \"do\" (hop, bounce, spin, "
+                    "startle, stumble, double_take...) at 0.0-0.2, not only a pose or a face")
     words = lambda t: re.findall(r"[a-z']+", t.lower())
     ex = [str(b.get("text", "")) for sh in (example or {}).get("shots") or [] for b in sh.get("beats") or []
           if isinstance(b, dict) and b.get("type") == "line"]

@@ -1434,7 +1434,7 @@ def build_prop(i, pr, rnd):
         "house": lambda: house(name, x, y + 6, 0, rnd, w=8, h=8), "house_old": lambda: house(name, x, y + 6, 0, rnd, w=8, h=9),
         "cottage": lambda: house(name, x, y + 6, 0, rnd, w=8, h=6, shop=False), "shed": lambda: house(name, x, y + 4, 0, rnd, w=6, h=5, shop=False),
         "tent": lambda: tent3d(name, x, y, col or "#F59E0B"), "table": lambda: table3d(name, x, y, col or "#B07A4A"),
-        "desk": lambda: desk3d(name, x, y, computer=True), "bed": lambda: bed3d(name, x, y, col or "#60A5FA"),
+        "desk": lambda: desk3d(name, x, y, computer=y > 0),   # a desk in front of people: no monitors over their faces "bed": lambda: bed3d(name, x, y, col or "#60A5FA"),
         "door": lambda: door3d(name, x, y, col or "#7C4A21"), "lamp": lambda: street_lamp(name, x, y, lit=True),
         "car": lambda: car(name, x, y, 0, col or "#DC2626"), "bench": lambda: bench(name, x, y, 0),
         "stall": lambda: market_stall(name, x, y, rnd), "fence": lambda: [box(f"{name}_{k}", (0.3, 0.3, 1.8), (x - 4 + k * 2, y, 0.9), "#9A6A40", bevel=0.05) for k in range(5)] and box(name + "_rail", (8.4, 0.2, 0.3), (x, y, 1.3), "#B07A4A", bevel=0.05),
