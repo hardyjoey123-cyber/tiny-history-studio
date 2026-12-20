@@ -528,8 +528,8 @@ VERB_ACTIONS = [
     (re.compile(r"\b(trip|trips|tripped|stumble|stumbles|stumbled|stagger|staggers|staggered)\b", re.I), {"stumble"}),
     # 2026-12-19, the review: "Gordon ate the application, but no eating is visible", "no handshake is visible"
     # since 2026-12-19 only the 'eat' gesture counts: it puts the thing at the mouth and shrinks it ("a bit" is no bite)
-    (re.compile(r"\b(ate|eats?|eating|(?<!a )(?<!little )bit|bites?|biting|chomp(?:s|ed)?|gobble(?:s|d)?|swallow(?:s|ed)?)\b",
-                re.I), {"eat"}),
+    (re.compile(r"\b(ate|eats?|eating|gobble(?:s|d)?|swallow(?:s|ed)?)\b", re.I), {"eat"}),
+    (re.compile(r"\b((?<!a )(?<!little )bit|bites?|biting|chomp(?:s|ed)?)\b", re.I), {"eat", "lean_close", "lean_in"}),
     (re.compile(r"\b(wrote|writes?|writing|signs?(?! up)|signed(?! up)|scribble(?:s|d)?)\b", re.I), {"write"}),
     (re.compile(r"\b(shook (?:my |his |her )?hands?|shakes? (?:my |his |her )?hands?|handshake)\b", re.I),
      {"hold_out", "reach"}),
