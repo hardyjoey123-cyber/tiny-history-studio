@@ -395,28 +395,41 @@
        "at": 0.0,
        "hold": "letter",
        "gesture": "hold_out",
-       "look": "gordon"
+       "look": "gordon",
+       "expr": "hopeful"
       },
       {
        "who": "gordon",
-       "at": 0.25,
-       "expr": "smug",
-       "do": "lean_close",
+       "at": 0.22,
+       "hold": "letter",
+       "do": "reach",
        "look": "me",
-       "pow": "CHOMP!"
+       "expr": "smug"
       },
       {
        "who": "me",
-       "at": 0.45,
+       "at": 0.22,
        "hold": "none",
-       "expr": "jaw_drop",
-       "gesture": "gasp",
-       "emote": "!"
+       "expr": "surprised"
       },
       {
        "who": "gordon",
-       "at": 0.55,
+       "at": 0.4,
+       "do": "lean_close",
+       "pow": "CHOMP!"
+      },
+      {
+       "who": "gordon",
+       "at": 0.62,
+       "hold": "none",
        "emote": "note"
+      },
+      {
+       "who": "me",
+       "at": 0.66,
+       "expr": "jaw_drop",
+       "gesture": "gasp",
+       "emote": "!"
       }
      ]
     },

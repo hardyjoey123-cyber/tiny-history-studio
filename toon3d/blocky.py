@@ -1826,8 +1826,16 @@ def held_item(name, kind, shoulder, reach=1.9):
         ball(name + "_glass", 0.45, (0, -0.4, 0.4), c, root).active_material = glow("#FDE047", 4.0)
     elif kind in ("cup", "bucket", "candle"):
         cyl(name + "_cup", 0.35 if kind == "cup" else 0.6, 0.6 if kind == "cup" else 0.9, (0, -0.2, 0.0), c, root, verts=12)
-    else:                                                           # book, letter, map, scroll, cheese, a box...
-        box(name + "_thing", (0.9, 0.3, 1.1) if kind in ("book", "letter", "map") else (0.7, 0.7, 0.7), (0, -0.35, 0.2), c, root, 0.08)
+    elif kind == "letter":           # a page with a blue header and lines of writing: reads against white bodies (2026-12-19)
+        box(name + "_thing", (1.15, 0.14, 1.45), (0, -0.35, 0.25), "#FFF4D6", root, 0.04)
+        for side in (-1, 1):
+            yy = -0.35 + side * 0.08
+            box(f"{name}_head{side}", (1.0, 0.03, 0.26), (0, yy, 0.78), "#2563EB", root, 0.01)
+            for k in range(3):
+                box(f"{name}_line{side}{k}", (0.8 - 0.15 * (k == 2), 0.03, 0.09), (-0.05 * (k == 2), yy, 0.42 - k * 0.27),
+                    "#374151", root, 0.01)
+    else:                                                           # book, map, scroll, cheese, a box...
+        box(name + "_thing", (0.9, 0.3, 1.1) if kind in ("book", "map") else (0.7, 0.7, 0.7), (0, -0.35, 0.2), c, root, 0.08)
     return root
 
 
