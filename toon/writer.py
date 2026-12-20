@@ -986,6 +986,36 @@ _STOP = set("a an the and or but so to of in on at for with is was are were be b
              "your his her their we our this that then now just one".split())
 
 
+def trim_sound_words(script: dict, most: int = 3, same: int = 2) -> int:
+    """Drops extra comic sound words ("pow") so a story has at most 3, none more than twice. The last line's stay (the
+    punchline); extras go from the latest earlier line back. The move itself stays. Returns how many were dropped.
+    2026-12-19: the writer kept 4 (SNAP!, HONK!, HONK!, HONK!) after its tries; an AI call for that is a waste."""
+    if not isinstance(script, dict):
+        return 0
+    found = []                                              # (is in the last line, react dict) in story order
+    lines = [b for sh in script.get("shots") or [] if isinstance(sh, dict) for b in sh.get("beats") or []
+             if isinstance(b, dict) and b.get("type") == "line"]
+    for i, b in enumerate(lines):
+        for r in b.get("react") or []:
+            if isinstance(r, dict) and isinstance(r.get("pow"), str) and r["pow"].strip():
+                found.append((i == len(lines) - 1, r))
+    dropped = 0
+
+    def bad():
+        ws = [pow_word(r["pow"]) for _, r in found if "pow" in r]
+        return len(ws) > most or any(ws.count(w) > same for w in ws)
+    for last, r in reversed(found):                        # earlier lines lose theirs first, latest first
+        if not bad():
+            break
+        if last:
+            continue
+        ws = [pow_word(x["pow"]) for _, x in found if "pow" in x]
+        if len(ws) > most or ws.count(pow_word(r["pow"])) > same:
+            r.pop("pow")
+            dropped += 1
+    return dropped
+
+
 def fiction_problems(script: dict, example: dict | None = None) -> list[str]:
     """Made-up brain-rot stories (2026-12-19, Joey: "more funny, more interactive, more engaging"): the viewer is asked
     something mid-story, the last lines ask a comment question, and nothing is copied from the writer's example."""
@@ -1198,6 +1228,8 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
                 craft = (craft_problems(script) + pace_problems(script)
                          + (fiction_problems(script, fiction_example) if fiction else [])
                          + (framing3d_problems(script) if str(cfg.get("video", {}).get("style", "")).lower() == "3d" else []))
+    if fiction and trim_sound_words(script):
+        craft = [e for e in craft if not e.startswith("sound words ")]
     script["_craft_open"] = craft                                   # storytelling points still open: shown in the quality report
     fc = ({"done": False, "reason": "made-up story: nothing to fact-check (Joey 2026-12-14: they don't need to be true)"}
           if fiction else fact_check(script, take_budget, cfg))

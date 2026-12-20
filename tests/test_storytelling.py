@@ -301,3 +301,16 @@ class EatingAndLeavingMustShow(unittest.TestCase):
         self.assertEqual(self._p("I got a handshake and the door.", [{"who": "me", "gesture": "reach"}],
                                  [{"type": "action", "who": "me", "do": "exit", "to": "left"}]), [])
         self.assertEqual(self._p("We ran out of coffee."), [])
+
+
+class ExtraSoundWordsAreTrimmed(unittest.TestCase):
+    def test_keeps_three_and_the_punchline(self):
+        pows = [["SNAP!"], ["HONK!"], ["HONK!"], [], ["HONK!"]]
+        sc = {"shots": [{"beats": [{"type": "line", "text": f"Line {i}.", "react": [{"who": "g", "do": "lean_in", "pow": p}
+                                                                                  for p in ps]}
+                                   for i, ps in enumerate(pows)]}]}
+        self.assertEqual(writer.trim_sound_words(sc), 1)
+        left = [[r.get("pow") for r in b["react"]] for b in sc["shots"][0]["beats"]]
+        self.assertEqual(left, [["SNAP!"], ["HONK!"], [None], [], ["HONK!"]])
+        self.assertTrue(all(r["do"] == "lean_in" for b in sc["shots"][0]["beats"] for r in b["react"]))
+        self.assertEqual(writer.trim_sound_words(sc), 0)
