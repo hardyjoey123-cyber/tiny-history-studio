@@ -780,12 +780,21 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
                 cam_key(b["cam"], max(sh["cam"][-1]["t"] + 0.05, t0, t - lead))   # the camera lands as the line starts
             if b.get("music") and typ != "music":
                 music.append([round(t, 3), b["music"]])
-            if typ == "line" and fix.get("punch") and not b.get("cam") and not sh["screen"]:
+            if typ == "line" and fix.get("punch") and not b.get("cam") and not sh["screen"] and li > 0:
                 punch[0] += 1                                          # repair for a static shot: cut in on every other line
                 vis = sorted(w for w, s_ in state.items() if s_["visible"])
-                if vis:
-                    target = vis[(punch[0] // 2) % len(vis)]
-                    cam_key({"on": [target], "zoom": 1.4, "ease": "snap"} if punch[0] % 2 else {"on": "all", "ease": "snap"}, t)
+                # 2026-12-19: the cut-in goes to whoever acts in this line, and back to the shot's own framing, never to
+                # a wide shot of everyone; the episode's opening line keeps the writer's camera (the goose test opened
+                # on the boss behind a desk because of this repair)
+                actors = [r["who"] for r in b.get("react") or [] if isinstance(r, dict) and r.get("who") in vis
+                          and (r.get("do") or r.get("gesture") or r.get("pow"))]
+                if vis:                                                # a shot's first line keeps its own opening
+                    if punch[0] % 2 == 0:
+                        target = actors[0] if actors else vis[(punch[0] // 2) % len(vis)]
+                        cam_key({"on": [target], "zoom": 1.5, "ease": "snap"}, t)
+                    elif punch[0] > 1:
+                        base = shot.get("cam") if isinstance(shot.get("cam"), dict) else {"on": "all"}
+                        cam_key({**base, "ease": "snap"}, t)
             if typ == "line" and b.get("who", NARRATOR) == NARRATOR:
                 a = audio[li]
                 dur = float(a["dur"])
@@ -2378,7 +2387,9 @@ def cam_keys_at(sh: dict, t: float) -> tuple[dict | None, dict]:
     keys = sh["cam"]
     cur, prev = keys[0], None
     for k in keys[1:]:
-        if k["t"] <= t or k["t"] <= keys[0]["t"] + 1e-6:
+        if k["t"] <= keys[0]["t"] + 0.15:                 # within a few frames of the shot's start: that is its opening
+            cur = k                                       # framing (no 2-frame flash of the shot's own camera)
+        elif k["t"] <= t:
             if abs(k["t"] - cur["t"]) > 1e-6:
                 prev = cur
             cur = k

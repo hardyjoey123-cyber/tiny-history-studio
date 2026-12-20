@@ -286,6 +286,8 @@ class Framing3D(unittest.TestCase):
     def _keys(self, want):
         for sh in self.tl["shots"]:
             for i, k in enumerate(sh["cam"]):
+                if i + 1 < len(sh["cam"]) and sh["cam"][i + 1]["t"] <= sh["cam"][0]["t"] + 0.15:
+                    continue                                   # replaced at the shot's start: never on screen
                 if want(k):
                     nxt = sh["cam"][i + 1]["t"] if i + 1 < len(sh["cam"]) else sh["t1"]
                     t = (max(k["t"], sh["t0"]) + nxt) / 2 + k.get("ease", 0) / 2
@@ -423,6 +425,26 @@ class NarratedActions(unittest.TestCase):
         self.assertEqual(writer.verb_problems(self._shot("Dennis wrote that down.", [{"who": "d", "gesture": "write"}])), [])
         self.assertEqual(writer.verb_problems(self._shot("Then Gordon ate my application.", [{"who": "g", "do": "lean_close"}])), [])
         self.assertEqual(writer.verb_problems(self._shot("Nobody else signed up.", [])), [])
+
+
+class CutInRepair(unittest.TestCase):
+    """2026-12-19: the 'static shot' repair cut the goose opening to the boss behind a desk; it now leaves the first line
+    alone, cuts to whoever acts and comes back to the shot's own framing."""
+
+    def test_cut_ins_follow_the_action_and_keep_the_opening(self):
+        from toon import stage
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        audio = [{"dur": 1.6, "wav": "", "env": [], "visemes": []} for sh in sc["shots"] for b in sh["beats"]
+                 if b.get("type") == "line"]
+        plain = stage.compile_timeline(sc, audio, {})
+        tune = {"shots": {sh["id"]: {"punch": True} for sh in sc["shots"]}}
+        fixed = stage.compile_timeline(sc, audio, tune)
+        a, b = plain["shots"][0], fixed["shots"][0]
+        t0 = b["t0"] + 0.3
+        self.assertEqual(stage.cam_keys_at(a, t0)[1]["on"], stage.cam_keys_at(b, t0)[1]["on"])
+        for sa, sh in zip(plain["shots"], fixed["shots"]):           # the repair adds no wide shots of its own
+            wide = lambda s_: sum(1 for k in s_["cam"][1:] if k["on"] == "all")
+            self.assertLessEqual(wide(sh), wide(sa), sh["id"])
 
 
 class SoundWords(unittest.TestCase):
