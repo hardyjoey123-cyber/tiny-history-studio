@@ -282,3 +282,22 @@ class OverLongStoriesGetCut(unittest.TestCase):
         self.assertEqual(len(prompts), 3)
         self.assertIn("TOO LONG", prompts[-1])
         self.assertEqual(writer.too_long(s), 0)
+
+
+class EatingAndLeavingMustShow(unittest.TestCase):
+    """2026-12-19: the review kept saying 'no eating is visible' and 'the door action is not shown'."""
+
+    def _p(self, text, react=None, extra=None):
+        return writer.verb_problems([{"beats": [{"type": "line", "text": text, "react": react or []}] + (extra or [])}])
+
+    def test_eating_needs_the_eat_gesture(self):
+        self.assertTrue(self._p("Then Gordon ate my application.", [{"who": "g", "do": "lean_close"}]))
+        self.assertEqual(self._p("Then Gordon ate my application.", [{"who": "g", "gesture": "eat"}]), [])
+        self.assertEqual(self._p("It got a bit weird."), [])
+
+    def test_getting_the_door_needs_an_exit(self):
+        err = self._p("I got a handshake and the door.", [{"who": "me", "gesture": "reach"}])
+        self.assertTrue(err and '"do": "exit"' in err[0])
+        self.assertEqual(self._p("I got a handshake and the door.", [{"who": "me", "gesture": "reach"}],
+                                 [{"type": "action", "who": "me", "do": "exit", "to": "left"}]), [])
+        self.assertEqual(self._p("We ran out of coffee."), [])

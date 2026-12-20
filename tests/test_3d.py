@@ -425,7 +425,7 @@ class NarratedActions(unittest.TestCase):
     def test_a_shown_action_passes(self):
         from toon import writer
         self.assertEqual(writer.verb_problems(self._shot("Dennis wrote that down.", [{"who": "d", "gesture": "write"}])), [])
-        self.assertEqual(writer.verb_problems(self._shot("Then Gordon ate my application.", [{"who": "g", "do": "lean_close"}])), [])
+        self.assertEqual(writer.verb_problems(self._shot("Then Gordon ate my application.", [{"who": "g", "gesture": "eat"}])), [])
         self.assertEqual(writer.verb_problems(self._shot("Nobody else signed up.", [])), [])
 
 

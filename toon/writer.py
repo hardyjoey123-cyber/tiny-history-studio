@@ -527,8 +527,9 @@ VERB_ACTIONS = [
     (re.compile(r"\b(sneak|sneaks|snuck|creep|creeps|crept|tiptoe|tiptoes|tiptoed)\b", re.I), {"sneak_to"}),
     (re.compile(r"\b(trip|trips|tripped|stumble|stumbles|stumbled|stagger|staggers|staggered)\b", re.I), {"stumble"}),
     # 2026-12-19, the review: "Gordon ate the application, but no eating is visible", "no handshake is visible"
-    (re.compile(r"\b(ate|eats?|eating|bit|bites?|biting|chomp(?:s|ed)?|gobble(?:s|d)?|swallow(?:s|ed)?)\b", re.I),
-     {"lean_close", "lean_in", "reach", "shake", "eat"}),
+    # since 2026-12-19 only the 'eat' gesture counts: it puts the thing at the mouth and shrinks it ("a bit" is no bite)
+    (re.compile(r"\b(ate|eats?|eating|(?<!a )(?<!little )bit|bites?|biting|chomp(?:s|ed)?|gobble(?:s|d)?|swallow(?:s|ed)?)\b",
+                re.I), {"eat"}),
     (re.compile(r"\b(wrote|writes?|writing|signs?(?! up)|signed(?! up)|scribble(?:s|d)?)\b", re.I), {"write"}),
     (re.compile(r"\b(shook (?:my |his |her )?hands?|shakes? (?:my |his |her )?hands?|handshake)\b", re.I),
      {"hold_out", "reach"}),
@@ -537,6 +538,10 @@ VERB_ACTIONS = [
      {"faint", "collapse", "stumble", "slump"}),
     (re.compile(r"\b(danc(?:e|es|ed|ing))\b", re.I), {"dance", "bounce", "spin"}),
     (re.compile(r"\b(point(?:s|ed)? at)\b", re.I), {"point", "point_up", "point_down"}),
+    # 2026-12-19, the review: "I got a handshake and the door" - "the door action is not shown"
+    (re.compile(r"\b(walk(?:s|ed)? out|storm(?:s|ed)? out|ran out(?! of)|kick(?:s|ed)? (?:me |him |her |them )?out|"
+                r"(?:got|gets|showed|shown|gave) [^.]{0,25}\bthe door|left the (?:room|office|building|house|party))\b", re.I),
+     {"exit", "run_to", "walk_to"}),
     (re.compile(r"\b(wave[sd]?|waving)\b", re.I), {"wave"}),
 ]
 
@@ -562,9 +567,14 @@ def verb_problems(shots: list) -> list[str]:
                 for pat, acts in VERB_ACTIONS:
                     m = pat.search(str(b.get("text", "")))
                     if m and not (dos & acts) and not (moved and not acts & {"sneak_to", "stumble"}):
-                        out.append(f"shot {si + 1}: the narrator says '{m.group(0)}' but nobody does it; add a react with "
-                                   f"\"do\" or \"gesture\" {' or '.join(sorted(acts))} during that line (and \"hold\" the "
-                                   f"thing: letter, book, cup...)")
+                        if "exit" in acts:
+                            out.append(f"shot {si + 1}: the narrator says '{m.group(0)}' but nobody leaves; add an \"action\" "
+                                       "beat {\"type\": \"action\", \"who\": ..., \"do\": \"exit\", \"to\": \"left\"} "
+                                       "right after that line")
+                        else:
+                            out.append(f"shot {si + 1}: the narrator says '{m.group(0)}' but nobody does it; add a react with "
+                                       f"\"do\" or \"gesture\" {' or '.join(sorted(acts))} during that line (and \"hold\" "
+                                       f"the thing: letter, book, cup...)")
                         break
     return out[:4]
 
