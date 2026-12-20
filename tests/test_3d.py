@@ -494,6 +494,34 @@ class MotionBlur(unittest.TestCase):
         self.assertLess(max(steps), 3 * sorted(steps)[len(steps) // 2] + 0.05)
 
 
+class Chairs(unittest.TestCase):
+    """2026-12-19: 'He got the good chair' showed a goose standing - now a chair prop and "ride" seat someone."""
+
+    def test_someone_sits_on_a_chair(self):
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        sh0 = sc["shots"][0]
+        who = sh0["place"][0]["who"]
+        sh0["scene"].setdefault("props", []).append({"kind": "chair", "id": "seat1", "x": sh0["place"][0]["x"]})
+        sh0["place"][0]["ride"] = "seat1"
+        self.assertEqual(stage.validate(sc), [])
+        audio = [{"dur": 1.6, "wav": "", "env": [], "visemes": []} for sh in sc["shots"] for b in sh["beats"]
+                 if b.get("type") == "line"]
+        tl = stage.compile_timeline(sc, audio, {})
+        sh = tl["shots"][0]
+        p = stage.poses_at(tl, sh, sh["t0"] + 0.5)[who]
+        self.assertTrue(p["seated"])
+        self.assertEqual(p["seat_kind"], "chair")
+        v = scene3d.person_frame(p, sh, who, 1.4, sh["t0"] + 0.5)
+        self.assertAlmostEqual(v[1], scene3d.SEAT_Y - 0.45)        # hips over the seat
+        self.assertLess(abs(v[3]), 20)                              # facing the camera
+        self.assertEqual(v[8], 86)                                  # legs forward
+        spec = scene3d.set_spec(sh)
+        self.assertEqual(next(q for q in spec["props3d"] if q.get("id") == "seat1")["y3"], scene3d.SEAT_Y)
+        src = (HERE / "toon3d" / "blocky.py").read_text(encoding="utf-8")
+        self.assertIn('"chair": lambda: chair3d(', src)
+        self.assertIn('"throne": lambda: chair3d(', src)
+
+
 class CutInRepair(unittest.TestCase):
     """2026-12-19: the 'static shot' repair cut the goose opening to the boss behind a desk; it now leaves the first line
     alone, cuts to whoever acts and comes back to the shot's own framing."""

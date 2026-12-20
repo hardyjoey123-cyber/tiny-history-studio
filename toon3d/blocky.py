@@ -1424,6 +1424,24 @@ def podium3d(name, x, y, text, color="#3B5BA9"):
     return d
 
 
+def chair3d(name, x, y, color="#7C5A3C", throne=False):
+    """A chair whose seat top is at hip height (1.85), so a seated person (pelvis 1.9, legs forward) sits on it.
+    throne: tall gold back and arms (2026-12-19: the throne was a solid box nobody could sit on)."""
+    d = empty(name, (x, y, 0))
+    trim = "#D4A72C" if throne else color
+    box(name + "_seat", (2.5, 2.3, 0.3), (0, 0, 1.7), color, d, 0.1, soft=True)
+    back_h = 5.0 if throne else 2.7
+    box(name + "_back", (2.5, 0.35, back_h), (0, 1.0, 1.85 + back_h / 2), trim, d, 0.12, soft=True)
+    for lx in (-1.05, 1.05):
+        for ly in (-0.95, 0.95):
+            box(f"{name}_leg{lx}{ly}", (0.28, 0.28, 1.6), (lx, ly, 0.8), trim if throne else "#4B3424", d, 0.05)
+    if throne:
+        for lx in (-1.35, 1.35):
+            box(f"{name}_arm{lx}", (0.35, 2.2, 0.35), (lx, 0, 2.6), trim, d, 0.1)
+        box(name + "_cushion", (2.2, 2.0, 0.2), (0, -0.05, 1.95), "#B91C1C", d, 0.08, soft=True)
+    return d
+
+
 def build_prop(i, pr, rnd):
     """One scene prop from the writer's list (x 0-1 across the stage, depth near/far/front). Unknown kinds become crates."""
     kind = pr.get("kind", "box")
@@ -1436,7 +1454,8 @@ def build_prop(i, pr, rnd):
         "house": lambda: house(name, x, y + 6, 0, rnd, w=8, h=8), "house_old": lambda: house(name, x, y + 6, 0, rnd, w=8, h=9),
         "cottage": lambda: house(name, x, y + 6, 0, rnd, w=8, h=6, shop=False), "shed": lambda: house(name, x, y + 4, 0, rnd, w=6, h=5, shop=False),
         "tent": lambda: tent3d(name, x, y, col or "#F59E0B"), "table": lambda: table3d(name, x, y, col or "#B07A4A"),
-        "desk": lambda: desk3d(name, x, y, computer=y > 0),   # a desk in front of people: no monitors over their faces "bed": lambda: bed3d(name, x, y, col or "#60A5FA"),
+        "desk": lambda: desk3d(name, x, y, computer=y > 0),   # a desk in front of people: no monitors over their faces
+        "bed": lambda: bed3d(name, x, y, col or "#60A5FA"),
         "door": lambda: door3d(name, x, y, col or "#7C4A21"), "lamp": lambda: street_lamp(name, x, y, lit=True),
         "car": lambda: car(name, x, y, 0, col or "#DC2626"), "bench": lambda: bench(name, x, y, 0),
         "stall": lambda: market_stall(name, x, y, rnd), "fence": lambda: [box(f"{name}_{k}", (0.3, 0.3, 1.8), (x - 4 + k * 2, y, 0.9), "#9A6A40", bevel=0.05) for k in range(5)] and box(name + "_rail", (8.4, 0.2, 0.3), (x, y, 1.3), "#B07A4A", bevel=0.05),
@@ -1448,7 +1467,8 @@ def build_prop(i, pr, rnd):
         "column": lambda: cyl(name, 1.0, 12, (x, y, 0), "#E7E5E4", verts=16), "well": lambda: cyl(name, 1.8, 2.2, (x, y, 0), "#A8A29E", verts=16),
         "window": lambda: box(name, (5, 0.4, 5), (x, 9.0, 6), "#9ED8FF", bevel=0.05, mat=glow("#9ED8FF", 0.8)),
         "dune": lambda: ball(name, 8, (x, y + 10, -5), "#E9CF95"), "crater": lambda: cyl(name, 3, 0.5, (x, y, 0), "#A3A3A8"),
-        "throne": lambda: box(name, (4, 3, 7), (x, y, 3.5), col or "#C9A227", bevel=0.3),
+        "throne": lambda: chair3d(name, x, y, col or "#B91C1C", throne=True),
+        "chair": lambda: chair3d(name, x, y, col or "#7C5A3C"),
         "oven": lambda: box(name, (4, 3, 4), (x, y, 2), "#78716C", bevel=0.2),
         "flag": lambda: [cyl(name + "_pole", 0.12, 8, (x, y, 0), "#E5E7EB"), box(name + "_cloth", (3, 0.1, 2), (x + 1.6, y, 7), col or "#DC2626", bevel=0.03)],
         "banner": lambda: box(name, (3, 0.2, 7), (x, 9.2, 9), col or "#DC2626", bevel=0.05),

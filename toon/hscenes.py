@@ -38,7 +38,7 @@ PROPS = ["castle", "house_old", "house", "cottage", "tent", "pyramid", "temple",
          "fire", "flag", "well", "fence", "gunpowder", "door", "lamp", "printing_press", "boat", "moon_lander", "telescope_big", "stall", "bicycle",
          "wright_flyer", "rail", "box_camera", "shed", "chest", "dune", "car", "coronation_chair", "altar",
          "control_panel", "crater", "boulder", "type_case", "type_line", "scribe_desk", "lever", "pisa_tower",
-         "sign", "podium"]
+         "sign", "podium", "chair"]
 ANIMATED = {"ship", "boat", "windmill", "fire", "campfire", "crowd", "flag", "factory", "lighthouse", "oven", "rocket", "lamp",
             "control_panel", "scribe_desk"}
 BIG = {"pisa_tower", "castle", "pyramid", "temple", "factory", "tower", "lighthouse", "windmill", "cathedral", "church", "ship", "bridge", "ruins", "dune"}
@@ -46,7 +46,7 @@ EFFECTS = ["explosion", "fireworks", "flash", "smoke_puff", "splash", "sparkle",
            "confetti"]
 PROP_H = {"pisa_tower": 600, "printing_press": 680, "type_line": 420, "type_case": 470, "scribe_desk": 300, "lever": 330, "car": 390, "coronation_chair": 560, "altar": 160, "wright_flyer": 440, "rail": 40, "box_camera": 330, "chest": 150, "ship": 700, "boat": 200, "plane": 260, "rocket": 760,
           "cannon": 160, "wagon": 260, "barrel": 120, "shed": 420, "control_panel": 430, "crater": 60, "boulder": 150,
-          "sign": 580, "podium": 330}
+          "sign": 580, "podium": 330, "chair": 330}
 # half-width of the soft shadow under props that stand on the floor (2026-11-30: depth, things sit on the ground)
 SHADOW_W = {"pisa_tower": 130, "printing_press": 300, "type_line": 340, "type_case": 240, "scribe_desk": 200, "lever": 90, "table": 220, "desk": 200, "bookshelf": 200,
             "throne": 150, "chest": 120, "barrel": 60, "cannon": 160, "wagon": 220, "cart": 200, "statue": 120, "coronation_chair": 180,
@@ -1119,6 +1119,15 @@ def _podium(c, p, t):
     shape(c, rrect(-130, -330, 130, -290, 8), shade(k, 0.8), w=6)
 
 
+def _chair(c, p, t):
+    """A plain chair someone can sit on (place "ride": its id; 2026-12-19)."""
+    k = colr(p, (120, 84, 60))
+    shape(c, rrect(-90, -330, 90, -170, 14), k, w=6)
+    shape(c, rrect(-110, -190, 110, -150, 8), shade(k, 1.1), w=6)
+    for x in (-100, 82):
+        shape(c, rrect(x, -150, x + 18, 0, 4), shade(k, 0.8), w=5)
+
+
 def _ruins(c, p, t):
     k = colr(p, (150, 140, 130))
     shape(c, poly([(-300, 0), (-300, -260), (-240, -300), (-200, -180), (-120, -240), (-120, 0)]), k, w=7)
@@ -2154,7 +2163,7 @@ PROP_DRAW = {"pisa_tower": _pisa_tower, "type_line": _type_line, "type_case": _t
              "banner": _banner, "ruins": _ruins, "cathedral": _cathedral, "church": _church, "ship": _ship, "crowd": _crowd,
              "campfire": _campfire, "fire": _fire, "flag": _flag, "well": _well, "fence": _fence, "gunpowder": _gunpowder,
              "door": _door, "lamp": _lamp, "printing_press": _printing_press, "boat": _boat, "moon_lander": _moon_lander,
-             "telescope_big": _telescope_big, "stall": _stall, "sign": _sign, "podium": _podium}
+             "telescope_big": _telescope_big, "stall": _stall, "sign": _sign, "podium": _podium, "chair": _chair}
 
 
 def front_props(c, spec, t, ctx, over: bool = False):

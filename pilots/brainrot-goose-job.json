@@ -142,6 +142,12 @@
       "depth": "far",
       "text": "Interview",
       "scale": 1.1
+     },
+     {
+      "kind": "chair",
+      "id": "goodchair",
+      "x": 0.3,
+      "color": "brown"
      }
     ]
    },
@@ -156,7 +162,8 @@
      "who": "gordon",
      "x": 0.3,
      "facing": "right",
-     "expr": "smug"
+     "expr": "smug",
+     "ride": "goodchair"
     },
     {
      "who": "dennis",

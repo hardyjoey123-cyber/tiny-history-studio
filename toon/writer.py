@@ -129,7 +129,9 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
       far "earth", props "moon_lander", "crater", "boulder". Never put astronauts in a wooden "cabin" (that is a ship's cabin).   a ship/boat with an "id" sinks below a waterline when its "air" goes negative
    "label": {{"text": "Pudding Lane", "sub": "2 September 1666"}}   date and place, shown briefly over the action
    "transition": "cut" (default) | "fade" | "flash" | "whip"   fade/flash only for a real jump in time; "whip" (a fast sideways smear) at most 1-2 times an episode, on the big turn
-   "place": [{{"who": cast id, "x": 0-1, "facing": "left"|"right", "expr": ..., "gesture": ..., "look": ..., "hold": PROP}}]
+   "place": [{{"who": cast id, "x": 0-1, "facing": "left"|"right", "expr": ..., "gesture": ..., "look": ..., "hold": PROP,
+              "ride": a "chair" or "throne" prop's id (they SIT on it for the whole shot; give that prop the same "x"
+              and an "id") or a car/wagon prop's id (they ride in it)}}]
             keep people at least 0.3 apart; map scenes have no people
    "things": [{{"id": "stone", "kind": one of {sorted(THING_KINDS)}, "x": 0-1, "air": height above ground (90 = on a table/altar)}}]
             heavy objects people handle with their whole body: lift, pull, put_down, drop and reach act on one ("thing": id);

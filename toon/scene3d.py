@@ -36,6 +36,8 @@ SENSOR = 36.0                      # mm, fitted to the picture height
 FACES_VERSION = 2                  # bump when toon3d/faces.py changes
 SKIN3D = {"fair": "#FFDBAC", "light": "#F5C99B", "tan": "#E3AE72", "medium": "#C68642", "olive": "#C9A06A",
           "brown": "#8D5524", "dark": "#5C3A21"}      # warmer than the 2D tones: pale skin looked white in 3D light
+SEATS = {"chair", "throne"}       # props a person sits on in 3D (place "ride": the prop's id)
+SEAT_Y = 0.9                       # how far behind the stage line a chair stands; its sitter's hips are on the seat
 DEPTHS = [0.0, 1.4, -1.1, 2.3, -2.0, 0.7, -0.4, 1.9]     # each person stands a little in front of or behind the line
 
 # arm angles per gesture: (near arm forward, near arm out, far arm forward, far arm out) in degrees.
@@ -147,7 +149,9 @@ def set_spec(sh: dict) -> dict:
     out = []
     for pr in spec.get("props") or []:
         x3 = (float(pr.get("x", 0.5)) * WORLD_W - X0) * S
-        if pr.get("front"):
+        if pr.get("kind") in SEATS:                         # a chair stands where its sitter is (2026-12-19)
+            y3 = SEAT_Y
+        elif pr.get("front"):
             y3 = -2.6
         elif pr.get("depth") == "far":
             y3 = 7.5 if indoor else 9.0
@@ -619,6 +623,9 @@ def person_frame(p: dict, sh: dict, who: str, depth: float, t: float) -> list:
     if p.get("seated"):
         l0 = l1 = 86
         bob -= 0.1
+        if p.get("seat_kind") in SEATS:                     # on a chair or throne: faces the camera, hips on the seat
+            rot = 14 * facing
+            depth = SEAT_Y - 0.45
     nf, no, ff, fo = _arms(p, t)
     a0f, a0o, a1f, a1o = (nf, no, ff, fo) if facing > 0 else (ff, fo, nf, no)
     lx, ly = p.get("look", (0.0, 0.0)) or (0.0, 0.0)
