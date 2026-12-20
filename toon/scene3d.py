@@ -368,6 +368,35 @@ def _want_zoom(tl, sh, key, ps, names, face) -> float:
     return z
 
 
+def stay_x(sh: dict, who: str, t: float):
+    """While someone walks in from off the set or out of it (and after they left), the spot the camera keeps aiming at
+    for them (where they stood, or where they will stand); None otherwise. They are MEANT to cross the frame edge.
+    2026-12-19: "I got a handshake and the door" - the narrator walked out, the camera zoomed out to 0.72 to keep him
+    whole and then chased him, so the handshake was too small to see and the others got sliced."""
+    out = None
+    for k in (sh["chars"].get(who) or {}).get("keys") or []:
+        if k.get("k") != "move" or k["t"] > t:
+            continue
+        x0, x1 = float(k.get("x0", 0)), float(k.get("x1", 0))
+        off0, off1 = not 0 <= x0 <= stage.WORLD_W, not 0 <= x1 <= stage.WORLD_W
+        end = k["t"] + float(k.get("dur", 0) or 0)
+        out = x0 if off1 else x1 if (off0 and t <= end) else None
+    return out
+
+
+def coming_or_going(sh: dict, who: str, t: float) -> bool:
+    return stay_x(sh, who, t) is not None
+
+
+def _held_still(sh: dict, poses: dict, t: float) -> dict:
+    """The poses the camera aims with: anyone coming or going counts as standing where they stood."""
+    out = {}
+    for w, p in poses.items():
+        x = stay_x(sh, w, t)
+        out[w] = p if x is None else dict(p, x=x)
+    return out
+
+
 def _plan_key(tl, sh, key, face) -> list:
     """Zoom and sideways offset for one camera key, chosen once from several moments of the key's time so the
     camera does not chase every wave: the closest framing where nobody is sliced (through the real 3D camera)."""
@@ -379,25 +408,27 @@ def _plan_key(tl, sh, key, face) -> list:
     on = key.get("on")
     posed = []
     for tt in ts:
-        ps = stage.poses_at(tl, sh, tt)
+        raw = stage.poses_at(tl, sh, tt)
+        ps = _held_still(sh, raw, tt)                                     # aim as if a leaver still stood there
+        check = {w: p for w, p in raw.items() if not coming_or_going(sh, w, tt)}    # but nobody minds them crossing
         names = [w for w in (list(ps) if on == "all" else on) if w in ps] or list(ps)
         if names:
-            posed.append((tt, ps, names))
+            posed.append((tt, ps, names, check))
     if not posed:
         return [1.0, 0.0]
     lo_d, hi_d = stage._drift_range(sh)
-    z0 = min(_want_zoom(tl, sh, key, ps, names, face) for _, ps, names in posed) * float(key.get("zk", 1.0) or 1.0)
+    z0 = min(_want_zoom(tl, sh, key, ps, names, face) for _, ps, names, _ in posed) * float(key.get("zk", 1.0) or 1.0)
     idx = int(sh.get("index", 0) or 0)
     best = None
     for f in (1.0, 0.93, 0.86, 0.8, 0.74, 0.68, 0.62, 0.56, 0.5, 0.44, 0.38):
         z = clamp(z0 * f, 0.68, 4.6)
         for dx in (0.0, -40.0, 40.0, -90.0, 90.0, -150.0, 150.0, -220.0, 220.0):
             score = 0
-            for tt, ps, names in posed:
+            for tt, ps, names, check in posed:
                 cx, cy = _aim(tl, ps, names, z, face, dx / z)
                 for zz in (z * lo_d, z * (lo_d + hi_d) / 2, z * hi_d):          # the slow push-in, start to end
                     c3 = cam3d((cx, cy, zz), idx)
-                    for w, p in ps.items():
+                    for w, p in check.items():
                         score += _bad(_box(tl, sh, w, p, tt, c3), w in names, face, strict=True)
                 if best is not None and score >= best[0]:
                     break
@@ -421,7 +452,7 @@ def frame3d(tl: dict, sh: dict, key: dict, t: float, poses: dict):
     if ck not in cache:
         cache[ck] = _plan_key(tl, sh, key, face)
     z, dx = cache[ck]
-    cx, cy = _aim(tl, poses, names, z, face, dx / z)
+    cx, cy = _aim(tl, _held_still(sh, poses, t), names, z, face, dx / z)      # holds still while a leaver walks out
     return cx, cy, z
 
 
@@ -436,6 +467,8 @@ def cuts3d(tl: dict, sh: dict, t: float, poses: dict, cam: tuple) -> list[tuple[
     c3 = cam3d(cam, int(sh.get("index", 0) or 0))
     out = []
     for w, p in poses.items():
+        if coming_or_going(sh, w, t):
+            continue
         bx = _box(tl, sh, w, p, t, c3)
         if _bad(bx, w in names, face):
             out.append((w, "left" if bx[0] < 0 else "right" if bx[1] > W else "top"))

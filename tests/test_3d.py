@@ -591,6 +591,43 @@ class Eating(unittest.TestCase):
         self.assertIn('key=lambda m: str(m[0]).startswith("pow:")', src)
 
 
+class LeaversWalkOut(unittest.TestCase):
+    """2026-12-19: someone walking out made the camera zoom out to 0.72 and follow them, so the handshake before it was
+    too small to see and the people left behind got sliced. Now the camera holds and lets the leaver walk out."""
+
+    def test_coming_or_going(self):
+        sh = {"chars": {"me": {"keys": [{"t": 2.0, "k": "move", "mode": "walk", "x0": 520.0, "x1": -280.0, "dur": 1.0}]},
+                        "you": {"keys": [{"t": 2.0, "k": "move", "mode": "walk", "x0": 300.0, "x1": 700.0, "dur": 1.0}]}}}
+        self.assertFalse(scene3d.coming_or_going(sh, "me", 1.5))
+        self.assertTrue(scene3d.coming_or_going(sh, "me", 2.5))
+        self.assertTrue(scene3d.coming_or_going(sh, "me", 4.0))
+        self.assertFalse(scene3d.coming_or_going(sh, "you", 2.5))
+
+    def test_an_exit_keeps_the_close_framing_and_slices_nobody(self):
+        from toon import framecheck
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        sh0 = sc["shots"][0]
+        a, b = sh0["place"][0]["who"], sh0["place"][1]["who"]
+        line = next(i for i, x in enumerate(sh0["beats"]) if x.get("type") == "line")
+        sh0["beats"][line]["cam"] = {"on": [a, b], "zoom": 1.45}
+        sh0["beats"].insert(line + 1, {"type": "action", "who": a, "do": "exit", "to": "left"})
+        audio = [{"dur": 1.6, "wav": "", "env": [], "visemes": []} for sh in sc["shots"] for b_ in sh["beats"]
+                 if b_.get("type") == "line"]
+        with mock.patch.object(scene3d, "enabled", lambda cfg=None: True):
+            stage._F3D = (0.0, None)
+            try:
+                tl = stage.compile_timeline(sc, audio, {})
+                tl["fps"] = 30
+                sh = tl["shots"][0]
+                k = next(k for k in sh["cam"] if k["on"] == [a, b])
+                z = stage.camera_at(tl, sh, k["t"] + 1.0, stage.poses_at(tl, sh, k["t"] + 1.0))[2]
+                cuts = framecheck.shot_cuts(tl, sh)
+            finally:
+                stage._F3D = (0.0, None)
+        self.assertGreater(z, 1.0)
+        self.assertEqual(cuts, [])
+
+
 class CutInRepair(unittest.TestCase):
     """2026-12-19: the 'static shot' repair cut the goose opening to the boss behind a desk; it now leaves the first line
     alone, cuts to whoever acts and comes back to the shot's own framing."""

@@ -164,6 +164,11 @@ usage... just keep fixing things". What was found and changed:
   its two tries (a test story: 133 words, about 55 s; the validator's hard stop is 190 words for old remakes). Now
   one more call only cuts it to 95-115 words (`writer.too_long`), kept when it is clean and shorter; length problems
   are listed first in the correction feedback.
+- **Leavers walk out of a still camera (12-19):** someone entering or exiting the set is meant to cross the frame edge.
+  The 3D framer used to zoom out to 0.72 to keep a leaver whole and then chase them (the handshake before "...and the
+  door" was too small to see, and the people left behind got sliced). Now the camera aims as if they still stood
+  where they started (`scene3d.stay_x`/`_held_still`) and they don't count as cut off (`_plan_key`, `cuts3d`). The
+  goose test now shows the handshake up close, then the narrator walks out.
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 

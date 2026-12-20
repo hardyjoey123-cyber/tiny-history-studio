@@ -651,9 +651,13 @@
     },
     {
      "who": "me",
-     "x": 0.2,
+     "x": 0.22,
      "facing": "right",
      "expr": "sad"
+    },
+    {
+     "who": "dennis",
+     "x": 0.4
     }
    ],
    "cam": {
@@ -717,32 +721,47 @@
      ],
      "cam": {
       "on": [
-       "me"
+       "me",
+       "dennis"
       ],
-      "zoom": 1.6
+      "zoom": 1.45
      },
      "react": [
       {
        "who": "me",
-       "at": 0.05,
+       "at": 0.0,
        "expr": "hopeful",
-       "gesture": "hold_out",
+       "gesture": "reach",
        "look": "dennis"
       },
       {
-       "who": "me",
-       "at": 0.45,
-       "expr": "sad",
-       "gesture": "droop"
+       "who": "dennis",
+       "at": 0.0,
+       "gesture": "reach",
+       "look": "me",
+       "expr": "happy"
+      },
+      {
+       "who": "dennis",
+       "at": 0.5,
+       "gesture": "point",
+       "look": "me",
+       "expr": "neutral"
       },
       {
        "who": "me",
-       "at": 0.75,
-       "do": "slump",
-       "emote": "...",
-       "look": "down"
+       "at": 0.5,
+       "gesture": "droop",
+       "expr": "sad",
+       "look": "dennis"
       }
      ]
+    },
+    {
+     "type": "action",
+     "who": "me",
+     "do": "exit",
+     "to": "left"
     }
    ]
   },
