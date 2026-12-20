@@ -410,7 +410,7 @@
       },
       {
        "who": "gordon",
-       "at": 0.22,
+       "at": 0.18,
        "hold": "letter",
        "do": "reach",
        "look": "me",
@@ -418,28 +418,31 @@
       },
       {
        "who": "me",
-       "at": 0.22,
+       "at": 0.18,
        "hold": "none",
+       "gesture": "rest",
        "expr": "surprised"
       },
       {
        "who": "gordon",
-       "at": 0.4,
+       "at": 0.34,
+       "gesture": "eat",
        "do": "lean_close",
        "pow": "CHOMP!"
       },
       {
-       "who": "gordon",
-       "at": 0.62,
-       "hold": "none",
-       "emote": "note"
-      },
-      {
        "who": "me",
-       "at": 0.66,
+       "at": 0.5,
        "expr": "jaw_drop",
        "gesture": "gasp",
        "emote": "!"
+      },
+      {
+       "who": "gordon",
+       "at": 0.78,
+       "hold": "none",
+       "gesture": "hips",
+       "emote": "note"
       }
      ]
     },

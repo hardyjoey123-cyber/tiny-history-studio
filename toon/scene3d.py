@@ -52,10 +52,12 @@ ARMS = {
     "grab_high": (170, 10, 170, 10), "toss": (150, 0, 10, 6), "push": (86, -6, 86, -6), "dig": (70, -10, 60, -10),
     "shade_eyes": (152, -22, 4, 6), "sneak": (32, 16, 32, 16), "wipe_brow": (156, -30, 4, 6), "wring": (62, -30, 62, -30),
     "write": (62, -10, 30, 0), "dab": (140, 30, 122, -42),
+    "eat": (126, -36, 118, -36),          # the thing in the hands goes to the mouth (2026-12-19: "no eating is shown")
 }
 WIGGLE = {   # gestures that keep moving: (which arm values wiggle, amplitude, speed)
     "wave": ((1,), 16, 9.0), "flail": ((0, 2), 40, 11.0), "hammer": ((0,), 32, 9.0), "dig": ((0, 2), 18, 6.0),
     "tremble": ((0, 2), 4, 40.0), "wring": ((1, 3), 10, 7.0), "write": ((1,), 6, 9.0), "cheer": ((0, 2), 8, 6.0),
+    "eat": ((0, 2), 9, 15.0),             # chomp chomp
 }
 
 
@@ -452,6 +454,22 @@ def _expr_name(sh: dict, who: str, t: float) -> str:
     return e
 
 
+EAT_SECONDS = 1.0
+
+
+def eat_amount(sh: dict, who: str, t: float) -> float:
+    """-1 when not eating; else 0..1 through the bites since the 'eat' gesture began (2026-12-19: the review said
+    "no clear eating action": a page held out at the side never read as eaten, so it now goes to the mouth and shrinks)."""
+    ch = sh["chars"].get(who) or {}
+    g, t0 = (ch.get("init") or {}).get("gesture"), 0.0
+    for k in ch.get("keys") or []:
+        if k["t"] > t:
+            break
+        if k.get("k") == "gesture":
+            g, t0 = k.get("v"), k["t"]
+    return round(clamp((t - t0) / EAT_SECONDS), 3) if g == "eat" else -1.0
+
+
 def _arms(p: dict, t: float) -> tuple[float, float, float, float]:
     ga, gb, gm = p.get("ga") or "rest", p.get("gb") or "rest", clamp(float(p.get("gmix", 1.0) or 0.0))
     a, b = ARMS.get(ga, ARMS["rest"]), ARMS.get(gb, ARMS["rest"])
@@ -645,11 +663,14 @@ def person_frame(p: dict, sh: dict, who: str, depth: float, t: float) -> list:
         face = "blink_" + face if "blink_" + face in FACES else "blink"      # the blink keeps the mood (2026-12-19)
     hold = p.get("hold") or None
     hold = None if hold in ("none", "") else hold
+    near = 0 if facing > 0 else 1
+    if hold and eat_amount(sh, who, t) >= 0:
+        near = 2                                          # 2 = at the mouth, being eaten
     x = (float(p["x"]) - X0) * S
     z = float(p.get("lift", 0.0) or 0.0) * S
     return [round(x, 4), depth, round(z, 4), round(rot, 2), round(float(p.get("scale", 1.0) or 1.0), 3), round(bob, 4),
             round(bend, 2), round(lean * still, 2), round(l0, 2), round(l1, 2), round(a0f, 2), round(a0o, 2), round(a1f, 2), round(a1o, 2),
-            round(hturn, 2), round(hnod, 2), face, hold, 0 if facing > 0 else 1]
+            round(hturn, 2), round(hnod, 2), face, hold, near]
 
 
 SQUASH3D = 0.8                       # share of the 2D squash a 3D body shows (2026-12-19)
@@ -679,6 +700,7 @@ def build_plan(tl: dict, index: int, fps: int, step: int, size: tuple[int, int],
     # every frame of the shot is posed first (also when the farm draws only a piece), so the springs carry the same
     # motion into every piece and the pieces join without a jump
     raw = [stage.poses_at(tl, sh, fi / fps) for fi in fis_all[:hi]]
+    ps_t = {id(ps): fi / fps for ps, fi in zip(raw, fis_all)}
     who_all = sorted({w for ps in raw for w in ps})
     track = {w: wobble(follow(anticipate([person_frame(ps[w], sh, w, depth.get(w, 0.0), fi / fps) if w in ps else None
                                           for ps, fi in zip(raw, fis_all)], step / fps), step / fps), step / fps)
@@ -687,6 +709,7 @@ def build_plan(tl: dict, index: int, fps: int, step: int, size: tuple[int, int],
         for v, ps in zip(track[w], raw):
             if v is not None and w in ps:
                 v.append(squash3d(ps[w]))
+                v.append(max(0.0, eat_amount(sh, w, ps_t[id(ps)])))      # v[22]: how far the bites have gone
     for k, n in enumerate(range(lo, min(hi, len(fis_all))), start=1):
         fi = fis_all[n]
         t = fi / fps
@@ -810,11 +833,17 @@ def compose(img: np.ndarray, tl: dict, sh: dict, t: float, c3: list[float], scal
         if ov["kind"] == "document":
             atlas.draw_document(c, ov, t, W, H)
     hscenes.screen_effect(c, t, sh.get("effects"), W, H)
+    marks = []
     for wname, p in poses.items():
         if p.get("emote"):
             height = 5.9 * float(p.get("scale", 1.0) or 1.0)
             ex, ey, _ = project(c3, ((p["x"] - X0) * S, 0.0, p.get("lift", 0.0) * S + height + 0.5))
-            draw_emote(c, p["emote"][0], ex + 60 * z * p["facing"], ey, p["emote"][1], z)
+            marks.append((p["emote"][0], ex + 60 * z * p["facing"], ey, p["emote"][1]))
+    pows = [m for m in marks if str(m[0]).startswith("pow:")]
+    for kind, ex, ey, u in sorted(marks, key=lambda m: str(m[0]).startswith("pow:")):   # sound words drawn last
+        if not kind.startswith("pow:") and any(abs(ex - px) < 300 * z and abs(ey - py) < 220 * z for _, px, py, _ in pows):
+            continue                      # 2026-12-19: a "!" landed on "CHOMP!" and read "C!OMP"
+        draw_emote(c, kind, ex, ey, u, z)
     _overlays(c, tl, sh, t, None, overlays, cam2, poses)
     return a
 

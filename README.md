@@ -156,6 +156,10 @@ usage... just keep fixing things". What was found and changed:
   is a page with a blue header and writing (white on a white goose was invisible); badges, phones, letters, maps,
   scrolls and books held out stay upright toward the camera (`blocky.UPRIGHT`: the frame handler counter-turns them
   against the arm), so "Gordon showed his badge" reads in one frame.
+- **Eating shows (12-19, RENDER_VERSION 45):** gesture `eat` (2D: hands at the chin; 3D: both arms up). While it runs, the
+  held thing moves to the mouth (`blocky.mouth_item`, in front of a beak too) and shrinks over four chomps
+  (`scene3d.eat_amount` -> plan v[22]); then `"hold": "none"` and it is gone. A page held out at the side never read
+  as eaten. Sound words are drawn after the other emotes, and a small emote right beside one is skipped ("C!OMP").
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 

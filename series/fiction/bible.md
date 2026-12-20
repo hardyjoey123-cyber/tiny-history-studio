@@ -82,6 +82,8 @@ with jobs, everybody-except-me, things alive, world glitches, way-too-far), and 
   "depth": "far", so no head covers the words.
 - When the narration says someone has a seat ("took my chair", "on the throne", "sat at the head of the table"), sit
   them on it: a {"kind": "chair", "id": "bigchair", "x": 0.3} prop and "ride": "bigchair" in their place (same x).
+- Eating shows: the eater "hold"s the thing, then "gesture": "eat" (it goes to the mouth, chomping) with a "pow":
+  "CHOMP!", then "hold": "none" (gone).
 - Show the thing the narrator names: "hold": "phone" when someone texts or calls, "badge" for a new job, "letter" for an
   application or note (with "gesture": "hold_out" they hold it up to the camera).
 - A loud or sudden act gets a comic sound word on the same react: {"who": "gordon", "do": "lean_close", "pow": "CHOMP!"}

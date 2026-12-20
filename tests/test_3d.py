@@ -406,7 +406,7 @@ class SquashStretch(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(scene3d, "faces_dir", lambda: Path(d)):
             plan = scene3d.build_plan(tl, 0, 30, 1, (270, 480), 4, Path(d), part=(0, 30))
         v = next(iter(plan["frames"]["1"]["p"].values()))
-        self.assertEqual(len(v), 22)
+        self.assertEqual(len(v), 23)      # v[22]: eating (2026-12-19)
         src = (HERE / "toon3d" / "blocky.py").read_text(encoding="utf-8")
         self.assertIn("v[21] if len(v) > 21", src)
 
@@ -566,6 +566,29 @@ class FaceCloseUps(unittest.TestCase):
         k = next(k for k in tl["shots"][0]["cam"] if k["on"] == two)
         self.assertEqual(k["frame"], "body")
         self.assertLessEqual(k["zoom"], 1.6)
+
+
+class Eating(unittest.TestCase):
+    """2026-12-19: 'no clear eating action'. While someone eats, the held thing sits at the mouth and shrinks."""
+
+    def test_eat_moves_the_thing_to_the_mouth(self):
+        sh = {"chars": {"g": {"init": {"gesture": "rest"}, "keys": [
+            {"t": 1.0, "k": "gesture", "v": "eat"}, {"t": 2.5, "k": "gesture", "v": "hips"}]}}}
+        self.assertEqual(scene3d.eat_amount(sh, "g", 0.5), -1.0)
+        self.assertAlmostEqual(scene3d.eat_amount(sh, "g", 1.5), 0.5)
+        self.assertEqual(scene3d.eat_amount(sh, "g", 2.2), 1.0)
+        self.assertEqual(scene3d.eat_amount(sh, "g", 2.6), -1.0)
+        p = {"x": 540, "y": 1500, "facing": 1, "hold": "letter", "ga": "eat", "gb": "eat", "gmix": 1.0}
+        self.assertEqual(scene3d.person_frame(p, sh, "g", 0.0, 1.5)[18], 2)
+        self.assertEqual(scene3d.person_frame(p, sh, "g", 0.0, 0.5)[18], 0)
+        self.assertIn("eat", scene3d.ARMS)
+        src = (HERE / "toon3d" / "blocky.py").read_text(encoding="utf-8")
+        self.assertIn("def mouth_item(", src)
+        self.assertIn("v[22] if len(v) > 22", src)
+
+    def test_a_sound_word_is_drawn_on_top_of_emotes(self):
+        src = (HERE / "toon" / "scene3d.py").read_text(encoding="utf-8")
+        self.assertIn('key=lambda m: str(m[0]).startswith("pow:")', src)
 
 
 class CutInRepair(unittest.TestCase):

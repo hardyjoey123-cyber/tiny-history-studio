@@ -1573,6 +1573,7 @@ class Toon(Person):
                 for ch in ob.children_recursive:
                     ch.hide_render = True
                 self.held[(item, side_i)] = ob
+            self.held[(item, 2)] = mouth_item(name, item, self, 1.04)
 
 
 def put_hat(name, hat, acc, neck, H, kx=1.0, ky=1.0):
@@ -1784,6 +1785,7 @@ class Critter:
                 for ch in ob.children_recursive:
                     ch.hide_render = True
                 self.held[(item, side_i)] = ob
+            self.held[(item, 2)] = mouth_item(name, item, self, fs)
 
 
 
@@ -1910,8 +1912,14 @@ def shot_scene(plan):
                     ob.hide_render = ex != face
                 faces_on[who] = face
             for (kind_, side_i), ob in p.held.items():      # cards and pages face the camera, whatever the arm does
-                if kind_ in UPRIGHT and want_side(item, near, kind_, side_i):   # (2026-12-19: a badge held out lay flat)
+                if side_i < 2 and kind_ in UPRIGHT and want_side(item, near, kind_, side_i):   # (a badge held out lay flat)
                     ob.rotation_euler.x = math.radians((a0f, a1f)[side_i] * 0.85)
+                elif side_i == 2 and want_side(item, near, kind_, 2):          # being eaten: shrinks bite by bite
+                    eat = v[22] if len(v) > 22 else 0.0
+                    bite = abs(math.sin(eat * math.pi * 4))                     # four chomps
+                    k = MOUTH_SCALE * max(0.18, 1.0 - 0.85 * eat) * (1.0 - 0.12 * bite)
+                    ob.scale = (k, k, k)
+                    ob.rotation_euler.y = math.radians(10 * math.sin(eat * math.pi * 6))
             want = (item, near) if item else None
             if held_on.get(who) != want:
                 for key, ob in p.held.items():
@@ -1940,6 +1948,19 @@ MOVERS: dict = {}
 
 
 UPRIGHT = {"badge", "phone", "letter", "map", "scroll", "book"}
+MOUTH_SCALE = 0.78
+
+
+def mouth_item(name, item, who, face_size):
+    """The thing being eaten, in front of the mouth (2026-12-19). It hangs from the neck, so it follows the head."""
+    fx, fy, fz = who.faces["neutral"].location
+    ob = held_item(f"{name}_{item}_2", item, who.neck, 0.0)
+    ob.location = (0.0, fy - 0.3, fz - face_size * 0.45 - 0.25 * MOUTH_SCALE)    # in front of a beak or snout too
+    ob.scale = (MOUTH_SCALE,) * 3
+    ob.hide_render = True
+    for ch in ob.children_recursive:
+        ch.hide_render = True
+    return ob
 
 
 def want_side(item, near, kind, side_i) -> bool:

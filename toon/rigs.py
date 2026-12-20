@@ -73,6 +73,7 @@ GESTURES = {
     "cheer": (("p", 158, 1.0, 5, 1.4, 0), ("p", 158, 1.0, 5, 1.4, 1.6)),
     "facepalm": (_REST, ("a", "eyes", 40, -46, 0)),           # hand pressed to the temple, beside the eye (never over it)
     "think": (("a", "hip", 0, 0, 0), ("a", "chin", 0, 0, 0)),
+    "eat": (("a", "chin", 6, 4, 3), ("a", "chin", -6, 4, 3)),   # both hands at the mouth, chewing (2026-12-19)
     "cover_eyes": (("a", "eyes", 0, 0, 0), ("a", "eyes", 0, 0, 0)),
     "gasp": (("a", "cheek", 0, 0, 0), ("a", "cheek", 0, 0, 0)),
     "tremble": (("a", "cheek", 0, 10, 2.5), ("a", "cheek", 0, 10, 2.5)),

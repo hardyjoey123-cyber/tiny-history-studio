@@ -528,7 +528,7 @@ VERB_ACTIONS = [
     (re.compile(r"\b(trip|trips|tripped|stumble|stumbles|stumbled|stagger|staggers|staggered)\b", re.I), {"stumble"}),
     # 2026-12-19, the review: "Gordon ate the application, but no eating is visible", "no handshake is visible"
     (re.compile(r"\b(ate|eats?|eating|bit|bites?|biting|chomp(?:s|ed)?|gobble(?:s|d)?|swallow(?:s|ed)?)\b", re.I),
-     {"lean_close", "lean_in", "reach", "shake"}),
+     {"lean_close", "lean_in", "reach", "shake", "eat"}),
     (re.compile(r"\b(wrote|writes?|writing|signs?(?! up)|signed(?! up)|scribble(?:s|d)?)\b", re.I), {"write"}),
     (re.compile(r"\b(shook (?:my |his |her )?hands?|shakes? (?:my |his |her )?hands?|handshake)\b", re.I),
      {"hold_out", "reach"}),
