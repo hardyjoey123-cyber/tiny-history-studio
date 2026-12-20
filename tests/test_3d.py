@@ -562,6 +562,15 @@ class SoundWords(unittest.TestCase):
         self.assertLess(cols.max(), stage.W - 4)
         self.assertGreater(rows.min(), 4)
 
+    def test_a_still_last_line_is_sent_back(self):
+        from toon import writer
+        first = {"type": "line", "text": "Hi.", "react": [{"who": "a", "at": 0.0, "do": "hop"}]}
+        last = {"type": "line", "text": "Would you?", "react": [{"who": "a", "at": 0.1, "gesture": "plead"}]}
+        sc = {"shots": [{"beats": [first, {"type": "line", "text": "Guess what?"}, last]}]}
+        self.assertTrue(any("last line must keep moving" in e for e in writer.fiction_problems(sc)))
+        last["react"].append({"who": "a", "at": 0.6, "do": "nod"})
+        self.assertFalse(any("last line must keep moving" in e for e in writer.fiction_problems(sc)))
+
     def test_too_many_sound_words_are_sent_back(self):
         from toon import writer
         beat = lambda w: {"type": "line", "text": "Hi.", "react": [{"who": "a", "do": "hop", "pow": w}]}
@@ -631,6 +640,7 @@ class GuessCounts(unittest.TestCase):
         s = {"shots": [{"beats": [{"type": "line", "text": t} for t in
                                   ("One.", "Then she turned to me. Guess what I got.", "Three.", "Four.", "Me or him?")]}]}
         s["shots"][0]["beats"][0]["react"] = [{"who": "a", "at": 0.0, "do": "hop"}]
+        s["shots"][0]["beats"][-1]["react"] = [{"who": "a", "at": 0.1, "gesture": "plead"}, {"who": "a", "at": 0.6, "do": "nod"}]
         self.assertEqual(writer.fiction_problems(s, {}), [])
 
     def test_the_first_line_needs_a_move(self):

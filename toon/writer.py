@@ -974,6 +974,16 @@ def fiction_problems(script: dict, example: dict | None = None) -> list[str]:
                                      for r in first.get("react") or []):
         errs.append("the very first frame must show a move: give the first line a react with \"do\" (hop, bounce, spin, "
                     "startle, stumble, double_take...) at 0.0-0.2, not only a pose or a face")
+    last = None                                     # 2026-12-19: the goose ending held one pose for its whole last line
+    for sh in script.get("shots") or []:
+        for b in (sh.get("beats") if isinstance(sh, dict) else None) or []:
+            if isinstance(b, dict) and b.get("type") == "line":
+                last = b
+    if last is not None and last is not first:
+        moves = [r for r in last.get("react") or [] if isinstance(r, dict) and (r.get("do") or r.get("gesture"))]
+        if len({round(float(r.get("at", 0) or 0), 1) for r in moves}) < 2:
+            errs.append("the last line must keep moving: give it at least two moves at different moments (e.g. a "
+                        "gesture at 0.1 and a \"do\" at 0.6), not one pose held while the question is asked")
     words = lambda t: re.findall(r"[a-z']+", t.lower())
     ex = [str(b.get("text", "")) for sh in (example or {}).get("shots") or [] for b in sh.get("beats") or []
           if isinstance(b, dict) and b.get("type") == "line"]

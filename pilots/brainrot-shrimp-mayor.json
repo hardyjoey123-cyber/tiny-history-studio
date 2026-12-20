@@ -852,17 +852,19 @@
        "who": "linda",
        "at": 0.1,
        "expr": "smug",
-       "look": "camera"
+       "look": "camera",
+       "gesture": "hips"
       },
       {
        "who": "linda",
        "at": 0.72,
        "expr": "angry",
-       "do": "lean_in"
+       "do": "lean_in",
+       "pow": "CHOMP!"
       },
       {
        "who": "linda",
-       "at": 0.78,
+       "at": 0.8,
        "emote": "anger"
       }
      ]
