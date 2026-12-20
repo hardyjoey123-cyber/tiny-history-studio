@@ -522,6 +522,19 @@ class Chairs(unittest.TestCase):
         self.assertIn('"throne": lambda: chair3d(', src)
 
 
+class SeatWords(unittest.TestCase):
+    def test_a_chair_in_the_words_needs_someone_sitting(self):
+        from toon import writer
+        sh = {"scene": {"props": []}, "place": [{"who": "a", "x": 0.4}],
+              "beats": [{"type": "line", "text": "He took my chair."}]}
+        self.assertTrue(any("nobody sits" in e for e in writer.framing3d_problems({"shots": [sh]})))
+        sh["scene"]["props"].append({"kind": "chair", "id": "c1", "x": 0.4})
+        sh["place"][0]["ride"] = "c1"
+        self.assertFalse(any("nobody sits" in e for e in writer.framing3d_problems({"shots": [sh]})))
+        sh["beats"][0]["text"] = "The boat sat in the harbour for years."
+        self.assertEqual(writer.seat_problems([dict(sh, place=[{"who": "a", "x": 0.4}])]), [])
+
+
 class CutInRepair(unittest.TestCase):
     """2026-12-19: the 'static shot' repair cut the goose opening to the boss behind a desk; it now leaves the first line
     alone, cuts to whoever acts and comes back to the shot's own framing."""

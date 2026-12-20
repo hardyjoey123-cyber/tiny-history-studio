@@ -569,6 +569,28 @@ def verb_problems(shots: list) -> list[str]:
     return out[:4]
 
 
+SEAT_WORDS = re.compile(r"\b(chairs?|thrones?|(sat|sits|sit) down|took (my|his|her|their|the) seat)\b", re.I)
+
+
+def seat_problems(shots: list) -> list[str]:
+    """3D stories (2026-12-19: "He got the good chair" showed a goose standing): a seat in the words needs someone
+    sitting on one in that shot."""
+    out = []
+    for si, sh in enumerate(shots):
+        if not isinstance(sh, dict):
+            continue
+        seats = {p.get("id") for p in (sh.get("scene") or {}).get("props") or []
+                 if isinstance(p, dict) and p.get("kind") in ("chair", "throne") and p.get("id")}
+        seated = any(isinstance(p, dict) and p.get("ride") in seats for p in sh.get("place") or [])
+        for b in sh.get("beats") or []:
+            m = SEAT_WORDS.search(str(b.get("text", ""))) if isinstance(b, dict) and b.get("type") == "line" else None
+            if m and not seated:
+                out.append(f"shot {si + 1}: the narrator says '{m.group(0)}' but nobody sits: add a \"chair\" (or "
+                           "\"throne\") prop with an \"id\" and give that person \"ride\": the id in \"place\"")
+                break
+    return out[:3]
+
+
 def delivery_problems(shots: list) -> list[str]:
     """Flat narration: lines without a tone, or the same tone three times running."""
     tones = [b.get("tone") for sh in shots for b in sh.get("beats") or [] if isinstance(b, dict) and b.get("type") == "line"]
@@ -1037,7 +1059,7 @@ def framing3d_problems(script: dict) -> list[str]:
     spread = [t for t, w in wide if w > 0.5]
     if spread:
         errs.append(f"in the wide shot of '{spread[0]}' people stand too far apart: place them within 0.45 of each other")
-    return errs
+    return errs + seat_problems(script.get("shots") or [])
 
 
 def story_problems(script: dict) -> list[str]:
