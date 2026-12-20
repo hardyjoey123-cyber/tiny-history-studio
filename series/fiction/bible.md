@@ -80,6 +80,8 @@ with jobs, everybody-except-me, things alive, world glitches, way-too-far), and 
 - Put the situation in words the viewer can read: a "sign" or "podium" prop with "text" ("Vote Kevin!", "HIRED",
   "Employee of the Month") stands a little to one side of the main person ("x" about 0.12 left or right of theirs),
   "depth": "far", so no head covers the words.
+- A loud or sudden act gets a comic sound word on the same react: {"who": "gordon", "do": "lean_close", "pow": "CHOMP!"}
+  ("HONK!", "SLAM!", "BONK!"). One or two per story, on the funniest acts.
 - A win, a hire or a party gets an effect you see in any close-up: {"type": "effect", "kind": "confetti"} (fireworks
   happen up in the sky, out of a close shot).
 - A camera on "all" must fit everybody, so everyone becomes tiny on a phone: at most two lines show everyone, and then

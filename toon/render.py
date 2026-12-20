@@ -108,6 +108,24 @@ def draw_emote(c, kind, x, y, u, z):
     c.save()
     c.translate(x, y)
     c.scale(s, s)
+    if kind.startswith("pow:"):                                   # a comic sound word in a spiky burst (2026-12-19)
+        word = kind[4:]
+        f = font("lilita", 104 if len(word) <= 6 else 80)
+        w = f.measureText(word)
+        c.rotate(-8)
+        burst = skia.Path()
+        n = 14
+        rx, ry = w * 0.62 + 46, 92
+        for i in range(n * 2):
+            ang = math.pi * i / n
+            k = 1.0 if i % 2 == 0 else 0.74
+            px, py = math.cos(ang) * rx * k, -40 + math.sin(ang) * ry * k
+            burst.moveTo(px, py) if i == 0 else burst.lineTo(px, py)
+        burst.close()
+        shape(c, burst, (255, 214, 64), w=9, a=a)
+        text(c, word, 0, 0, f, (235, 60, 50), INK, 12, a=a)
+        c.restore()
+        return
     if kind == "!":
         text(c, "!", 0, 0, font("lilita", 150), (255, 220, 60), INK, 14, a=a)
     elif kind == "?":

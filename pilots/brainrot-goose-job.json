@@ -336,7 +336,8 @@
        "at": 0.05,
        "gesture": "flail",
        "expr": "angry",
-       "do": "lean_in"
+       "do": "lean_in",
+       "pow": "HONK!"
       },
       {
        "who": "dennis",
@@ -385,7 +386,8 @@
        "at": 0.25,
        "expr": "smug",
        "do": "lean_close",
-       "look": "me"
+       "look": "me",
+       "pow": "CHOMP!"
       },
       {
        "who": "me",

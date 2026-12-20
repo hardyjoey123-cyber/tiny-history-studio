@@ -489,7 +489,8 @@
        "at": 0.15,
        "expr": "angry",
        "look": "kevin",
-       "do": "lean_close"
+       "do": "lean_close",
+       "pow": "CHOMP!"
       },
       {
        "who": "linda",

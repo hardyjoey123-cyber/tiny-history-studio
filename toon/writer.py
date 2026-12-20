@@ -180,6 +180,8 @@ look: a cast id, a prop "@id" (eyes follow it as it moves) or {sorted(LOOKS)}
 hold: {people.PROPS}
 do (one-shots): {sorted(ONESHOTS)}
 emote: {sorted(EMOTES)}
+pow: one comic sound word that bursts out of a person when they do something loud or sudden ("HONK!", "CHOMP!", "SLAM!",
+     "BONK!", "WHOOSH!"), at most 10 letters; put it on the same react as the "do" or "gesture" that makes the sound
 sfx: {sorted(SFX)}
 RULES
 STORY: build the episode around "question" and fill "story": someone WANTS something, a PROBLEM gets in the way, they TRY

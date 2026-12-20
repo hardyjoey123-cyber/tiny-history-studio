@@ -425,6 +425,31 @@ class NarratedActions(unittest.TestCase):
         self.assertEqual(writer.verb_problems(self._shot("Nobody else signed up.", [])), [])
 
 
+class SoundWords(unittest.TestCase):
+    """2026-12-19: 'no honk is visible' - a comic sound word bursts out of whoever makes the sound."""
+
+    def test_sound_words_are_short_capitals(self):
+        from toon import stage
+        self.assertEqual(stage.pow_word("honk"), "HONK!")
+        self.assertEqual(stage.pow_word("Chomp!"), "CHOMP!")
+        self.assertTrue(stage._check_acting({"who": "a", "pow": "a very long sound"}, "x", {"a"}))
+        self.assertEqual(stage._check_acting({"who": "a", "pow": "HONK!"}, "x", {"a"}), [])
+
+    def test_a_sound_word_pops_and_draws(self):
+        import skia
+        from toon import render, stage
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        audio = [{"dur": 1.6, "wav": "", "env": [], "visemes": []} for sh in sc["shots"] for b in sh["beats"]
+                 if b.get("type") == "line"]
+        tl = stage.compile_timeline(sc, audio, {})
+        found = [(sh, k) for sh in tl["shots"] for w, ch in sh["chars"].items() for k in ch["keys"]
+                 if k.get("k") == "emote" and str(k.get("v")).startswith("pow:")]
+        self.assertTrue(found)
+        surf = skia.Surface(400, 300)
+        render.draw_emote(surf.getCanvas(), found[0][1]["v"], 200, 200, 0.4, 1.0)
+        self.assertTrue(surf.makeImageSnapshot().toarray()[:, :, 3].any())
+
+
 class Review3D(unittest.TestCase):
     def test_the_review_measures_3d_bodies_for_cut_offs(self):
         """2026-12-19: the review's edge check used the 2D drawings and 'fixed' slices that were not there in 3D."""
