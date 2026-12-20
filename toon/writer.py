@@ -765,6 +765,15 @@ def moment_problems(script: dict, n_lines: int) -> list[str]:
 
 
 
+def too_long(script: dict) -> int:
+    """The narration's word count when it is over the length's limit (0 when it fits)."""
+    if not isinstance(script, dict):
+        return 0
+    n = sum(len(str(b.get("text", "")).split()) for sh in script.get("shots") or [] if isinstance(sh, dict)
+            for b in sh.get("beats") or [] if isinstance(b, dict) and b.get("type") == "line")
+    return n if n > WORDS_FOR.get(script.get("length", "long"), WORDS_FOR["long"])[1] else 0
+
+
 def pace_problems(script: dict) -> list[str]:
     """Length and re-hooks (Joey's request 2026-11-29, from a video on viral animated Shorts: about-a-minute Shorts beat
     30-second ones, and the viewer gets a new reason to stay about every 10 seconds). Sent back once like craft_problems."""
@@ -1151,9 +1160,34 @@ def write_with_ai(number: int, take_budget, cfg: dict) -> dict:
         if not problems and not craft:
             break
         feedback = ("\n\nYOUR PREVIOUS SCRIPT:\n" + json.dumps(script, ensure_ascii=False)[:14000] +
-                    "\n\nIT HAS THESE PROBLEMS. Return the corrected full script:\n- " + "\n- ".join((problems + craft)[:18]))
+                    "\n\nIT HAS THESE PROBLEMS. Return the corrected full script:\n- " + "\n- ".join(
+                        sorted(problems + craft, key=lambda e: not e.startswith("the narration is"))[:18]))
     if problems:
         raise WriterUnavailable("the script still had problems after a correction: " + "; ".join(problems[:4]))
+    over = too_long(script)
+    if over and take_budget():
+        # 2026-12-19: a test story came back at 133 words (about 55 s) after both tries and would have been made; Joey
+        # wants 35-45 s (views fell on longer ones). One more call does only the cutting; kept if it is clean and shorter.
+        lo, hi, aim, secs = WORDS_FOR.get(script.get("length", "long"), WORDS_FOR["long"])
+        try:
+            cut = _call(["--tools", ""], system, prompt + "\n\nYOUR SCRIPT:\n" + json.dumps(script, ensure_ascii=False)[:14000]
+                        + f"\n\nIT IS {over} WORDS OF NARRATION: TOO LONG. Cut it to {aim} words ({secs}). Drop or merge the "
+                        "weakest lines and background; keep the hook, the escalation, the question to the viewer, the payoff and "
+                        "the comment question. Keep every remaining line's acting, cameras and props in step. Return the full "
+                        "corrected script.", cfg)
+            tidy(cut)
+        except Exception:
+            cut = None
+        if isinstance(cut, dict):
+            cut["length"], cut["kind"] = script["length"], script["kind"]
+            if fiction:
+                cut["era"] = "modern"
+            hard = validate(cut) + story_problems(cut)
+            if not hard and (too_long(cut) or 0) < over:
+                script = cut
+                craft = (craft_problems(script) + pace_problems(script)
+                         + (fiction_problems(script, fiction_example) if fiction else [])
+                         + (framing3d_problems(script) if str(cfg.get("video", {}).get("style", "")).lower() == "3d" else []))
     script["_craft_open"] = craft                                   # storytelling points still open: shown in the quality report
     fc = ({"done": False, "reason": "made-up story: nothing to fact-check (Joey 2026-12-14: they don't need to be true)"}
           if fiction else fact_check(script, take_budget, cfg))

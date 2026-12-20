@@ -160,6 +160,10 @@ usage... just keep fixing things". What was found and changed:
   held thing moves to the mouth (`blocky.mouth_item`, in front of a beak too) and shrinks over four chomps
   (`scene3d.eat_amount` -> plan v[22]); then `"hold": "none"` and it is gone. A page held out at the side never read
   as eaten. Sound words are drawn after the other emotes, and a small emote right beside one is skipped ("C!OMP").
+- **Too-long stories get cut (12-19):** the writer used to accept a script that was still over the length limit after
+  its two tries (a test story: 133 words, about 55 s; the validator's hard stop is 190 words for old remakes). Now
+  one more call only cuts it to 95-115 words (`writer.too_long`), kept when it is clean and shorter; length problems
+  are listed first in the correction feedback.
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 

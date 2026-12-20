@@ -251,3 +251,34 @@ class MusicHoldsUnderShortPauses(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+
+
+class OverLongStoriesGetCut(unittest.TestCase):
+    """2026-12-19: a test story came back at 133 words (about 55 s) after both tries and would have been made."""
+
+    def test_one_more_call_cuts_it_and_the_shorter_script_is_kept(self):
+        import copy, datetime as dt
+        from toon import paths
+        ex = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        first = next(b["text"] for sh in ex["shots"] for b in sh["beats"] if b.get("type") == "line")
+        ex["hooks"] = [first, "a", "b", "c", "d"]
+        long_ = copy.deepcopy(ex)
+        for b in [b for sh in long_["shots"] for b in sh["beats"] if b.get("type") == "line"][1:]:
+            b["text"] += " Nobody saw that coming."
+        self.assertTrue(writer.too_long(long_))
+        self.assertFalse(writer.too_long(ex))
+        seq, prompts = [long_, long_, ex], []
+
+        def fake(extra, system, prompt, cfg):
+            prompts.append(prompt)
+            return copy.deepcopy(seq[min(len(prompts) - 1, 2)])
+        with mock.patch.object(writer, "_call", fake), \
+                mock.patch.object(writer, "expected_post_day", lambda: dt.date(2026, 12, 27)), \
+                mock.patch.object(writer, "too_similar", lambda s, c: None):
+            cfg = copy.deepcopy(paths.config())
+            cfg.setdefault("show", {})["kind"] = "fiction"
+            cfg.setdefault("video", {})["style"] = "3d"
+            s = writer.write_with_ai(999, lambda: True, cfg)
+        self.assertEqual(len(prompts), 3)
+        self.assertIn("TOO LONG", prompts[-1])
+        self.assertEqual(writer.too_long(s), 0)
