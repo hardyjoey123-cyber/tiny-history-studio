@@ -131,6 +131,9 @@ usage... just keep fixing things". What was found and changed:
   0.0-0.2) and must act every narrated eating, biting, writing, handshake, jump, fall, dance, point and wave
   (`writer.VERB_ACTIONS`, gestures count); the voice check joins words the recogniser splits ("9 o 'clock"), so right
   takes are not recorded again.
+- **Then (12-19, RENDER_VERSION 37):** comic sound words: a react `"pow": "HONK!"` bursts out of the character in a
+  yellow spiky balloon with a pop (`stage.pow_word`, `render.draw_emote`), so a honk, bite or slam reads in one frame;
+  the writer check treats a camera on two people with a third standing between them as a wide shot.
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 
