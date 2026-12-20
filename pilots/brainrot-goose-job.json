@@ -301,19 +301,19 @@
    "place": [
     {
      "who": "gordon",
-     "x": 0.35,
+     "x": 0.45,
      "facing": "right",
      "expr": "determined"
     },
     {
      "who": "dennis",
-     "x": 0.7,
+     "x": 0.68,
      "facing": "left",
      "expr": "neutral"
     },
     {
      "who": "me",
-     "x": 0.12,
+     "x": 0.25,
      "facing": "right",
      "expr": "worried"
     }
@@ -476,7 +476,7 @@
     },
     {
      "who": "dennis",
-     "x": 0.78,
+     "x": 0.72,
      "facing": "left",
      "expr": "happy"
     }
@@ -713,20 +713,20 @@
    "place": [
     {
      "who": "me",
-     "x": 0.34,
+     "x": 0.38,
      "facing": "right",
      "expr": "surprised"
     },
     {
      "who": "dennis",
-     "x": 0.66,
+     "x": 0.7,
      "facing": "left",
      "expr": "neutral",
      "gesture": "point"
     },
     {
      "who": "gordon",
-     "x": 0.12,
+     "x": 0.16,
      "facing": "left",
      "expr": "deadpan"
     }
