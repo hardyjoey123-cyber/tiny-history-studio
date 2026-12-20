@@ -134,6 +134,13 @@ usage... just keep fixing things". What was found and changed:
 - **Then (12-19, RENDER_VERSION 37):** comic sound words: a react `"pow": "HONK!"` bursts out of the character in a
   yellow spiky balloon with a pop (`stage.pow_word`, `render.draw_emote`), so a honk, bite or slam reads in one frame;
   the writer check treats a camera on two people with a third standing between them as a wide shot.
+- **Motion blur (12-19, RENDER_VERSION 38):** Blender's motion blur (shutter half a frame) is on in every 3D shot.
+  Blender asks the frame handler for in-between moments (frame + subframe); `toon3d/blocky.between` blends the two
+  frames, the plan marks camera cuts (`scene3d.cut_between`) so a cut is never smeared, and stills get no blur
+  (`scene3d.motion_blur`). Costs almost no render time. `[video3d] motion_blur = false` turns it off.
+  Same day: the camera tilt used to jump from 7 to 4 degrees at zoom 1.6, so every zoom glide jerked in one frame;
+  it now eases between zoom 1.3 and 1.9. The static-shot repair cuts to whoever acts in the line and back to the
+  shot's own framing, never touching the opening line (it used to open the goose test on the boss behind a desk).
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 
