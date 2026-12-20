@@ -883,17 +883,30 @@
      "react": [
       {
        "who": "me",
-       "at": 0.1,
+       "at": 0.05,
        "expr": "hopeful",
        "look": "camera",
        "gesture": "plead"
       },
       {
+       "who": "me",
+       "at": 0.5,
+       "gesture": "hold_out",
+       "do": "nod"
+      },
+      {
        "who": "gordon",
-       "at": 0.6,
+       "at": 0.72,
        "expr": "angry",
        "do": "lean_in",
-       "emote": "anger"
+       "pow": "HONK!"
+      },
+      {
+       "who": "me",
+       "at": 0.8,
+       "expr": "worried",
+       "do": "flinch",
+       "look": "gordon"
       }
      ]
     }
