@@ -35,7 +35,7 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 24 | short | 51 | - | - | - | Why the Leaning Tower of Pisa Never Fell |
 | 28 | short | 56 | - | - | 51 | Marconi Held a Kite in a Gale to Hear England |
 | 32 | short | 44 | - | - | 49 | Ice Crushed Shackleton's Ship. All 28 Men Survived. |
-| 36 | short | 57 | - | - | 54 | The Lighthouse of Alexandria Fell Into the Sea |
+| 36 | short | 57 | - | - | 57 | The Lighthouse of Alexandria Fell Into the Sea |
 | 44 | short | 56 | - | - | - | Rome's Emperor Taxed Urine. His Son Was Disgusted |
 | 53 | short | 40 | - | - | - | Parliament Soaked Its Curtains to Fight a Smell |
 | 54 | short | 40 | - | - | - | Wegener Said Continents Move. Experts Laughed. |

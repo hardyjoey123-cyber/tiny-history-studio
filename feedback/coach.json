@@ -1,30 +1,30 @@
 {
- "updated": "2026-12-19",
- "last_run": "2026-12-19",
+ "updated": "2026-12-20",
+ "last_run": "2026-12-20",
  "lessons": [
   {
-   "rule": "Open with the strangest image or event in the first sentence (under 8 words). No greeting, no setup, no 'this is a story about'. Start narration at once. Never promise more than the twist pays off.",
-   "why": "Viewers decide in 1-2 seconds whether to swipe. Overpromising hooks feel like cheating and make people leave.",
+   "rule": "Open mid-action with a concrete strange image in under 8 words, starting with a specific noun or verb (e.g. 'The mayor's hat started barking'). No greeting, no setup, no vague words like 'a long time ago'.",
+   "why": "Viewers pick keep or swipe in 1-2 seconds. Concrete, mid-action openings are easy to picture. Creator advice only, not proven.",
    "from": "online"
   },
   {
-   "rule": "Raise one clear question in the first 3 seconds and answer it only in the final twist.",
-   "why": "A curiosity gap keeps people watching to the end, which raises average % viewed.",
+   "rule": "Raise one clear question in the first 3 seconds and answer it only in the final twist. Never promise more than the twist pays off.",
+   "why": "A curiosity gap keeps people to the end. Overpromising feels like cheating and makes people leave.",
    "from": "online"
   },
   {
-   "rule": "Make the last line echo a word or image from the first line so the story flows back to the start. Keep doing this for episodes 65-67 (the running test).",
-   "why": "A replay counts as a view, so a loop ending may encourage replays. Evidence is thin, so we are testing it.",
+   "rule": "Keep the running test: make the last line echo a word or image from the first line. No outro, no fade to black. Do this for episodes 65-67.",
+   "why": "A loop ending may bring replays. Evidence is thin, so we are measuring it.",
    "from": "online"
   },
   {
-   "rule": "Aim for 35-40 seconds. Cut any sentence that does not move the plot. Never add an outro or a fade to black.",
-   "why": "Tight stories are easier to finish, so average view time can get close to the video length.",
+   "rule": "Aim for 35-40 seconds. Cut any sentence that does not move the plot. Keep one new visual change roughly every 3-4 seconds.",
+   "why": "Tight stories are easier to finish, and steady visual change keeps attention. Longer runtimes are only a vendor guess.",
    "from": "online"
   },
   {
-   "rule": "Change the story shape, setting and twist type every episode. Do not reuse one plot formula with new names. Stay original and family-friendly.",
-   "why": "YouTube's policy targets repetitive, template-made content. Variety also shows which twists work.",
+   "rule": "Vary the story shape, setting and twist type each episode, but keep one consistent look and narrator voice. Stay original and family-friendly.",
+   "why": "YouTube's policy targets repetitive template content. A steady style still makes the channel easy to recognize.",
    "from": "online"
   }
  ],
@@ -35,8 +35,21 @@
   "episodes": 3,
   "started": "2026-12-15"
  },
- "online": [],
- "report": "We have no finished episodes with numbers yet, so I cannot tell what works on this channel. Because of that, I did not search the web this time and I did not change anything. I kept all five lessons: a strange first line, one question early, a short story, a loop ending, and a different shape each time. The loop test for episodes 65-67 is still running, so I am not starting a new test. When those episodes are 2 days old, I will compare their average % viewed and seconds watched with the next three episodes.",
+ "online": [
+  {
+   "idea": "Open mid-action with specific, concrete wording. Skip intros like 'In this video'. Check the Studio retention graph to see where viewers leave. Most numbers are anecdotal.",
+   "url": "https://www.opus.pro/blog/youtube-shorts-hook-formulas"
+  },
+  {
+   "idea": "Faceless story Shorts work when story structure, pacing and a consistent look matter more than the tool. Real scripts and a clear niche help channels pass YouTube's quality bar. Vendor sources, so treat as directional.",
+   "url": "https://openart.ai/blog/ai-youtube-channel-ideas/"
+  },
+  {
+   "idea": "A vendor guide suggests 40-60 second runtimes for narrated story Shorts. We keep 35-40 seconds because we have no data yet to support longer.",
+   "url": "https://virvid.ai/blog/faceless-shorts-dominance-strategy-2026"
+  }
+ ],
+ "report": "We have no finished episodes with numbers yet, so I can't say what works on this channel. I kept the lessons small and based them on online advice. The main idea is to start with a strange, clear picture in the first few words. Then ask one question and answer it only in the twist. I added one small tip: change the picture often so the eye stays busy. The loop-ending test for episodes 65-67 is still running, so I changed nothing there. When those three are done, we'll compare them to the next three without the loop. Online sources were mostly blogs, not YouTube's own pages, so treat their numbers as guesses.",
  "episodes_seen": 0,
  "settled": 0,
  "history": [
@@ -667,6 +680,43 @@
     {
      "rule": "Aim for 35-40 seconds. Cut any sentence that does not move the plot. Never add an outro or a fade to black.",
      "why": "Tight stories are easier to finish. Average view time should get close to the video length.",
+     "from": "online"
+    },
+    {
+     "rule": "Change the story shape, setting and twist type every episode. Do not reuse one plot formula with new names. Stay original and family-friendly.",
+     "why": "YouTube's policy targets repetitive, template-made content. Variety also shows which twists work.",
+     "from": "online"
+    }
+   ],
+   "test": {
+    "change": "For episodes 65-67, make the last narrator line echo a word or image from the first line (a callback loop ending), with no fade-out.",
+    "measure": "Compare average % viewed and average seconds watched to the next 3 episodes without the callback. Also check Viewed vs. Swiped Away in Studio.",
+    "from_episode": 65,
+    "episodes": 3,
+    "started": "2026-12-15"
+   }
+  },
+  {
+   "until": "2026-12-20",
+   "lessons": [
+    {
+     "rule": "Open with the strangest image or event in the first sentence (under 8 words). No greeting, no setup, no 'this is a story about'. Start narration at once. Never promise more than the twist pays off.",
+     "why": "Viewers decide in 1-2 seconds whether to swipe. Overpromising hooks feel like cheating and make people leave.",
+     "from": "online"
+    },
+    {
+     "rule": "Raise one clear question in the first 3 seconds and answer it only in the final twist.",
+     "why": "A curiosity gap keeps people watching to the end, which raises average % viewed.",
+     "from": "online"
+    },
+    {
+     "rule": "Make the last line echo a word or image from the first line so the story flows back to the start. Keep doing this for episodes 65-67 (the running test).",
+     "why": "A replay counts as a view, so a loop ending may encourage replays. Evidence is thin, so we are testing it.",
+     "from": "online"
+    },
+    {
+     "rule": "Aim for 35-40 seconds. Cut any sentence that does not move the plot. Never add an outro or a fade to black.",
+     "why": "Tight stories are easier to finish, so average view time can get close to the video length.",
      "from": "online"
     },
     {
