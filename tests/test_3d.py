@@ -524,6 +524,14 @@ class SoundWords(unittest.TestCase):
         self.assertTrue(stage._check_acting({"who": "a", "pow": "a very long sound"}, "x", {"a"}))
         self.assertEqual(stage._check_acting({"who": "a", "pow": "HONK!"}, "x", {"a"}), [])
 
+    def test_too_many_sound_words_are_sent_back(self):
+        from toon import writer
+        beat = lambda w: {"type": "line", "text": "Hi.", "react": [{"who": "a", "do": "hop", "pow": w}]}
+        sc = {"shots": [{"beats": [beat("HONK!"), beat("honk"), beat("HONK"), {"type": "line", "text": "Would you?"}]}]}
+        self.assertTrue(any("sound words" in e for e in writer.fiction_problems(sc)))
+        sc["shots"][0]["beats"][2] = beat("SLAM!")
+        self.assertFalse(any("sound words" in e for e in writer.fiction_problems(sc)))
+
     def test_a_sound_word_pops_and_draws(self):
         import skia
         from toon import render, stage

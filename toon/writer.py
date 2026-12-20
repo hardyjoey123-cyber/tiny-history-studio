@@ -15,7 +15,7 @@ import re
 
 from . import hscenes, paths, people, review, show
 from .rigs import EXPRESSIONS, GESTURES
-from .stage import ACTIONS, CAM_EASE, EASES, EMOTES, ITEMS, LOOKS, MOODS, ONESHOTS, SFX, tidy, validate
+from .stage import ACTIONS, CAM_EASE, EASES, EMOTES, ITEMS, LOOKS, MOODS, ONESHOTS, SFX, pow_word, tidy, validate
 from .things import KINDS as THING_KINDS
 from .voice import TONES
 
@@ -951,6 +951,12 @@ def fiction_problems(script: dict, example: dict | None = None) -> list[str]:
     if not lines:
         return []
     errs = []
+    pows = [pow_word(r["pow"]) for sh in script.get("shots") or [] if isinstance(sh, dict)
+            for b in sh.get("beats") or [] if isinstance(b, dict)
+            for r in b.get("react") or [] if isinstance(r, dict) and isinstance(r.get("pow"), str) and r["pow"].strip()]
+    if len(pows) > 3 or any(pows.count(w) > 2 for w in pows):      # 2026-12-19: three HONKs in one story wore thin
+        errs.append(f"sound words {pows}: use at most 3 per story and never the same one more than twice; keep them "
+                    "for the loudest, funniest acts")
     if not any("?" in t for t in lines[-2:]):
         errs.append("end on a question viewers answer in the comments (one of the last two lines, e.g. 'Would you take "
                     "the job?' or 'Team A or team B?'), never 'like and subscribe'")
