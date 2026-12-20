@@ -152,6 +152,10 @@ usage... just keep fixing things". What was found and changed:
   character's HONK! bursts in from the frame edge). Writer: the last line needs two moves at different moments (the
   goose ending held one pose), and in 3D a chair, throne or "sat down" in the words needs someone sitting
   (`writer.seat_problems`, called from `framing3d_problems`).
+- **Held things (12-19, RENDER_VERSION 43-44):** new holdables `phone` and `badge` (people.PROPS, 2D + 3D); the 3D letter
+  is a page with a blue header and writing (white on a white goose was invisible); badges, phones, letters, maps,
+  scrolls and books held out stay upright toward the camera (`blocky.UPRIGHT`: the frame handler counter-turns them
+  against the arm), so "Gordon showed his badge" reads in one frame.
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 
