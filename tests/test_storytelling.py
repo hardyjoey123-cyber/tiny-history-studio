@@ -237,5 +237,17 @@ class Pace(unittest.TestCase):
         self.assertLessEqual(v["max_seconds"], 180)                          # Buffer posts Shorts up to 3 minutes
 
 
+class MusicHoldsUnderShortPauses(unittest.TestCase):
+    """2026-12-19: the music swelled in every short gap between lines, so the narration pumped and sounded choppy."""
+
+    def test_short_pauses_keep_the_music_down(self):
+        from toon import audio
+        tl = {"lines": [{"t0": 0.0, "t1": 1.0}, {"t0": 1.2, "t1": 2.0}, {"t0": 3.5, "t1": 4.0}]}
+        sp = audio.speech_mask(tl, int(5 * audio.SR))
+        self.assertEqual(sp[int(1.1 * audio.SR)], 1.0)        # a 0.2 s pause: still speaking
+        self.assertEqual(sp[int(2.7 * audio.SR)], 0.0)        # a 1.5 s pause: the music comes up
+
+
 if __name__ == "__main__":
     unittest.main()
+

@@ -736,6 +736,21 @@ AMBIENT_LEVEL = 0.5       # extra drop for those beds (the sea was the loudest t
 MUSIC_LEVEL = 0.2         # 0.42 until 2026-11-30, 0.3 until 2026-12-04
 
 
+DUCK_HOLD = 0.7    # seconds: a pause shorter than this keeps the music down (2026-12-19: it swelled in every
+                   # 0.1-0.3 s gap between lines and pumped, so the narration sounded choppy)
+
+
+def speech_mask(timeline: dict, n: int) -> np.ndarray:
+    """1 while the narrator speaks, also through short pauses between lines."""
+    speech = np.zeros(n, dtype=np.float32)
+    spans = sorted((ln["t0"], ln["t1"]) for ln in timeline["lines"])
+    for i, (a, b) in enumerate(spans):
+        if i + 1 < len(spans) and 0 < spans[i + 1][0] - b < DUCK_HOLD:
+            b = spans[i + 1][0]
+        speech[int(a * SR): int(b * SR)] = 1.0
+    return speech
+
+
 def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
     """Dialogue + music (ducked under speech) + effects -> one 48 kHz stereo WAV. Returns level numbers."""
     total = timeline["duration"]
@@ -754,9 +769,7 @@ def mix(timeline: dict, audio_dir: Path, out: Path, seed: int) -> dict:
         put(fx, sfx(name, s[3] if len(s) > 3 else 0.0), t0, gain * FX_LEVEL * (AMBIENT_LEVEL if name in AMBIENT else 1.0))
     mus = music_track(timeline, seed) * MUSIC_LEVEL
     # ducking: music drops while anyone is speaking (fast down, slow back up)
-    speech = np.zeros(n, dtype=np.float32)
-    for ln in timeline["lines"]:
-        speech[int(ln["t0"] * SR): int(ln["t1"] * SR)] = 1.0
+    speech = speech_mask(timeline, n)
     hop = 480
     sm = speech[::hop].copy()
     g = np.zeros_like(sm)
