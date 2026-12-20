@@ -36,7 +36,7 @@ HATS = ["none", "crown", "tricorn", "tophat", "wide", "helmet", "roman", "cap", 
         "space", "pharaoh", "bicorne", "baker", "cowboy", "kepi", "fez", "hood", "bonnet", "nightcap", "bobby"]
 OUTFITS = ["tunic", "robe", "coat", "dress", "uniform", "armor", "suit", "toga", "spacesuit", "apron", "overalls", "nightgown"]
 PROPS = ["none", "bulb", "wrench", "sword", "flag", "scroll", "torch", "spear", "lantern", "quill", "telescope", "book", "bucket", "hammer", "shield",
-         "map", "candle", "letter", "pickaxe", "cup", "cheese", "pointer"]
+         "map", "candle", "letter", "pickaxe", "cup", "cheese", "pointer", "phone", "badge"]   # last 2: 2026-12-19
 SIZES = {"child": 0.74, "small": 0.88, "normal": 1.0, "tall": 1.08}
 # 2026-12-16 (Joey: "brain rot ideas"): a cast member can be a cartoon animal that stands and acts like a person.
 # Drawn only by the 3D look (toon3d/blocky.py SPECIES); the 2D look still draws a person.
@@ -598,6 +598,15 @@ class Person(Rig):
                 fl.lineTo(x + i * 16, y - 150 + math.sin(t * 6 + i * 0.7) * 7)
             fl.close()
             shape(c, fl, a, w=5)
+        elif p == "phone":                                   # a phone with a lit screen (2026-12-19)
+            shape(c, rrect(x - 22, y - 62, x + 22, y + 8, 8), (30, 34, 44), w=4)
+            c.drawRRect(rrect(x - 16, y - 54, x + 16, y - 2, 4), fill((96, 165, 250)))
+        elif p == "badge":                                   # an ID badge: photo, name bar, clip
+            shape(c, rrect(x - 30, y - 60, x + 30, y + 6, 6), (250, 250, 250), w=4)
+            c.drawRRect(rrect(x - 30, y - 60, x + 30, y - 44, 6), fill((220, 38, 38)))
+            c.drawRect(skia.Rect.MakeLTRB(x - 20, y - 38, x - 2, y - 14), fill((241, 194, 125)))
+            line(c, x + 4, y - 30, x + 22, y - 30, (55, 65, 81), 4)
+            line(c, x - 20, y - 6, x + 22, y - 6, (55, 65, 81), 4)
         elif p in ("scroll", "map", "letter"):
             if p == "letter":
                 shape(c, rrect(x - 34, y - 46, x + 34, y + 2, 4), (246, 238, 214), w=4)

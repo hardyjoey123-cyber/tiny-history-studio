@@ -629,8 +629,7 @@
     "props": [
      {
       "kind": "desk",
-      "x": 0.62,
-      "front": true
+      "x": 0.74
      },
      {
       "kind": "door",
@@ -682,19 +681,21 @@
      "react": [
       {
        "who": "gordon",
-       "at": 0.1,
+       "at": 0.05,
        "gesture": "present",
        "expr": "smug",
        "look": "camera"
       },
       {
        "who": "gordon",
-       "at": 0.5,
-       "gesture": "hips"
+       "at": 0.42,
+       "hold": "badge",
+       "gesture": "hold_out",
+       "look": "camera"
       },
       {
        "who": "gordon",
-       "at": 0.75,
+       "at": 0.78,
        "do": "nod",
        "expr": "happy"
       }

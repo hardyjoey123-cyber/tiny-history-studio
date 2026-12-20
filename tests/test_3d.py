@@ -535,6 +535,24 @@ class SeatWords(unittest.TestCase):
         self.assertEqual(writer.seat_problems([dict(sh, place=[{"who": "a", "x": 0.4}])]), [])
 
 
+class HeldCards(unittest.TestCase):
+    """2026-12-19: 'no visible badge', a white letter on a white goose: phones and badges, and cards face the camera."""
+
+    def test_phone_and_badge_can_be_held_and_drawn(self):
+        import skia
+        from toon import people
+        for item in ("phone", "badge"):
+            self.assertIn(item, people.PROPS)
+        src = (HERE / "toon3d" / "blocky.py").read_text(encoding="utf-8")
+        self.assertIn('elif kind == "phone":', src)
+        self.assertIn('elif kind == "badge":', src)
+        self.assertIn('UPRIGHT = {"badge", "phone", "letter"', src)
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        b = next(b for sh in sc["shots"] for b in sh["beats"] if b.get("type") == "line")
+        b["react"].append({"who": sc["shots"][0]["place"][0]["who"], "at": 0.5, "hold": "phone"})
+        self.assertEqual(stage.validate(sc), [])
+
+
 class CutInRepair(unittest.TestCase):
     """2026-12-19: the 'static shot' repair cut the goose opening to the boss behind a desk; it now leaves the first line
     alone, cuts to whoever acts and comes back to the shot's own framing."""

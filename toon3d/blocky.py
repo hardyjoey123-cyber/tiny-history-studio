@@ -1826,6 +1826,19 @@ def held_item(name, kind, shoulder, reach=1.9):
         ball(name + "_glass", 0.45, (0, -0.4, 0.4), c, root).active_material = glow("#FDE047", 4.0)
     elif kind in ("cup", "bucket", "candle"):
         cyl(name + "_cup", 0.35 if kind == "cup" else 0.6, 0.6 if kind == "cup" else 0.9, (0, -0.2, 0.0), c, root, verts=12)
+    elif kind == "phone":                                           # a phone with a lit screen (2026-12-19)
+        box(name + "_thing", (0.7, 0.14, 1.3), (0, -0.35, 0.25), "#1F2937", root, 0.1)
+        for side in (-1, 1):
+            box(f"{name}_screen{side}", (0.56, 0.03, 1.08), (0, -0.35 + side * 0.08, 0.27), "#60A5FA", root, 0.04,
+                mat=glow("#60A5FA", 1.2))
+    elif kind == "badge":                                           # an ID badge: red band, photo, name lines
+        box(name + "_thing", (0.95, 0.1, 1.25), (0, -0.35, 0.25), "#FAFAFA", root, 0.05)
+        for side in (-1, 1):
+            yy = -0.35 + side * 0.06
+            box(f"{name}_band{side}", (0.95, 0.03, 0.28), (0, yy, 0.74), "#DC2626", root, 0.02)
+            box(f"{name}_photo{side}", (0.32, 0.03, 0.4), (-0.22, yy, 0.3), "#F1C27D", root, 0.02)
+            box(f"{name}_name{side}", (0.36, 0.03, 0.08), (0.2, yy, 0.38), "#374151", root, 0.01)
+            box(f"{name}_name2{side}", (0.75, 0.03, 0.08), (0, yy, -0.12), "#374151", root, 0.01)
     elif kind == "letter":           # a page with a blue header and lines of writing: reads against white bodies (2026-12-19)
         box(name + "_thing", (1.15, 0.14, 1.45), (0, -0.35, 0.25), "#FFF4D6", root, 0.04)
         for side in (-1, 1):
@@ -1896,6 +1909,9 @@ def shot_scene(plan):
                 for ex, ob in p.faces.items():
                     ob.hide_render = ex != face
                 faces_on[who] = face
+            for (kind_, side_i), ob in p.held.items():      # cards and pages face the camera, whatever the arm does
+                if kind_ in UPRIGHT and want_side(item, near, kind_, side_i):   # (2026-12-19: a badge held out lay flat)
+                    ob.rotation_euler.x = math.radians((a0f, a1f)[side_i] * 0.85)
             want = (item, near) if item else None
             if held_on.get(who) != want:
                 for key, ob in p.held.items():
@@ -1921,6 +1937,13 @@ def shot_scene(plan):
 
 
 MOVERS: dict = {}
+
+
+UPRIGHT = {"badge", "phone", "letter", "map", "scroll", "book"}
+
+
+def want_side(item, near, kind, side_i) -> bool:
+    return item == kind and near == side_i
 
 
 def _mix(a, b, s):
