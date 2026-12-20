@@ -33,7 +33,7 @@ from .stage import H, W
 S = 5.5 / 482                      # 3D units per 2D pixel
 X0 = WORLD_W / 2                   # 2D x of the stage centre (3D x = 0)
 SENSOR = 36.0                      # mm, fitted to the picture height
-FACES_VERSION = 1                  # bump when toon3d/faces.py changes
+FACES_VERSION = 2                  # bump when toon3d/faces.py changes
 SKIN3D = {"fair": "#FFDBAC", "light": "#F5C99B", "tan": "#E3AE72", "medium": "#C68642", "olive": "#C9A06A",
           "brown": "#8D5524", "dark": "#5C3A21"}      # warmer than the 2D tones: pale skin looked white in 3D light
 DEPTHS = [0.0, 1.4, -1.1, 2.3, -2.0, 0.7, -0.4, 1.9]     # each person stands a little in front of or behind the line
@@ -635,7 +635,7 @@ def person_frame(p: dict, sh: dict, who: str, depth: float, t: float) -> list:
     from toon3d.faces import FACES, face_name
     face = face_name(_expr_name(sh, who, t))
     if float(p.get("blink", 0.0) or 0.0) > 0.6 and FACES[face]["eyes"] in ("dot", "squint"):
-        face = "blink"
+        face = "blink_" + face if "blink_" + face in FACES else "blink"      # the blink keeps the mood (2026-12-19)
     hold = p.get("hold") or None
     hold = None if hold in ("none", "") else hold
     x = (float(p["x"]) - X0) * S

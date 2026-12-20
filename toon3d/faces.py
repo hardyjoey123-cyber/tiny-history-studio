@@ -128,6 +128,11 @@ FACES = {
     "excited":     dict(eyes="dot", brows=(-6, 16), mouth="grin", sparkle=True),
     "blink":       dict(eyes="closed", brows=(0, 0), mouth="smile"),
 }
+# 2026-12-19: a blink keeps the brows, mouth and blush (the one "blink" face flashed a neutral smile on a sad or angry
+# person for a few frames, a little robotic). "blink_<face>" for every face whose eyes can close.
+BLINKS = tuple(n for n, f in FACES.items() if f["eyes"] in ("dot", "squint") and n != "blink")
+for _n in BLINKS:
+    FACES["blink_" + _n] = dict(FACES[_n], eyes="closed", sparkle=False)
 ALIASES = {"rest": "neutral", "hopeful": "happy", "relieved": "happy", "heartbroken": "sad", "nervous": "worried",
            "strain": "angry", "awe": "surprised", "jaw_drop": "shocked", "thinking": "curious", "default": "neutral"}
 

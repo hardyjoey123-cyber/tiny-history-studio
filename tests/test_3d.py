@@ -42,6 +42,8 @@ class Faces(unittest.TestCase):
         src = (HERE / "toon3d" / "blocky.py").read_text(encoding="utf-8")
         m = re.search(r"EXPRESSIONS = \(([^)]*)\)", src)
         names = set(re.findall(r'"(\w+)"', m.group(1)))
+        m2 = re.search(r'EXPRESSIONS \+= tuple\("blink_" \+ n for n in \(([^)]*)\)\)', src)
+        names |= {"blink_" + n for n in re.findall(r'"(\w+)"', m2.group(1))}
         self.assertEqual(names, set(faces.FACES))
 
     def test_faces_draw(self):
@@ -468,6 +470,22 @@ class MotionBlur(unittest.TestCase):
         self.assertGreater(cuts, 0)                               # the repair's snap cut-ins are cuts
         self.assertEqual(scene3d.motion_blur(2), 0.25)
         self.assertEqual(scene3d.motion_blur(10 ** 9), 0.0)
+
+    def test_a_blink_keeps_the_mood(self):
+        from toon3d import faces
+        b = self._blocky()
+        self.assertEqual(set(b.EXPRESSIONS), set(faces.FACES))     # Blender loads a picture for every face
+        self.assertEqual(faces.FACES["blink_sad"]["mouth"], faces.FACES["sad"]["mouth"])
+        self.assertEqual(faces.FACES["blink_sad"]["eyes"], "closed")
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        audio = [{"dur": 1.6, "wav": "", "env": [], "visemes": []} for sh in sc["shots"] for b_ in sh["beats"]
+                 if b_.get("type") == "line"]
+        tl = stage.compile_timeline(sc, audio, {})
+        sh = tl["shots"][0]
+        w = next(iter(sh["chars"]))
+        p = dict(stage.poses_at(tl, sh, sh["t0"] + 0.5)[w], blink=1.0)
+        face = scene3d.person_frame(p, sh, w, 0.0, sh["t0"] + 0.5)[16]
+        self.assertTrue(face.startswith("blink"), face)
 
     def test_camera_tilt_changes_smoothly_with_zoom(self):
         zs = [1.0 + i * 0.01 for i in range(150)]

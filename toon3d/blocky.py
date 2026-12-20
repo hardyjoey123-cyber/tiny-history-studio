@@ -203,6 +203,8 @@ FACE_DIR = ""
 FACE_MATS: dict = {}
 EXPRESSIONS = ("neutral", "happy", "laugh", "sad", "worried", "scared", "angry", "smug", "deadpan", "surprised", "shocked",
                "suspicious", "curious", "embarrassed", "determined", "sleepy", "excited", "blink")   # = toon3d/faces.py FACES
+EXPRESSIONS += tuple("blink_" + n for n in ("neutral", "happy", "sad", "worried", "angry", "suspicious", "curious",
+                                            "embarrassed", "determined", "excited"))   # = faces.BLINKS (2026-12-19)
 
 
 def face_mat(expr: str):
