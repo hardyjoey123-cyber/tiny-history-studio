@@ -105,6 +105,11 @@ def draw_emote(c, kind, x, y, u, z):
     a = 255 * min(1.0, (1 - u) * 5)
     s = z * ease_back(clamp(u * 5))
     y -= ease_out(u) * 30 * z
+    if kind.startswith("pow:"):                       # a sound word stays whole inside the picture (2026-12-19: CHOMP!
+        word = kind[4:]                               # was cut off at the right edge)
+        half = (font("lilita", 104 if len(word) <= 6 else 80).measureText(word) * 0.62 + 56) * z
+        x = min(max(x, half + 24), W - half - 24)
+        y = max(y, 150 * z + 24)
     c.save()
     c.translate(x, y)
     c.scale(s, s)

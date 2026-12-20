@@ -552,6 +552,16 @@ class SoundWords(unittest.TestCase):
         self.assertTrue(stage._check_acting({"who": "a", "pow": "a very long sound"}, "x", {"a"}))
         self.assertEqual(stage._check_acting({"who": "a", "pow": "HONK!"}, "x", {"a"}), [])
 
+    def test_a_sound_word_at_the_edge_stays_whole(self):
+        import skia
+        from toon import render, stage
+        surf = skia.Surface(stage.W, stage.H)
+        render.draw_emote(surf.getCanvas(), "pow:CHOMP!", stage.W - 10, 40, 0.4, 1.3)
+        a = surf.makeImageSnapshot().toarray()[:, :, 3]
+        cols, rows = a.any(axis=0).nonzero()[0], a.any(axis=1).nonzero()[0]
+        self.assertLess(cols.max(), stage.W - 4)
+        self.assertGreater(rows.min(), 4)
+
     def test_too_many_sound_words_are_sent_back(self):
         from toon import writer
         beat = lambda w: {"type": "line", "text": "Hi.", "react": [{"who": "a", "do": "hop", "pow": w}]}
