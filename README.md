@@ -124,6 +124,13 @@ usage... just keep fixing things". What was found and changed:
   shows action (the first line's moves start up to 0.45 s before the video, `stage.cam_keys_at` makes camera keys at
   one moment count as one, so the opening no longer glides in from a wide shot). Checked: the finished shrimp test has
   no repeated frames (every one of its 1176 frames moves).
+- **Then (12-19, RENDER_VERSION 35-36):** 3D squash and stretch (the 2D `squash` reaches the 3D body as plan value 21:
+  squashed on a landing, stretched on a jump or a big reaction; `scene3d.squash3d`); the review's cut-off check measures
+  3D bodies (`framecheck.cuts_at`), so it no longer "fixes" slices that are not there; 5 short words (25 letters) count
+  as one caption; desks standing in front of people have no monitors; the writer must open with a move (a react "do" at
+  0.0-0.2) and must act every narrated eating, biting, writing, handshake, jump, fall, dance, point and wave
+  (`writer.VERB_ACTIONS`, gestures count); the voice check joins words the recogniser splits ("9 o 'clock"), so right
+  takes are not recorded again.
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 
