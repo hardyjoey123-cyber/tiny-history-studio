@@ -492,6 +492,14 @@ class Framing3DWriter(unittest.TestCase):
         ex = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
         self.assertEqual(writer.framing3d_problems(ex), [])
 
+    def test_two_people_with_someone_between_are_sent_back(self):
+        from toon import writer
+        sh = {"cam": {"on": ["p0"]}, "place": [{"who": "p0", "x": 0.2}, {"who": "p1", "x": 0.5}, {"who": "p2", "x": 0.8}],
+              "beats": [{"type": "line", "text": "One."}, {"type": "line", "text": "Two.", "cam": {"on": ["p0", "p2"]}}]}
+        self.assertTrue(any("stands between" in e for e in writer.framing3d_problems({"shots": [sh]})))
+        sh["beats"][1]["cam"] = {"on": ["p0", "p1"]}
+        self.assertEqual(writer.framing3d_problems({"shots": [sh]}), [])
+
     def test_a_wide_opening_and_many_wide_lines_are_sent_back(self):
         from toon import writer
         s = {"shots": [self._shot({"on": "all"}, [0.15, 0.5, 0.85], ["One.", "Two.", "Three."])]}

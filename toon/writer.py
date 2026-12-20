@@ -989,12 +989,21 @@ def framing3d_problems(script: dict) -> list[str]:
             continue
         cam = sh.get("cam") if isinstance(sh.get("cam"), dict) else {"on": "all"}
         xs = [float(p.get("x", 0.5)) for p in sh.get("place") or [] if isinstance(p, dict) and isinstance(p.get("x"), (int, float))]
+        at = {p["who"]: float(p["x"]) for p in sh.get("place") or []
+              if isinstance(p, dict) and p.get("who") and isinstance(p.get("x"), (int, float))}
         for b in sh.get("beats") or []:
             if not isinstance(b, dict) or b.get("type") != "line":
                 continue
             if isinstance(b.get("cam"), dict):
                 cam = b["cam"]
             is_all = cam.get("on") == "all" and len(xs) >= 2
+            on = cam.get("on") if isinstance(cam.get("on"), list) else []
+            ins = [at[w] for w in on if w in at]
+            if len(ins) >= 2 and any(min(ins) < x_ < max(ins) for w, x_ in at.items() if w not in on):
+                is_all = True                         # 2026-12-19: someone standing between them: the camera fits all three
+                errs.append(f"'{str(b.get('text', ''))[:40]}': the camera is on {on} but someone stands between them, so "
+                            "everyone is tiny: place the two next to each other or put the camera on one") if not any(
+                    "stands between" in e for e in errs) else None
             if first is None:
                 first = is_all and len(xs) >= 3
             if is_all:
