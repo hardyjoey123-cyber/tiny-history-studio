@@ -522,6 +522,18 @@ VERB_ACTIONS = [
     (re.compile(r"\b(set|sets|put|puts|place|places|placed|lower|lowers|lowered)\b[^.]{0,20}\b(down|on|onto)\b", re.I), {"put_down"}),
     (re.compile(r"\b(sneak|sneaks|snuck|creep|creeps|crept|tiptoe|tiptoes|tiptoed)\b", re.I), {"sneak_to"}),
     (re.compile(r"\b(trip|trips|tripped|stumble|stumbles|stumbled|stagger|staggers|staggered)\b", re.I), {"stumble"}),
+    # 2026-12-19, the review: "Gordon ate the application, but no eating is visible", "no handshake is visible"
+    (re.compile(r"\b(ate|eats?|eating|bit|bites?|biting|chomp(?:s|ed)?|gobble(?:s|d)?|swallow(?:s|ed)?)\b", re.I),
+     {"lean_close", "lean_in", "reach", "shake"}),
+    (re.compile(r"\b(wrote|writes?|writing|signs?(?! up)|signed(?! up)|scribble(?:s|d)?)\b", re.I), {"write"}),
+    (re.compile(r"\b(shook (?:my |his |her )?hands?|shakes? (?:my |his |her )?hands?|handshake)\b", re.I),
+     {"hold_out", "reach"}),
+    (re.compile(r"\b(jump(?:s|ed)?|leap(?:s|t|ed)?)\b", re.I), {"jump", "hop", "cheer_jump", "hop_to", "bounce"}),
+    (re.compile(r"\b(faint(?:s|ed)?|passed out|collapse(?:s|d)?|fell over|falls over)\b", re.I),
+     {"faint", "collapse", "stumble", "slump"}),
+    (re.compile(r"\b(danc(?:e|es|ed|ing))\b", re.I), {"dance", "bounce", "spin"}),
+    (re.compile(r"\b(point(?:s|ed)? at)\b", re.I), {"point", "point_up", "point_down"}),
+    (re.compile(r"\b(wave[sd]?|waving)\b", re.I), {"wave"}),
 ]
 
 
@@ -536,16 +548,19 @@ def verb_problems(shots: list) -> list[str]:
                 moved = moved or b.get("type") in ("prop", "thing")
                 if b.get("type") == "action":
                     dos.add(b.get("do"))
-                for r in b.get("react") or []:
-                    if isinstance(r, dict) and r.get("do"):
+                for r in [b] + list(b.get("react") or []):
+                    if isinstance(r, dict) and r.get("do") and r is not b:
                         dos.add(r["do"])
+                    if isinstance(r, dict) and r.get("gesture"):        # a gesture shows it too ('write', 'wave')
+                        dos.add(r["gesture"])
         for b in sh.get("beats") or []:
             if isinstance(b, dict) and b.get("type") == "line":
                 for pat, acts in VERB_ACTIONS:
                     m = pat.search(str(b.get("text", "")))
                     if m and not (dos & acts) and not (moved and not acts & {"sneak_to", "stumble"}):
-                        out.append(f"shot {si + 1}: the narrator says '{m.group(0)}' but nobody does it; add an action with do "
-                                   f"{' or '.join(sorted(acts))} (and the thing in 'things') during that line")
+                        out.append(f"shot {si + 1}: the narrator says '{m.group(0)}' but nobody does it; add a react with "
+                                   f"\"do\" or \"gesture\" {' or '.join(sorted(acts))} during that line (and \"hold\" the "
+                                   f"thing: letter, book, cup...)")
                         break
     return out[:4]
 

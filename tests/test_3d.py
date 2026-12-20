@@ -407,6 +407,24 @@ class SquashStretch(unittest.TestCase):
         self.assertIn("v[21] if len(v) > 21", src)
 
 
+class NarratedActions(unittest.TestCase):
+    """2026-12-19, the review: 'Gordon ate the application, but no eating is visible', 'no handshake is visible'."""
+
+    def _shot(self, text, react):
+        return [{"beats": [{"type": "line", "text": text, "react": react}]}]
+
+    def test_an_unshown_action_is_sent_back(self):
+        from toon import writer
+        self.assertTrue(writer.verb_problems(self._shot("I got a handshake and the door.", [])))
+        self.assertTrue(writer.verb_problems(self._shot("Then Gordon ate my application.", [{"who": "g", "gesture": "hips"}])))
+
+    def test_a_shown_action_passes(self):
+        from toon import writer
+        self.assertEqual(writer.verb_problems(self._shot("Dennis wrote that down.", [{"who": "d", "gesture": "write"}])), [])
+        self.assertEqual(writer.verb_problems(self._shot("Then Gordon ate my application.", [{"who": "g", "do": "lean_close"}])), [])
+        self.assertEqual(writer.verb_problems(self._shot("Nobody else signed up.", [])), [])
+
+
 class Review3D(unittest.TestCase):
     def test_the_review_measures_3d_bodies_for_cut_offs(self):
         """2026-12-19: the review's edge check used the 2D drawings and 'fixed' slices that were not there in 3D."""
