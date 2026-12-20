@@ -20,7 +20,7 @@ Joey, 2026-11-30: most episodes long (61-72 s), every 4th short (30-45 s), to se
 | 30 | long | 84 | - | - | 46 | Mansa Musa Gave Away Gold Until Cairo's Price Fell |
 | 31 | long | 71 | - | - | 48 | Mud Swallowed Napoleon's Cannonballs at Waterloo |
 | 33 | long | 70 | - | - | 184 | Twelve Vultures Decided Who Founded Rome |
-| 34 | long | 79 | - | - | 38 | Digging a Well, Farmers Found the Terracotta Army |
+| 34 | long | 79 | - | - | 40 | Digging a Well, Farmers Found the Terracotta Army |
 | 42 | long | 63 | - | - | - | Amundsen's Crew Thought They Were Going North |
 | 43 | long | 70 | - | - | - | Napoleon Was Chased Off by Hundreds of Rabbits |
 | 46 | long | 66 | - | - | - | A Pig Was Dressed in Clothes for Its Execution |
