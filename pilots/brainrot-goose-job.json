@@ -194,19 +194,28 @@
      ],
      "react": [
       {
+       "who": "me",
+       "at": 0.0,
+       "do": "double_take",
+       "gesture": "point",
+       "look": "gordon",
+       "expr": "surprised"
+      },
+      {
        "who": "gordon",
        "at": 0.0,
-       "do": "hop",
+       "gesture": "present",
+       "expr": "smug",
        "look": "camera"
       },
       {
        "who": "gordon",
-       "at": 0.35,
+       "at": 0.45,
        "gesture": "hips"
       },
       {
        "who": "me",
-       "at": 0.3,
+       "at": 0.6,
        "expr": "embarrassed",
        "gesture": "shrug"
       }
