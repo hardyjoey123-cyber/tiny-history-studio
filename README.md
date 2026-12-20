@@ -148,7 +148,10 @@ usage... just keep fixing things". What was found and changed:
   Offices get a filing cabinet, water cooler, binder shelf and a whiteboard with writing (`blocky.office_bits`); wall
   clocks show their hands (they were buried inside the face). Music stays ducked through pauses under 0.7 s
   (`audio.speech_mask`): it used to swell in every gap between lines and pump. Writer: at most 3 sound words per story,
-  none more than twice.
+  none more than twice. Sound words are kept whole inside the picture (RENDER_VERSION 42; an off-screen
+  character's HONK! bursts in from the frame edge). Writer: the last line needs two moves at different moments (the
+  goose ending held one pose), and in 3D a chair, throne or "sat down" in the words needs someone sitting
+  (`writer.seat_problems`, called from `framing3d_problems`).
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 
