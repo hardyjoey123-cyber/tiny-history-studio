@@ -427,6 +427,55 @@ class NarratedActions(unittest.TestCase):
         self.assertEqual(writer.verb_problems(self._shot("Nobody else signed up.", [])), [])
 
 
+class MotionBlur(unittest.TestCase):
+    """2026-12-19 ('looks like stop motion'): Blender's motion blur asks our frame handler for in-between moments;
+    the plan marks camera cuts so a cut is never smeared, and the camera tilt no longer jumps at zoom 1.6."""
+
+    def _blocky(self):
+        import importlib, sys as sys_
+        from unittest import mock
+        with mock.patch.dict(sys_.modules, {"bpy": mock.MagicMock(), "bmesh": mock.MagicMock()}):
+            sys_.modules.pop("toon3d.blocky", None)
+            return importlib.import_module("toon3d.blocky")
+
+    def test_in_between_moments_blend_but_never_across_a_cut(self):
+        b = self._blocky()
+        v1 = [0.0, 0, 0, 170.0] + [0.0] * 12 + ["happy", None, False] + [0.0, 0.0, 0.0]
+        v2 = [2.0, 0, 0, -170.0] + [0.0] * 12 + ["sad", "cup", True] + [1.0, 0.0, 0.2]
+        d1 = {"cam": [0, -10, 5, 0, 0, 4, 40], "p": {"a": v1}, "m": {"box": [0, 0, 0]}}
+        d2 = {"cam": [2, -10, 5, 2, 0, 4, 44], "p": {"a": v2}, "m": {"box": [4, 0, 10]}}
+        mid = b.between(d1, d2, 0.25)
+        self.assertAlmostEqual(mid["cam"][0], 0.5)
+        self.assertAlmostEqual(mid["p"]["a"][0], 0.5)
+        self.assertAlmostEqual(mid["p"]["a"][3], 175.0)          # the short way round, not through 0
+        self.assertEqual(mid["p"]["a"][16:19], ["happy", None, False])
+        self.assertAlmostEqual(mid["m"]["box"][0], 1.0)
+        self.assertEqual(b.between(d1, dict(d2, cut=True), 0.25), d1)
+        self.assertEqual(b.between(d1, dict(d2, cut=True), 0.75)["cam"], d2["cam"])
+        self.assertEqual(b.between(d1, None, 0.75), d1)
+
+    def test_plan_marks_cuts_and_stills_get_no_blur(self):
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        audio = [{"dur": 1.6, "wav": "", "env": [], "visemes": []} for sh in sc["shots"] for b in sh["beats"]
+                 if b.get("type") == "line"]
+        tl = stage.compile_timeline(sc, audio, {"shots": {sh["id"]: {"punch": True} for sh in sc["shots"]}})
+        tl["fps"] = 30
+        cuts = 0
+        for i, sh in enumerate(tl["shots"]):
+            plan = scene3d.build_plan(tl, i, 30, 1, (1080, 1920), 4, HERE / "unused")
+            self.assertEqual(plan["motion_blur"], 0.5)
+            cuts += sum(1 for d in plan["frames"].values() if d.get("cut"))
+        self.assertGreater(cuts, 0)                               # the repair's snap cut-ins are cuts
+        self.assertEqual(scene3d.motion_blur(2), 0.25)
+        self.assertEqual(scene3d.motion_blur(10 ** 9), 0.0)
+
+    def test_camera_tilt_changes_smoothly_with_zoom(self):
+        zs = [1.0 + i * 0.01 for i in range(150)]
+        cams = [scene3d.cam3d((540.0, 1200.0, z), 0) for z in zs]
+        steps = [abs(b[2] - a[2]) for a, b in zip(cams, cams[1:])]
+        self.assertLess(max(steps), 3 * sorted(steps)[len(steps) // 2] + 0.05)
+
+
 class CutInRepair(unittest.TestCase):
     """2026-12-19: the 'static shot' repair cut the goose opening to the boss behind a desk; it now leaves the first line
     alone, cuts to whoever acts and comes back to the shot's own framing."""

@@ -1799,6 +1799,9 @@ def shot_scene(plan):
         d = frames.get(str(f))
         if d is None:
             return
+        s = float(getattr(scene, "frame_subframe", 0.0) or 0.0)
+        if s > 1e-6:                     # motion blur asks for in-between moments (2026-12-19): blend this frame and the next
+            d = between(d, frames.get(str(f + 1)), s)
         cx, cy, cz, tx, ty, tz, lens = d["cam"]
         cam.location = (cx, cy, cz)
         tgt.location = (tx, ty, tz)
@@ -1853,6 +1856,38 @@ def shot_scene(plan):
 
 
 MOVERS: dict = {}
+
+
+def _mix(a, b, s):
+    return a + (b - a) * s
+
+
+def _mix_deg(a, b, s):
+    return a + ((b - a + 180.0) % 360.0 - 180.0) * s                   # the short way round
+
+
+def between(d, d2, s):
+    """The pose at a moment between two frames, for motion blur. A camera cut between them is never blended: the moment
+    belongs to the nearer frame. Faces, held things and who is on screen come from the nearer frame too."""
+    if d2 is None or d2.get("cut"):
+        return d if s < 0.5 or d2 is None else d2
+    near = d if s < 0.5 else d2
+    out = {"cam": [_mix(a, b, s) for a, b in zip(d["cam"], d2["cam"])], "p": {}, "m": dict(near.get("m") or {})}
+    for who, v in (near.get("p") or {}).items():
+        a, b = d["p"].get(who), d2["p"].get(who)
+        if a is None or b is None or len(a) != len(b):
+            out["p"][who] = v
+            continue
+        num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+        w = [_mix(x, y, s) if num(x) and num(y) else n for x, y, n in zip(a, b, v)]
+        w[3] = _mix_deg(a[3], b[3], s)
+        w[16], w[17], w[18] = v[16], v[17], v[18]
+        out["p"][who] = w
+    for pid, a in (d.get("m") or {}).items():
+        b = (d2.get("m") or {}).get(pid)
+        if b is not None:
+            out["m"][pid] = [_mix(a[0], b[0], s), _mix(a[1], b[1], s), _mix(a[2], b[2], s)]
+    return out
 
 
 def background_walkers(plan, rnd):
@@ -1925,6 +1960,9 @@ def setup_render(plan, end):
             setattr(ee, attr, val)
         except (AttributeError, TypeError):
             pass
+    if plan.get("motion_blur", 0.5):           # moving things smear a little, like a film camera (2026-12-19: "stop motion")
+        sc.render.use_motion_blur = True
+        sc.render.motion_blur_shutter = float(plan.get("motion_blur", 0.5))
     vs = sc.view_settings
     try:
         vs.view_transform = "Standard"

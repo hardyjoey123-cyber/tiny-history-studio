@@ -177,7 +177,8 @@ def cam3d(cam2: tuple, index: int) -> list[float]:
     hv = H / z * S                                    # what the 2D camera shows, measured on the stage line
     dist = hv * lens / SENSOR
     yaw = math.radians((7, -9, 4, -6, 10, -4)[index % 6])
-    pitch = math.radians(7 if z < 1.6 else 4)
+    u = clamp((z - 1.3) / 0.6, 0.0, 1.0)            # tilt eases from 7 to 4 degrees as the camera comes in (2026-12-19:
+    pitch = math.radians(7 - 3 * u * u * (3 - 2 * u))  # a hard switch at zoom 1.6 made every zoom glide jerk in one frame)
     tx, ty, tz = (cx - X0) * S, 0.0, (FLOOR_Y - cy) * S
     px = tx + dist * math.sin(yaw) * math.cos(pitch)
     py = ty - dist * math.cos(yaw) * math.cos(pitch)
@@ -698,6 +699,8 @@ def build_plan(tl: dict, index: int, fps: int, step: int, size: tuple[int, int],
                 m[pid] = [round((float(s_.get("x", X0)) - X0) * S, 4), round(float(s_.get("air", 0.0) or 0.0) * S, 4),
                           round(float(s_.get("rot", 0.0) or 0.0), 2)]
         frames[str(k)] = {"cam": cam3d(cam2, index), "p": pp, "m": m}
+        if k > 1 and cut_between(tl, sh, times[-2], t, frames[str(k - 1)]["cam"], frames[str(k)]["cam"], index):
+            frames[str(k)]["cut"] = True                 # motion blur never smears across a camera cut (2026-12-19)
     cast = tl.get("cast") or {}
     look = {w: look3d(w, cast.get(w, {}), items.get(w, set())) for w in sh["chars"]}
     return {"story": "shot", "set": set_spec(sh), "seed": seed_for(sh), "people": look, "frames": frames,
@@ -705,7 +708,28 @@ def build_plan(tl: dict, index: int, fps: int, step: int, size: tuple[int, int],
             "faces": str(faces_dir()), "out": str(out_dir), "size": list(size), "percent": 100, "samples": samples,
             "walkers": 0 if sh["scene"].get("type") == "indoor" or sh["scene"].get("ground") == "moon"
                        or sh["scene"].get("sky") == "space" else int(settings().get("walkers", 3)),
-            "times": times}
+            "times": times, "motion_blur": motion_blur(step)}
+
+
+def motion_blur(step: int) -> float:
+    """Shutter for Blender's motion blur: half a frame (film look). Frames drawn `step` apart get a shorter shutter so
+    the smear stays the same length; single stills (a huge step) get none, since their frames are not neighbours."""
+    if step > 1000 or not settings().get("motion_blur", True):
+        return 0.0
+    return round(0.5 / max(1, step), 3)
+
+
+def cut_between(tl, sh, ta, tb, ca, cb, index) -> bool:
+    """True when the camera jumps (a cut) between two frames rather than gliding: halfway between, a glide is about
+    halfway along, a cut is still at one end."""
+    jump = math.dist(ca[:3], cb[:3]) + math.dist(ca[3:6], cb[3:6]) + abs(ca[6] - cb[6]) * 0.2
+    if jump < 0.6:
+        return False
+    tm = (ta + tb) / 2
+    cm = cam3d(stage.camera_at(tl, sh, tm, stage.poses_at(tl, sh, tm)), index)
+    mid = [(a + b) / 2 for a, b in zip(ca, cb)]
+    off = math.dist(cm[:3], mid[:3]) + math.dist(cm[3:6], mid[3:6]) + abs(cm[6] - mid[6]) * 0.2
+    return off > 0.3 * jump
 
 
 def is_3d_shot(sh: dict) -> bool:
@@ -904,5 +928,5 @@ def build_plan_times(tl: dict, index: int, ts: list[float], size, samples: int, 
             if s_ is not None:
                 m[pid] = [(float(s_.get("x", X0)) - X0) * S, float(s_.get("air", 0.0) or 0.0) * S, float(s_.get("rot", 0.0) or 0.0)]
         frames[str(k)] = {"cam": cam3d(cam2, index), "p": pp, "m": m}
-    plan.update(frames=frames, n_frames=len(ts), frame_end=len(ts), times=list(ts))
+    plan.update(frames=frames, n_frames=len(ts), frame_end=len(ts), times=list(ts), motion_blur=0.0)
     return plan
