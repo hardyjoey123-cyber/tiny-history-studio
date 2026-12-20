@@ -194,28 +194,24 @@
      ],
      "react": [
       {
-       "who": "me",
+       "who": "gordon",
        "at": 0.0,
+       "expr": "smug",
+       "look": "camera",
+       "gesture": "present",
+       "do": "bounce"
+      },
+      {
+       "who": "me",
+       "at": 0.1,
        "do": "double_take",
        "gesture": "point",
        "look": "gordon",
        "expr": "surprised"
       },
       {
-       "who": "gordon",
-       "at": 0.0,
-       "gesture": "present",
-       "expr": "smug",
-       "look": "camera"
-      },
-      {
-       "who": "gordon",
-       "at": 0.45,
-       "gesture": "hips"
-      },
-      {
        "who": "me",
-       "at": 0.6,
+       "at": 0.65,
        "expr": "embarrassed",
        "gesture": "shrug"
       }
@@ -247,8 +243,13 @@
        "do": "nod"
       },
       {
+       "who": "gordon",
+       "at": 0.55,
+       "gesture": "hips"
+      },
+      {
        "who": "me",
-       "at": 0.6,
+       "at": 0.7,
        "expr": "deadpan",
        "look": "gordon"
       }
@@ -283,9 +284,16 @@
       },
       {
        "who": "me",
-       "at": 0.6,
+       "at": 0.4,
        "expr": "thinking",
        "gesture": "think"
+      },
+      {
+       "who": "me",
+       "at": 0.75,
+       "gesture": "present",
+       "expr": "hopeful",
+       "look": "dennis"
       }
      ]
     }
@@ -353,6 +361,7 @@
        "gesture": "flail",
        "expr": "angry",
        "do": "lean_in",
+       "look": "dennis",
        "pow": "HONK!"
       },
       {
@@ -360,7 +369,8 @@
        "at": 0.5,
        "gesture": "write",
        "expr": "neutral",
-       "do": "nod"
+       "do": "nod",
+       "look": "gordon"
       },
       {
        "who": "me",
@@ -455,6 +465,12 @@
        "expr": "awe",
        "gesture": "thumbs_up",
        "look": "gordon"
+      },
+      {
+       "who": "me",
+       "at": 0.6,
+       "expr": "jaw_drop",
+       "look": "dennis"
       }
      ]
     }
@@ -526,6 +542,13 @@
        "expr": "hopeful",
        "look": "camera",
        "gesture": "plead"
+      },
+      {
+       "who": "gordon",
+       "at": 0.6,
+       "expr": "smug",
+       "gesture": "present",
+       "look": "camera"
       }
      ]
     },
@@ -566,7 +589,8 @@
        "at": 0.1,
        "gesture": "hold_out",
        "expr": "happy",
-       "do": "lean_in"
+       "do": "lean_in",
+       "look": "gordon"
       },
       {
        "who": "gordon",
@@ -577,9 +601,10 @@
       },
       {
        "who": "me",
-       "at": 0.4,
+       "at": 0.5,
        "expr": "shocked",
-       "do": "startle"
+       "do": "startle",
+       "look": "gordon"
       }
      ]
     },
@@ -664,8 +689,14 @@
       },
       {
        "who": "gordon",
-       "at": 0.7,
+       "at": 0.5,
        "gesture": "hips"
+      },
+      {
+       "who": "gordon",
+       "at": 0.75,
+       "do": "nod",
+       "expr": "happy"
       }
      ]
     },
@@ -691,11 +722,12 @@
        "who": "me",
        "at": 0.05,
        "expr": "hopeful",
-       "gesture": "hold_out"
+       "gesture": "hold_out",
+       "look": "dennis"
       },
       {
        "who": "me",
-       "at": 0.5,
+       "at": 0.45,
        "expr": "sad",
        "gesture": "droop"
       },
@@ -703,7 +735,8 @@
        "who": "me",
        "at": 0.75,
        "do": "slump",
-       "emote": "..."
+       "emote": "...",
+       "look": "down"
       }
      ]
     }
@@ -781,7 +814,8 @@
        "who": "me",
        "at": 0.4,
        "expr": "hopeful",
-       "do": "turn"
+       "do": "turn",
+       "look": "dennis"
       }
      ]
     },
@@ -800,30 +834,35 @@
      ],
      "cam": {
       "on": [
-       "me"
+       "me",
+       "gordon"
       ],
       "zoom": 2.0,
-      "frame": "face"
+      "frame": "face",
+      "move": "push"
      },
      "react": [
       {
        "who": "dennis",
        "at": 0.1,
        "gesture": "present",
-       "expr": "happy"
+       "expr": "happy",
+       "look": "gordon"
       },
       {
        "who": "me",
        "at": 0.4,
        "expr": "jaw_drop",
        "gesture": "gasp",
-       "emote": "!"
+       "emote": "!",
+       "look": "dennis"
       },
       {
        "who": "gordon",
        "at": 0.6,
        "expr": "smug",
-       "look": "camera"
+       "look": "camera",
+       "gesture": "present"
       }
      ]
     },
@@ -835,6 +874,11 @@
        "who": "me",
        "expr": "deadpan",
        "look": "camera"
+      },
+      {
+       "who": "gordon",
+       "expr": "smug",
+       "look": "me"
       }
      ]
     },
@@ -870,7 +914,8 @@
        "at": 0.5,
        "gesture": "flail",
        "expr": "angry",
-       "emote": "anger"
+       "emote": "anger",
+       "look": "me"
       }
      ]
     },
@@ -888,7 +933,8 @@
      ],
      "cam": {
       "on": [
-       "me"
+       "me",
+       "gordon"
       ],
       "zoom": 1.8,
       "frame": "face"
@@ -905,13 +951,15 @@
        "who": "me",
        "at": 0.5,
        "gesture": "hold_out",
-       "do": "nod"
+       "do": "nod",
+       "look": "camera"
       },
       {
        "who": "gordon",
        "at": 0.72,
        "expr": "angry",
        "do": "lean_in",
+       "look": "me",
        "pow": "HONK!"
       },
       {
