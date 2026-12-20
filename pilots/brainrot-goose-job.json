@@ -835,12 +835,10 @@
      ],
      "cam": {
       "on": [
-       "me",
-       "gordon"
+       "me"
       ],
       "zoom": 2.0,
-      "frame": "face",
-      "move": "push"
+      "frame": "face"
      },
      "react": [
       {
@@ -937,8 +935,7 @@
        "me",
        "gordon"
       ],
-      "zoom": 1.8,
-      "frame": "face"
+      "zoom": 1.5
      },
      "react": [
       {

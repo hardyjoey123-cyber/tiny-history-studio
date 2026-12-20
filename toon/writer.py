@@ -137,7 +137,7 @@ FORMAT = f"""SCRIPT FORMAT (one JSON object). The animation system can only draw
             heavy objects people handle with their whole body: lift, pull, put_down, drop and reach act on one ("thing": id);
             hands grip its handles, it follows the body, and when dropped it falls, bounces, and can break
    "cam": {{"on": "all" or [cast ids, "@prop" and/or "@thing"], "zoom": 0.8-2.2, "ease": {sorted(CAM_EASE)}, "move": "none"|"push"|"pull",
-           "frame": "body" (default) | "face" (close-up on a face, zoom 2.2-3.0) | "hands" (what the hands are doing) | "thing" (on an object)}},
+           "frame": "body" (default) | "face" (close-up on ONE person's face, zoom 2.2-3.0) | "hands" (what the hands are doing) | "thing" (on an object)}},
           framing: wide 0.8-1.1 (where we are), medium 1.2-1.6 (who is doing what), close-up 1.7-2.2 (a face or one object)
    "music": optional mood change,
    "beats": [ ... in order ... ]

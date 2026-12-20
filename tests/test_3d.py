@@ -553,6 +553,21 @@ class HeldCards(unittest.TestCase):
         self.assertEqual(stage.validate(sc), [])
 
 
+class FaceCloseUps(unittest.TestCase):
+    def test_a_face_close_up_of_two_people_becomes_a_two_shot(self):
+        sc = json.loads((HERE / "series" / "fiction" / "example.json").read_text(encoding="utf-8"))
+        sh0 = sc["shots"][0]
+        two = [p["who"] for p in sh0["place"][:2]]
+        b = next(b for b in sh0["beats"] if b.get("type") == "line")
+        b["cam"] = {"on": two, "zoom": 2.0, "frame": "face"}
+        audio = [{"dur": 1.6, "wav": "", "env": [], "visemes": []} for sh in sc["shots"] for b_ in sh["beats"]
+                 if b_.get("type") == "line"]
+        tl = stage.compile_timeline(sc, audio, {})
+        k = next(k for k in tl["shots"][0]["cam"] if k["on"] == two)
+        self.assertEqual(k["frame"], "body")
+        self.assertLessEqual(k["zoom"], 1.6)
+
+
 class CutInRepair(unittest.TestCase):
     """2026-12-19: the 'static shot' repair cut the goose opening to the boss behind a desk; it now leaves the first line
     alone, cuts to whoever acts and comes back to the shot's own framing."""

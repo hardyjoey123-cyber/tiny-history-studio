@@ -679,8 +679,12 @@ def compile_timeline(script: dict, audio: list[dict], tune: dict | None = None) 
 
         def cam_key(cam, tk, first=False):
             on = cam.get("on", "all")
-            sh["cam"].append({"t": round(tk, 3), "on": on, "zoom": cam.get("zoom"), "zk": float(fix.get("zoom_k", 1.0)),
-                              "frame": cam.get("frame", "body"),
+            fr = cam.get("frame", "body")
+            if fr == "face" and (on == "all" or (isinstance(on, list) and len(on) > 1)):
+                fr = "body"                  # 2026-12-19: a face close-up of two people cut one face in half at the edge
+            sh["cam"].append({"t": round(tk, 3), "on": on, "zoom": cam.get("zoom") if fr == cam.get("frame", "body")
+                              else min(float(cam.get("zoom") or 1.5), 1.6), "zk": float(fix.get("zoom_k", 1.0)),
+                              "frame": fr,
                               "ease": 0.0 if first else CAM_EASE[cam.get("ease", "smooth")]})
 
         def acting(b, who, tk, speaker=None):
