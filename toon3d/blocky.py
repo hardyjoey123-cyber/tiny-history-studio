@@ -1078,9 +1078,11 @@ def room_set(rnd, style="room", floor=None, light="day"):
                     box(f"bars{k}{q}", (0.18, 0.6, wh), (wx - 1.8 + q * 1.2, BACK - 0.25, wz), "#374151", bevel=0.03)
     furnish(style, rnd, BACK, H_, light)
     if style in ("room", "office", "lab", "bakery", "workshop", "print_shop", "cabin"):
-        clock("clock", rnd.choice([-4.5, 4.5]), BACK - 0.1, 10.0 if style != "cabin" else 9.0)
+        office = style in ("office", "lab")                 # the board fills the middle of an office wall
+        clock("clock", rnd.choice([-6.4, 6.4]) if office else rnd.choice([-4.5, 4.5]), BACK - 0.1,
+              12.0 if office else 10.0 if style != "cabin" else 9.0)
         for k in range(2):
-            px = rnd.choice([-15.5, -2.5, 2.5, 15.5])
+            px = rnd.choice([-15.5, -10.5, 10.5, 15.5]) if office else rnd.choice([-15.5, -2.5, 2.5, 15.5])
             box(f"poster{k}", (2.6, 0.15, 3.4), (px, BACK - 0.08, 7.0 + rnd.uniform(-0.5, 0.5)),
                 rnd.choice(["#F87171", "#60A5FA", "#34D399", "#FBBF24", "#C084FC"]), bevel=0.04)
             box(f"posterart{k}", (1.6, 0.2, 1.4), (px, BACK - 0.12, 7.4), "#FFFFFF", bevel=0.04)
@@ -1106,6 +1108,8 @@ def furnish(style, rnd, BACK, H_, light):
         plant("plant1", -15.5, BACK - 1.5)
         plant("plant2", 15.5, BACK - 1.5)
         box("board", (8, 0.3, 4), (0, BACK - 0.05, 9), "#FFFFFF" if style == "office" else "#1F2937", bevel=0.08)
+        if style == "office":
+            office_bits(rnd, BACK)
     elif style == "bakery":
         box("counter", (22, 2.6, 3.0), (0, BACK - 3.5, 1.5), "#B45309", bevel=0.15)
         box("countertop", (22.4, 3.0, 0.3), (0, BACK - 3.5, 3.1), "#FEF3C7", bevel=0.08)
@@ -1138,9 +1142,40 @@ def clock(name, x, y, z):
     c = empty(name, (x, y, z))
     cyl(name + "_rim", 1.2, 0.3, (0, 0, 0), "#1F2937", c, verts=24, rot=(math.pi / 2, 0, 0))
     cyl(name + "_face", 1.0, 0.32, (0, -0.02, 0), "#FFFFFF", c, verts=24, rot=(math.pi / 2, 0, 0))
-    box(name + "_hand1", (0.12, 0.1, 0.8), (0, -0.2, 0.35), "#111827", c, 0.02)
-    box(name + "_hand2", (0.6, 0.1, 0.12), (0.25, -0.2, 0), "#111827", c, 0.02)
+    # the face stands out to y -0.34 (cylinders grow toward the camera here), so the hands go in front of it
+    # (2026-12-19: at -0.2 they were buried inside the face and the clock was an empty ring)
+    box(name + "_hand1", (0.14, 0.1, 0.8), (0, -0.4, 0.35), "#111827", c, 0.02)
+    box(name + "_hand2", (0.6, 0.1, 0.14), (0.25, -0.4, 0), "#111827", c, 0.02)
+    cyl(name + "_pin", 0.12, 0.12, (0, -0.36, 0), "#DC2626", c, verts=12, rot=(math.pi / 2, 0, 0))
+    for k in range(12):
+        a = k * math.pi / 6
+        box(f"{name}_tick{k}", (0.08, 0.08, 0.18 if k % 3 else 0.28), (math.sin(a) * 0.82, -0.37, math.cos(a) * 0.82),
+            "#374151", c, 0.01).rotation_euler.y = a
     return c
+
+
+def office_bits(rnd, BACK):
+    """Office things where the tall picture sees them (2026-12-19: 'more stuff in the background'; the white board on a
+    white wall was invisible and the walls looked bare)."""
+    side = rnd.choice([-1, 1])
+    cab = empty("cabinet", (6.2 * side, BACK - 1.1, 0))                       # a filing cabinet with three drawers
+    box("cabinet_body", (2.4, 1.8, 4.2), (0, 0, 2.1), "#9CA3AF", cab, 0.1, soft=True)
+    for k in range(3):
+        box(f"cabinet_drawer{k}", (2.0, 0.12, 1.1), (0, -0.92, 0.75 + k * 1.3), "#D1D5DB", cab, 0.05)
+        box(f"cabinet_pull{k}", (0.7, 0.2, 0.16), (0, -1.0, 1.05 + k * 1.3), "#4B5563", cab, 0.04)
+    for k in range(5):                                                       # binders on a wall shelf above it
+        box(f"binder{k}", (0.45, 1.0, 1.5), (6.2 * side - 1.0 + k * 0.5, BACK - 0.6, 7.2),
+            ["#EF4444", "#3B82F6", "#FACC15", "#10B981", "#A855F7"][k], bevel=0.04)
+    box("bindershelf", (3.2, 1.2, 0.2), (6.2 * side, BACK - 0.6, 6.35), "#7C4A21", bevel=0.04)
+    cool = empty("cooler", (-6.4 * side, BACK - 1.3, 0))                       # a water cooler
+    box("cooler_stand", (1.5, 1.4, 3.2), (0, 0, 1.6), "#F3F4F6", cool, 0.15, soft=True)
+    box("cooler_tap", (0.3, 0.3, 0.3), (0.3, -0.75, 2.5), "#2563EB", cool, 0.05)
+    cyl("cooler_bottle", 0.62, 1.9, (0, 0, 3.2), "#7DD3FC", cool, verts=20, mat=glow("#7DD3FC", 0.25))
+    box("board_frame", (8.4, 0.25, 4.4), (0, BACK - 0.02, 9), "#6B7280", bevel=0.08)
+    for k, (w_, col) in enumerate(((5.0, "#2563EB"), (3.6, "#DC2626"), (4.4, "#16A34A"))):   # writing on the board
+        box(f"board_line{k}", (w_, 0.12, 0.22), (-3.2 + w_ / 2 + 0.3, BACK - 0.3, 10.2 - k * 0.9), col, bevel=0.03)
+    for k, h in enumerate((0.8, 1.4, 2.1)):                                    # a little bar chart going up
+        box(f"board_bar{k}", (0.45, 0.12, h), (1.9 + k * 0.7, BACK - 0.3, 7.6 + h / 2), "#F59E0B", bevel=0.03)
 
 
 def band_x(rnd, y, margin=3.0):
