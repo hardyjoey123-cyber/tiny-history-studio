@@ -141,6 +141,14 @@ usage... just keep fixing things". What was found and changed:
   Same day: the camera tilt used to jump from 7 to 4 degrees at zoom 1.6, so every zoom glide jerked in one frame;
   it now eases between zoom 1.3 and 1.9. The static-shot repair cuts to whoever acts in the line and back to the
   shot's own framing, never touching the opening line (it used to open the goose test on the boss behind a desk).
+- **Later 12-19 (RENDER_VERSION 39-41):** a blink keeps the mood (`blink_<face>`: a sad or angry person no longer
+  flashes a neutral smile when blinking; FACES_VERSION 2). Chairs: a `"chair"` (or `"throne"`) prop with an `"id"` and
+  `"ride": "<id>"` in someone's place seats them for the shot (3D: hips on the seat, legs forward, facing the camera;
+  `scene3d.SEATS`, `SEAT_Y`). The throne is a real chair now, and beds are drawn again (a comment had swallowed them).
+  Offices get a filing cabinet, water cooler, binder shelf and a whiteboard with writing (`blocky.office_bits`); wall
+  clocks show their hands (they were buried inside the face). Music stays ducked through pauses under 0.7 s
+  (`audio.speech_mask`): it used to swell in every gap between lines and pump. Writer: at most 3 sound words per story,
+  none more than twice.
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 
