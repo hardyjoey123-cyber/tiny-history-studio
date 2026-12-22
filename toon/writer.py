@@ -472,7 +472,10 @@ LENGTH_TEXT = {
 # Shorts of 75-115 words came out 41-52 s (the voice says about 2.1 narration words a second), so 65-85 words = 35-45 s.
 # 2026-12-16: voice 1 (Qwen, Joey's pick) reads about 2.75 words a second, so 66 words came out 24 s (the shrimp test;
 # Joey had said the Shorts were "too short"): a short is 95-115 words now.
-WORDS_FOR = {"long": (140, 185, "145-170", "61-72 s"), "short": (88, 125, "95-115", "35-45 s")}
+# 2026-12-19: voice 1 got faster (1.3x sped-up sample at speed 1.13): about 3.15 words a second counting pauses and the
+# end hold (goose tests: 117 words = 37.3 s, 110 words = 34.7 s), so 95-115 words made 30-36 s. A short is 115-135 now.
+WORDS_PER_SEC = 3.15
+WORDS_FOR = {"long": (140, 185, "145-170", "61-72 s"), "short": (108, 142, "115-135", "35-45 s")}
 
 
 def format_text(length: str = "long", fiction: bool | None = None) -> str:
@@ -795,10 +798,10 @@ def pace_problems(script: dict) -> list[str]:
     errs = []
     lo, hi, aim, secs = WORDS_FOR.get(script.get("length", "long"), WORDS_FOR["long"])   # long unless it is a short test
     if sum(words) < lo:
-        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.4:.0f} s): aim for {aim} words ({secs}): "
+        errs.append(f"the narration is {sum(words)} words (about {sum(words) / WORDS_PER_SEC:.0f} s): aim for {aim} words ({secs}): "
                     "tell more of the story (a second complication, a consequence, a surprising detail), never filler")
     elif sum(words) > hi:
-        errs.append(f"the narration is {sum(words)} words (about {sum(words) / 2.4:.0f} s): keep it to {aim} ({secs}): "
+        errs.append(f"the narration is {sum(words)} words (about {sum(words) / WORDS_PER_SEC:.0f} s): keep it to {aim} ({secs}): "
                     "cut background, keep the question, the problem and the demonstrated answer")
     marks = sorted({int(x) for x in script.get("rehooks") or [] if str(x).strip().isdigit() and 1 <= int(x) <= len(lines)})
     if not marks:
