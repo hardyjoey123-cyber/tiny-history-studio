@@ -173,6 +173,9 @@ usage... just keep fixing things". What was found and changed:
   overall (117 words = 37.3 s, 110 words = 34.7 s), so the old 95-115 words made 30-36 s Shorts. A short is now
   115-135 words (soft 108-142, `writer.WORDS_FOR`, `WORDS_PER_SEC`) = about 36-43 s. The writer also trims extra sound
   words itself (`trim_sound_words`), and its verb check wants `eat` for eating and an `exit` for walking out.
+- **PC sleep mid-shot (12-21):** the PC slept 42 hours during a pilot; the clock ran on, Blender "timed out after
+  -136840 seconds" and the video failed. A time-out that lands far past its limit means the computer was asleep, so
+  `scene3d.run_blender` draws that shot once more (`slept_through`). A real hang still fails at the limit.
 - **Checks:** `tests/test_3d.py` (SmoothMotion, Framing3D, Framing3DWriter, FictionChecks, Voices), `tests/test_storytelling.py`. Scratch tools used: a per-line zoom
   printer and a still renderer (one frame per line through `scene3d.render_part(..., part=(k, k + 1))`).
 

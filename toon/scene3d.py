@@ -799,6 +799,11 @@ def is_3d_shot(sh: dict) -> bool:
     return not sh.get("screen") and sh["scene"].get("type") not in ("atlas", "map", "title")
 
 
+def slept_through(elapsed: float, timeout: float) -> bool:
+    """A time-out that came far later than its limit: the computer was asleep, nothing hung."""
+    return elapsed > timeout * 1.5 + 60
+
+
 def run_blender(plan: dict, work: Path, timeout: float) -> None:
     exe = blender_exe()
     if not exe:
@@ -810,7 +815,18 @@ def run_blender(plan: dict, work: Path, timeout: float) -> None:
     cmd = [exe, "-b", "--factory-startup", "-P", str(paths.ROOT / "toon3d" / "blocky.py"), "--", str(pf)]
     if os.name != "nt" and not os.environ.get("DISPLAY") and shutil.which("xvfb-run"):
         cmd = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24"] + cmd      # about 20% faster on a computer with no screen
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=paths.NO_WINDOW)
+    for attempt in (1, 2):
+        t0 = time.monotonic()
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=paths.NO_WINDOW)
+            break
+        except subprocess.TimeoutExpired:
+            # 2026-12-21: the PC slept 42 hours in the middle of a shot; the clock ran on, so Blender "timed out after
+            # -136840 seconds" and the whole video failed. A real hang is stopped right at the limit: far past it means
+            # the computer was asleep, so that shot is drawn once more.
+            if attempt == 1 and slept_through(time.monotonic() - t0, timeout):
+                continue
+            raise
     (work / "blender.log").write_text((p.stdout or "")[-20000:] + "\n" + (p.stderr or "")[-8000:], encoding="utf-8", errors="replace")
     if p.returncode != 0:
         tail = [ln for ln in (p.stdout + p.stderr).splitlines() if ln.strip()][-6:]

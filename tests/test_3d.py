@@ -628,6 +628,31 @@ class LeaversWalkOut(unittest.TestCase):
         self.assertEqual(cuts, [])
 
 
+class SleepDuringARender(unittest.TestCase):
+    """2026-12-21: the PC slept mid-shot and Blender 'timed out after -136840 seconds': that shot is drawn again."""
+
+    def test_a_sleep_is_told_from_a_hang(self):
+        self.assertTrue(scene3d.slept_through(150000, 1500))
+        self.assertFalse(scene3d.slept_through(1503, 1500))
+
+    def test_the_shot_is_tried_again_after_a_sleep(self):
+        import subprocess
+        calls = []
+        clock = iter([0.0, 999999.0, 1000000.0, 1000010.0])
+
+        def fake_run(cmd, **kw):
+            calls.append(1)
+            if len(calls) == 1:
+                raise subprocess.TimeoutExpired(cmd, kw.get("timeout"))
+            return subprocess.CompletedProcess(cmd, 0, "ok", "")
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(scene3d, "blender_exe", lambda: "blender"), \
+                mock.patch.object(scene3d.subprocess, "run", fake_run), \
+                mock.patch.object(scene3d.time, "monotonic", lambda: next(clock)):
+            scene3d.run_blender({"out": str(Path(d) / "out")}, Path(d) / "w", timeout=100)
+        self.assertEqual(len(calls), 2)
+
+
 class CutInRepair(unittest.TestCase):
     """2026-12-19: the 'static shot' repair cut the goose opening to the boss behind a desk; it now leaves the first line
     alone, cuts to whoever acts and comes back to the shot's own framing."""
