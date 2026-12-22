@@ -205,11 +205,12 @@ class Pace(unittest.TestCase):
         self.assertIn("aim for 145-170 words", " | ".join(writer.pace_problems(vasa())))   # the Vasa preview is 107 words
         s = vasa()
         s["length"] = "short"
-        # 2026-12-16: voice 1 reads faster, so 107 words is a 35-45 s short now (95-115 words)
+        # 2026-12-19: voice 1 reads about 3.15 words a second, so 107 words is under 35 s: a short is 115-135 words
         self.assertNotIn("keep it to", " | ".join(writer.pace_problems(s)))
+        self.assertIn("aim for 115-135", " | ".join(writer.pace_problems(s)))
         s, lines = self._long()
         s["length"] = "short"
-        self.assertIn("keep it to 95-115", " | ".join(writer.pace_problems(s)))
+        self.assertIn("keep it to 115-135", " | ".join(writer.pace_problems(s)))
 
     def test_missing_or_sparse_rehooks_are_found(self):
         s = vasa()
