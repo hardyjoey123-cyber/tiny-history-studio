@@ -1,23 +1,23 @@
-# Shorts Coach report (2026-12-22)
+# Shorts Coach report (2026-12-23)
 
 The Coach reads the Shorts' numbers and current online advice once a day, then changes what the script writer is told. It never posts or changes posting times.
 
 ## In short
 
-Joey, I got no channel numbers at all, so I can't say yet what is working. The next episode is number 65, so please check that the stats for earlier episodes are coming through. I kept the advice mostly the same. I added short titles of about 21-40 characters that don't spoil the twist, and a reminder to keep the middle on track. The ending test for episodes 65-67 is still running, so I'm not starting a new one. Online sources say the first 3 seconds matter most, but they disagree on the best length. YouTube now counts a view from the first frame, so watch time and "engaged views" tell you more than the view count.
+Joey, I got no numbers for any Short, so I can't say yet what is working. The next episode is 65, so please check that the stats for earlier episodes are coming through. All the advice below comes from online sources, not from your channel. I added two writing tips: link story beats with "but" or "so", and end fast after the twist. The test stays the same: episodes 65-67 end by echoing their first line, and I am not adding a new test yet. Online, the main message is to grab viewers within 1-3 seconds and hint at the payoff. In YouTube Studio, watch "engaged views" and "Viewed vs. Swiped Away", not just total views.
 
 ## What the writer is told now
 
-1. Open mid-action on one strange image in 8 words or fewer, e.g. 'The mayor's hat started barking.' Show it at once, with no greeting. Title it in about 21-40 characters around that image, without giving away the twist.  
-   _Why:_ The first seconds decide swipes. One vendor study linked 21-40 character titles to more views, but the effect may come from the channels, not the titles. Not proven here. (online)
-2. Raise one clear question in the first 3 seconds. Plant one small clue midway, then answer the question only in the final twist, so it surprises but still makes sense.  
-   _Why:_ An open question gives a reason to stay, and a planted clue keeps the twist from feeling random. No channel numbers yet. (online)
+1. Open mid-action on one strange, easy-to-picture image in 8 words or fewer, e.g. 'The mayor's hat started barking.' No greeting or setup. Title it in about 21-40 characters around that image, without giving away the twist.  
+   _Why:_ Sources agree the first 1-3 seconds matter most, and a hook should make sense even on mute. The title length comes from weak vendor evidence. No channel numbers yet. (online)
+2. Raise one clear question in the first 3 seconds. Plant one small clue midway, then answer the question only in the final twist, so it reframes the story and still makes sense.  
+   _Why:_ An open question that hints at a payoff gives a reason to stay. A twist that reframes the setup is better than a random one. (online)
 3. Episodes 65-67 (running test): the last narrator line echoes a word or image from the first line. No outro, goodbye or fade to black.  
    _Why:_ The test has not finished, so keep it unchanged until all three episodes are settled. (online)
-4. Aim for 35-40 seconds. Cut any sentence that does not move the plot, and give every few seconds (about 3-6) a new action or visual change. Do not let the middle drift from the opening question.  
-   _Why:_ Tight stories with steady change are easier to finish. Sources disagree on the best length and pace. (online)
-5. Vary the story shape, setting and twist type each episode, while keeping the same look and narrator voice. Stay original and family-friendly.  
-   _Why:_ Keeps stories fresh and avoids a repetitive template feel, while a steady style keeps the channel easy to recognize. (online)
+4. Link story beats with 'but' or 'so', not 'and then'. Each beat should cause the next problem, with a new action or visual change every 3-6 seconds.  
+   _Why:_ Creator Jenny Hoyos's method, as reported in summaries: steady conflict keeps the middle moving. The pace figure is a rough guide. (online)
+5. Aim for 35-40 seconds. Cut any sentence that does not move the story, and end quickly after the twist: one short line at most.  
+   _Why:_ A tight story and a fast ending are widely advised. Hoyos is reported to favor about 34 seconds, but says this differs by channel. (online)
 
 ## Test running
 
@@ -26,9 +26,10 @@ Measure: Compare average % viewed and average seconds watched to the next 3 epis
 
 ## Found online
 
-- YouTube says that from August 24, 2026, views count from the first frame. Engaged views are still in Analytics under Advanced Mode, so use them and retention rather than raw views to judge an episode. (https://blog.youtube/inside-youtube/engaged-views-youtube-explained/)
-- Put something interesting or full of action in the first 3 seconds, and check Viewed vs. Swiped Away in Studio. This is creator-tool advice, not YouTube guidance. (https://vidiq.com/blog/post/get-more-views-youtube-shorts/)
-- A study of 18,436 videos found higher median views for 21-40 character titles. Channels that used both short and long titles split almost evenly, so this is weak evidence. (https://www.overseeros.com/blog/best-youtube-shorts-title-length)
-- Longer Shorts can hold viewers if the story is strong and keeps changing on screen. Advice on the best length conflicts. (https://www.opus.pro/blog/ideal-youtube-shorts-length-format-retention)
+- YouTube's 'engaged views' counts people who stayed past the first seconds, without loops. It is a better check of an opening than total views. (https://support.google.com/youtube/answer/12220281?hl=en)
+- YouTube says that from August 24, 2026, views count from the first frame, so a view alone does not show that someone stayed. (https://blog.youtube/inside-youtube/engaged-views-youtube-explained/)
+- YouTube's blog quotes creator Jenny Hoyos: you have about one second to hook a Shorts viewer. (https://blog.youtube/creator-and-artist-stories/youtube-shorts-deep-dive/)
+- Hoyos's approach: a short, clear hook that works on mute and hints at the payoff, then a quick ending. (https://vidiq.com/blog/post/how-jenny-hoyos-gets-10m-views-per-youtube-short)
+- A loop works best when the ending flows back into the opening without a jarring restart (vendor advice, not proven). (https://virvid.ai/blog/looping-structure-shorts-retention-2026)
 
 Episodes with numbers: 0 (0 at least 2 days old).
