@@ -1,23 +1,23 @@
-# Shorts Coach report (2026-12-25)
+# Shorts Coach report (2026-12-26)
 
 The Coach reads the Shorts' numbers and current online advice once a day, then changes what the script writer is told. It never posts or changes posting times.
 
 ## In short
 
-I got no numbers for any Short, so I can't yet say what is working. The next episode is number 65, so please check that the data for earlier Shorts is coming through. I kept the writing lessons almost the same, and added that titles must be truthful. We are still testing an ending that echoes the first line, on episodes 65-67. I am not starting a new test until that one is done. Online advice says to grab attention in the first 2-3 seconds with a clear, strange image. Most of that advice comes from companies selling tools, so treat it as a guide, not proof.
+Joey, I got no video numbers at all, so I can't say yet what is working. Since episode 65 is next, please check that the older episodes' numbers are reaching me. I kept the main advice and added one small thing: don't use the same kind of twist again and again. The ending test for episodes 65-67 stays as it is, and I'm not starting a new one. That test has the last line call back to the first line. Online, the common advice is a clear, strange opening and a twist with a fair clue. Most of that comes from marketing blogs, so treat it as a good guess until our own numbers arrive.
 
 ## What the writer is told now
 
 1. Open mid-action on one strange, easy-to-picture image in 8 words or fewer, like 'The mayor's hat started barking.' No greeting. Title that image truthfully in about 21-40 characters, without giving away the twist.  
-   _Why:_ Guides stress the first 2-3 seconds, and YouTube says titles should match the video. The word and character limits are rough guides. No channel numbers yet. (online)
-2. Raise one clear question in the first 3 seconds. Plant one small, fair clue midway. Answer the question only in the final twist, so it changes what the story meant and still makes sense.  
-   _Why:_ An open question gives a reason to stay, and a twist with a fair clue pays off the hook and can invite a rewatch. (online)
+   _Why:_ Third-party guides stress the first 1-3 seconds and putting the hook early in the title. The word and character limits are rough guides. No channel numbers yet. (online)
+2. Raise one clear question in the first 3 seconds. Plant one small, fair clue midway. Answer only in the final twist, so it changes what the story meant. Use a different kind of twist from recent episodes.  
+   _Why:_ Guides say a twist with setup pays off and can invite a rewatch, one without setup feels random, and near-identical videos can train viewers to skip. (online)
 3. Episodes 65-67 (running test): the last narrator line echoes a word or image from the first line. No outro, goodbye or fade to black.  
    _Why:_ The test has no results yet, so keep it unchanged until all three episodes are settled. (online)
 4. Link story beats with 'but' or 'so', not 'and then'. Each beat should cause the next problem and bring a new action or visual change every 3-6 seconds.  
    _Why:_ Cause and effect helps keep the middle moving. The pace figure is a rough guide, and there are no channel numbers to change it. (online)
 5. Aim for 35-40 seconds. Cut any sentence that does not move the story, and end right after the twist with one short line at most.  
-   _Why:_ Fits the channel's format. There are no channel numbers to justify a different length. (online)
+   _Why:_ Online length advice conflicts, and there are no channel numbers to justify changing the current format. (online)
 
 ## Test running
 
@@ -26,10 +26,10 @@ Measure: Compare average % viewed and average seconds watched to the next 3 epis
 
 ## Found online
 
-- YouTube says a title should accurately represent the video, or viewers may stop watching, which can hurt discovery. Titles that spark curiosity are also fine. (https://support.google.com/youtube/answer/12340300?hl=en)
-- YouTube counts 'engaged views' to show how many viewers chose to keep watching. Track this alongside plain views. (https://support.google.com/youtube/answer/10059070?hl=en)
-- Average time watched and % viewed only describe people who stayed past the opening, so read them together with Viewed vs. Swiped Away. (https://contentstudio.io/blog/youtube-shorts-analytics-guide)
-- Capture attention in the first 2-3 seconds. This is third-party advice, not an official YouTube rule. (https://blog.hootsuite.com/youtube-shorts/)
-- An ending that leads back into the opening may encourage replays. This is vendor advice and is not proven, which is why we are testing it. (https://virvid.ai/blog/looping-structure-shorts-retention-2026)
+- YouTube Help describes Viewed vs. Swiped Away, which shows how many people stayed instead of swiping. Use it to judge the opening. (https://support.google.com/youtube/answer/12220281?hl=en&co=GENIE.Platform%3DDesktop)
+- The YouTube Studio app help says engaged views count people who stayed past the first seconds and leave out loops, so they are a cleaner check than raw views. (https://support.google.com/youtubecreatorstudio/answer/12220281?hl=en-GB&co=GENIE.Platform%3DAndroid)
+- Third-party hook advice: make the subject and the intrigue clear in the first few seconds. (https://vidiq.com/blog/post/viral-video-hooks-youtube-shorts/)
+- A story-format guide from a tool vendor: a late detail that reframes the story can prompt a rewatch, if it was set up earlier. (https://clippie.ai/blog/viral-storytelling-formats-short-form-video)
+- YouTube has said there is no ideal Shorts length (reported in 2023), so use the time the story needs. (https://techcrunch.com/2023/08/25/youtube-demystifies-the-shorts-algorithm-views-and-answers-other-creator-questions/)
 
 Episodes with numbers: 0 (0 at least 2 days old).
