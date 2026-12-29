@@ -1,30 +1,30 @@
 {
- "updated": "2026-12-27",
- "last_run": "2026-12-27",
+ "updated": "2026-12-28",
+ "last_run": "2026-12-28",
  "lessons": [
   {
    "rule": "Open mid-action on one strange image, clear with sound off, in 8 words or fewer, like 'The mayor's hat started barking.' No greeting. Title that image truthfully in about 21-40 characters, without giving away the twist.",
-   "why": "Guides stress the first 1-3 seconds, and reported advice from a top Shorts creator says the hook should make sense on mute. The word and character limits are rough guides.",
+   "why": "Third-party guides agree the first 1-3 seconds decide the swipe. Title studies loosely favor short to medium titles. No channel numbers yet.",
    "from": "online"
   },
   {
-   "rule": "Raise one clear question in the first 3 seconds that hints at the payoff. Plant one small, fair clue midway. Answer only in the final twist, so it changes what the story meant.",
-   "why": "Creator advice says to set up the payoff early. A twist that reframes the opening may also reward a rewatch. No channel numbers yet.",
+   "rule": "Raise one clear question in the first 3 seconds that hints at the payoff. Plant one small, fair clue midway. Answer it only in the final twist, so the twist changes what the story meant.",
+   "why": "Guides say a twist that reframes the story can reward a rewatch, and an unpaid question leaves viewers feeling tricked.",
    "from": "online"
   },
   {
-   "rule": "Episodes 65-67 (running test): the last narrator line echoes a word or image from the first line. No outro, goodbye or fade to black.",
-   "why": "None of the test episodes has results yet, so keep it unchanged until all three are settled.",
+   "rule": "Episodes 65-67 (running test): the last narrator line echoes a word or image from the first line, while still landing the twist. No outro, goodbye or fade to black.",
+   "why": "The test has no results yet. Guides say a hard stop can break a loop, but the payoff matters more than the loop trick.",
    "from": "online"
   },
   {
    "rule": "Link story beats with 'but' or 'so', not 'and then'. Each beat causes the next problem and brings a new action or visual change every 3-6 seconds. Aim for 35-40 seconds, cut idle sentences, and end right after the twist.",
-   "why": "A top creator is reported to use this conflict chain. Length advice conflicts, with some guides favoring under 30 seconds, so keep the current format until the channel has numbers.",
+   "why": "Length advice conflicts (under 30 seconds up to 60), so keep the current length. Changing it now would also muddy the running test.",
    "from": "online"
   },
   {
    "rule": "Make each story clearly different from recent ones: new kind of hero, setting, problem and twist. Don't reuse sentence patterns or a fill-in-the-blank plot.",
-   "why": "YouTube's inauthentic content policy targets template-made videos with little variation, and it can affect a whole channel's monetization.",
+   "why": "Kept from before: YouTube's inauthentic content policy targets template-made videos. I did not re-check the policy this time.",
    "from": "online"
   }
  ],
@@ -37,31 +37,31 @@
  },
  "online": [
   {
-   "idea": "Studio shows 'Viewed vs. swiped away' for each Short, a direct check on whether the opening works. Benchmarks in third-party guides conflict, so compare against the channel's own episodes.",
-   "url": "https://vidiq.com/blog/post/youtube-shorts-algorithm/"
+   "idea": "YouTube Help lists 'Viewed (vs. swiped away)' for Shorts: the share of viewers who watched instead of swiping past. 'Shown in feed' counts how often a Short appeared in the feed.",
+   "url": "https://support.google.com/youtube/answer/12220281?hl=en&co=GENIE.Platform%3DDesktop"
   },
   {
-   "idea": "A hook should be under about 3 seconds, clear on mute and set up the payoff. Linking beats with 'but' and 'so' keeps conflict going. These are reported creator tips, not YouTube rules.",
-   "url": "https://vidiq.com/blog/post/how-jenny-hoyos-gets-10m-views-per-youtube-short"
+   "idea": "A loop with matching visuals and clean audio can prompt a rewatch, but it does not automatically double watch time.",
+   "url": "https://vidiq.com/blog/post/double-youtube-watch-time-looping-shorts/"
   },
   {
-   "idea": "Since 2025, a Shorts view counts every start or replay. 'Engaged views' and watch time say more about whether people stayed.",
-   "url": "https://support.google.com/youtube/answer/2991785"
+   "idea": "A twist that reverses the story's meaning in the last line can make people rewatch to find the clue. A question that never pays off makes viewers feel tricked.",
+   "url": "https://clippie.ai/blog/viral-storytelling-formats-short-form-video"
   },
   {
-   "idea": "Length advice has no agreement. Use the shortest length that tells the story well and check the channel's own retention.",
-   "url": "https://www.opus.pro/blog/ideal-youtube-shorts-length-format-retention"
+   "idea": "Since March 2025 every play or replay counts as a view. Engaged views are tracked separately and are better for comparing how Shorts really did.",
+   "url": "https://later.com/blog/youtube-shorts"
   },
   {
-   "idea": "Endings that flow back into the opening, or call back to it, are a common loop tactic. The evidence for it is weak, which is why it is worth testing.",
-   "url": "https://virvid.ai/blog/looping-structure-shorts-retention-2026"
+   "idea": "A title study found 30-50 characters performed most consistently. This is a correlation across other niches, not a controlled test.",
+   "url": "https://air.io/en/audience-growth/how-to-write-a-youtube-title-that-gets-clicked-research-across-11-niches"
   },
   {
-   "idea": "YouTube limits monetization for mass-produced or template-like videos with little variation, so each story needs to be truly different.",
-   "url": "https://support.google.com/youtube/answer/1311392"
+   "idea": "In a survey of creators, many picked under 30 seconds as ideal. It is opinion, not measured results, so no length change yet.",
+   "url": "https://www.adobe.com/express/learn/blog/youtube-shorts-length-study"
   }
  ],
- "report": "I got no channel numbers this time, so I can't say yet what is working. Please check that the YouTube stats are coming through, especially for the earlier episodes. The callback ending test on episodes 65-67 has not finished, so I am not starting a new one. I kept the main advice and added one rule: make each story clearly different from the last ones. YouTube can limit money for channels whose videos look made from one template. Online tips still point to a strong first 3 seconds and a story where each problem causes the next. A view now counts every replay, so watch time and \"Viewed vs. Swiped Away\" tell you more than views.",
+ "report": "Joey, I got an empty list of Shorts, so I can't tell what is working yet. Your next episode is number 65, so please check that the Buffer and YouTube Analytics numbers for earlier episodes are coming through. I kept the writing advice almost the same, with one reminder that the looping last line must still deliver the twist. We are still testing that looping ending on episodes 65-67, so I added no new test. Online advice, mostly from marketing blogs, says to hook people in the first 1-3 seconds and pay off the question at the end. Advice on the best length disagrees, so I suggest staying at 35-40 seconds for now. When numbers arrive, look at Viewed vs. Swiped Away and at engaged views, since replays also count as views.",
  "episodes_seen": 0,
  "settled": 0,
  "history": [
@@ -993,6 +993,43 @@
     {
      "rule": "Aim for 35-40 seconds. Cut any sentence that does not move the story, and end right after the twist with one short line at most.",
      "why": "Online length advice conflicts, and there are no channel numbers to justify changing the current format.",
+     "from": "online"
+    }
+   ],
+   "test": {
+    "change": "For episodes 65-67, make the last narrator line echo a word or image from the first line (a callback loop ending), with no fade-out.",
+    "measure": "Compare average % viewed and average seconds watched to the next 3 episodes without the callback. Also check Viewed vs. Swiped Away in Studio.",
+    "from_episode": 65,
+    "episodes": 3,
+    "started": "2026-12-15"
+   }
+  },
+  {
+   "until": "2026-12-28",
+   "lessons": [
+    {
+     "rule": "Open mid-action on one strange image, clear with sound off, in 8 words or fewer, like 'The mayor's hat started barking.' No greeting. Title that image truthfully in about 21-40 characters, without giving away the twist.",
+     "why": "Guides stress the first 1-3 seconds, and reported advice from a top Shorts creator says the hook should make sense on mute. The word and character limits are rough guides.",
+     "from": "online"
+    },
+    {
+     "rule": "Raise one clear question in the first 3 seconds that hints at the payoff. Plant one small, fair clue midway. Answer only in the final twist, so it changes what the story meant.",
+     "why": "Creator advice says to set up the payoff early. A twist that reframes the opening may also reward a rewatch. No channel numbers yet.",
+     "from": "online"
+    },
+    {
+     "rule": "Episodes 65-67 (running test): the last narrator line echoes a word or image from the first line. No outro, goodbye or fade to black.",
+     "why": "None of the test episodes has results yet, so keep it unchanged until all three are settled.",
+     "from": "online"
+    },
+    {
+     "rule": "Link story beats with 'but' or 'so', not 'and then'. Each beat causes the next problem and brings a new action or visual change every 3-6 seconds. Aim for 35-40 seconds, cut idle sentences, and end right after the twist.",
+     "why": "A top creator is reported to use this conflict chain. Length advice conflicts, with some guides favoring under 30 seconds, so keep the current format until the channel has numbers.",
+     "from": "online"
+    },
+    {
+     "rule": "Make each story clearly different from recent ones: new kind of hero, setting, problem and twist. Don't reuse sentence patterns or a fill-in-the-blank plot.",
+     "why": "YouTube's inauthentic content policy targets template-made videos with little variation, and it can affect a whole channel's monetization.",
      "from": "online"
     }
    ],
