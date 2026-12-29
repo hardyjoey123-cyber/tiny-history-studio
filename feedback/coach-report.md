@@ -1,23 +1,23 @@
-# Shorts Coach report (2026-12-28)
+# Shorts Coach report (2026-12-29)
 
 The Coach reads the Shorts' numbers and current online advice once a day, then changes what the script writer is told. It never posts or changes posting times.
 
 ## In short
 
-Joey, I got an empty list of Shorts, so I can't tell what is working yet. Your next episode is number 65, so please check that the Buffer and YouTube Analytics numbers for earlier episodes are coming through. I kept the writing advice almost the same, with one reminder that the looping last line must still deliver the twist. We are still testing that looping ending on episodes 65-67, so I added no new test. Online advice, mostly from marketing blogs, says to hook people in the first 1-3 seconds and pay off the question at the end. Advice on the best length disagrees, so I suggest staying at 35-40 seconds for now. When numbers arrive, look at Viewed vs. Swiped Away and at engaged views, since replays also count as views.
+I got no episode numbers, so I can't say yet what is working. Please check that YouTube Analytics and Buffer are sending data, since the next episode is number 65 and the list is empty. I kept the same five writing rules and only updated the reasons behind them. The ending test stays as it is: in episodes 65-67, the last line calls back to the first line. Online advice still says to grab viewers right away and pay off the twist, but much of it comes from companies selling tools. A view counts each time a Short starts, so look at "Viewed vs. Swiped Away" and watch time too.
 
 ## What the writer is told now
 
 1. Open mid-action on one strange image, clear with sound off, in 8 words or fewer, like 'The mayor's hat started barking.' No greeting. Title that image truthfully in about 21-40 characters, without giving away the twist.  
-   _Why:_ Third-party guides agree the first 1-3 seconds decide the swipe. Title studies loosely favor short to medium titles. No channel numbers yet. (online)
+   _Why:_ YouTube's blog stresses the opening moment and striking visuals. The word and title-length limits are our own safe defaults, not proven. No channel numbers yet. (online)
 2. Raise one clear question in the first 3 seconds that hints at the payoff. Plant one small, fair clue midway. Answer it only in the final twist, so the twist changes what the story meant.  
-   _Why:_ Guides say a twist that reframes the story can reward a rewatch, and an unpaid question leaves viewers feeling tricked. (online)
+   _Why:_ Third-party guides say a twist that changes the meaning can earn a rewatch, and an unpaid question leaves viewers feeling tricked. (online)
 3. Episodes 65-67 (running test): the last narrator line echoes a word or image from the first line, while still landing the twist. No outro, goodbye or fade to black.  
-   _Why:_ The test has no results yet. Guides say a hard stop can break a loop, but the payoff matters more than the loop trick. (online)
+   _Why:_ The test has no results yet. A third-party guide says ending back at the opening can bring replays. The payoff still comes first. (online)
 4. Link story beats with 'but' or 'so', not 'and then'. Each beat causes the next problem and brings a new action or visual change every 3-6 seconds. Aim for 35-40 seconds, cut idle sentences, and end right after the twist.  
-   _Why:_ Length advice conflicts (under 30 seconds up to 60), so keep the current length. Changing it now would also muddy the running test. (online)
+   _Why:_ No numbers support changing length or pace, and a change now would muddy the running test. (online)
 5. Make each story clearly different from recent ones: new kind of hero, setting, problem and twist. Don't reuse sentence patterns or a fill-in-the-blank plot.  
-   _Why:_ Kept from before: YouTube's inauthentic content policy targets template-made videos. I did not re-check the policy this time. (online)
+   _Why:_ Kept as a safe guard against template-like videos, which YouTube's inauthentic content policy targets. The policy was not re-checked this time. (online)
 
 ## Test running
 
@@ -26,11 +26,10 @@ Measure: Compare average % viewed and average seconds watched to the next 3 epis
 
 ## Found online
 
-- YouTube Help lists 'Viewed (vs. swiped away)' for Shorts: the share of viewers who watched instead of swiping past. 'Shown in feed' counts how often a Short appeared in the feed. (https://support.google.com/youtube/answer/12220281?hl=en&co=GENIE.Platform%3DDesktop)
-- A loop with matching visuals and clean audio can prompt a rewatch, but it does not automatically double watch time. (https://vidiq.com/blog/post/double-youtube-watch-time-looping-shorts/)
-- A twist that reverses the story's meaning in the last line can make people rewatch to find the clue. A question that never pays off makes viewers feel tricked. (https://clippie.ai/blog/viral-storytelling-formats-short-form-video)
-- Since March 2025 every play or replay counts as a view. Engaged views are tracked separately and are better for comparing how Shorts really did. (https://later.com/blog/youtube-shorts)
-- A title study found 30-50 characters performed most consistently. This is a correlation across other niches, not a controlled test. (https://air.io/en/audience-growth/how-to-write-a-youtube-title-that-gets-clicked-research-across-11-niches)
-- In a survey of creators, many picked under 30 seconds as ideal. It is opinion, not measured results, so no length change yet. (https://www.adobe.com/express/learn/blog/youtube-shorts-length-study)
+- YouTube's Shorts product lead and a creator discuss the opening moment as key, with a shock, intrigue, satisfy shape. This is an older article. (https://blog.youtube/creator-and-artist-stories/youtube-shorts-deep-dive/)
+- YouTube suggests opening with a question, surprising fact or striking visual, using captions, and keeping each Short concise. (https://blog.youtube/creator-and-artist-stories/transitioning-your-long-form-content-to-youtube-shorts/)
+- An ending that connects back to the opening, ideally changing its meaning, may bring replays. A hard stop on black can break the loop. This is a vendor blog. (https://virvid.ai/blog/looping-structure-shorts-retention-2026)
+- A twist that reframes the story can prompt a rewatch, but a question that never pays off makes viewers feel tricked. This is a vendor blog. (https://clippie.ai/blog/viral-storytelling-formats-short-form-video)
+- A Short counts a view each time it starts or replays. Engaged views are tracked separately, so they and watch data tell more than raw views. (https://techcrunch.com/2025/03/26/youtube-is-changing-how-youtube-shorts-views-are-counted)
 
 Episodes with numbers: 0 (0 at least 2 days old).
