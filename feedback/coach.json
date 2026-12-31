@@ -1,30 +1,30 @@
 {
- "updated": "2026-12-30",
- "last_run": "2026-12-30",
+ "updated": "2026-12-31",
+ "last_run": "2026-12-31",
  "lessons": [
   {
    "rule": "Open mid-action on one strange image, clear with sound off, in 8 words or fewer, like 'The mayor's hat started barking.' No greeting. Title that image truthfully in about 21-40 characters, without giving away the twist.",
-   "why": "Guides agree the first 1-3 seconds matter. One title study links 21-40 characters to more pooled views, but does not show that shortening a title causes them. No channel numbers yet.",
+   "why": "Creator guides say the opening decides whether people stay or swipe. The exact word and title lengths are cautious defaults. No channel numbers yet.",
    "from": "online"
   },
   {
-   "rule": "Raise one clear question in the first 3 seconds that hints at the payoff. Plant one small, fair clue midway. Answer it only in the final twist, so the twist changes what the story meant.",
-   "why": "Third-party guides say a reveal that changes the meaning can invite a rewatch, and a hook that never pays off makes viewers feel tricked.",
+   "rule": "Raise one clear question in the first 3 seconds. Plant one small, fair clue midway. Answer only in the final line or two, with a twist that changes what the story meant.",
+   "why": "Story guides say a fair twist needs an early clue, and one with no setup feels random. They also advise paying off the opening promise at the very end.",
    "from": "online"
   },
   {
    "rule": "Episodes 65-67 (running test): the last narrator line echoes a word or image from the first line, while still landing the twist. No outro, goodbye or fade to black.",
-   "why": "The test has no results yet. Third-party guides say an ending that flows back to the opening can bring replays. The payoff still comes first.",
+   "why": "The test is not finished, so it stays unchanged. The payoff still comes first.",
    "from": "online"
   },
   {
-   "rule": "Link story beats with 'but' or 'so', not 'and then'. Each beat causes the next problem and brings a new action or visual change every 3-6 seconds. Aim for 35-40 seconds, cut idle sentences, and end right after the twist.",
-   "why": "Guides advise cutting dead air. No channel numbers support a change to length or pace, and changing now would muddy the running test.",
+   "rule": "Link beats with 'but' or 'so', not 'and then'. Give a new action or visual change every 2-4 seconds. Aim for 35-40 seconds, cut idle lines, and end right after the twist.",
+   "why": "Third-party guides favor frequent scene changes and no dead air, though their figures are unverified. Length stays put so the running test stays clean.",
    "from": "online"
   },
   {
    "rule": "Make each story clearly different from recent ones: new kind of hero, setting, problem and twist. Don't reuse sentence patterns or a fill-in-the-blank plot.",
-   "why": "A third-party source warns that templated storylines can be treated as inauthentic content. Not confirmed on an official YouTube page this time.",
+   "why": "YouTube's help page says templated or mass-produced videos with little variation can't earn money, and this can affect the whole channel.",
    "from": "online"
   }
  ],
@@ -37,52 +37,30 @@
  },
  "online": [
   {
-   "idea": "A loop where the last line recasts the opening line may bring replays. This is a vendor blog's claim, not proven.",
-   "url": "https://virvid.ai/blog/looping-structure-shorts-retention-2026"
+   "idea": "YouTube's policy makes mass-produced or templated videos with little variation ineligible for monetization, and it can apply to the whole channel.",
+   "url": "https://support.google.com/youtube/answer/1311392"
   },
   {
-   "idea": "An analysis of 18,436 videos found titles of 21-40 characters led in pooled views. It does not show that shortening a title raises views.",
-   "url": "https://www.tunepocket.com/youtube-shorts-video-titles/"
+   "idea": "Public views now count from the first frame. 'Engaged views' is kept separately in Analytics Advanced mode, so don't read raw view counts alone.",
+   "url": "https://support.google.com/youtube/answer/2991785"
   },
   {
-   "idea": "Judge retention and Viewed vs. Swiped Away against your own similar Shorts, since outside targets are unofficial and vary widely.",
+   "idea": "Check Viewed vs. Swiped Away for the hook and the retention curve for pacing, and compare with your own similar Shorts.",
    "url": "https://contentstudio.io/blog/youtube-shorts-analytics-guide"
   },
   {
-   "idea": "Make the question or striking visual clear right away, and cut slow setup and dead air.",
-   "url": "https://vidiq.com/blog/post/get-more-views-youtube-shorts/"
+   "idea": "A good twist makes the story seem to point one way, then changes its meaning at the end, with a clue planted early. This is third-party advice.",
+   "url": "https://ghostshorts.com/blog/how-to-make-storytime-videos-tiktok-youtube-shorts-2026"
   },
   {
-   "idea": "A community forum post says Shorts views have counted every start and replay since March 31, 2025, while 'engaged views' is the older measure. Check official help before relying on it.",
-   "url": "https://support.google.com/youtube/thread/347581178/in-my-youtube-shorts-videos-i-notice-that-at-first-the-views-show-as-for-example-10k-but-later?hl=en"
+   "idea": "One vendor reports better retention with a scene change every 2-3 seconds. The figure is unverified.",
+   "url": "https://fluxnote.io/guides/youtube-shorts-storytelling-format-2026"
   }
  ],
- "report": "Joey, I got no numbers for any Short, so I can't say yet what is working. The next episode is still 65, although the ending test is dated December 15, so please check that new episodes are being made and that the numbers are reaching me. I kept all five writing rules and only updated the reasons behind them. We are still testing endings that echo the first line on episodes 65-67, so I added no new test. Online guides agree on a clear, strange opening, no slow parts and a twist that pays off the opening question. Most of that advice comes from companies and creators rather than YouTube, so treat it as ideas to try, not proof.",
+ "report": "Joey, I got no channel numbers, so I can't say yet what is working. These lessons come from online advice, so treat them as careful guesses. I made small edits: quicker visual changes (every 2-4 seconds) and the twist saved for the last line or two. The callback-ending test is still waiting on episodes 65-67, so I added no new test. It started on December 15, so please check that new episodes and their stats are coming through. YouTube says copy-paste style videos can lose money-making rights, so every story should feel different. Views now count from the first frame, so watch % viewed, seconds watched and \"engaged views\" more than raw views.",
  "episodes_seen": 0,
  "settled": 0,
  "history": [
-  {
-   "until": "2026-12-02",
-   "lessons": [
-    {
-     "rule": "Start the narration with one verified, event-specific detail the cartoon can show in the first 1–3 seconds. Move dates and background after that detail unless they are the hook.",
-     "why": "The Wall, Gutenberg and Pyramid opened with specific facts and averaged 30–34 seconds watched. The Wright episode opened with a date and a vague tease and averaged 17 seconds. YouTube’s creator interview also favors an immediate hook.",
-     "from": "both"
-    },
-    {
-     "rule": "Put the recognizable person, place or event near the front of a short title, then name a specific fact or question the narration answers. Check that the wording stays true without extra context.",
-     "why": "The three stronger episodes gave viewers more clues about the subject than “Twelve Seconds” did. YouTube also recommends accurate titles with the most important words early.",
-     "from": "both"
-    }
-   ],
-   "test": {
-    "change": "For episodes 21–23, change only the first spoken line. Put one verified, concrete fact about the event in the first 1–3 seconds. Keep the usual runtime, title approach, on-screen text approach and ending style.",
-    "measure": "Once each Short is at least two days old, compare its first 48 hours with the same window for episodes 5, 6, 7 and 9 where available. Use Stayed to watch as the main measure, average seconds and average percent viewed to check that viewers ",
-    "from_episode": 21,
-    "episodes": 3,
-    "started": "2026-12-01"
-   }
-  },
   {
    "until": "2026-12-03",
    "lessons": [
@@ -1100,6 +1078,43 @@
     {
      "rule": "Make each story clearly different from recent ones: new kind of hero, setting, problem and twist. Don't reuse sentence patterns or a fill-in-the-blank plot.",
      "why": "Kept as a safe guard against template-like videos, which YouTube's inauthentic content policy targets. The policy was not re-checked this time.",
+     "from": "online"
+    }
+   ],
+   "test": {
+    "change": "For episodes 65-67, make the last narrator line echo a word or image from the first line (a callback loop ending), with no fade-out.",
+    "measure": "Compare average % viewed and average seconds watched to the next 3 episodes without the callback. Also check Viewed vs. Swiped Away in Studio.",
+    "from_episode": 65,
+    "episodes": 3,
+    "started": "2026-12-15"
+   }
+  },
+  {
+   "until": "2026-12-31",
+   "lessons": [
+    {
+     "rule": "Open mid-action on one strange image, clear with sound off, in 8 words or fewer, like 'The mayor's hat started barking.' No greeting. Title that image truthfully in about 21-40 characters, without giving away the twist.",
+     "why": "Guides agree the first 1-3 seconds matter. One title study links 21-40 characters to more pooled views, but does not show that shortening a title causes them. No channel numbers yet.",
+     "from": "online"
+    },
+    {
+     "rule": "Raise one clear question in the first 3 seconds that hints at the payoff. Plant one small, fair clue midway. Answer it only in the final twist, so the twist changes what the story meant.",
+     "why": "Third-party guides say a reveal that changes the meaning can invite a rewatch, and a hook that never pays off makes viewers feel tricked.",
+     "from": "online"
+    },
+    {
+     "rule": "Episodes 65-67 (running test): the last narrator line echoes a word or image from the first line, while still landing the twist. No outro, goodbye or fade to black.",
+     "why": "The test has no results yet. Third-party guides say an ending that flows back to the opening can bring replays. The payoff still comes first.",
+     "from": "online"
+    },
+    {
+     "rule": "Link story beats with 'but' or 'so', not 'and then'. Each beat causes the next problem and brings a new action or visual change every 3-6 seconds. Aim for 35-40 seconds, cut idle sentences, and end right after the twist.",
+     "why": "Guides advise cutting dead air. No channel numbers support a change to length or pace, and changing now would muddy the running test.",
+     "from": "online"
+    },
+    {
+     "rule": "Make each story clearly different from recent ones: new kind of hero, setting, problem and twist. Don't reuse sentence patterns or a fill-in-the-blank plot.",
+     "why": "A third-party source warns that templated storylines can be treated as inauthentic content. Not confirmed on an official YouTube page this time.",
      "from": "online"
     }
    ],
